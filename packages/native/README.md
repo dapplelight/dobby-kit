@@ -20,11 +20,16 @@ import { SignetNativeProvider, Switch, Tabs, TabsList, TabsTrigger, TabsContent 
 ## Where the behaviour comes from
 
 `src/behavior.ts` is the only file that imports `@ui-sdk/react-native` (an
-optional peer), as `packages/ui/src/behaviors` does for `@ui-sdk/react`. Parts
-keep UI SDK's shape: `style` and `children` are values or functions of the
-part's state. Swap the source there and no component changes. When the real
-package lands: install it, delete its block from `types/peers.d.ts`, check the
-export names in `behavior.ts`, and point `test/stubs.tsx` at it.
+optional peer), as `packages/ui/src/behaviors` does for `@ui-sdk/react`. The
+renderer has no root export, only one subpath per component
+(`@ui-sdk/react-native/switch`, `/tabs`, `/menu`). Parts keep UI SDK's shape:
+`style` and `children` are values or functions of the part's state. Swap the
+source there and no component changes. Once the package is published: install
+it and delete `types/peers.d.ts` and the stub branch in `test/stubs.tsx`.
+
+Known gap: the renderer's types do not list `hitSlop` (it reaches the host at
+runtime, which the real-adapter tests check), so type-checking against its real
+types fails on `Switch`. `Menu` is not in the adapter yet (branch `feat/rn-menu`).
 
 ## How `nativeTheme()` maps to the components
 
@@ -66,3 +71,17 @@ by `minHeight`/`minWidth`, the switch by `hitSlop`. The knob animates for
 `@ui-sdk/react-native` in happy-dom (no React Native install needed, so CI is
 unchanged). React Native Testing Library cannot run under bun, so tests assert
 on resolved styles and `aria-*` props instead.
+
+### Against the real adapter (local only)
+
+`@ui-sdk/react-native` is unpublished, so CI uses the stubs. To run the same
+suite on the adapter's source (Switch and Tabs; Menu stays stubbed until the
+adapter ships it):
+
+```sh
+bun run test:real                                   # expects ../ui-sdk next to this repo
+SIGNET_RN_ADAPTER=/path/to/ui-sdk/packages/react-native bun run test:real
+```
+
+Only the host primitives (`View`, `Pressable`, ...) are stubbed in that mode.
+No link or path goes into `package.json` or the lockfile.

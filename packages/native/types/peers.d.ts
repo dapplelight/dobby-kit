@@ -41,9 +41,10 @@ declare module "react-native" {
   }
 }
 
-// Mirrors `@ui-sdk/react`: parts take `style` and `children` as values or as
-// functions of the part's state.
-declare module "@ui-sdk/react-native" {
+// Mirrors the renderer's per-component subpaths (it has no root export). Parts
+// take `style` and `children` as values or as functions of the part's state.
+// `tsconfig.real.json` swaps these for the adapter's real types.
+declare module "signet-peer-part" {
   import type * as React from "react"
 
   type Style = Record<string, unknown>
@@ -57,9 +58,11 @@ declare module "@ui-sdk/react-native" {
       testID?: string
     }
   >
+}
+
+declare module "@ui-sdk/react-native/switch" {
+  import type { Part } from "signet-peer-part"
   export type SwitchState = { checked: boolean; disabled: boolean }
-  export type TabsTabState = { selected: boolean; disabled: boolean }
-  export type MenuItemState = { highlighted: boolean; disabled: boolean }
   export const Switch: Part<
     SwitchState,
     {
@@ -70,6 +73,11 @@ declare module "@ui-sdk/react-native" {
     }
   >
   export const SwitchThumb: Part<SwitchState>
+}
+
+declare module "@ui-sdk/react-native/tabs" {
+  import type { Part } from "signet-peer-part"
+  export type TabsTabState = { selected: boolean; disabled: boolean }
   export const Tabs: Part<
     unknown,
     { value?: string; defaultValue?: string; onValueChange?: (value: string) => void }
@@ -77,6 +85,12 @@ declare module "@ui-sdk/react-native" {
   export const TabsList: Part<unknown>
   export const TabsTab: Part<TabsTabState, { value: string; disabled?: boolean }>
   export const TabsPanel: Part<unknown, { value: string }>
+}
+
+// Not in the adapter yet (feat/rn-menu is in progress).
+declare module "@ui-sdk/react-native/menu" {
+  import type { Part } from "signet-peer-part"
+  export type MenuItemState = { highlighted: boolean; disabled: boolean }
   export const Menu: Part<
     unknown,
     { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void }

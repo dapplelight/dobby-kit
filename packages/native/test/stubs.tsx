@@ -1,6 +1,6 @@
 /**
  * Stand-ins for `react-native` and `@ui-sdk/react-native`, so the suite runs
- * with neither installed. The host stub draws DOM nodes that keep each style
+ * with neither installed. SIGNET_RN_ADAPTER swaps in the real adapter source. The host stub draws DOM nodes that keep each style
  * as JSON in `data-style`; the behaviour stub implements just the contract the
  * components rely on: roles, `aria-*`, and `style`/`children` as functions of
  * state. Replace it with the real package when it ships (see README).
@@ -28,15 +28,31 @@ class AnimatedValue {
 }
 
 const host = (tag: string) =>
-  function Host({ style, children, hitSlop, onPress, ...rest }: Record<string, any>) {
+  function Host({
+    style,
+    children,
+    hitSlop,
+    onPress,
+    accessibilityState: a11y,
+    nativeID,
+    focusable,
+    onLayout,
+    disabled,
+    ...rest
+  }: Record<string, any>) {
+    // React Native maps accessibilityState onto the platform's ARIA; do the same.
+    for (const k of ["checked", "selected", "disabled", "expanded"])
+      if (a11y?.[k] !== undefined && rest[`aria-${k}`] === undefined) rest[`aria-${k}`] = a11y[k]
     return React.createElement(
       "div",
       {
         ...rest,
+        id: nativeID,
+        "data-focusable": focusable,
         "data-host": tag,
         "data-style": styleAttr(style),
         "data-hitslop": hitSlop ? JSON.stringify(hitSlop) : undefined,
-        onClick: onPress,
+        onClick: disabled ? undefined : onPress,
       },
       children,
     )
@@ -46,6 +62,7 @@ const reactNative = {
   View: host("View"),
   Text: host("Text"),
   Pressable: host("Pressable"),
+  ScrollView: host("ScrollView"),
   useColorScheme: () => env.scheme,
   AccessibilityInfo: {
     isReduceMotionEnabled: async () => env.reduceMotion,
@@ -186,10 +203,49 @@ const behaviour = {
   MenuSeparator: (p: Record<string, any>) => <View role="separator" style={p.style} />,
 }
 
+// SIGNET_RN_ADAPTER=<path to ui-sdk/packages/react-native> swaps the behaviour
+// stub for the real adapter (source). Only the host primitives stay stubbed.
+const real = process.env.SIGNET_RN_ADAPTER
+// The adapter's host elements are not DOM nodes; core skips its id observer
+// when the global is missing (as in the adapter's own node tests).
+if (real) delete (globalThis as { MutationObserver?: unknown }).MutationObserver
+export const mode = real ? "real" : "stub"
+const parts = {
+  switch: ["Switch", "SwitchThumb"],
+  tabs: ["Tabs", "TabsList", "TabsTab", "TabsPanel"],
+  menu: ["Menu", "MenuTrigger", "MenuContent", "MenuItem", "MenuSeparator"],
+}
+
+const ours: Record<string, Record<string, unknown>> = {
+  react: React,
+  "react/jsx-runtime": await import("react/jsx-runtime"),
+  "react/jsx-dev-runtime": await import("react/jsx-dev-runtime"),
+}
+
 plugin({
-  name: "rn-stubs",
+  name: "rn-host",
   setup(build) {
     build.module("react-native", () => ({ exports: reactNative, loader: "object" }))
-    build.module("@ui-sdk/react-native", () => ({ exports: behaviour, loader: "object" }))
+    // The adapter lives in another repo with its own react; use ours.
+    for (const m of ["react", "react/jsx-runtime", "react/jsx-dev-runtime"])
+      build.module(m, () => ({ exports: ours[m]!, loader: "object" }))
+  },
+})
+
+// Real mode loads the adapter's source (after react-native is stubbed above);
+// Menu stays stubbed there until the adapter ships it.
+const real_ = real
+  ? { ...(await import(`${real}/src/switch.tsx`)), ...(await import(`${real}/src/tabs.tsx`)) }
+  : {}
+const source = { ...behaviour, ...real_ } as Record<string, unknown>
+
+plugin({
+  name: "rn-behaviour",
+  setup(build) {
+    for (const [sub, names] of Object.entries(parts))
+      build.module(`@ui-sdk/react-native/${sub}`, () => ({
+        exports: Object.fromEntries(names.map((n) => [n, source[n]])),
+        loader: "object",
+      }))
   },
 })

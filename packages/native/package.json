@@ -23,6 +23,7 @@
   ],
   "scripts": {
     "test": "bun run test/native.tsx",
+    "test:real": "SIGNET_RN_ADAPTER=${SIGNET_RN_ADAPTER:-$PWD/../../../ui-sdk/packages/react-native} bun run test/native.tsx",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "build": "rm -rf dist && tsc -p tsconfig.build.json"
   },

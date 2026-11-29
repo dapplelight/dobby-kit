@@ -7,7 +7,8 @@ import { nativeTheme } from "@dapplelight/signet-tokens/native"
 import { GlobalRegistrator } from "@happy-dom/global-registrator"
 
 GlobalRegistrator.register()
-const { env } = await import("./stubs")
+const { env, mode } = await import("./stubs")
+console.log("adapter:", mode)
 const { act, cleanup, fireEvent, render, screen } = await import("@testing-library/react")
 const N = await import("../src/index")
 const { Switch, Tabs, TabsList, TabsTrigger, TabsContent, Menu, MenuTrigger, MenuContent } = N
@@ -25,7 +26,7 @@ async function t(name: string, fn: () => void | Promise<void>) {
   try {
     await fn()
   } catch (e) {
-    ok(`${name} (threw: ${(e as Error).message.split("\n")[0]})`, false)
+    ok(`${name} (threw: ${(e as Error).message.split("\n")[0]})`, false, process.env.DEBUG ? e : "")
   } finally {
     cleanup()
   }
