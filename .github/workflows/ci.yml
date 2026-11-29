@@ -43,7 +43,7 @@ jobs:
       - run: bun run build:all
       - name: test + typecheck
         run: |
-          for p in config tokens lib ui server ai db payments spec test mcp cli; do
+          for p in config tokens lib ui server ai db payments spec test mcp cli native; do
             (cd packages/$p && bun run test && bun run typecheck)
           done
       - run: bun run typecheck
