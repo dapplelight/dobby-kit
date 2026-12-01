@@ -5,6 +5,10 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-ai: cache key follows enum values
+
+- `fingerprintSchema` now includes a Zod enum's allowed values, so changing `["a","b"]` to `["a","c"]` is a cache miss instead of serving an old `"b"`. Existing cached entries for schemas with enums are keyed differently and will be re-fetched once. Min/max limits are still not part of the key.
+
 ### signet-ai: identical overlapping extract() calls share one provider call
 
 - `createExtractor().extract()` now runs one call per cache key at a time. Identical calls that overlap (same schema, instructions, input and provider chain, with a cache set) wait for the first and return its result as a cache hit instead of each paying for the model. `cache: false` calls are never shared, and each caller applies its own `fallback`.

@@ -1,6 +1,6 @@
 {
   "name": "@dapplelight/signet-ai",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "license": "MIT",
   "description": "Provider-agnostic structured LLM calls with budget caps, caching and failover.",
   "keywords": [
