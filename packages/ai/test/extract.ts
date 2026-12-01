@@ -21,6 +21,7 @@ import {
 } from "../src/errors"
 import { createExtractor } from "../src/extract"
 import { fakeProvider } from "../src/fake"
+import type { Provider } from "../src/types"
 import type { UsageReport } from "../src/usage"
 
 let pass = 0,
@@ -846,6 +847,53 @@ ok(
     caught = e
   }
   ok("ledger without reserve: refuses past the cap", (caught as AiError)?.code === BUDGET_EXCEEDED)
+}
+
+// --- overlapping identical calls share one provider call ---
+{
+  let calls = 0
+  const inner = fakeProvider(good)
+  const counting: Provider = {
+    ...inner,
+    async generate(a) {
+      calls++
+      await new Promise((r) => setTimeout(r, 20))
+      return inner.generate(a)
+    },
+  }
+  const ex = createExtractor({ providers: [counting], cache: memoryCache() })
+  const results = await Promise.all(Array.from({ length: 10 }, () => ex.extract(base)))
+  ok("10 identical concurrent calls make 1 provider call", calls === 1, `calls=${calls}`)
+  ok(
+    "every caller gets the value",
+    results.every((r) => r.value.budget === 8000),
+  )
+  ok("followers read as cache hits", results.filter((r) => r.meta.cacheHit).length === 9)
+
+  await ex.extract({ ...base, input: "other" })
+  ok("a different input is not shared", calls === 2, `calls=${calls}`)
+
+  await Promise.all([ex.extract({ ...base, cache: false }), ex.extract({ ...base, cache: false })])
+  ok("cache:false calls are not shared", calls === 4, `calls=${calls}`)
+
+  // a failing leader fails every waiter, and each applies its own fallback
+  const dead = createExtractor({
+    providers: [
+      fakeProvider(good, { failTimes: 99, error: Object.assign(new Error("x"), { status: 401 }) }),
+    ],
+    cache: memoryCache(),
+  })
+  const [a, b] = await Promise.allSettled([
+    dead.extract({ ...base, fallback: { value: { budget: 0, category: "fb" } } }),
+    dead.extract(base),
+  ])
+  ok(
+    "waiter without fallback still throws when the leader had one",
+    a.status === "fulfilled" &&
+      a.value.meta.provider === "fallback" &&
+      b.status === "rejected" &&
+      (b.reason as AiError).code === ALL_PROVIDERS_FAILED,
+  )
 }
 
 const src = await Bun.file(new URL("../src/index.ts", import.meta.url)).text()
