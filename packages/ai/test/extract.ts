@@ -901,7 +901,14 @@ ok(
   const kex = createExtractor({
     providers: [counting],
     cache: memoryCache(),
-    ledger: keyed,
+    // slow reserve keeps the leader in flight while the follower arrives
+    ledger: {
+      ...keyed,
+      reserve: async (...a: Parameters<typeof keyed.reserve>) => {
+        await new Promise((r) => setTimeout(r, 20))
+        return keyed.reserve(...a)
+      },
+    },
   })
   const [lead, follow] = await Promise.allSettled([
     kex.extract({ ...base, budget: { key: "broke" } }),
