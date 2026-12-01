@@ -325,25 +325,12 @@ export function createExtractor(config: ExtractConfig) {
           // fallback provider's bill after it is recorded on top.
           const settle = held.settle
           if (settle) await budgetStore(() => settle(costUsd))
-          if (args.budget?.maxCostUsd !== undefined && costUsd > args.budget.maxCostUsd) {
-            throw new AiError(
-              `Call cost ${costUsd.toFixed(6)} USD exceeded cap ${args.budget.maxCostUsd} USD`,
-              BUDGET_EXCEEDED,
-              429,
-            )
-          }
-
           // Validate even though the provider claims to have done so — a
           // provider returning an unvalidated object is the failure this
           // package exists to prevent.
           const parsed = args.schema.safeParse(value)
-          if (!parsed.success) {
-            throw new AiError(
-              `Model output failed schema validation: ${parsed.error.issues[0]?.message ?? "unknown"}`,
-              SCHEMA_INVALID,
-              502,
-            )
-          }
+          const cap = args.budget?.maxCostUsd
+          const overCap = cap !== undefined && costUsd > cap
 
           const meta = {
             provider: provider.name,
@@ -354,9 +341,27 @@ export function createExtractor(config: ExtractConfig) {
             attempts,
             durationMs: now() - started,
           }
-          if (useCache && key) {
+          // A valid answer is cached even when the cap refuses it below: it was
+          // paid for, so the next identical call must not pay again.
+          if (parsed.success && useCache && key) {
             const k = key
             await cacheOp("set", () => config.cache?.set(k, { value: parsed.data, meta }, ttl))
+          }
+          // Per-call ceiling is checked first: it is the caller's answer and is
+          // never retried or failed over, even if the output is also invalid.
+          if (overCap) {
+            throw new AiError(
+              `Call cost ${costUsd.toFixed(6)} USD exceeded cap ${cap} USD`,
+              BUDGET_EXCEEDED,
+              429,
+            )
+          }
+          if (!parsed.success) {
+            throw new AiError(
+              `Model output failed schema validation: ${parsed.error.issues[0]?.message ?? "unknown"}`,
+              SCHEMA_INVALID,
+              502,
+            )
           }
           config.onEvent?.("ai.ok", { provider: provider.name, costUsd, attempts })
           return { value: parsed.data, meta }

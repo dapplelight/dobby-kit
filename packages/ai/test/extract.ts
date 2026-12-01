@@ -164,6 +164,35 @@ try {
 }
 ok("fallback does NOT swallow a budget refusal", (caught as AiError)?.code === BUDGET_EXCEEDED)
 
+// a call over its cap was still paid for: the value is cached, so a repeat costs no second model call
+{
+  let calls = 0
+  const counting: Provider = {
+    ...pricey,
+    generate: (a) => {
+      calls++
+      return pricey.generate(a)
+    },
+  }
+  const x = createExtractor({ providers: [counting], cache: memoryCache() })
+  const codes: unknown[] = []
+  for (let i = 0; i < 2; i++) {
+    try {
+      await x.extract({ ...base, budget: { maxCostUsd: 0.002 } })
+      codes.push("returned")
+    } catch (e) {
+      codes.push((e as AiError).code)
+    }
+  }
+  ok("over-cap call refused the first time", codes[0] === BUDGET_EXCEEDED, String(codes[0]))
+  ok("over-cap repeat is served from cache, one model call", calls === 1, `calls=${calls}`)
+  const hit = await x.extract({ ...base, budget: { maxCostUsd: 1000 } })
+  ok(
+    "a caller with a higher cap gets the paid-for value from cache",
+    hit.meta.cacheHit && calls === 1,
+  )
+}
+
 // output that fails the schema was still billed: it must count toward the ledger and onUsage
 {
   const badLedger = createBudgetLedger(100, 3600)
