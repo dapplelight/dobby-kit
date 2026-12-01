@@ -171,6 +171,10 @@ cannot check and add in one step. Treat KV as best-effort. A call without
 overshoot. A store with an atomic `reserve(key, usd, capUsd, windowSeconds, now)`
 gets the same guarantee.
 
+A call whose real cost passes `budget.maxCostUsd` throws `BUDGET_EXCEEDED`, but a
+valid answer is cached first, so a repeat is served from the cache instead of
+paying the model again.
+
 ## Usage reporting
 
 Every call can report its tokens and cost. Pass `onUsage` to `createExtractor`
