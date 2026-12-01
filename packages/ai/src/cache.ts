@@ -34,6 +34,11 @@ export function fingerprintSchema(schema: unknown, depth = 0): string {
   const def = (schema as { _def?: Record<string, unknown> })._def
   if (!def) return "?"
   const name = String(def.typeName ?? def.type ?? "?")
+  // Enum: the allowed values are part of the question (zod 4 `entries`, zod 3 `values`).
+  const enumValues = def.entries ? Object.values(def.entries as object) : def.values
+  if (name.toLowerCase().endsWith("enum") && Array.isArray(enumValues)) {
+    return `${name}(${enumValues.map(String).sort().join("|")})`
+  }
   const shapeFn = (def as { shape?: unknown }).shape
   const shape = typeof shapeFn === "function" ? (shapeFn as () => object)() : shapeFn
   if (shape && typeof shape === "object") {

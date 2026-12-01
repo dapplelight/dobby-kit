@@ -662,6 +662,28 @@ ok(
     (await cacheKey(fingerprintSchema(other), "i", "x")),
 )
 
+{
+  // Changing an enum's allowed values is a new question: an old cached 'b' must miss.
+  const ab = z.object({ kind: z.enum(["a", "b"]) })
+  const ac = z.object({ kind: z.enum(["a", "c"]) })
+  ok("enum fingerprint changes with values", fingerprintSchema(ab) !== fingerprintSchema(ac))
+  ok(
+    "enum fingerprint ignores value order",
+    fingerprintSchema(ab) === fingerprintSchema(z.object({ kind: z.enum(["b", "a"]) })),
+  )
+  const shared = memoryCache()
+  let calls = 0
+  const provider = fakeProvider(() => {
+    calls++
+    return { kind: "a" }
+  })
+  const ex = createExtractor({ providers: [provider], cache: shared })
+  const ask = { input: "which kind?", instructions: "Pick a kind." }
+  await ex.extract({ ...ask, schema: ab })
+  await ex.extract({ ...ask, schema: ac })
+  ok("changed enum values miss the cache", calls === 2, `calls=${calls}`)
+}
+
 ok(
   "cache key differs by model",
   (await cacheKey("s", "i", "x", "a/m1")) !== (await cacheKey("s", "i", "x", "a/m2")),
