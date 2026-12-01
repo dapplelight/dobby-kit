@@ -894,6 +894,27 @@ ok(
       b.status === "rejected" &&
       (b.reason as AiError).code === ALL_PROVIDERS_FAILED,
   )
+
+  // the leader's exhausted budget key must not fail a follower with its own room
+  const keyed = createBudgetLedger(10, 3600, { perKeyUsd: 0.5 })
+  await keyed.record(0.5, Date.now(), "broke")
+  const kex = createExtractor({
+    providers: [counting],
+    cache: memoryCache(),
+    ledger: keyed,
+  })
+  const [lead, follow] = await Promise.allSettled([
+    kex.extract({ ...base, budget: { key: "broke" } }),
+    kex.extract({ ...base, budget: { key: "fine" } }),
+  ])
+  ok(
+    "leader with an exhausted key fails alone; follower with its own room succeeds",
+    lead.status === "rejected" &&
+      (lead.reason as AiError).code === BUDGET_EXCEEDED &&
+      follow.status === "fulfilled" &&
+      follow.value.value.budget === 8000,
+    JSON.stringify([lead.status, follow.status]),
+  )
 }
 
 const src = await Bun.file(new URL("../src/index.ts", import.meta.url)).text()

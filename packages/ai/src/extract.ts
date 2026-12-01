@@ -148,7 +148,21 @@ export function createExtractor(config: ExtractConfig) {
       // No await between this get and the set below, so two callers cannot both lead.
       const flying = inflight.get(key)
       if (flying) {
-        const { value, meta } = (await flying) as ExtractResult<T>
+        let shared: ExtractResult<T>
+        try {
+          shared = (await flying) as ExtractResult<T>
+        } catch (err) {
+          // Budget errors belong to the leader's key and cap alone; this caller
+          // is judged on its own, with no shared claim.
+          if (
+            err instanceof AiError &&
+            (err.code === BUDGET_EXCEEDED || err.code === BUDGET_STORE_FAILED)
+          ) {
+            return await solo(args, key)
+          }
+          throw err
+        }
+        const { value, meta } = shared
         config.onEvent?.("ai.cache_hit", { key, shared: true })
         reportUsage(config.onUsage, {
           operation: "extract",
