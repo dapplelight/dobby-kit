@@ -189,6 +189,35 @@ ok("fallback does NOT swallow a budget refusal", (caught as AiError)?.code === B
   ok("invalid output reports usage", reports.length === 1 && (reports[0]?.costUsd ?? 0) > 0)
 }
 
+// the ledger sits one call below the cap: a bad-output call fills it, so the next call is refused
+{
+  const capLedger = createBudgetLedger(1.0, 3600)
+  await capLedger.record(0.5) // one call ($0.5) below the $1 cap
+  const badPriced = { ...fakeProvider({ budget: "not a number" }), pricing: { perCallUsd: 0.5 } }
+  const ex = createExtractor({ providers: [badPriced], ledger: capLedger })
+  let first: unknown
+  let second: unknown
+  try {
+    await ex.extract(base)
+  } catch (e) {
+    first = e
+  }
+  try {
+    await ex.extract(base)
+  } catch (e) {
+    second = e
+  }
+  ok("bad-output call passes the cap check, then fails validation", first instanceof AiError)
+  ok(
+    "bad-output call adds its cost to the ledger",
+    Math.abs((await capLedger.spentUsd()) - 1.0) < 1e-9,
+  )
+  ok(
+    "next call is refused: the cap is full",
+    second instanceof AiError && (second as AiError).code === BUDGET_EXCEEDED,
+  )
+}
+
 ok(
   "costOf adds a flat per-call price, even with no usage",
   costOf(undefined, { perCallUsd: 0.01 }) === 0.01 &&
