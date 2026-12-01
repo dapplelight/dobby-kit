@@ -123,13 +123,96 @@ export function createExtractor(config: ExtractConfig) {
     }
   }
 
-  /** Holds the window budget for one call; whatever is still held when it ends is released. */
+  // Calls in flight, by cache key. Identical calls that overlap share one run:
+  // a cache only helps once the first call has finished and written.
+  const inflight = new Map<string, Promise<ExtractResult<unknown>>>()
+
+  /**
+   * One run per cache key at a time; an overlapping identical call waits for it
+   * and reads the result like a cache hit (no provider call, no spend). Each
+   * caller applies its own `fallback`, so one caller's fallback never leaks to another.
+   */
   async function extract<S extends z.ZodType>(
     args: ExtractArgs<S>,
   ): Promise<ExtractResult<z.infer<S>>> {
+    type T = z.infer<S>
+    const started = now()
+    try {
+      if (args.cache === false || !config.cache || !config.providers.length) return await solo(args)
+      const key = await cacheKey(
+        fingerprintSchema(args.schema),
+        args.instructions,
+        args.input,
+        chain,
+      )
+      // No await between this get and the set below, so two callers cannot both lead.
+      const flying = inflight.get(key)
+      if (flying) {
+        let shared: ExtractResult<T>
+        try {
+          shared = (await flying) as ExtractResult<T>
+        } catch (err) {
+          // Budget errors belong to the leader's key and cap alone; this caller
+          // is judged on its own, with no shared claim.
+          if (
+            err instanceof AiError &&
+            (err.code === BUDGET_EXCEEDED || err.code === BUDGET_STORE_FAILED)
+          ) {
+            return await solo(args, key)
+          }
+          throw err
+        }
+        const { value, meta } = shared
+        config.onEvent?.("ai.cache_hit", { key, shared: true })
+        reportUsage(config.onUsage, {
+          operation: "extract",
+          provider: meta.provider,
+          model: meta.model,
+          costUsd: 0,
+          cacheHit: true,
+          savedUsd: meta.costUsd,
+          key: args.budget?.key,
+          durationMs: now() - started,
+        })
+        return { value, meta: { ...meta, cacheHit: true, durationMs: now() - started } }
+      }
+      const lead = solo(args, key)
+      inflight.set(key, lead)
+      try {
+        return await lead
+      } finally {
+        inflight.delete(key)
+      }
+    } catch (err) {
+      if (args.fallback && args.fallback !== "throw" && isAllFailed(err)) {
+        const attempts = (err as { attempts?: number }).attempts ?? 0
+        config.onEvent?.("ai.fallback_used", { attempts })
+        return {
+          value: args.fallback.value,
+          meta: {
+            provider: "fallback",
+            model: "none",
+            costUsd: 0,
+            cacheHit: false,
+            attempts,
+            durationMs: now() - started,
+          },
+        }
+      }
+      throw err
+    }
+  }
+
+  const isAllFailed = (err: unknown) => err instanceof AiError && err.code === ALL_PROVIDERS_FAILED
+
+  /** Holds the window budget for one call; whatever is still held when it ends is released. */
+  async function solo<S extends z.ZodType>(
+    args: ExtractArgs<S>,
+    key?: string,
+  ): Promise<ExtractResult<z.infer<S>>> {
     const held: { settle?: (usd: number) => Promise<void> } = {}
     try {
-      return await run(args, held)
+      return await run(args, held, key)
     } finally {
       // A failed release leaves the hold in place, which fails closed.
       await held.settle?.(0).catch(() => {})
@@ -139,6 +222,7 @@ export function createExtractor(config: ExtractConfig) {
   async function run<S extends z.ZodType>(
     args: ExtractArgs<S>,
     held: { settle?: (usd: number) => Promise<void> },
+    sharedKey?: string,
   ): Promise<ExtractResult<z.infer<S>>> {
     type T = z.infer<S>
     const started = now()
@@ -149,7 +233,9 @@ export function createExtractor(config: ExtractConfig) {
     const useCache = args.cache !== false && !!config.cache
     let key: string | undefined
     if (useCache) {
-      key = await cacheKey(fingerprintSchema(args.schema), args.instructions, args.input, chain)
+      key =
+        sharedKey ??
+        (await cacheKey(fingerprintSchema(args.schema), args.instructions, args.input, chain))
       const hit = await cacheOp("get", () => config.cache?.get(key as string))
       if (hit) {
         config.onEvent?.("ai.cache_hit", { key })
@@ -299,26 +385,15 @@ export function createExtractor(config: ExtractConfig) {
       }
     }
 
-    if (args.fallback && args.fallback !== "throw") {
-      config.onEvent?.("ai.fallback_used", { attempts })
-      return {
-        value: args.fallback.value,
-        meta: {
-          provider: "fallback",
-          model: "none",
-          costUsd: 0,
-          cacheHit: false,
-          attempts,
-          durationMs: now() - started,
-        },
-      }
-    }
-
-    throw new AiError(
-      `All ${config.providers.length} provider(s) failed after ${attempts} attempt(s)`,
-      ALL_PROVIDERS_FAILED,
-      502,
-      lastError,
+    // `extract` turns this into the caller's fallback value, if it set one.
+    throw Object.assign(
+      new AiError(
+        `All ${config.providers.length} provider(s) failed after ${attempts} attempt(s)`,
+        ALL_PROVIDERS_FAILED,
+        502,
+        lastError,
+      ),
+      { attempts },
     )
   }
 
