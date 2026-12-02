@@ -88,10 +88,6 @@ const YARN = "yarn@4.18.1"
  */
 const UI_PEERS: Record<string, string> = {
   "@base-ui/react": ">=1.3.0",
-  "@radix-ui/react-checkbox": ">=1.0.0",
-  "@radix-ui/react-dropdown-menu": ">=2.0.0",
-  "@radix-ui/react-popover": ">=1.0.0",
-  "@radix-ui/react-tooltip": ">=1.0.0",
   "@tanstack/react-table": ">=9.0.0",
   "class-variance-authority": ">=0.0.0",
   clsx: ">=2.0.0",
