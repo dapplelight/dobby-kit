@@ -33,6 +33,12 @@ export type NativeTokens = {
   }
   /** The density unit: `p-4` is `4 * spacing`. */
   spacing: number
+  /** Milliseconds and px. Zero them yourself when the OS asks to reduce motion. */
+  motion: {
+    duration: { fast: number; base: number; slow: number }
+    distance: number
+    stagger: number
+  }
   fontSize: { xs: number; sm: number; base: number; lg: number; xl: number }
 }
 
@@ -48,5 +54,11 @@ export function nativeTheme(name: ThemeName, scheme?: Mode | "unspecified" | nul
   const mode: Mode = scheme === "dark" ? "dark" : "light"
   const t = NATIVE_THEMES[name]
   if (!t) throw new Error(`Unknown theme "${name}". Use ${THEME_NAMES.join(", ")}.`)
-  return { colors: t[mode], radius: t.radius, spacing: t.spacing, fontSize: t.fontSize }
+  return {
+    colors: t[mode],
+    radius: t.radius,
+    spacing: t.spacing,
+    motion: t.motion,
+    fontSize: t.fontSize,
+  }
 }

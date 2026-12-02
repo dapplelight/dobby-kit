@@ -4,6 +4,7 @@
 // built from, with Signet's own names and types. UI SDK implements them today;
 // nothing from it appears in this module's types, so it can be swapped here
 // without touching an app. Build a new component from these plus token classes.
+import { definePrimitive } from "@ui-sdk/core"
 import { fuzzyScore } from "@ui-sdk/core/text-match"
 import { useShortcut as useSdkShortcut, useShortcutHint } from "@ui-sdk/react/shortcuts"
 import { useCallback, useRef, useState } from "react"
@@ -73,4 +74,86 @@ export function useControllableState<T>({
  */
 export function matchScore(text: string, query: string): number {
   return fuzzyScore(text, query)
+}
+
+/** How an option or slot prop is read: a plain value, a boolean attribute, a callback and so on. */
+export type PropKind = "string" | "number" | "boolean" | "list" | "value" | "callback" | "id"
+
+/** The state a component keeps. `set` merges a patch and tells every part that read it. */
+export interface ComponentStore<State> {
+  get(): State
+  set(patch: Partial<State>): void
+}
+
+export interface ComponentSlotDefinition<State, Api, Props> {
+  /** Kind of each prop this part takes. */
+  props?: { [K in keyof Props]?: PropKind }
+  /** ARIA role, like "button" or "dialog". */
+  role?: string
+  /** Whether the part exists for this state. Default always. */
+  present?: (state: State, part: { props: Props }) => boolean
+  /** HTML attributes for this state. Strings only; undefined removes one. */
+  attrs?: (state: State, part: { props: Props; api: Api }) => Record<string, string | undefined>
+  /** Runs on a click, Enter or Space. */
+  press?: (part: { api: Api; store: ComponentStore<State> }, event?: Event) => void
+}
+
+export interface ComponentDefinition<Options extends object, State extends object, Api> {
+  /** Kebab case. Prefixes each part's `data-slot`. */
+  name: string
+  /** Kind of each option. */
+  options?: { [K in keyof Options]?: PropKind }
+  /** The starting state. Read `default<Key>` options here. */
+  state: (options: Options) => State
+  /** Maps controlled options onto state whenever options change. */
+  sync?: (options: Options) => Partial<State>
+  /** Built once per instance: the functions parts and callers use to change state. */
+  api: (context: { store: ComponentStore<State>; options: () => Options }) => Api
+  /** The parts, one `slot({...})` each. */
+  slots: (
+    slot: <Props extends object = Record<never, never>>(
+      part: ComponentSlotDefinition<State, Api, Props>,
+    ) => ComponentSlotDefinition<State, Api, Props>,
+  ) => Record<string, ComponentSlotDefinition<State, Api, never>>
+}
+
+/** One running component: its state, api and subscription. */
+export interface ComponentInstance<State, Api> {
+  id: string
+  get(): State
+  subscribe(listener: () => void): () => void
+  readonly api: Api
+  destroy(): void
+}
+
+/**
+ * Defines a component's behaviour without its markup: state, an api that
+ * changes it, and named parts with their attributes and press handlers. Style
+ * the result with token classes like any Signet component. Returns a function
+ * that makes an instance from options plus an `id`.
+ *
+ * @example
+ * const disclosure = defineComponent({
+ *   name: "disclosure",
+ *   options: { open: "boolean", defaultOpen: "boolean" },
+ *   state: (o: { open?: boolean; defaultOpen?: boolean }) => ({ open: o.open ?? o.defaultOpen ?? false }),
+ *   sync: (o) => (o.open === undefined ? {} : { open: o.open }),
+ *   api: ({ store }) => ({ toggle: () => store.set({ open: !store.get().open }) }),
+ *   slots: (slot) => ({
+ *     trigger: slot({
+ *       attrs: (s) => ({ type: "button", "aria-expanded": String(s.open) }),
+ *       press: ({ api }) => api.toggle(),
+ *     }),
+ *     panel: slot({ present: (s) => s.open }),
+ *   }),
+ * })
+ * const d = disclosure({ id: "faq" })
+ * d.api.toggle() // d.get().open === true
+ */
+export function defineComponent<Options extends object, State extends object, Api>(
+  definition: ComponentDefinition<Options, State, Api>,
+): (options: Options & { id: string }) => ComponentInstance<State, Api> {
+  // ponytail: loose Signet types over UI SDK's strict role/aria ones; the SDK checks roles at runtime.
+  // biome-ignore lint/suspicious/noExplicitAny: the SDK's own types stay out of Signet's public API
+  return definePrimitive(definition as any) as any
 }

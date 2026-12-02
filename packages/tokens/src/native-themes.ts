@@ -117,6 +117,15 @@ export default {
       full: 9999,
     },
     spacing: 4.8,
+    motion: {
+      duration: {
+        fast: 200,
+        base: 350,
+        slow: 600,
+      },
+      distance: 16,
+      stagger: 80,
+    },
     fontSize: {
       xs: 14,
       sm: 16,
@@ -241,6 +250,15 @@ export default {
       full: 9999,
     },
     spacing: 4,
+    motion: {
+      duration: {
+        fast: 100,
+        base: 150,
+        slow: 250,
+      },
+      distance: 8,
+      stagger: 40,
+    },
     fontSize: {
       xs: 12,
       sm: 13,
@@ -371,6 +389,15 @@ export default {
       full: 9999,
     },
     spacing: 4,
+    motion: {
+      duration: {
+        fast: 100,
+        base: 150,
+        slow: 250,
+      },
+      distance: 8,
+      stagger: 40,
+    },
     fontSize: {
       xs: 12,
       sm: 13,

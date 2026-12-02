@@ -39,7 +39,7 @@
     {
       "name": "contract.json",
       "url": "https://signet.dapplelight.in/spec/v1/contract.json",
-      "description": "The theme contract: the 78 required and 16 optional CSS variable names."
+      "description": "The theme contract: the 83 required and 16 optional CSS variable names."
     },
     {
       "name": "conformance-cases.json",

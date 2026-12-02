@@ -282,7 +282,7 @@ for (const t of THEMES) {
   )
 }
 const empty = validateTheme("")
-ok("validateTheme: empty CSS misses every required var", !empty.ok && empty.missing.length === 78)
+ok("validateTheme: empty CSS misses every required var", !empty.ok && empty.missing.length === 83)
 const holes = ["--color-ring", "--color-input", "--color-muted"]
 const holed = validateTheme(
   source("editorial").replace(new RegExp(`^\\s*(${holes.join("|")}):.*$`, "gm"), ""),

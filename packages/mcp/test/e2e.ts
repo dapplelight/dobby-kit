@@ -278,8 +278,8 @@ try {
 
   const tk = await call("list_tokens", { kind: "required" })
   ok(
-    "list_tokens: 78 required",
-    tk.json?.tokens?.length === 78 && tk.json.counts.required === 78,
+    "list_tokens: 83 required",
+    tk.json?.tokens?.length === 83 && tk.json.counts.required === 83,
     tk.json?.counts,
   )
 
@@ -678,7 +678,7 @@ try {
   ok(
     "resources/read: CONTRACT.md as markdown",
     read.result?.contents?.[0]?.mimeType === "text/markdown" &&
-      read.result.contents[0].text.includes("**78 required, 16 optional.**"),
+      read.result.contents[0].text.includes("**83 required, 16 optional.**"),
     read,
   )
   const nope = await raw("resources/read", { uri: "signet://docs/nope" })

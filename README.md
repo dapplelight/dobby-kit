@@ -79,7 +79,7 @@ every theme, light and dark.
 ## The theme contract
 
 [CONTRACT.md](packages/tokens/CONTRACT.md) is the whole interface between
-components and design. Any CSS file that defines the **78 required variables**
+components and design. Any CSS file that defines the **83 required variables**
 (colour roles, radius and spacing scale, type ramp, shadows, motion) is a valid
 theme; **16 more are optional** named slots (chart colours, focus ring, brand
 accents). `bun run test` in `packages/tokens` compiles every theme against the

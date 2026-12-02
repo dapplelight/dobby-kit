@@ -8,9 +8,8 @@ GlobalRegistrator.register()
 
 const { act, cleanup, render, screen } = await import("@testing-library/react")
 const { default: userEvent } = await import("@testing-library/user-event")
-const { matchScore, useControllableState, useShortcut, useShortcutLabel } = await import(
-  "../src/behaviors/index"
-)
+const { defineComponent, matchScore, useControllableState, useShortcut, useShortcutLabel } =
+  await import("../src/behaviors/index")
 
 let pass = 0,
   fail = 0
@@ -117,6 +116,29 @@ await t("matchScore", () => {
   ok(
     "matchScore: prefix beats scattered",
     matchScore("Settings", "set") > matchScore("Reset things", "set"),
+  )
+})
+
+await t("defineComponent", () => {
+  const disclosure = defineComponent({
+    name: "disclosure",
+    options: { open: "boolean", defaultOpen: "boolean" },
+    state: (o: { open?: boolean; defaultOpen?: boolean }) => ({
+      open: o.open ?? o.defaultOpen ?? false,
+    }),
+    api: ({ store }) => ({ toggle: () => store.set({ open: !store.get().open }) }),
+    slots: (slot) => ({ panel: slot({ present: (s) => s.open }) }),
+  })
+  const d = disclosure({ id: "faq" })
+  ok("defineComponent: starts closed", d.get().open === false)
+  let calls = 0
+  d.subscribe(() => calls++)
+  d.api.toggle()
+  ok("defineComponent: api changes state", d.get().open === true)
+  ok("defineComponent: subscribers hear it", calls > 0)
+  ok(
+    "defineComponent: defaultOpen starts open",
+    disclosure({ id: "x", defaultOpen: true }).get().open,
   )
 })
 
