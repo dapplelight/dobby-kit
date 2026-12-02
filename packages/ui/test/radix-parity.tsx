@@ -181,7 +181,7 @@ await t("Tooltip hover", async () => {
   ok("Tooltip: hover opens it", !!(await screen.findByRole("tooltip", {}, { timeout: 2000 })))
   await u.unhover(screen.getByRole("button", { name: "Hover" }))
   await act(async () => {
-    const away = { bubbles: true, clientX: 900, clientY: 900 }
+    const away = { bubbles: true, clientX: 900, clientY: 900, pointerType: "mouse" }
     document.dispatchEvent(new PointerEvent("pointermove", away))
     screen
       .getByRole("button", { name: "Hover" })
