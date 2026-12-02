@@ -205,19 +205,25 @@ await t("Tooltip", async () => {
       </Tooltip>
     </TooltipProvider>,
   )
-  ok("Tooltip: closed at first", !screen.queryByText("Helpful text"))
+  // UI SDK keeps the hidden tooltip in the page so it can describe its trigger; ask by role,
+  // which skips hidden elements.
+  ok("Tooltip: closed at first", !screen.queryByRole("tooltip"))
   const trigger = screen.getByText("Hover me")
   await act(async () => {
     trigger.dispatchEvent(new Event("pointerenter", { bubbles: true }))
     trigger.focus()
   })
-  await waitFor(
-    () =>
-      ok("Tooltip: focusing the trigger shows its content", !!screen.queryByText("Helpful text")),
-    {
-      timeout: 2000,
-    },
-  )
+  let shown = false
+  try {
+    await waitFor(
+      () => {
+        if (screen.queryByRole("tooltip")?.textContent !== "Helpful text") throw new Error("hidden")
+      },
+      { timeout: 2000 },
+    )
+    shown = true
+  } catch {}
+  ok("Tooltip: focusing the trigger shows its content", shown)
 })
 
 await t("EmojiPicker", async () => {
