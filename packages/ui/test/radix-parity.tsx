@@ -8,7 +8,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator"
 
 GlobalRegistrator.register()
 
-const { act, cleanup, render, screen, waitFor } = await import("@testing-library/react")
+const { act, cleanup, render, screen } = await import("@testing-library/react")
 const { default: userEvent } = await import("@testing-library/user-event")
 const { useState } = await import("react")
 const { Checkbox } = await import("../src/components/ui/checkbox")
@@ -33,8 +33,33 @@ const {
 
 let pass = 0,
   fail = 0
+// While `probing`, a failed check throws instead of counting, so waitFor can retry it.
+let probing = false
 const ok = (n: string, c: boolean, d: unknown = "") => {
+  if (probing) {
+    if (!c) throw new Error(n)
+    return
+  }
   c ? (pass++, console.log("  PASS", n)) : (fail++, console.log("  FAIL", n, d))
+}
+/** Retry a callback of `ok` checks until they all hold (or time runs out), then count them once. */
+async function waitFor(fn: () => unknown, opts: { timeout?: number } = {}) {
+  const end = Date.now() + (opts.timeout ?? 1500)
+  for (;;) {
+    probing = true
+    try {
+      await fn()
+      break
+    } catch {
+      if (Date.now() > end) break
+    } finally {
+      probing = false
+    }
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 25))
+    })
+  }
+  await fn()
 }
 async function t(name: string, fn: () => void | Promise<void>) {
   try {
@@ -180,13 +205,14 @@ await t("Tooltip hover", async () => {
   await u.hover(screen.getByRole("button", { name: "Hover" }))
   ok("Tooltip: hover opens it", !!(await screen.findByRole("tooltip", {}, { timeout: 2000 })))
   await u.unhover(screen.getByRole("button", { name: "Hover" }))
+  await u.hover(document.body)
   await act(async () => {
     const away = { bubbles: true, clientX: 900, clientY: 900, pointerType: "mouse" }
-    document.dispatchEvent(new PointerEvent("pointermove", away))
+    document.body.dispatchEvent(new PointerEvent("pointermove", away))
     screen
       .getByRole("button", { name: "Hover" })
       .dispatchEvent(new PointerEvent("pointerleave", away))
-    document.dispatchEvent(new PointerEvent("pointermove", away))
+    document.body.dispatchEvent(new PointerEvent("pointermove", away))
   })
   await waitFor(() => ok("Tooltip: leaving closes it", !screen.queryByRole("tooltip")), {
     timeout: 2000,
