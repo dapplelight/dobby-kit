@@ -65,15 +65,18 @@ Nothing is granted until the gateway webhook signature verifies.
 ```ts title="src/app.ts"
 import { Hono } from "hono"
 import { funnelRoutes } from "@dapplelight/signet-server/http/funnels"
-import { rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
+import { type ClientIpTrust, rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
 import { env } from "./server/env"
 import { funnels } from "./server/funnels"
 import { payments } from "./server/payments"
 
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
+
 const app = new Hono()
 
-app.use("/f/:key/checkout", rateLimit({ scope: "funnel-checkout", max: 10, trust: "cloudflare" }))
-app.use("/f/redeem", rateLimit({ scope: "funnel-redeem", max: 10, trust: "cloudflare" }))
+app.use("/f/:key/checkout", rateLimit({ scope: "funnel-checkout", max: 10, trust: TRUST }))
+app.use("/f/redeem", rateLimit({ scope: "funnel-redeem", max: 10, trust: TRUST }))
 app.route("/f", funnelRoutes({
   funnels,
   secret: env.FUNNEL_SECRET,

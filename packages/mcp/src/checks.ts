@@ -4,7 +4,7 @@
  * `generated/`), the Durable Object checks are `signet-doctor`'s own `diagnose`.
  */
 
-import { block, PAIRS, ratio, resolve } from "./generated/contrast.js"
+import { block, PAIRS, ratio, resolve, toHexColour } from "./generated/contrast.js"
 import { diagnose, parseWranglerConfig } from "./generated/doctor-check.js"
 import { INDEX } from "./generated/index.js"
 
@@ -118,6 +118,7 @@ export function checkTheme(
 
   let checked = 0
   let skipped = 0
+  const unreadable = new Map<string, Finding>() // one per mode and token, not per pair
   const modes: [string, Record<string, string>][] = [["light", light]]
   if (hasDark) modes.push(["dark", { ...light, ...dark }])
   for (const [mode, vars] of modes) {
@@ -126,7 +127,20 @@ export function checkTheme(
       const b = resolve(vars, vars[bg] ?? "")
       const r = ratio(a, b)
       if (r === null) {
-        skipped++ // not a plain hex (rgba, color-mix, or not set): checked by eye, as tokens' test does
+        skipped++
+        // A pair with an unset side is skipped; a value that is set but unreadable is an error.
+        if (!a || !b) continue
+        for (const [token, value] of [
+          [fg, a],
+          [bg, b],
+        ] as const)
+          if (toHexColour(value) === null)
+            unreadable.set(`${mode} ${token}`, {
+              level: "error",
+              check: "contrast",
+              message: `${mode}: cannot read ${token}: ${value}, so its contrast was not checked.`,
+              fix: `Write ${token} in the ${mode} block as an opaque #rgb, #rrggbb, oklch() or hsl() colour, or a var() of one defined in :root or that block.`,
+            })
         continue
       }
       checked++
@@ -139,6 +153,7 @@ export function checkTheme(
         })
     }
   }
+  findings.push(...unreadable.values())
   return { ...result(findings, ran), contrast: { checked, skipped } }
 }
 
@@ -222,8 +237,11 @@ function envSchemaKeys(src: string): { key: string; optional: boolean }[] | null
   }))
 }
 
-const TEMPLATE_RATE_LIMIT =
-  'app.use("/api/*", rateLimit({ max: 60, trust: "cloudflare" }))   // from "@dapplelight/signet-server/middleware/rate-limit"; off Workers: trust: { forwardedHops: n }, or { cloudflare: { originLocked: true } } if the origin only accepts Cloudflare IP ranges'
+const TEMPLATE_RATE_LIMIT = [
+  '// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket',
+  'const TRUST: ClientIpTrust = "none"',
+  'app.use("/api/*", rateLimit({ max: 60, trust: TRUST }))   // rateLimit and ClientIpTrust from "@dapplelight/signet-server/middleware/rate-limit"',
+].join("\n")
 const TEMPLATE_CSRF =
   'app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL"] }))   // from "@dapplelight/signet-server/middleware/csrf"'
 

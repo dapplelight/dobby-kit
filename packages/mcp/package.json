@@ -1,6 +1,6 @@
 {
   "name": "@dapplelight/signet-mcp",
-  "version": "0.1.8",
+  "version": "0.1.10",
   "license": "MIT",
   "description": "MCP server that gives AI agents all of Signet: docs, exports, components, themes, scaffolding, convention checks, recipes and migrations.",
   "keywords": [

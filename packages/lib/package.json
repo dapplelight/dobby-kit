@@ -1,6 +1,6 @@
 {
   "name": "@dapplelight/signet-lib",
-  "version": "0.4.9",
+  "version": "0.4.10",
   "license": "MIT",
   "description": "Signet client primitives. API client, the wire contract, and search.",
   "keywords": [

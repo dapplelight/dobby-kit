@@ -95,7 +95,7 @@ All read-only.
 | `plan_page({ description, target? })` | Blocks, components, server modules, recipe, data and files to create for a page described in words. |
 | `list_themes()` / `get_theme(name, include_css?)` | Shipped themes, how to import one, the CSS to copy. |
 | `list_tokens(kind?)` | The theme contract: 83 required and 16 optional variables. |
-| `check_theme(css)` | Findings against the contract: missing variables, optional slots, WCAG contrast. |
+| `check_theme(css)` | Findings against the contract: missing variables, optional slots, WCAG contrast (hex, `oklch()` and `hsl()`; a colour it cannot read is an error). |
 | `build_theme({ brand, base?, mode?, density?, format? })` | A full theme from one brand colour; `format` is `css`, `tokens` or `figma`. |
 | `scaffold_app({ name, template, theme })` | The exact `create-signet-app` command, files it will create, next steps. |
 | `scaffold_files({ name, template, theme })` | Every file the scaffolder would write, with contents, for an agent without a shell. |

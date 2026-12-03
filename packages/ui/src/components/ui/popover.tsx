@@ -9,6 +9,7 @@ import {
   Popover as PopoverPrimitive,
   PopoverTrigger as PopoverTriggerPrimitive,
 } from "@ui-sdk/react/popover"
+import { mergeProps } from "@ui-sdk/react/primitive"
 import * as React from "react"
 import { asChildElement, renderWithState } from "../../lib/sdk-part.js"
 import { cn } from "../../lib/utils.js"
@@ -82,7 +83,8 @@ function PopoverAnchor({
   const child = asChildElement(asChild, children)
   const ref = React.useCallback((el: HTMLElement | null) => ctx?.setAnchor(el), [ctx?.setAnchor])
   return child ? (
-    React.cloneElement(child, { ...props, ref })
+    // The child's own props win; className, style, ref and handlers combine.
+    React.cloneElement(child, mergeProps({ ...props, ref }, child.props))
   ) : (
     <div ref={ref} {...props}>
       {children}
