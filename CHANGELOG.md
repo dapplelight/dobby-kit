@@ -5,6 +5,10 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-ui: Checkbox runs on UI SDK
+
+- `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.
+
 ### signet-ai: a call over its `maxCostUsd` cap is cached before it is refused
 
 - `extract` still throws `BUDGET_EXCEEDED` when a call's real cost passes `budget.maxCostUsd`, but a valid answer is now cached first. Before, the call was paid for and the answer thrown away, so every retry paid again. The repeat is served from the cache (it is a hit, costing 0), including for a caller whose cap is the same. No migration; callers that catch `BUDGET_EXCEEDED` see no change.
