@@ -5,6 +5,14 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-ui: README covers every component
+
+- The README has a usage example each for `ActionRow`, `StageRail`,
+  `DecisionCallout`, `Fold` and `LogoStack`, names every component file, and
+  states the current component count.
+- The README's peer table matches `package.json` for `@tanstack/react-hotkeys`
+  and `zod`, and says `metric-headline` is imported from its own path.
+
 ### signet-mcp: `check_theme` no longer skips colours it cannot read
 
 - A theme written in `oklch()`, `hsl()` or `#rgb` passed the contrast check
