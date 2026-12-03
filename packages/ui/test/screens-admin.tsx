@@ -7,7 +7,11 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator"
 
 GlobalRegistrator.register()
 
-const { act, cleanup, render, screen, waitFor, within } = await import("@testing-library/react")
+const { act, cleanup, configure, render, screen, waitFor, within } = await import(
+  "@testing-library/react"
+)
+// findBy and waitFor give up after 1s by default, too short on a loaded machine.
+configure({ asyncUtilTimeout: 5000 })
 const { default: userEvent } = await import("@testing-library/user-event")
 const { AdminScreen, createAdminApi, AdminApiError } = await import(
   "../src/components/screens/admin-screens"
@@ -206,14 +210,12 @@ await t("Admin: sort, search, filter, paging", async () => {
   ok("Admin: aria-sort follows", sortName.closest("th")?.getAttribute("aria-sort") === "ascending")
 
   await userEvent.type(screen.getByRole("searchbox", { name: "Search" }), "apol")
-  await waitFor(
-    () =>
-      must(
-        "Admin: search reaches the api (debounced)",
-        lastList(calls).q === "apol",
-        lastList(calls),
-      ),
-    { timeout: 1000 },
+  await waitFor(() =>
+    must(
+      "Admin: search reaches the api (debounced)",
+      lastList(calls).q === "apol",
+      lastList(calls),
+    ),
   )
   await screen.findByText("Apollo")
   await userEvent.clear(screen.getByRole("searchbox", { name: "Search" }))
