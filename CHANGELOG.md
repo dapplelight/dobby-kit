@@ -5,6 +5,24 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-ui: Checkbox runs on UI SDK
+
+- `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.
+
+### signet-ui (minor), create-signet-app, signet-test: DropdownMenu runs on UI SDK; Radix peers removed
+
+- The `DropdownMenu` family now uses UI SDK's menu behaviour instead of `@radix-ui/react-dropdown-menu`. Same exports, `asChild` on the trigger and items, `inset`, `onSelect(event)` (call `preventDefault()` to keep it open), `onCheckedChange`, `onValueChange`, `data-state` (`open` / `closed` / `checked` / `unchecked`), `data-side`, `data-highlighted`, `data-disabled`. Same keyboard: arrows, Home/End, type-ahead, Right/Left for submenus, Escape; disabled items are skipped; no wrap-around. Checkbox and radio items close the menu when chosen. Differences: a submenu given `defaultOpen` now shows open; `DropdownMenuPortal` is a pass-through; Radix-only props (`modal`, `dir`, `loop` on the content, `onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `avoidCollisions`, `textValue`, `forceMount`) are not carried over. `DropdownMenuLabel` is plain text. The menu is positioned to a fraction of a pixel.
+- With checkbox, popover, dropdown-menu and tooltip all on UI SDK, the four `@radix-ui/react-*` peer dependencies are removed. Apps can uninstall them.
+- Scaffolded apps and `signet-test`'s peer range accept `signet-ui` 0.6. To migrate an existing app, set its range to `^0.6.0`.
+
+### signet-ui: Popover runs on UI SDK
+
+- `Popover`, `PopoverTrigger`, `PopoverContent` and `PopoverAnchor` now use UI SDK's popover behaviour instead of `@radix-ui/react-popover`. Same exports, `asChild` on trigger and anchor, `open`, `defaultOpen`, `onOpenChange`, `align`, `side`, `sideOffset`, `data-state` (`open` / `closed`), `data-side`, and focus goes to the first tabbable thing inside (text fields get selected) like before. Not carried over: Radix-only content props (`onOpenAutoFocus`, `onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `forceMount`, `avoidCollisions`). The popover is positioned to a fraction of a pixel instead of a whole one.
+
+### signet-ui: Tooltip runs on UI SDK
+
+- `Tooltip`, `TooltipTrigger`, `TooltipContent` and `TooltipProvider` now use UI SDK's tooltip behaviour instead of `@radix-ui/react-tooltip`. Same exports, `asChild`, `delayDuration` (also from `TooltipProvider`), `side`, `align`, `sideOffset`, `open`, `defaultOpen` and `onOpenChange`; `data-state` is `delayed-open` or `closed`, `data-side` and `data-align` are kept. Not carried over: `skipDelayDuration` and `disableHoverableContent` on the provider. The closed tooltip stays in the page, hidden, so it can describe its trigger (query it by role, not by text). The content is positioned to a fraction of a pixel instead of a whole one.
+
 ### signet-ui: README covers every component
 
 - The README has a usage example each for `ActionRow`, `StageRail`,
