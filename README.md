@@ -1,15 +1,16 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/mark-paper.svg">
-    <img src="docs/brand/mark-color.svg" width="96" height="96" alt="Signet">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/dobby-mark-dark.svg">
+    <img src="docs/brand/dobby-mark-light.svg" width="96" height="96" alt="Dobby Kit">
   </picture>
 </p>
 
-# Signet
+# Dobby Kit
 
 TypeScript kit for web apps and their APIs.
 
-Signet is a set of TypeScript packages for building web apps and their APIs:
+Dobby Kit is a set of TypeScript packages, published as
+`@dapplelight/signet-*`, for building web apps and their APIs:
 
 - **UI**: 63 React components on Tailwind v4, in the shadcn style (you read the
   source, it is not a black box), plus hand-built extras such as a virtualised
@@ -45,7 +46,7 @@ Open `http://localhost:5173`. `--theme` is `editorial` (default) or
 `cinematic`; `--template api` scaffolds a Hono Worker instead. Details in
 [packages/create-signet-app](packages/create-signet-app/README.md).
 
-To add Signet to an existing Vite + React + Tailwind v4 app:
+To add Dobby Kit to an existing Vite + React + Tailwind v4 app:
 
 ```bash
 bun add @dapplelight/signet-ui @dapplelight/signet-tokens
@@ -118,7 +119,7 @@ Every export path and symbol is listed on one page in [API.md](API.md).
 | `@dapplelight/signet-spec` | The wire contract as schemas, OpenAPI helpers and the conformance cases |
 | `@dapplelight/signet-config` | Biome preset and tsconfig bases (`react`, `worker`) |
 | `create-signet-app` | Scaffolder for a web app, a Worker API or both in one project |
-| `@dapplelight/signet-mcp` | MCP server: gives AI agents Signet's docs, exports, components, themes, checks and recipes |
+| `@dapplelight/signet-mcp` | MCP server: gives AI agents Dobby Kit's docs, exports, components, themes, checks and recipes |
 
 All of these are public on npm (`create-signet-app` unscoped, the rest under
 `@dapplelight`). Two workspace packages are not published: `@dapplelight/signet-cli`
@@ -132,7 +133,7 @@ Each package has its own README with design notes.
 The stack decisions are written down in [CONVENTIONS.md](CONVENTIONS.md):
 TypeScript strict, Vite + React, Tailwind v4, Hono on Workers, Drizzle, sonner
 for toasts, TanStack Form + zod, Biome for lint and format. The rule that runs
-through all of it: where Signet owns a behaviour (an error message, a retry
+through all of it: where Dobby Kit owns a behaviour (an error message, a retry
 policy, a guard failure) it ships a working default and an override point.
 
 Two other rules worth knowing: server modules take config and never read env
@@ -142,7 +143,7 @@ package carries no domain vocabulary.
 ## Status
 
 Pre-1.0 (0.x versions, see [CHANGELOG.md](CHANGELOG.md)); expect minor
-versions to break things. Signet was extracted from 23 of the author's own
+versions to break things. Dobby Kit was extracted from 23 of the author's own
 apps and is used across them. The packages are published to npm under the
 `@dapplelight` scope (`create-signet-app` is unscoped); [PUBLISHING.md](PUBLISHING.md) explains how releases work.
 

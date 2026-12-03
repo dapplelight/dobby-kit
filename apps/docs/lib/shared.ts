@@ -1,6 +1,6 @@
 import { createGetUrl } from "fumadocs-core/source"
 
-export const appName = "Signet"
+export const appName = "Dobby Kit"
 export const docsRoute = "/docs"
 export const docsImageRoute = "/og/docs"
 

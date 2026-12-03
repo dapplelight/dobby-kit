@@ -1,6 +1,6 @@
 ---
-name: Signet docs
-description: The docs site and landing page for Signet, in the shadcn/ui and Vercel docs register.
+name: Dobby Kit docs
+description: The docs site and landing page for Dobby Kit, in the shadcn/ui and Vercel docs register.
 colors:
   page: "#ffffff"
   page-dark: "#0a0a0a"
@@ -12,6 +12,9 @@ colors:
   hairline-dark: "#262626"
   wash: "#f5f5f5"
   wash-dark: "#171717"
+  dobby: "#0d7b43"
+  dobby-hover: "#0b6a3a"
+  dobby-mark-dark: "#3fe08a"
 typography:
   display:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
@@ -49,8 +52,8 @@ spacing:
   section-md: "96px"
 components:
   button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.page}"
+    backgroundColor: "{colors.dobby}"
+    textColor: "#ffffff"
     rounded: "{rounded.control}"
     height: "36px"
     padding: "0 16px"
@@ -68,7 +71,9 @@ components:
     typography: "{typography.code}"
 ---
 
-# Design System: Signet docs
+# Design System: Dobby Kit docs
+
+Dobby Kit is the display name; packages, commands, the repo and the domain keep the `signet` identifiers.
 
 ## Overview
 
@@ -78,10 +83,12 @@ Two token sets coexist: the site chrome reads Fumadocs' `--color-fd-*` variables
 
 ## Colors
 
-Restrained and neutral. Colour on the page comes only from the live components (Signet's editorial theme); the chrome itself is greyscale.
+Restrained and neutral. The chrome is greyscale apart from the primary action and the mark, which are Dobby green; other colour on the page comes only from the live components (Signet's editorial theme).
 
 - **Page / Page dark** (`#ffffff` / `#0a0a0a`): the one surface. Cards, sidebar and top bar share it.
-- **Ink / Ink dark** (`#0a0a0a` / `#fafafa`): headings, body, the primary button fill.
+- **Ink / Ink dark** (`#0a0a0a` / `#fafafa`): headings, body.
+- **Dobby green** (`#0d7b43`, hover `#0b6a3a`, both modes): the primary button fill, with white text. Never links, borders, icons or active states.
+- **Mark** (`#0d7b43` / `#3fe08a` in dark): the logo and favicon.
 - **Muted ink** (`#737373` / `#a3a3a3`): sublines, descriptions, secondary links.
 - **Hairline** (`#e5e5e5` / `#262626`): every border and section rule.
 - **Wash** (`#f5f5f5` / `#171717`): code title bars and hover fills.
@@ -110,7 +117,7 @@ Flat. No shadows in the chrome; depth comes from hairlines only. Live Signet com
 
 ## Components
 
-- **Primary button**: ink fill, page-coloured text, 36px tall, 8px radius, trailing arrow icon; hover drops opacity to 90%.
+- **Primary button**: Dobby green fill, white text, 36px tall, 8px radius, trailing arrow icon; hover darkens the green.
 - **Outline button**: hairline border, ink text, wash fill on hover. The GitHub button carries the GitHub mark and a small star icon.
 - **Command panel**: hairline panel, 12px radius; a tab row (New app / MCP server) with a 2px ink underline on the selected tab, then a mono command line with a muted `$` prompt and an icon-only copy button that swaps to a check for two seconds.
 - **Code block**: hairline panel with a wash title bar carrying the filename in mono; surrounding lines muted, the line being taught in full ink.
