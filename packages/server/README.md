@@ -34,6 +34,7 @@ package ships all three rather than forcing them together.
 | `@dapplelight/signet-server/auth/mcp` | `@modelcontextprotocol/server`, `zod` (optional peers) | `authTools`: per-user session and API-key tools for agents. |
 | `@dapplelight/signet-server/auth/hono` | `hono` (optional peer) | `requireAuth`, `requireSession`, `requireStoredSession`, `sessionRoutes`, `requireApiKey`. |
 | `@dapplelight/signet-server/http/openapi` | `hono`, `zod` >=4.2 (optional peers) | `openApiSpec`, `serveOpenApi`, `apiDoc`, `apiDocsHtml`: OpenAPI 3.1 and HTML docs from `zValidator` routes. See [Public API](#public-api-openapi-docs-webhooks-caching). |
+| `@dapplelight/signet-server/http/query-list` | `zod` (optional peer) | `queryList`: a list field in a query schema that also takes a lone value. |
 | `@dapplelight/signet-server/http/cache` | `hono` (optional peer) | `httpCache` (Cache-Control, ETag, 304, Vary), `cachedResponse` (stale-while-revalidate on a `KeyValue`). |
 | `@dapplelight/signet-server/http/webhooks` | `hono`, `zod` (optional peers) | `webhookRoutes`: admin routes for signet-db's outbound webhooks. |
 | `@dapplelight/signet-server/http/orgs` | `hono` (optional peer) | `tenant`, `orgGuards` (`requireMember`, `requireRole`, `requirePermission`), `orgRoutes`: multi-tenant orgs on signet-db's `createOrgs`. See [Organisations](#organisations-and-tenants). |
@@ -301,6 +302,22 @@ per request; a module-scope `process.env` read is unreliable on Workers.
 Validation failures put `flatten()` output in `details`, where the envelope has
 a place for it. app-a stringified it into the message field, forcing the client
 to `JSON.parse` an error string to render field errors.
+
+### List filters in the query string
+
+`?tag=a` reaches the schema as a string and `?tag=a&tag=b` as an array, so a
+bare `z.array` rejects a one-item filter with a 400. Declare list fields with
+`queryList`:
+
+```ts
+import { queryList } from "@dapplelight/signet-server/http/query-list"
+
+const Filter = z.object({ tag: queryList(z.string()).default([]) })
+app.get("/things", (c) => c.json(list(parseQuery(c, Filter).tag)))
+```
+
+It works the same with `zValidator("query", Filter)`. Neither wraps lone values
+on its own, because that means guessing from the schema which fields are lists.
 
 ### Typed routes for `hc`
 

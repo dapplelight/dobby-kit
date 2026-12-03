@@ -68,6 +68,20 @@ Every error is one envelope with a stable `code`, plus a `requestId` when `reque
 
 Failures are 400 `VALIDATION_FAILED` with `details.fieldErrors` (dotted paths) and `details.formErrors`. Query, param and header values are strings: coerce them.
 
+### `http/query-list`
+
+| Export | What it does |
+| --- | --- |
+| `queryList(item)` | A list field for a query schema: `?tag=a` and `?tag=a&tag=b` both parse as a list. |
+
+A URL cannot tell a one-item list from a single value, and `parseQuery` and `zValidator` do not guess from the schema. Declare each list field:
+
+```ts
+import { queryList } from "@dapplelight/signet-server/http/query-list"
+
+const Filter = z.object({ tag: queryList(z.string()).default([]) })
+```
+
 ### `http/openapi`
 
 | Export | What it does |

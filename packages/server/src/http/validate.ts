@@ -42,8 +42,12 @@ export async function parseBody<T>(c: Context, schema: z.ZodType<T>): Promise<T>
 /**
  * A key given once is a string; a repeated key (`?tag=a&tag=b`) is an array.
  * So a one-item array (`qs({ tag: ["a"] })` is `?tag=a`) arrives as a string:
- * an array-typed field needs `z.preprocess` to wrap a lone string, or it fails
- * with 400 VALIDATION_FAILED.
+ * declare a list field with `queryList` (`./query-list`), or it fails with 400
+ * VALIDATION_FAILED.
+ *
+ * It does not wrap on its own: that means guessing from any Zod schema (unions,
+ * pipes, preprocess) whether a field wants a list, and `zValidator` would have
+ * to guess the same way. The schema says it instead.
  */
 export function parseQuery<T>(c: Context, schema: z.ZodType<T>): T {
   const query = Object.fromEntries(
