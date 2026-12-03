@@ -86,7 +86,10 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   `fold` and `logo-stack`, see
   [Run traces and review rows](#run-traces-and-review-rows).
 - Extras: a virtualised `data-table`, `combobox`, `stat-strip`,
-  `responsive-sheet`, `markdown` (safe by default), `emoji-picker`.
+  `responsive-sheet`, `markdown` (safe by default), `emoji-picker`. `markdown`
+  and `emoji-picker` are not in the barrel: import them from
+  `@dapplelight/signet-ui/components/markdown` and
+  `@dapplelight/signet-ui/components/emoji-picker`.
 - `chart`: the shadcn chart on recharts (`ChartContainer`, tooltip and legend
   parts, series colours from theme tokens) and `PaceChart`, usage against an
   even pace and a limit. Not in the barrel: import it from
