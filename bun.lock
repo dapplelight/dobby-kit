@@ -203,7 +203,7 @@
     },
     "packages/mcp": {
       "name": "@dapplelight/signet-mcp",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "bin": {
         "signet-mcp": "./dist/bin.js",
       },
