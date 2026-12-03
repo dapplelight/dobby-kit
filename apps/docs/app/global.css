@@ -18,6 +18,14 @@
   --text-xl: 1.25rem;
 }
 
+/* Dobby green fills the primary action and nothing else; the chrome stays
+   neutral. White text on it is 5.3:1, and 6.7:1 on hover. It darkens on hover
+   rather than fading, because a fade drops the label below 4.5:1. */
+@theme {
+  --color-dobby: #0d7b43;
+  --color-dobby-hover: #0b6a3a;
+}
+
 /* Signet's base.css paints body with the theme background; the docs chrome
    keeps Fumadocs' neutral one. Previews set their own. */
 body {

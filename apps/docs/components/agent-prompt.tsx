@@ -43,7 +43,7 @@ export function AgentPrompt({ title, children }: { title: string; children: Reac
         <button
           type="button"
           onClick={copy}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md bg-fd-primary px-3 text-[13px] font-medium text-fd-primary-foreground hover:opacity-90"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md bg-dobby px-3 text-[13px] font-medium text-white hover:bg-dobby-hover"
         >
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
           {copied ? "Copied" : "Copy prompt"}

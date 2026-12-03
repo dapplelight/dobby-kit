@@ -45,7 +45,7 @@ const PACKAGES = [
   },
   {
     name: "MCP server",
-    fact: "Your coding agent reads Signet's docs and builds with the real thing.",
+    fact: "Your coding agent reads Dobby Kit's docs and builds with the real thing.",
     href: "/docs/guides/build-a-whole-app-with-an-agent",
   },
 ]
@@ -75,7 +75,7 @@ function Actions() {
     <div className="flex flex-wrap items-center gap-2">
       <Link
         href="/docs"
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-fd-primary px-4 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-dobby px-4 text-sm font-medium text-white transition-colors hover:bg-dobby-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
       >
         Read the docs
         <ArrowRightIcon className="size-4" />
@@ -97,7 +97,7 @@ export default function HomePage() {
     <main className="mx-auto w-full max-w-6xl px-5 pb-24 md:px-6">
       <section className="flex flex-col items-start gap-6 pt-16 pb-14 md:pt-24 md:pb-16">
         <h1 className="max-w-4xl text-[clamp(2.5rem,6.2vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
-          Write the business logic. Signet ships the rest.
+          Write the business logic. Dobby Kit ships the rest.
         </h1>
         <p className="max-w-2xl text-lg text-pretty text-fd-muted-foreground md:text-xl">
           Auth, payments, paywalls, workflows, components and an MCP server, as packages you install

@@ -1,6 +1,10 @@
+import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Provider } from "@/components/provider"
+import { appName } from "@/lib/shared"
 import "./global.css"
+
+export const metadata: Metadata = { title: { default: appName, template: `%s | ${appName}` } }
 
 /** Geist, as on shadcn/ui and Vercel's docs. */
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
