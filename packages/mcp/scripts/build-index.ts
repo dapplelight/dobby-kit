@@ -6,7 +6,7 @@
  *   index.ts         docs, exports with signatures and JSDoc, components,
  *                    themes, contract tokens, recipes, create-signet-app templates
  *   doctor-check.ts  packages/server/src/doctor/check.ts, verbatim
- *   contrast.ts      packages/tokens/test/contrast.ts, verbatim
+ *   contrast.ts      packages/tokens/test/contrast.ts, verbatim but for its theme.ts import
  *   theme.ts         packages/tokens/src/theme.ts (the theme builder), verbatim
  *
  * The two copies are how check_app and check_theme reuse the repo's own logic
@@ -1631,7 +1631,11 @@ const outputs: [string, string][] = [
     `${banner}import type { SignetIndex } from "../types.js"\n\nexport const INDEX: SignetIndex = ${JSON.stringify(index, null, 1)}\n`,
   ],
   ["doctor-check.ts", `${banner}${read("packages/server/src/doctor/check.ts")}`],
-  ["contrast.ts", `${banner}${read("packages/tokens/test/contrast.ts")}`],
+  // The copies sit side by side, so contrast.ts's import of theme.ts is repointed.
+  [
+    "contrast.ts",
+    `${banner}${read("packages/tokens/test/contrast.ts").replace('"../src/theme"', '"./theme.js"')}`,
+  ],
   ["theme.ts", `${banner}${read("packages/tokens/src/theme.ts")}`],
 ]
 

@@ -75,7 +75,7 @@ All read-only.
 | `plan_page({ description, target? })` | Blocks, components, server modules, recipe, data and files to create for a page described in words |
 | `list_themes()` / `get_theme(name, include_css?)` | Shipped themes, how to import one, and the CSS to copy |
 | `list_tokens(kind?)` | The theme contract: 83 required and 16 optional variables, grouped |
-| `check_theme(css)` | Findings against `CONTRACT.md`: missing variables, optional slots not set in both modes, a repainted stock palette, `@source` in a theme, and WCAG contrast in light and dark |
+| `check_theme(css)` | Findings against `CONTRACT.md`: missing variables, optional slots not set in both modes, a repainted stock palette, `@source` in a theme, and WCAG contrast in light and dark (reads hex, `oklch()` and `hsl()`; a colour it cannot read is an error) |
 | `scaffold_app({ name, template, theme })` | The exact `create-signet-app` command, the files it will create, and the next steps |
 | `scaffold_files({ name, template, theme })` | Every file `create-signet-app` would write, with contents, for an agent without a shell |
 | `check_app({ files } or { path })` | Findings with fixes: env read at module scope in a server module, rate limiting and its `trust`, `signet-doctor`'s Durable Object checks, CSRF, the error handler, the env schema against wrangler vars, Tailwind `@source` for the components, domain vocabulary in base packages |
@@ -162,8 +162,9 @@ The server is built with Signet's own toolkit (`defineTool`,
   (read from source, following barrels), components with their cva variants
   and the contract variables they use, themes, contract tokens, recipes cut from
   doc sections, and `create-signet-app`'s templates and package.json.
-- `doctor-check.ts`, `contrast.ts`: verbatim copies of
-  `packages/server/src/doctor/check.ts` and `packages/tokens/test/contrast.ts`,
+- `doctor-check.ts`, `contrast.ts`, `theme.ts`: copies of
+  `packages/server/src/doctor/check.ts`, `packages/tokens/test/contrast.ts` and
+  `packages/tokens/src/theme.ts`, verbatim but for `contrast.ts`'s import path,
   so `check_app` and `check_theme` run the repo's own logic.
 
 `src/generated/` is gitignored. `build`, `test` and `typecheck` regenerate it

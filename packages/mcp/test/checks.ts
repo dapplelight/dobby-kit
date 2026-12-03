@@ -64,6 +64,40 @@ ok(
   ),
   pale.findings,
 )
+const withText = (value: string) =>
+  checkTheme(editorial.replace(/(:root\s*\{[\s\S]*?--text-primary:)[^;]+;/, `$1 ${value};`))
+const failsText = (r: ReturnType<typeof checkTheme>, says: RegExp) =>
+  !r.ok && r.findings.some((f) => f.check === "contrast" && says.test(f.message))
+for (const value of ["oklch(0.95 0 0)", "oklch(95% 0 0 / 100%)", "hsl(0 0% 95%)", "#eee"]) {
+  const r = withText(value)
+  ok(
+    `check_theme: pale ${value} text fails with the ratio`,
+    failsText(r, /^light: --text-primary on --bg-base is 1\.\d\d:1/),
+    r.findings,
+  )
+}
+ok("check_theme: dark oklch text passes", withText("oklch(0.2 0.01 80)").ok)
+for (const value of [
+  "color-mix(in oklab, black 5%, white)",
+  "oklch(0.2 0 0 / 10%)",
+  "rgb(240 240 240)",
+  "whitesmoke",
+  "var(--nowhere)",
+]) {
+  const r = withText(value)
+  ok(
+    `check_theme: unreadable ${value} fails, naming it`,
+    failsText(r, /^light: cannot read --text-primary: /) &&
+      r.findings.some((f) => f.message.includes(value)),
+    r.findings,
+  )
+}
+const lastDecl = checkTheme(":root { --bg-base: #fff; --text-primary: oklch(0.95 0 0) }")
+ok(
+  "check_theme: a last declaration without a semicolon is checked",
+  failsText(lastDecl, /^light: --text-primary on --bg-base is /),
+  lastDecl.findings,
+)
 const stock = checkTheme(
   editorial.replace("@theme inline {", "@theme inline {\n  --color-red-500: #ff0000;"),
 )

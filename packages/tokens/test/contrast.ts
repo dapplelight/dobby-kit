@@ -4,6 +4,7 @@
  * 3:1 borders would change every form, a design decision, not a fix.
  */
 import { readFileSync } from "node:fs"
+import { normalizeHex, oklchToHex } from "../src/theme"
 
 let pass = 0,
   fail = 0
@@ -25,19 +26,67 @@ export function block(css: string, selector: RegExp): Vars {
     else if (css[i] === "}" && --depth === 0) break
   }
   const vars: Vars = {}
-  for (const d of css.slice(start, i).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g))
+  // The last declaration of a block needs no semicolon.
+  for (const d of css.slice(start, i).matchAll(/(--[\w-]+)\s*:\s*([^;]+)(?:;|$)/g))
     vars[d[1]] = d[2].trim()
   return vars
 }
 
+/** Follows `var()`; a variable that is not set stays as written, so it can be named. */
 export function resolve(vars: Vars, value: string, seen = 0): string {
   const m = /^var\((--[\w-]+)\)$/.exec(value)
-  if (!m || seen > 10) return value
-  return resolve(vars, vars[m[1]] ?? "", seen + 1)
+  const next = m ? vars[m[1]] : undefined
+  if (next === undefined || seen > 10) return value
+  return resolve(vars, next, seen + 1)
 }
 
-function rgb(hex: string): [number, number, number] | null {
-  const h = /^#([0-9a-f]{6})$/i.exec(hex)?.[1]
+const NUMBER = /^[+-]?(\d*\.)?\d+(e[+-]?\d+)?$/
+/** A number, or a percentage of `full`; NaN for anything else. */
+const num = (s: string, full?: number): number => {
+  if (full === undefined || !s.endsWith("%")) return NUMBER.test(s) ? Number(s) : Number.NaN
+  return (num(s.slice(0, -1)) / 100) * full
+}
+const unit = (v: number) => Math.min(1, Math.max(0, v))
+
+/**
+ * An opaque colour as `#rrggbb`, from `#rgb`, `#rrggbb`, `oklch()` or `hsl()`.
+ * Null for anything else, translucent colours included: their contrast depends
+ * on what is behind them.
+ */
+export function toHexColour(value: string): string | null {
+  const v = value.trim().toLowerCase()
+  if (/^#([0-9a-f]{3}){1,2}$/.test(v)) return normalizeHex(v)
+  const m = /^(oklch|hsla?)\(([^()]*)\)$/.exec(v)
+  if (!m) return null
+  const oklch = m[1] === "oklch"
+  const args = (m[2] as string).trim()
+  // hsl also has a comma form, where alpha is a fourth item rather than after a slash.
+  const parts = args.split(!oklch && args.includes(",") ? /\s*,\s*/ : /\s*\/\s*|\s+/)
+  if (parts.length < 3 || parts.length > 4) return null
+  if (parts[3] !== undefined && !(num(parts[3], 1) >= 1)) return null
+  const [x, y, z] = parts as [string, string, string]
+  if (oklch) {
+    const lch: [number, number, number] = [num(x, 1), num(y, 0.4), num(z.replace(/deg$/, ""))]
+    if (lch.some(Number.isNaN)) return null
+    return oklchToHex([lch[0], Math.max(0, lch[1]), lch[2]])
+  }
+  const h = ((num(x.replace(/deg$/, "")) % 360) + 360) % 360
+  const s = y.endsWith("%") ? unit(num(y, 1)) : Number.NaN
+  const l = z.endsWith("%") ? unit(num(z, 1)) : Number.NaN
+  if ([h, s, l].some(Number.isNaN)) return null
+  const a = s * Math.min(l, 1 - l)
+  return `#${[0, 8, 4]
+    .map((n) => {
+      const k = (n + h / 30) % 12
+      return Math.round((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255)
+        .toString(16)
+        .padStart(2, "0")
+    })
+    .join("")}`
+}
+
+function rgb(value: string): [number, number, number] | null {
+  const h = toHexColour(value)?.slice(1)
   return h
     ? ([0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16)) as [number, number, number])
     : null
@@ -90,11 +139,15 @@ export const PAIRS: [fg: string, bg: string, min: number][] = [
   ["--input", "--bg-base", 1.3],
 ]
 
-/** `fg` at `alpha` over `bg`: what a Tailwind `/NN` opacity modifier paints. */
+/**
+ * `fg` at `alpha` over `bg`: what a Tailwind `/NN` opacity modifier paints.
+ * An unreadable input is returned as it is, so `ratio` with it is null.
+ */
 export function over(fg: string, bg: string, alpha: number): string {
   const a = rgb(fg)
   const b = rgb(bg)
-  if (!a || !b) return fg
+  if (!a) return fg
+  if (!b) return bg
   return `#${a
     .map((v, i) =>
       Math.round(v * alpha + (b[i] as number) * (1 - alpha))
@@ -172,9 +225,13 @@ function check() {
       for (const [fg, bg, min] of PAIRS) {
         const a = resolve(vars, vars[fg] ?? "")
         const b = resolve(vars, vars[bg] ?? "")
+        if (!a || !b) continue // an optional slot this theme does not set
         const r = ratio(a, b)
-        if (r === null) continue // not a plain hex (rgba, color-mix): checked by eye
-        ok(`${file} ${mode} ${fg} on ${bg} >= ${min}`, r >= min, `${a} on ${b} = ${r.toFixed(2)}`)
+        ok(
+          `${file} ${mode} ${fg} on ${bg} >= ${min}`,
+          r !== null && r >= min,
+          `${a} on ${b} = ${r?.toFixed(2) ?? "unreadable colour"}`,
+        )
       }
       for (const t of TINTED) {
         const alpha = mode === "light" ? t.light : t.dark
@@ -185,11 +242,10 @@ function check() {
             ? [text, over(text, base, alpha)]
             : [over(text, base, alpha), base]
           const r = ratio(fgc, bgc)
-          if (r === null) continue
           ok(
             `${file} ${mode} ${t.name} on ${on} >= ${TEXT}`,
-            r >= TEXT,
-            `${fgc} on ${bgc} = ${r.toFixed(2)}`,
+            r !== null && r >= TEXT,
+            `${fgc} on ${bgc} = ${r?.toFixed(2) ?? "unreadable colour"}`,
           )
         }
       }
@@ -202,11 +258,10 @@ function check() {
           )
           const a = resolve(vars, vars[fg] ?? "")
           const r = ratio(a, bg)
-          if (r === null) continue
           ok(
             `${file} ${mode} DecisionCallout ${fg} on tinted ${on} >= ${TEXT}`,
-            r >= TEXT,
-            `${a} on ${bg} = ${r.toFixed(2)}`,
+            r !== null && r >= TEXT,
+            `${a} on ${bg} = ${r?.toFixed(2) ?? "unreadable colour"}`,
           )
         }
     }
