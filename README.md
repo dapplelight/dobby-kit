@@ -35,14 +35,13 @@ shadcn/ui directly.
 Needs [Bun](https://bun.sh) 1.3 or later.
 
 ```bash
-npx create-signet-app@latest my-app --template full
+bunx create-signet-app@latest my-app --template full
 cd my-app
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
-Open `http://localhost:5173`. `full` needs [Bun](https://bun.sh) 1.3+ installed:
-`run dev` is a Bun script, whichever package manager installs the app. `--theme` is `editorial` (default) or
+Open `http://localhost:5173`. `--theme` is `editorial` (default) or
 `cinematic`; `--template api` scaffolds a Hono Worker instead. Details in
 [packages/create-signet-app](packages/create-signet-app/README.md).
 
@@ -75,6 +74,17 @@ Markdown stack are optional. The full table is in the
 
 Run `bun run dev` in [apps/showcase](apps/showcase) to see the components under
 every theme, light and dark.
+
+## Secure your API
+
+Check these in the [server README](packages/server/README.md) before you ship:
+
+- [Middleware](packages/server/README.md#middleware): request ids, secure headers, CORS, CSRF and rate limits in one setup.
+- [Client IP trust and rate limit stores](packages/server/README.md#rate-limiting-has-a-pluggable-store-on-purpose): set `trust`; use a durable store for logins.
+- [CSRF](packages/server/README.md#csrf-turn-it-on-with-samesite-none): turn it on if your session cookie uses `sameSite: "none"`.
+- Sign-in: [stored sessions and revocation](packages/server/README.md#stored-sessions-devices-and-revocation), [signing-key rotation](packages/server/README.md#signing-key-rotation), [API keys](packages/server/README.md#api-keys).
+- Abuse: [bot checks](packages/server/README.md#bot-checks), [disposable email](packages/server/README.md#disposable-email), [AI spend caps](packages/server/README.md#ai-spend-routes).
+- Secrets: [Workers-safe env configuration](packages/server/README.md#env--workers-safe-configuration).
 
 ## The theme contract
 
