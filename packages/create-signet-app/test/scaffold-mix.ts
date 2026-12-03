@@ -4,15 +4,25 @@
  * scaffolded outside the monorepo, installed with Signet's packages from local
  * packs, then typechecked and tested. Ends with how many apps failed.
  *
- *   bun run build:all   (at the root, first: the packs carry dist/)
  *   bun run test/scaffold-mix.ts [case]   (default: every case)
+ *
+ * It runs `bun run build:all` first: the packs carry dist/. Every case with an
+ * API says --mcp, so the scaffolder never stops at a prompt that is hidden here.
  *
  * --target vercel is not in any composed case: composed apps run on bun, deno
  * or node, so vercel is checked on the api platform, and vercel + parts as a
  * refusal.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { $ } from "bun"
@@ -20,16 +30,15 @@ import { $ } from "bun"
 const ROOT = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "")
 const CLI = `${ROOT}/packages/create-signet-app/src/index.ts`
 const PACKAGES = ["ai", "config", "db", "lib", "payments", "server", "tokens", "ui"]
-const TMP = join(tmpdir(), "__scaffold_mix__")
 
 const CASES: Record<string, string> = {
-  "mobile-deno-payments": "--starter mobile --target deno --with payments",
-  "mobile-node-orgs-workflows": "--starter mobile --target node --with orgs,workflows",
+  "mobile-deno-payments": "--starter mobile --target deno --with payments --mcp",
+  "mobile-node-orgs-workflows": "--starter mobile --target node --with orgs,workflows --mcp",
   "api-node-orgs-workflows-ai": "--api --target node --with orgs,workflows,ai --mcp",
   "both-deno-orgs-inbox-growth": "--target deno --with orgs,notifications,growth --mcp",
-  "both-bun-billing-pwa-dashboard": "--with payments,paywalls,pwa,dashboard --theme finance",
+  "both-bun-billing-pwa-dashboard": "--with payments,paywalls,pwa,dashboard --theme finance --mcp",
   "both-node-full-plus":
-    "--starter full --without privacy --with dashboard,pwa,mobile --target node",
+    "--starter full --without privacy --with dashboard,pwa,mobile --target node --mcp",
   "ui-dashboard-pwa-orgs": "--ui --with dashboard,pwa,orgs --theme cinematic",
   "platform-api-vercel-mcp": "--platform api --target vercel --mcp",
 }
@@ -40,9 +49,17 @@ if (only && !CASES[only]) throw new Error(`Unknown case. Available: ${Object.key
 const out = (r: { stdout: Buffer; stderr: Buffer }) =>
   (r.stdout.toString() + r.stderr.toString()).slice(-3000)
 
-rmSync(TMP, { recursive: true, force: true })
+// Always rebuilt, so a missing or stale dist/ is never what gets packed.
+// ponytail: dist/ is shared, so a run started moments after another can rebuild under its pack.
+const built = await $`bun run build:all`.cwd(ROOT).nothrow()
+if (built.exitCode !== 0) {
+  console.error("\n`bun run build:all` failed (output above): no app was scaffolded.")
+  process.exit(1)
+}
+
+const TMP = mkdtempSync(join(tmpdir(), "scaffold-mix-"))
 const PACKS = join(TMP, "packs")
-mkdirSync(PACKS, { recursive: true })
+mkdirSync(PACKS)
 await Promise.all(PACKAGES.map((p) => $`npm pack ${ROOT}/packages/${p}`.cwd(PACKS).quiet()))
 const packs: Record<string, string> = Object.fromEntries(
   readdirSync(PACKS).map((f) => [
@@ -102,13 +119,15 @@ for (const name of names) {
 // vercel with parts is not a combination the scaffolder offers: it must say so.
 let refused = true
 if (!only) {
-  const args = "--target vercel --with orgs,workflows".split(" ")
+  const args = "--target vercel --with orgs,workflows --mcp".split(" ")
   const r = await $`bun run ${CLI} ${join(TMP, "refused")} ${args}`.cwd(TMP).nothrow().quiet()
   refused = r.exitCode !== 0 && out(r).includes("--target vercel is for --platform api")
   console.log(`\n${refused ? "PASS" : "FAIL"} refuses ${args.join(" ")}`)
+  if (!refused) console.log(`  exit code ${r.exitCode}\n${out(r)}`)
 }
 
 rmSync(TMP, { recursive: true, force: true })
-console.log(`\n${failed.size} of ${names.length} apps failed`)
+const refusal = refused ? "" : "; the vercel + parts refusal check failed too"
+console.log(`\n${failed.size} of ${names.length} apps failed${refusal}`)
 for (const [name, bad] of failed) console.log(`  ${name}: ${bad.join(", ")}`)
 process.exit(failed.size || !refused ? 1 : 0)
