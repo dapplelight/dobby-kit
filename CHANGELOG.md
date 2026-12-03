@@ -5,6 +5,13 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-server: one-item list filters
+
+- New `./http/query-list`: `queryList(item)` declares a list field in a query
+  schema. `?tag=a` and `?tag=a&tag=b` both parse as a list, with `parseQuery`
+  and `zValidator`. A bare `z.array` still answers 400 to a one-item filter:
+  neither wraps lone values on its own. Needs the `zod` peer.
+
 ### signet-ui: Checkbox runs on UI SDK
 
 - `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.

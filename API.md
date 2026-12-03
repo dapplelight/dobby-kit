@@ -171,6 +171,7 @@ Signet backend primitives. Auth first.
 | `@dapplelight/signet-server/http/observability` | observabilityAdminRoutes, AiSpendLedgerStore, ObservabilityAdminOptions | Admin routes for AI cost over time, on signet-db's `createAiSpend` with an `aiSpendLedger` table (typed structurally, so this package does not depend  |
 | `@dapplelight/signet-server/http/openapi` | apiDoc, ERROR_ENVELOPE_SCHEMA, openApiSpec, serveOpenApi, apiDocsHtml, SecuritySchemeName, … | OpenAPI 3.1 from the app's own routes |
 | `@dapplelight/signet-server/http/orgs` | currentTenant, currentMembership, grants, tenant, orgGuards, orgCookie, … | Multi-tenant Hono pieces on signet-db's `createOrgs` (typed structurally, so this package does not depend on signet-db): resolve the tenant from the r |
+| `@dapplelight/signet-server/http/query-list` | queryList | A list field for query schemas |
 | `@dapplelight/signet-server/http/routes` | entitlementRoutes, flagRoutes, approvalRoutes, EntitlementRoutes, FlagRoutes | Read routes for signet-db's entitlements and flags, typed for `hc` |
 | `@dapplelight/signet-server/http/sanitize` | isSafeLinkTarget, sanitizeMarkdown | Server-side cleaning for rich text stored as markdown (signet-ui's `RichTextEditor` value, comment bodies, notes) |
 | `@dapplelight/signet-server/http/status` | statusRoutes, statusAdminRoutes, StatusStore, StatusAdminOptions | Status page routes on signet-db's `createStatus` (typed by shape): a public summary for the status page, and admin routes for components, incidents an |
