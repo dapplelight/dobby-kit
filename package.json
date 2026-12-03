@@ -18,6 +18,7 @@
     "release": "bun run scripts/release.ts",
     "release:status": "bun run scripts/release-status.ts",
     "qa": "bun run scripts/qa/run.ts",
+    "qa:compare": "bun run scripts/qa/compare.ts",
     "lint": "biome check .",
     "format": "biome check --write ."
   },

@@ -5,10 +5,11 @@
 import { ThemeProvider } from "@dapplelight/signet-ui/components/theme-provider"
 import { type ReactNode, useEffect } from "react"
 import { createRoot } from "react-dom/client"
+import { openStates } from "./qa-fixtures/open-states"
 import { screensA } from "./qa-fixtures/screens-a"
 import { screensB } from "./qa-fixtures/screens-b"
 import { screensC } from "./qa-fixtures/screens-c"
-import { QA_NOW } from "./qa-fixtures/shared"
+import { held, QA_NOW } from "./qa-fixtures/shared"
 import { uiA } from "./qa-fixtures/ui-a"
 import { uiB } from "./qa-fixtures/ui-b"
 import { uiC } from "./qa-fixtures/ui-c"
@@ -31,6 +32,7 @@ const render: Record<QaId, () => ReactNode> = {
   ...screensA,
   ...screensB,
   ...screensC,
+  ...openStates,
 }
 
 // `new Date()` and `Date.now()` answer with the fixed clock, so nothing reads as "3 minutes ago" tomorrow.
@@ -44,6 +46,16 @@ class FrozenDate extends RealDate {
   }
 }
 globalThis.Date = FrozenDate as unknown as DateConstructor
+
+// Charts animate from script, which qa.html's CSS cannot stop, so scripts are told motion is
+// reduced. CSS is not told: the tokens' reduced-motion rule would override qa.html's 0s transitions.
+const matchMedia = window.matchMedia.bind(window)
+window.matchMedia = (query) => {
+  const list = matchMedia(query)
+  return query.includes("prefers-reduced-motion: reduce")
+    ? Object.defineProperty(list, "matches", { value: true })
+    : list
+}
 
 const params = new URLSearchParams(location.search)
 const id = params.get("item") ?? ""
@@ -82,9 +94,10 @@ function Unknown() {
 }
 
 function Ready() {
-  // Effects run after the item mounted: wait for fonts, then two frames so layout has painted.
+  // Effects run after the item mounted: wait for fonts and any popup being opened (holdReady),
+  // then two frames so layout has painted.
   useEffect(() => {
-    void document.fonts.ready.then(() =>
+    void Promise.all([document.fonts.ready, held()]).then(() =>
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           window.__qaReady = true
