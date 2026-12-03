@@ -50,7 +50,6 @@ Required:
 | `react`, `react-dom` | `>=19.0.0` |
 | `@dapplelight/signet-tokens` | `^0.3.0 \|\| ^0.4.0` |
 | `@base-ui/react` | `>=1.3.0` |
-| `@radix-ui/react-checkbox`, `-dropdown-menu`, `-popover`, `-tooltip` | `>=1.0.0` (`>=2.0.0` for dropdown-menu) |
 | `@tanstack/react-table` | `>=9.0.0` |
 | `class-variance-authority` | `>=0.0.0` |
 | `clsx` | `>=2.0.0` |

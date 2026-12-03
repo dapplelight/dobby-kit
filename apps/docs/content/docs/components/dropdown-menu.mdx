@@ -198,7 +198,7 @@ export function Demo() {
 
 ## API Reference
 
-Built on Radix's Dropdown Menu. Every part takes that primitive's props; these are the Signet additions.
+Built on UI SDK's menu. Parts take the matching UI SDK part's props; these are the ones you will use most.
 
 ### DropdownMenu
 
@@ -207,7 +207,7 @@ Built on Radix's Dropdown Menu. Every part takes that primitive's props; these a
 | `open` | `boolean` | - | Controlled open state. |
 | `defaultOpen` | `boolean` | `false` | Initial state when uncontrolled. |
 | `onOpenChange` | `(open: boolean) => void` | - | Runs when it opens or closes. |
-| `modal` | `boolean` | `true` | Block pointer interaction outside while open. |
+| `loop` | `boolean` | `false` | Wrap arrow keys at the ends. `DropdownMenuSub` takes it too. |
 
 ### DropdownMenuContent
 
@@ -216,8 +216,7 @@ Built on Radix's Dropdown Menu. Every part takes that primitive's props; these a
 | `sideOffset` | `number` | `4` | Gap from the trigger in px. |
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Preferred side; flips when there is no room. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment against the trigger. |
-| `loop` | `boolean` | `false` | Wrap arrow keys at the ends. |
-| `className` | `string` | none | Merged onto the content. Rendered in a portal. |
+| `className` | `string` | none | Merged onto the content. Rendered in the top layer. |
 
 ### DropdownMenuItem, DropdownMenuLabel, DropdownMenuSubTrigger
 
@@ -225,9 +224,10 @@ Built on Radix's Dropdown Menu. Every part takes that primitive's props; these a
 | --- | --- | --- | --- |
 | `inset` | `boolean` | `false` | Indent to line up with items that have an indicator. |
 | `onSelect` (`DropdownMenuItem`) | `(event: Event) => void` | - | Runs on choice; `event.preventDefault()` keeps the menu open. |
-| `disabled` (`DropdownMenuItem`, `DropdownMenuSubTrigger`) | `boolean` | `false` | Not focusable or selectable. |
+| `disabled` (`DropdownMenuItem`) | `boolean` | `false` | Not focusable or selectable. |
+| `disabled` (`DropdownMenuSubTrigger`) | `boolean` | `false` | The submenu does not open. |
 | `className` | `string` | none | Merged last. |
 
 ### Other parts
 
-`DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuGroup`, `DropdownMenuPortal`, `DropdownMenuSub` and `DropdownMenuRadioGroup` are the Radix parts. `DropdownMenuCheckboxItem` (`checked`, `onCheckedChange`), `DropdownMenuRadioItem` (`value`), `DropdownMenuSubContent`, `DropdownMenuSeparator` and `DropdownMenuShortcut` take their Radix props plus `className`.
+`DropdownMenuTrigger` takes `asChild` to wrap your own element. `DropdownMenuGroup`, `DropdownMenuSub` and `DropdownMenuRadioGroup` (`value`, `onValueChange`) group items; `DropdownMenuPortal` only renders its children. `DropdownMenuCheckboxItem` (`checked`, `onCheckedChange`), `DropdownMenuRadioItem` (`value`), `DropdownMenuSubContent`, `DropdownMenuSeparator` and `DropdownMenuShortcut` take `className`.

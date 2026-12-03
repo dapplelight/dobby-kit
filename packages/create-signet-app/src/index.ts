@@ -88,10 +88,6 @@ const YARN = "yarn@4.18.1"
  */
 const UI_PEERS: Record<string, string> = {
   "@base-ui/react": ">=1.3.0",
-  "@radix-ui/react-checkbox": ">=1.0.0",
-  "@radix-ui/react-dropdown-menu": ">=2.0.0",
-  "@radix-ui/react-popover": ">=1.0.0",
-  "@radix-ui/react-tooltip": ">=1.0.0",
   "@tanstack/react-table": ">=9.0.0",
   "class-variance-authority": ">=0.0.0",
   clsx: ">=2.0.0",
@@ -269,7 +265,7 @@ const DEPS = {
   "@dapplelight/signet-lib": "^0.4.0",
   "@dapplelight/signet-tokens": "^0.4.0",
   // LabelsProvider (src/components/signet-labels.tsx) since 0.3.2.
-  "@dapplelight/signet-ui": "^0.5.0",
+  "@dapplelight/signet-ui": "^0.5.0 || ^0.6.0",
   "@tanstack/react-query": "^5.108.0",
   "@tanstack/react-router": "^1.170.39",
   "class-variance-authority": "^0.7.1",
