@@ -1,0 +1,3 @@
+### signet-ui: Tooltip runs on UI SDK
+
+- `Tooltip`, `TooltipTrigger`, `TooltipContent` and `TooltipProvider` now use UI SDK's tooltip behaviour instead of `@radix-ui/react-tooltip`. Same exports, `asChild`, `delayDuration` (also from `TooltipProvider`), `side`, `align`, `sideOffset`, `open`, `defaultOpen` and `onOpenChange`; `data-state` is `delayed-open` or `closed`, `data-side` and `data-align` are kept. Not carried over: `skipDelayDuration` and `disableHoverableContent` on the provider. The closed tooltip stays in the page, hidden, so it can describe its trigger (query it by role, not by text). The content is positioned to a fraction of a pixel instead of a whole one.
