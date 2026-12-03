@@ -142,5 +142,71 @@ await t("defineComponent", () => {
   )
 })
 
+await t("defineComponent: parts", () => {
+  const seen: (Event | undefined)[] = []
+  const disclosure = defineComponent({
+    name: "disclosure",
+    state: () => ({ open: false }),
+    api: ({ store }) => ({ toggle: () => store.set({ open: !store.get().open }) }),
+    slots: (slot) => ({
+      trigger: slot({
+        attrs: (s) => ({ type: "button", "aria-expanded": String(s.open) }),
+        press: ({ api }, event) => {
+          seen.push(event)
+          api.toggle()
+        },
+      }),
+      panel: slot({ present: (s) => s.open }),
+    }),
+  })
+  const d = disclosure({ id: "faq" })
+  const trigger = d.part("trigger")
+  ok(
+    "defineComponent: part gives its attributes",
+    trigger.attrs["aria-expanded"] === "false" &&
+      trigger.attrs.type === "button" &&
+      trigger.attrs["data-slot"] === "disclosure-trigger",
+    trigger.attrs,
+  )
+  ok("defineComponent: an absent part says so", d.part("panel").present === false)
+  ok("defineComponent: a part without press has none", d.part("panel").press === undefined)
+  trigger.press?.()
+  ok("defineComponent: press runs the handler", d.get().open === true)
+  ok("defineComponent: part reads the new state", d.part("panel").present === true)
+  ok(
+    "defineComponent: attributes follow state",
+    d.part("trigger").attrs["aria-expanded"] === "true",
+  )
+  const click = new MouseEvent("click", { cancelable: true })
+  d.part("trigger").press?.(click)
+  ok("defineComponent: press passes the event on", seen.at(-1) === click && !d.get().open)
+  const prevented = new MouseEvent("click", { cancelable: true })
+  prevented.preventDefault()
+  d.part("trigger").press?.(prevented)
+  ok("defineComponent: a prevented event does not press", seen.length === 2 && !d.get().open)
+})
+
+await t("defineComponent: setOptions", () => {
+  const disclosure = defineComponent({
+    name: "disclosure",
+    options: { open: "boolean" },
+    state: (o: { open?: boolean }) => ({ open: o.open ?? false }),
+    sync: (o) => (o.open === undefined ? {} : { open: o.open }),
+    api: () => ({}),
+    slots: (slot) => ({ panel: slot({ present: (s) => s.open }) }),
+  })
+  const d = disclosure({ id: "faq", open: false })
+  let calls = 0
+  d.subscribe(() => calls++)
+  d.setOptions({ open: true })
+  ok("defineComponent: a changed controlled option reaches state", d.get().open === true)
+  ok("defineComponent: and subscribers hear it", calls > 0)
+  ok("defineComponent: and parts follow", d.part("panel").present === true)
+  d.setOptions({ open: false })
+  ok("defineComponent: and back again", d.get().open === false)
+  ok("defineComponent: the id stays", d.id === "faq")
+  d.destroy()
+})
+
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

@@ -5,6 +5,8 @@
 // nothing from it appears in this module's types, so it can be swapped here
 // without touching an app. Build a new component from these plus token classes.
 import { definePrimitive } from "@ui-sdk/core"
+// The part readers the SDK's own framework renderers use; its version is pinned.
+import { attrs, handlers, present, press } from "@ui-sdk/core/renderer"
 import { fuzzyScore } from "@ui-sdk/core/text-match"
 import { useShortcut as useSdkShortcut, useShortcutHint } from "@ui-sdk/react/shortcuts"
 import { useCallback, useRef, useState } from "react"
@@ -117,12 +119,26 @@ export interface ComponentDefinition<Options extends object, State extends objec
   ) => Record<string, ComponentSlotDefinition<State, Api, never>>
 }
 
-/** One running component: its state, api and subscription. */
-export interface ComponentInstance<State, Api> {
+/** One part as it is now. Read it again after a state change. */
+export interface ComponentPart {
+  /** Whether the part's element should exist. */
+  present: boolean
+  /** Attributes for its element, with `data-slot` and any `role`. Undefined means leave it off. */
+  attrs: Record<string, string | undefined>
+  /** The press handler, if the part has one. A `defaultPrevented` event is ignored. */
+  press?: (event?: Event) => void
+}
+
+/** One running component: its state, api, parts and subscription. */
+export interface ComponentInstance<State, Api, Options extends object = object> {
   id: string
   get(): State
   subscribe(listener: () => void): () => void
   readonly api: Api
+  /** The part in `slot`. Give an `id` or `value` prop to tell repeated parts apart. */
+  part(slot: string, props?: object): ComponentPart
+  /** Replaces the options (not a merge) and runs `sync`. The id stays. */
+  setOptions(options: Options & { id?: string }): void
   destroy(): void
 }
 
@@ -149,11 +165,36 @@ export interface ComponentInstance<State, Api> {
  * })
  * const d = disclosure({ id: "faq" })
  * d.api.toggle() // d.get().open === true
+ * d.part("trigger").attrs["aria-expanded"] // "true"
+ * d.setOptions({ open: false }) // d.get().open === false
  */
 export function defineComponent<Options extends object, State extends object, Api>(
   definition: ComponentDefinition<Options, State, Api>,
-): (options: Options & { id: string }) => ComponentInstance<State, Api> {
+): (options: Options & { id: string }) => ComponentInstance<State, Api, Options> {
   // ponytail: loose Signet types over UI SDK's strict role/aria ones; the SDK checks roles at runtime.
   // biome-ignore lint/suspicious/noExplicitAny: the SDK's own types stay out of Signet's public API
-  return definePrimitive(definition as any) as any
+  const primitive = definePrimitive(definition as any) as any
+  return (options) => {
+    const instance = primitive(options)
+    return {
+      id: instance.id,
+      get: instance.get,
+      subscribe: instance.subscribe,
+      get api(): Api {
+        return instance.api
+      },
+      part(slot, props) {
+        const part = instance.part(slot, props)
+        const activate = press(part)
+        const click = handlers(part).click
+        return {
+          present: present(part),
+          attrs: attrs(part),
+          press: activate && ((event) => (event ? click?.(event) : activate())),
+        }
+      },
+      setOptions: (next) => instance.setOptions(next),
+      destroy: () => instance.destroy(),
+    }
+  }
 }
