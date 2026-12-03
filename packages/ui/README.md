@@ -64,10 +64,10 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
 | Package | Range | Needed by |
 |---|---|---|
 | `recharts` | `>=3.8.0 <4` | `chart`, `screens/cost-dashboard`, `screens/subscription-charts` |
-| `@tanstack/react-hotkeys` | `>=0.12.0 <0.13.0` | `shortcuts` |
+| `@tanstack/react-hotkeys` | `>=0.27.0 <0.28.0` | `shortcuts` |
 | `react-markdown`, `remark-gfm`, `remark-parse`, `unified`, `github-slugger` | `>=10.0.0`, `>=4.0.0`, `>=11.0.0`, `>=11.0.0`, `>=2.0.0` | `markdown`, `fold` |
 | `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-mention`, `@tiptap/extension-link` | `>=3.34.0 <4` | `rich-text-editor` |
-| `@autoform/react`, `@autoform/zod`, `@tanstack/react-form`, `zod` | `^5.0.0`, `^6.0.0`, `^1.0.0`, `^4.0.0` | `schema-form` |
+| `@autoform/react`, `@autoform/zod`, `@tanstack/react-form`, `zod` | `^5.0.0`, `^6.0.0`, `^1.0.0`, `^4.6.7` | `schema-form` |
 
 ## What is in it
 
@@ -79,8 +79,9 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   (pick one of a row of pills), `search-input`, `skip-link` ("Skip to
   content"), `theme-provider` and `theme-toggle` (dark mode).
 - Answers as sentences: `answer-headline`, `metric-headline` (one metric with
-  its trend) and `privacy-mask` (a one-tap "hide values" display setting, not
-  a security boundary).
+  its trend; not in the barrel: import it from
+  `@dapplelight/signet-ui/components/metric-headline`) and `privacy-mask` (a
+  one-tap "hide values" display setting, not a security boundary).
 - Run traces and review rows: `action-row`, `stage-rail`, `decision-callout`,
   `fold` and `logo-stack`, see
   [Run traces and review rows](#run-traces-and-review-rows).
