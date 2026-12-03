@@ -2,7 +2,7 @@
 
 # @dapplelight/signet-ui
 
-63 React components (57 in `components/ui`, 6 in `domain/`) on Tailwind v4, in the shadcn style, styled only through
+68 React components (62 in `components/ui`, 6 in `domain/`) on Tailwind v4, in the shadcn style, styled only through
 [Signet theme tokens](https://www.npmjs.com/package/@dapplelight/signet-tokens).
 Swap the theme file and every component changes; no component is edited.
 
@@ -63,19 +63,45 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
 | Package | Range | Needed by |
 |---|---|---|
 | `recharts` | `>=3.8.0 <4` | `chart`, `screens/cost-dashboard`, `screens/subscription-charts` |
-| `@tanstack/react-hotkeys` | `>=0.12.0 <0.13.0` | `shortcuts` |
+| `@tanstack/react-hotkeys` | `>=0.27.0 <0.28.0` | `shortcuts` |
 | `react-markdown`, `remark-gfm`, `remark-parse`, `unified`, `github-slugger` | `>=10.0.0`, `>=4.0.0`, `>=11.0.0`, `>=11.0.0`, `>=2.0.0` | `markdown`, `fold` |
 | `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-mention`, `@tiptap/extension-link` | `>=3.34.0 <4` | `rich-text-editor` |
-| `@autoform/react`, `@autoform/zod`, `@tanstack/react-form`, `zod` | `^5.0.0`, `^6.0.0`, `^1.0.0`, `^4.0.0` | `schema-form` |
+| `@autoform/react`, `@autoform/zod`, `@tanstack/react-form`, `zod` | `^5.0.0`, `^6.0.0`, `^1.0.0`, `^4.6.7` | `schema-form` |
 
 ## What is in it
 
-- The shadcn set: button, input, dialog, drawer, popover, select, tabs, table
-  and the rest. There is no `sheet` component: use `drawer` or
-  `responsive-sheet` for sheets.
+- The shadcn set: `alert`, `badge`, `button`, `calendar`, `card`, `checkbox`,
+  `dialog`, `drawer`, `dropdown-menu`, `input`, `input-group`, `input-otp`,
+  `label`, `pagination`, `popover`, `progress`, `select`, `skeleton`, `slider`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
+  There is no `sheet` component: use `drawer` or `responsive-sheet` for sheets.
+- App pieces: `empty-state`, `error-state`, `kbd` (a key cap), `pill-group`
+  (pick one of a row of pills), `search-input`, `skip-link` ("Skip to
+  content"), `theme-provider` and `theme-toggle` (dark mode).
+- Answers as sentences: `answer-headline`, `metric-headline` (one metric with
+  its trend; not in the barrel: import it from
+  `@dapplelight/signet-ui/components/metric-headline`) and `privacy-mask` (a
+  one-tap "hide values" display setting, not a security boundary).
+- Run traces and review rows: `action-row`, `stage-rail`, `decision-callout`,
+  `fold` and `logo-stack`, see
+  [Run traces and review rows](#run-traces-and-review-rows).
 - Extras: a virtualised `data-table`, `combobox`, `stat-strip`,
-  `responsive-sheet`, `markdown` (safe by default), `fold` (long text behind a Show more link),
-  `emoji-picker`.
+  `responsive-sheet`, `markdown` (safe by default), `emoji-picker`. `markdown`
+  and `emoji-picker` are not in the barrel: import them from
+  `@dapplelight/signet-ui/components/markdown` and
+  `@dapplelight/signet-ui/components/emoji-picker`.
+- `chart`: the shadcn chart on recharts (`ChartContainer`, tooltip and legend
+  parts, series colours from theme tokens) and `PaceChart`, usage against an
+  even pace and a limit. Not in the barrel: import it from
+  `@dapplelight/signet-ui/components/chart`.
+- `schema-form`: `SchemaForm` draws a form from a zod object schema (or an
+  AutoForm `SchemaProvider`) with Signet's controls; `onSubmitError` gets a
+  rejected submit and the form, to put server errors back on fields. Not in the
+  barrel: import it from `@dapplelight/signet-ui/components/schema-form`.
+- `shortcuts`: on TanStack Hotkeys. `ShortcutsHelp` is the `?` overlay listing
+  every described shortcut, `useListNavigation` moves through a list with j/k
+  and opens with Enter, and `ShortcutCommands` offers single-key shortcuts as
+  command-palette items. Not in the barrel: import it from
+  `@dapplelight/signet-ui/components/shortcuts`.
 - Basics on UI SDK behaviours (see below): `toast`, `alert-dialog`, `field`,
   `avatar`, `radio-group`, `command` (with a ⌘K `CommandDialog`), `timeline`,
   `stepper`, `sidebar`, `breadcrumb`, `spinner`. `toast` has sonner's API
@@ -173,6 +199,10 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   `observabilityAdminRoutes`: spend over time with cache savings, spend by
   model, top spenders (hashes as given) and global cap bars; give it `data` or a
   `fetcher(days)`. Needs recharts (optional peer), so it is its own export path.
+- `screens/api-screens`: `ApiReference`, an endpoint reference rendered from
+  the OpenAPI 3.1 document of signet-server's `openApiSpec`, and
+  `WebhookDeliveryLog`, signet-db's webhook deliveries over signet-server's
+  `webhookRoutes`, with a status filter, response details and redeliver.
 - `screens/growth-screens`: `WaitlistJoin` (with the place in line),
   `InviteAccept`, `ReferralCard`, `OnboardingChecklist`, `FeedbackWidget` /
   `FeedbackForm` and `WhatsNew`, shaped like signet-db's growth results.
@@ -313,6 +343,78 @@ const schema = z.object({ name: z.string().min(1), email: z.email(), plan: z.enu
 ```
 
 Demo: `data-edit.html` in the showcase.
+
+### Run traces and review rows
+
+`stage-rail`, `decision-callout` and `logo-stack` are in the main barrel.
+`action-row` and `fold` are imported from their own paths; `fold` renders
+Markdown, so it needs the optional peers `markdown` needs.
+
+`ActionRow`: one item that waits on the user, with `tone` `neutral`, `ask` or
+`warn`.
+
+```tsx
+import { Button } from "@dapplelight/signet-ui"
+import { ActionRow } from "@dapplelight/signet-ui/components/action-row"
+
+<ActionRow
+  tone="ask"
+  title="Merge PR #482"
+  description="CI passed. Merging adds 3 commits to main."
+  actions={<Button>Merge</Button>}
+/>
+```
+
+`StageRail`: one segment per stage of a run; `current` counts from 0.
+
+```tsx
+import { StageRail } from "@dapplelight/signet-ui"
+
+<StageRail aria-label="Run progress" stages={["Plan", "Build", "Verify"]} current={1} />
+```
+
+`DecisionCallout`: what was decided and why, inside a `TimelineItem`.
+
+```tsx
+import {
+  DecisionCallout, DecisionCalloutReason, DecisionCalloutTitle,
+  Timeline, TimelineItem, TimelineMarker, TimelineTitle,
+} from "@dapplelight/signet-ui"
+
+<Timeline aria-label="Run trace">
+  <TimelineItem status="complete">
+    <TimelineMarker />
+    <TimelineTitle>Build</TimelineTitle>
+    <DecisionCallout>
+      <DecisionCalloutTitle>Ran only the affected tests</DecisionCalloutTitle>
+      <DecisionCalloutReason>3 of 61 packages changed; 18 s instead of 6 min.</DecisionCalloutReason>
+    </DecisionCallout>
+  </TimelineItem>
+</Timeline>
+```
+
+`Fold`: long Markdown behind one row with a "Show more" link.
+
+```tsx
+import { Fold } from "@dapplelight/signet-ui/components/fold"
+
+<Fold title="Builder notes" detail="12 lines">{notes}</Fold>
+```
+
+`LogoStack`: overlapping project marks, then "+N" past `max` (default 4).
+`lightTile` puts a light tile behind a dark mark on a dark page.
+
+```tsx
+import { LogoStack } from "@dapplelight/signet-ui"
+
+<LogoStack
+  max={3}
+  marks={[
+    { src: "/logos/acme.png", alt: "Acme" },
+    { src: "/logos/globex.png", alt: "Globex", lightTile: true },
+  ]}
+/>
+```
 
 ## Behaviours and recipes
 
