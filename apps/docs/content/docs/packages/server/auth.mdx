@@ -13,7 +13,10 @@ import { cloudflareKv } from "@dapplelight/signet-server/adapters/cloudflare"
 import { kvSessionStore, startSession } from "@dapplelight/signet-server/auth/sessions"
 import { readSessionCookie, sessionCookie } from "@dapplelight/signet-server/auth/session"
 import { requireStoredSession, sessionRoutes } from "@dapplelight/signet-server/auth/hono"
-import { clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+import { type ClientIpTrust, clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
+const TRUST: ClientIpTrust = "none"
 
 type Bindings = { SESSIONS: KVNamespace; SESSION_SECRET: string }
 
@@ -32,7 +35,7 @@ export function createApp(env: Bindings) {
     const { token } = await startSession(opts, {
       sub: "user_123",
       userAgent: c.req.header("user-agent"),
-      ip: clientIp(c, "cloudflare"),
+      ip: clientIp(c, TRUST),
       previousToken: readSessionCookie(c.req.header("cookie"), opts), // revoked: no session fixation
     })
     c.header("Set-Cookie", sessionCookie(token, opts))
@@ -283,10 +286,13 @@ app.use("/api/export/*", requireApiKey({ store: keys, prefix: "app", scopes: ["r
 ```ts
 import { devSmsSender, requestPhoneOtp, verifyPhoneOtp } from "@dapplelight/signet-server/auth/otp"
 import { upstashRateLimitStore } from "@dapplelight/signet-server/adapters/upstash"
-import { clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+import { type ClientIpTrust, clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
 import { app } from "./app"
 import { env } from "./env"
 import { kv } from "./kv"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
+const TRUST: ClientIpTrust = "none"
 
 const otp = {
   kv,
@@ -297,13 +303,13 @@ const otp = {
 
 app.post("/api/phone/request", async (c) => {
   const body = await c.req.json()
-  const ip = clientIp(c, "cloudflare")
+  const ip = clientIp(c, TRUST)
   return c.json(await requestPhoneOtp(otp, { phone: body.phone, ip }))
 })
 
 app.post("/api/phone/verify", async (c) => {
   const body = await c.req.json()
-  const ip = clientIp(c, "cloudflare")
+  const ip = clientIp(c, TRUST)
   const checked = await verifyPhoneOtp(otp, { phone: body.phone, code: body.code, ip })
   if (checked.ok) {
     // sign in checked.phone with startSession

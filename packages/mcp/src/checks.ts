@@ -222,8 +222,11 @@ function envSchemaKeys(src: string): { key: string; optional: boolean }[] | null
   }))
 }
 
-const TEMPLATE_RATE_LIMIT =
-  'app.use("/api/*", rateLimit({ max: 60, trust: "cloudflare" }))   // from "@dapplelight/signet-server/middleware/rate-limit"; off Workers: trust: { forwardedHops: n }, or { cloudflare: { originLocked: true } } if the origin only accepts Cloudflare IP ranges'
+const TEMPLATE_RATE_LIMIT = [
+  '// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket',
+  'const TRUST: ClientIpTrust = "none"',
+  'app.use("/api/*", rateLimit({ max: 60, trust: TRUST }))   // rateLimit and ClientIpTrust from "@dapplelight/signet-server/middleware/rate-limit"',
+].join("\n")
 const TEMPLATE_CSRF =
   'app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL"] }))   // from "@dapplelight/signet-server/middleware/csrf"'
 

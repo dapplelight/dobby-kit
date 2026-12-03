@@ -33,12 +33,16 @@ analytics.track("rsvp_submitted", { guests: 4 })
 // worker
 import { createAnalyticsEngine } from "@dapplelight/signet-server/analytics/engine"
 import { registerIngest, cloudflareEnrichment } from "@dapplelight/signet-server/analytics/ingest"
+import { type ClientIpTrust, rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
 
 registerIngest(app, "/api/events", {
   engine: createAnalyticsEngine({ dataset: env.ANALYTICS }),
   enrich: cloudflareEnrichment,
 })
-app.use("/api/events", rateLimit({ scope: "ingest", max: 60, trust: "cloudflare" }))
+app.use("/api/events", rateLimit({ scope: "ingest", max: 60, trust: TRUST }))
 ```
 
 ```toml

@@ -108,20 +108,23 @@ that id is in a `SessionStore`. Nothing changes for apps that do not opt in.
 import { kvSessionStore, startSession, rotateSession } from "@dapplelight/signet-server/auth/sessions"
 import { requireStoredSession, sessionRoutes } from "@dapplelight/signet-server/auth/hono"
 import { readSessionCookie, sessionCookie } from "@dapplelight/signet-server/auth/session"
-import { clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+import { type ClientIpTrust, clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
+const TRUST: ClientIpTrust = "none"
 
 const sessions = (env: Env) => ({
   cookieName: "app_session",
   secret: env.SESSION_SECRET,
   store: kvSessionStore(cloudflareKv(env.SESSIONS)), // or memoryKv(), upstashKv(...)
-  trust: "cloudflare" as const,
+  trust: TRUST,
 })
 
 // sign-in: always a new id; the cookie the request came with is revoked (no fixation)
 const { token } = await startSession(sessions(env), {
   sub: user.id,
   userAgent: c.req.header("user-agent"),
-  ip: clientIp(c, "cloudflare"),
+  ip: clientIp(c, TRUST),
   previousToken: readSessionCookie(c.req.header("cookie"), sessions(env)),
 })
 c.header("Set-Cookie", sessionCookie(token, sessions(env)))
@@ -169,6 +172,10 @@ out. Remove an old key once `ttlSeconds` has passed.
 ```ts
 import { requestPhoneOtp, verifyPhoneOtp, devSmsSender } from "@dapplelight/signet-server/auth/otp"
 import { upstashRateLimitStore } from "@dapplelight/signet-server/adapters/upstash"
+import { type ClientIpTrust, clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
+const TRUST: ClientIpTrust = "none"
 
 const otp = {
   kv,
@@ -176,8 +183,8 @@ const otp = {
   sender: devSmsSender({ appEnv: env.APP_ENV }), // your SMS provider in production
   rateLimit: upstashRateLimitStore(upstash), // an exact store: this is a security control
 }
-const sent = await requestPhoneOtp(otp, { phone: body.phone, ip: clientIp(c, "cloudflare") })
-const checked = await verifyPhoneOtp(otp, { phone: body.phone, code: body.code, ip: clientIp(c, "cloudflare") })
+const sent = await requestPhoneOtp(otp, { phone: body.phone, ip: clientIp(c, TRUST) })
+const checked = await verifyPhoneOtp(otp, { phone: body.phone, code: body.code, ip: clientIp(c, TRUST) })
 if (checked.ok) // sign in checked.phone with startSession
 ```
 
@@ -841,12 +848,16 @@ endpoint, and `requireCaptcha` refuses a route without a valid one.
 
 ```ts
 import { captchaVerifier, requireCaptcha } from "@dapplelight/signet-server/abuse/captcha"
+import type { ClientIpTrust } from "@dapplelight/signet-server/middleware/rate-limit"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
+const TRUST: ClientIpTrust = "none"
 
 const captcha = (c) =>
   env(c).APP_ENV === "local"
     ? captchaVerifier({ provider: "test" })
     : captchaVerifier({ provider: "turnstile", secret: env(c).TURNSTILE_SECRET, hostname: "app.example.com" })
-const bots = requireCaptcha({ verifier: captcha, trust: "cloudflare" })
+const bots = requireCaptcha({ verifier: captcha, trust: TRUST })
 app.use("/api/auth/sign-up/*", bots)
 app.use("/api/auth/forget-password", bots)
 ```
@@ -949,13 +960,16 @@ silently discarded injected values when running a Worker locally under Bun.
 ## Middleware
 
 ```ts
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
+
 app.use("*", requestId({ childLogger: (id) => logger.child({ reqId: id }) }))
 app.use("*", secureHeaders({ relaxedPaths: ["/docs", "/openapi.json"] }))
 app.use("*", corsMiddleware({ originEnvKeys: ["WEB_URL", "ADMIN_URL"] }))
 app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL", "ADMIN_URL"] }))
-app.use("/api/*", rateLimit({ max: 100, windowSeconds: 60, trust: "cloudflare" }))
+app.use("/api/*", rateLimit({ max: 100, windowSeconds: 60, trust: TRUST }))
 app.use("/api/auth/login", rateLimit({
-  scope: "login", max: 5, windowSeconds: 60, trust: "cloudflare",
+  scope: "login", max: 5, windowSeconds: 60, trust: TRUST,
   store: (c) => durableObjectStore(c.env.RATE_LIMIT),   // built per request: bindings live on c.env
   failOpen: false,                                      // a login limit is a security control
 }))
