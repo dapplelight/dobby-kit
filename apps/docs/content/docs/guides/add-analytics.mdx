@@ -49,13 +49,16 @@ Run `await store.prune()` from a daily cron.
 ### Ingest on the server
 ```ts title="src/app.ts"
 import { registerIngest, cloudflareEnrichment } from "@dapplelight/signet-server/analytics/ingest"
-import { rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
+import { type ClientIpTrust, rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
 import { Hono } from "hono"
 import { store } from "./server/analytics"
 
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
+
 export const app = new Hono()
 
-app.use("/api/events", rateLimit({ scope: "ingest", max: 60, trust: "cloudflare" }))
+app.use("/api/events", rateLimit({ scope: "ingest", max: 60, trust: TRUST }))
 registerIngest(app, "/api/events", {
   engine: store,
   enrich: cloudflareEnrichment,

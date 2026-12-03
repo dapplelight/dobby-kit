@@ -4,9 +4,11 @@
  * reset). Plain `fetch` to each provider's siteverify endpoint; no SDK.
  *
  * ```ts
+ * // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
+ * const TRUST: ClientIpTrust = "none"
  * const captcha = captchaVerifier({ provider: "turnstile", secret: env.TURNSTILE_SECRET })
- * app.use("/api/auth/sign-up/*", requireCaptcha({ verifier: captcha, trust: "cloudflare" }))
- * app.use("/api/auth/forget-password", requireCaptcha({ verifier: captcha, trust: "cloudflare" }))
+ * app.use("/api/auth/sign-up/*", requireCaptcha({ verifier: captcha, trust: TRUST }))
+ * app.use("/api/auth/forget-password", requireCaptcha({ verifier: captcha, trust: TRUST }))
  * ```
  *
  * `provider: "test"` passes `CAPTCHA_TEST_PASS` and refuses anything else,

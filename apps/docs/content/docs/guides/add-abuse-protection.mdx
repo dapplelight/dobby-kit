@@ -14,13 +14,17 @@ npm i @dapplelight/signet-server @dapplelight/signet-ai @dapplelight/signet-db h
 ### Check a captcha on sign-up
 ```ts title="src/server/abuse.ts"
 import { captchaVerifier, requireCaptcha } from "@dapplelight/signet-server/abuse/captcha"
+import type { ClientIpTrust } from "@dapplelight/signet-server/middleware/rate-limit"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
 
 const captcha = (c) =>
   c.env.APP_ENV === "local"
     ? captchaVerifier({ provider: "test" })
     : captchaVerifier({ provider: "turnstile", secret: c.env.TURNSTILE_SECRET, hostname: "app.example.com" })
 
-export const bots = requireCaptcha({ verifier: captcha, trust: "cloudflare" })
+export const bots = requireCaptcha({ verifier: captcha, trust: TRUST })
 ```
 </Step>
 <Step>

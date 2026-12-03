@@ -40,8 +40,14 @@ body {
   }
 }
 
-/* Respect the OS setting: no slides, zooms or spins. */
+/* Respect the OS setting: no slides, zooms or spins. Durations are cut below;
+   the travel distance and stagger delay are zeroed here for code that reads them. */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-distance: 0px;
+    --motion-stagger: 0ms;
+  }
+
   *,
   ::before,
   ::after {

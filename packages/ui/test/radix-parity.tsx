@@ -10,9 +10,11 @@ GlobalRegistrator.register()
 
 const { act, cleanup, render, screen } = await import("@testing-library/react")
 const { default: userEvent } = await import("@testing-library/user-event")
-const { useState } = await import("react")
+const { createRef, useState } = await import("react")
 const { Checkbox } = await import("../src/components/ui/checkbox")
-const { Popover, PopoverContent, PopoverTrigger } = await import("../src/components/ui/popover")
+const { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } = await import(
+  "../src/components/ui/popover"
+)
 const { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } = await import(
   "../src/components/ui/tooltip"
 )
@@ -278,6 +280,64 @@ await t("Popover", async () => {
     states.join() === "true,false,true,false",
     states,
   )
+})
+
+await t("PopoverAnchor asChild", async () => {
+  const own = createRef<HTMLInputElement>()
+  const calls: string[] = []
+  render(
+    <Popover>
+      <PopoverAnchor
+        asChild
+        className="w-full"
+        style={{ color: "red", top: 1 }}
+        onClick={() => calls.push("anchor")}
+      >
+        <input
+          ref={own}
+          aria-label="Search"
+          className="flex"
+          style={{ top: 2 }}
+          onClick={() => calls.push("child")}
+        />
+      </PopoverAnchor>
+    </Popover>,
+  )
+  const input = screen.getByRole("textbox", { name: "Search" })
+  ok("Anchor: child ref kept", own.current === input, own.current)
+  ok(
+    "Anchor: classNames merged",
+    input.classList.contains("flex") && input.classList.contains("w-full"),
+    input.className,
+  )
+  ok(
+    "Anchor: styles merged, child wins",
+    input.style.color === "red" && input.style.top === "2px",
+    input.getAttribute("style"),
+  )
+  await user().click(input)
+  ok("Anchor: both handlers run, child first", calls.join() === "child,anchor", calls)
+  cleanup()
+  // an inline ref is a new function every render; it must not loop the anchor state
+  let node: HTMLElement | null = null
+  const view = () => (
+    <Popover defaultOpen>
+      <PopoverAnchor asChild>
+        <div
+          ref={(el) => {
+            node = el
+          }}
+        >
+          Anchor
+        </div>
+      </PopoverAnchor>
+      <PopoverContent aria-label="Anchored">Body</PopoverContent>
+    </Popover>
+  )
+  const { rerender } = render(view())
+  rerender(view())
+  await screen.findByRole("dialog")
+  ok("Anchor: inline child ref kept across renders", node === screen.getByText("Anchor"), node)
 })
 
 // --- DropdownMenu ---

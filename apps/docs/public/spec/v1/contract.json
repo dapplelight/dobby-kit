@@ -298,6 +298,26 @@
       "group": "Type and motion"
     },
     {
+      "name": "--duration-fast",
+      "group": "Type and motion"
+    },
+    {
+      "name": "--duration-base",
+      "group": "Type and motion"
+    },
+    {
+      "name": "--duration-slow",
+      "group": "Type and motion"
+    },
+    {
+      "name": "--motion-distance",
+      "group": "Type and motion"
+    },
+    {
+      "name": "--motion-stagger",
+      "group": "Type and motion"
+    },
+    {
       "name": "--ease-default",
       "group": "Type and motion"
     },

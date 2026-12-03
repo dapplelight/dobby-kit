@@ -90,6 +90,14 @@ function px(value: string | undefined, name: string): number {
   return Number(m[1]) * (m[2] === "rem" ? 16 : 1)
 }
 
+/** `150ms` -> 150. */
+function ms(value: string | undefined, name: string): number {
+  const m = /^([\d.]+)ms$/.exec(value ?? "")
+  if (!m) throw new Error(`no milliseconds for ${name}: ${value}`)
+  return Number(m[1])
+}
+
+const MOTION_DURATIONS = ["fast", "base", "slow"]
 const RADII = ["", "sm", "md", "lg", "xl", "2xl", "4xl", "full"]
 const FONT_SIZES = ["xs", "sm", "base", "lg", "xl"]
 
@@ -122,6 +130,13 @@ export function nativeThemes() {
             }),
           ),
           spacing: px(b.theme["--spacing"], "--spacing"),
+          motion: {
+            duration: Object.fromEntries(
+              MOTION_DURATIONS.map((d) => [d, ms(b.theme[`--duration-${d}`], `--duration-${d}`)]),
+            ),
+            distance: px(b.theme["--motion-distance"], "--motion-distance"),
+            stagger: ms(b.theme["--motion-stagger"], "--motion-stagger"),
+          },
           fontSize: Object.fromEntries(
             FONT_SIZES.map((s) => [s, px(b.theme[`--text-${s}`], `--text-${s}`)]),
           ),

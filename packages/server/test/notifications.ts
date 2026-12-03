@@ -65,6 +65,13 @@ const fakeFetch = (respond: (url: string) => Response) => {
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status })
 const hdr = (c: Call | undefined, k: string) => new Headers(c?.init.headers).get(k)
 const flush = () => new Promise((r) => setTimeout(r, 20))
+/** Retries chain timers, so a fixed wait loses to them on a busy machine: wait for the outcome. */
+const settled = async (n: ReturnType<typeof createNotifier>) => {
+  for (let i = 0; i < 250; i++) {
+    if ((await n.exportUser("u1")).deliveries[0]?.status !== "queued") return
+    await flush()
+  }
+}
 const SECRET = "x".repeat(40)
 
 // --- providers ---------------------------------------------------------------
@@ -845,7 +852,7 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
     { orderId: "A", url: "u" },
     { channels: ["email"] },
   )
-  await flush()
+  await settled(n)
   const d1 = (await n.exportUser("u1")).deliveries[0]
   ok(
     "retry: flaky sender retried until sent, once",
@@ -864,7 +871,7 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
 
   const { n: n4 } = setup({ channels: { email: recorder("email", [], 99) } })
   await n4.notify("u1", "order.shipped", { orderId: "A", url: "u" }, { channels: ["email"] })
-  await flush()
+  await settled(n4)
   ok(
     "retry: gives up after attempts, recorded failed",
     (await n4.exportUser("u1")).deliveries[0]?.status === "failed",
