@@ -30,7 +30,9 @@ for (const item of QA_ITEMS) {
     .split("/")
     .pop()
     ?.replace(/\.tsx$/, "")
-  assert.equal(item.id, item.kind === "screen" ? `${stem}/${item.id.split("/")[1]}` : stem)
+  const base = item.id.replace(/--open$/, "")
+  assert.equal(base, item.kind === "screen" ? `${stem}/${base.split("/")[1]}` : stem)
+  assert.ok(ids.includes(base as (typeof ids)[number]), `${item.id} has no item ${base}`)
 }
 for (const skip of QA_SKIP) {
   assert.ok(skip.reason.trim().length > 10, `${skip.source}: skip needs a reason`)
@@ -73,7 +75,7 @@ for (const file of readdirSync(`${ROOT}${DIR}/screens`).filter((f) => f.endsWith
     )
   }
   for (const item of QA_ITEMS.filter((i) => i.source === source)) {
-    const name = exports.find((e) => `${stem}/${kebab(e)}` === item.id)
+    const name = exports.find((e) => `${stem}/${kebab(e)}` === item.id.replace(/--open$/, ""))
     assert.ok(name, `${item.id} is registered but ${source} has no matching export`)
   }
 }

@@ -49,6 +49,19 @@ bun run qa --out /tmp/qa --concurrency 8   # output directory, parallel pages (d
 bun run scripts/qa/sheets.ts qa-out/<run>  # rewrite sheets/ and report.md for an existing run
 ```
 
+### Compare before and after
+
+To prove a change did not alter how anything looks, capture once before it and once after, then compare the two run folders (the `<timestamp>` folder holding `manifest.json`):
+
+```bash
+bun run qa --out qa-out/before        # on the old code
+bun run qa --out qa-out/after         # on the new code
+bun run qa:compare qa-out/before/<timestamp> qa-out/after/<timestamp>
+```
+
+A full capture covers every theme, light and dark, phone (390×844) and desktop (1280×800), with popups open (`<item>--open` items picture the ones that need a click or typing; [packages/ui/BEHAVIOURS.md](packages/ui/BEHAVIOURS.md) lists what is not pictured). The comparison has zero tolerance: one pixel off by one colour step fails. It exits 0 with `No differences in N shots.`, 1 when a shot differs, changed size, is missing or errored, and writes `<after-run>/compare/report.md` plus a before, after and difference PNG per differing shot. Capture both runs on the same machine with the same browser. `--quick` and `--filter` narrow the capture; use the same ones for both runs.
+The ui package's tests check the comparison itself and need a Chromium. If none is found, run `bunx playwright install chromium` in `packages/test`; `QA_BROWSER=<path>` picks a specific one for `qa:compare`.
+
 ## Add a theme
 
 1. Copy `packages/tokens/src/themes/editorial.css` to

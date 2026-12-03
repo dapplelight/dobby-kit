@@ -158,13 +158,23 @@ const SCREENS = {
   "workflow-screens": ["workflow-run-timeline", "approval-inbox-card"],
 } as const
 
+/** Items with a popup that opens only on interaction, pictured open as a second item `<id>--open`. */
+const OPEN = [
+  "command",
+  "emoji-picker",
+  "rich-text-editor",
+  "sidebar",
+  "collab-screens/mention-textarea",
+] as const
+
 type Screens = typeof SCREENS
-export type QaId =
+type BaseId =
   | (typeof UI)[number]
   | (typeof DOMAIN)[number]
   | { [S in keyof Screens]: `${S}/${Screens[S][number]}` }[keyof Screens]
+export type QaId = BaseId | `${(typeof OPEN)[number]}--open`
 
-export const QA_ITEMS: readonly QaItem[] = [
+const BASE_ITEMS: readonly QaItem[] = [
   ...UI.map((id) => ({ id, kind: "ui" as const, source: `${DIR}/ui/${id}.tsx` })),
   ...DOMAIN.map((id) => ({ id, kind: "domain" as const, source: `${DIR}/domain/${id}.tsx` })),
   ...(Object.entries(SCREENS) as [keyof Screens, readonly string[]][]).flatMap(([stem, names]) =>
@@ -174,6 +184,14 @@ export const QA_ITEMS: readonly QaItem[] = [
       source: `${DIR}/screens/${stem}.tsx`,
     })),
   ),
+]
+
+export const QA_ITEMS: readonly QaItem[] = [
+  ...BASE_ITEMS,
+  ...OPEN.map((id) => ({
+    ...(BASE_ITEMS.find((i) => i.id === id) as QaItem),
+    id: `${id}--open` as const,
+  })),
 ]
 
 /**
