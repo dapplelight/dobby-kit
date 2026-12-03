@@ -74,7 +74,7 @@ All read-only.
 | `get_component(name)` | Props (parameter list and `…Props` types), cva variants and defaults, a usage example, the contract variables its classes read |
 | `plan_page({ description, target? })` | Blocks, components, server modules, recipe, data and files to create for a page described in words |
 | `list_themes()` / `get_theme(name, include_css?)` | Shipped themes, how to import one, and the CSS to copy |
-| `list_tokens(kind?)` | The theme contract: 78 required and 16 optional variables, grouped |
+| `list_tokens(kind?)` | The theme contract: 83 required and 16 optional variables, grouped |
 | `check_theme(css)` | Findings against `CONTRACT.md`: missing variables, optional slots not set in both modes, a repainted stock palette, `@source` in a theme, and WCAG contrast in light and dark |
 | `scaffold_app({ name, template, theme })` | The exact `create-signet-app` command, the files it will create, and the next steps |
 | `scaffold_files({ name, template, theme })` | Every file `create-signet-app` would write, with contents, for an agent without a shell |

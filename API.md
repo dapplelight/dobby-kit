@@ -269,7 +269,7 @@ Barrel import also works: `import { Button, Card } from "@dapplelight/signet-ui"
 | Import | Exports | What |
 |---|---|---|
 | `@dapplelight/signet-ui` | — |  |
-| `@dapplelight/signet-ui/behaviors` | useShortcut, useShortcutLabel, useControllableState, matchScore |  |
+| `@dapplelight/signet-ui/behaviors` | useShortcut, useShortcutLabel, useControllableState, matchScore, defineComponent, PropKind |  |
 | `@dapplelight/signet-ui/blocks/analytics-dashboard` | DEFAULT_DASHBOARD_LABELS, DEFAULT_DASHBOARD_RANGES, AnalyticsDashboard, BlockState, DashboardLabels, AnalyticsDashboardProps |  |
 | `@dapplelight/signet-ui/blocks/auth-page` | DEFAULT_AUTH_BLOCK_LABELS, SAMPLE_PROVIDERS, Auth, BlockState, AuthBlockLabels, AuthProps |  |
 | `@dapplelight/signet-ui/blocks/checkout-summary` | DEFAULT_CHECKOUT_LABELS, checkoutTotal, CheckoutSummary, BlockState, CheckoutItem, CheckoutLabels, … |  |

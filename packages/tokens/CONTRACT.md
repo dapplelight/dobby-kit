@@ -4,7 +4,7 @@
 valid Signet theme — that is the whole mechanism by which one component kit serves
 products with different design systems.
 
-**78 required, 16 optional.** `bun run test` counts the code blocks in this file
+**83 required, 16 optional.** `bun run test` counts the code blocks in this file
 and fails if either number here, or the one in the repo's `CLAUDE.md`, drifts.
 
 Define them inside `@theme inline { ... }` (Tailwind v4) so the class names resolve.
@@ -88,6 +88,7 @@ not use them; do not expect them to reshape anything on their own.
 --font-sans --font-display --font-mono
 --font-weight-normal --font-weight-medium --font-weight-semibold --font-weight-bold
 --shadow-xs --shadow-sm --shadow-md --shadow-lg --shadow-xl
+--duration-fast --duration-base --duration-slow --motion-distance --motion-stagger
 --ease-default --ease-in --ease-out --ease-spring
 ```
 

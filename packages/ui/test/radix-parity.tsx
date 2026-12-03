@@ -518,6 +518,253 @@ await t("DropdownMenu type-ahead", async () => {
   )
 })
 
+await t("DropdownMenu disabled items keep their props", async () => {
+  const seen: string[] = []
+  const refs: Record<string, Element | null> = {}
+  const log = () => seen.push("fired")
+  render(
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem
+          disabled
+          aria-label="Delete invoice"
+          id="del"
+          data-testid="del"
+          title="Admins only"
+          style={{ color: "red" }}
+          ref={(el) => {
+            if (el) refs.item = el
+          }}
+          onClick={log}
+          onSelect={log}
+        >
+          x
+        </DropdownMenuItem>
+        <DropdownMenuCheckboxItem disabled id="box" data-testid="box" onClick={log}>
+          Box
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuRadioGroup value="a">
+          <DropdownMenuRadioItem value="a" disabled id="radio" title="Locked" onClick={log}>
+            Radio
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuItem disabled asChild className="outer">
+          <a href="/billing" id="link" className="inner" onClick={log}>
+            Billing
+          </a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  )
+  const del = await screen.findByRole("menuitem", { name: "Delete invoice" })
+  ok(
+    "Menu disabled: id, test id, title, style, ref",
+    del.id === "del" &&
+      attr(del, "data-testid") === "del" &&
+      attr(del, "title") === "Admins only" &&
+      (del as HTMLElement).style.color === "red" &&
+      refs.item === del,
+    del.outerHTML,
+  )
+  const box = screen.getByTestId("box")
+  ok("Menu disabled: checkbox keeps id", box.id === "box", box.outerHTML)
+  const radio = screen.getByRole("menuitemradio")
+  ok("Menu disabled: radio keeps id and title", radio.id === "radio" && !!attr(radio, "title"))
+  const link = screen.getByRole("menuitem", { name: "Billing" })
+  ok("Menu disabled asChild: the link is the item", link.tagName === "A" && link.id === "link")
+  ok(
+    "Menu disabled asChild: disabled attributes and both classes",
+    attr(link, "aria-disabled") === "true" &&
+      link.hasAttribute("data-disabled") &&
+      attr(link, "tabindex") === "-1" &&
+      link.classList.contains("inner") &&
+      link.classList.contains("outer"),
+    link.outerHTML,
+  )
+  const click = new MouseEvent("click", { bubbles: true, cancelable: true })
+  await act(async () => {
+    link.dispatchEvent(click)
+    for (const el of [del, box, radio]) (el as HTMLElement).click()
+  })
+  ok("Menu disabled asChild: default action blocked", click.defaultPrevented)
+  ok("Menu disabled: no handler fires", seen.length === 0, seen)
+})
+
+await t("DropdownMenu focused item that becomes disabled", async () => {
+  for (const [role, Item] of [
+    ["menuitem", DropdownMenuItem],
+    ["menuitemcheckbox", DropdownMenuCheckboxItem],
+    ["menuitemradio", DropdownMenuRadioItem],
+  ] as const) {
+    function App() {
+      const [busy, setBusy] = useState(false)
+      const item = (
+        <Item
+          value="save"
+          disabled={busy}
+          {...(role === "menuitem"
+            ? {
+                onSelect: (e: Event) => {
+                  e.preventDefault()
+                  setBusy(true)
+                },
+              }
+            : role === "menuitemcheckbox"
+              ? { closeOnSelect: false, onCheckedChange: () => setBusy(true) }
+              : { closeOnSelect: false })}
+        >
+          Save
+        </Item>
+      )
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>First</DropdownMenuItem>
+            {role === "menuitemradio" ? (
+              <DropdownMenuRadioGroup onValueChange={() => setBusy(true)}>
+                {item}
+              </DropdownMenuRadioGroup>
+            ) : (
+              item
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )
+    }
+    const u = user()
+    render(<App />)
+    screen.getByRole("button", { name: "Options" }).focus()
+    await u.keyboard("{Enter}")
+    const menu = await screen.findByRole("menu")
+    await waitFor(() => ok(`${role}: opened`, document.activeElement?.textContent === "First"))
+    await u.keyboard("{ArrowDown}")
+    await u.keyboard("{Enter}")
+    await waitFor(() =>
+      ok(
+        `${role}: disabled`,
+        attr(screen.getByRole(role, { name: "Save" }), "aria-disabled") === "true",
+      ),
+    )
+    ok(
+      `${role}: focus stays in the menu`,
+      menu.contains(document.activeElement),
+      document.activeElement?.tagName,
+    )
+    await u.keyboard("{ArrowDown}")
+    ok(`${role}: arrows still work`, document.activeElement?.textContent === "First")
+    cleanup()
+  }
+})
+
+await t("DropdownMenu indeterminate checkbox item", async () => {
+  const seen: unknown[] = []
+  render(
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuCheckboxItem
+          checked="indeterminate"
+          closeOnSelect={false}
+          onCheckedChange={(v) => seen.push(v)}
+        >
+          All columns
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked="indeterminate" disabled>
+          Locked columns
+        </DropdownMenuCheckboxItem>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  )
+  for (const name of ["All columns", "Locked columns"]) {
+    const item = await screen.findByRole("menuitemcheckbox", { name })
+    ok(`${name}: aria-checked=mixed`, attr(item, "aria-checked") === "mixed", item.outerHTML)
+    ok(`${name}: data-state=indeterminate`, attr(item, "data-state") === "indeterminate")
+    ok(`${name}: shows the indicator`, !!item.querySelector("svg"), item.outerHTML)
+  }
+  await user().click(screen.getByRole("menuitemcheckbox", { name: "All columns" }))
+  ok("Menu: choosing a mixed item checks it", seen.join() === "true", seen)
+})
+
+await t("DropdownMenu alignment", async () => {
+  for (const [align, want] of [
+    [undefined, "center"],
+    ["start", "start"],
+    ["end", "end"],
+  ] as const) {
+    render(
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+        <DropdownMenuContent align={align}>
+          <DropdownMenuItem>One</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    )
+    const menu = await screen.findByRole("menu")
+    await waitFor(() =>
+      ok(
+        `Menu: align ${align ?? "default"} is ${want}`,
+        attr(menu, "data-align") === want,
+        attr(menu, "data-align"),
+      ),
+    )
+    cleanup()
+  }
+})
+
+await t("DropdownMenu disabled item keeps its shortcut", async () => {
+  render(
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem shortcut="shift+k">On</DropdownMenuItem>
+        <DropdownMenuItem shortcut="shift+k" disabled>
+          Off
+        </DropdownMenuItem>
+        <DropdownMenuItem shortcut="shift+k" disabled asChild>
+          <a href="/x">Invoices</a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  )
+  await screen.findByRole("menu")
+  const [on, off, link] = screen.getAllByRole("menuitem") as unknown as [Element, Element, Element]
+  const keys = (on.textContent ?? "").slice("On".length)
+  ok("Menu: enabled item shows its shortcut", keys.length > 0, on.outerHTML)
+  ok("Menu: disabled item shows its shortcut", off.textContent === `Off${keys}`, off.outerHTML)
+  ok(
+    "Menu: disabled item keeps aria-keyshortcuts",
+    attr(off, "aria-keyshortcuts") === attr(on, "aria-keyshortcuts"),
+    off.outerHTML,
+  )
+  ok(
+    "Menu: disabled link shows its shortcut",
+    link.textContent === `Invoices${keys}`,
+    link.outerHTML,
+  )
+})
+
+// Focus must not move when a disabled toggle leaves the focused node alone.
+await t("DropdownMenu another item becomes disabled", async () => {
+  function App({ busy }: { busy: boolean }) {
+    return (
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Keep</DropdownMenuItem>
+          <DropdownMenuItem disabled={busy}>Other</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )
+  }
+  const view = render(<App busy={false} />)
+  const keep = await screen.findByRole("menuitem", { name: "Keep" })
+  await act(async () => keep.focus())
+  view.rerender(<App busy />)
+  ok("Menu: focus stays on an untouched item", document.activeElement === keep)
+})
+
 console.log(`\n${pass} passed, ${fail} failed`)
 await GlobalRegistrator.unregister()
 if (fail) throw new Error(`${fail} failed`)

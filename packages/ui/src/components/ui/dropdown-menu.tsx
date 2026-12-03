@@ -15,11 +15,14 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MenuShortcut,
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
 } from "@ui-sdk/react/menu"
+import { mergeProps } from "@ui-sdk/react/primitive"
+import { ariaKeyshortcuts, formatShortcut } from "@ui-sdk/react/shortcuts"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 import * as React from "react"
 import { asChildElement, renderWithState } from "../../lib/sdk-part.js"
@@ -28,9 +31,9 @@ import { cn } from "../../lib/utils.js"
 type ClassName = { className?: string }
 type PartProps<T extends React.ElementType> = Omit<
   React.ComponentProps<T>,
-  "className" | "render" | "children"
+  "className" | "render" | "children" | "style"
 > &
-  ClassName & { children?: React.ReactNode }
+  ClassName & { children?: React.ReactNode; style?: React.CSSProperties }
 
 const openState = (s: { open: boolean }) => (s.open ? "open" : "closed")
 const checkedState = (s: { checked: boolean }) => (s.checked ? "checked" : "unchecked")
@@ -93,12 +96,15 @@ function DropdownMenuSubTrigger({
 function DropdownMenuSubContent({
   className,
   sideOffset,
+  alignOffset = 0,
   collisionPadding = 0,
   ...props
 }: PartProps<typeof MenuSubContent>) {
   return (
     <MenuSubContent
       sideOffset={sideOffset}
+      // Radix lines the submenu's top up with its trigger; UI SDK lines up the first item.
+      alignOffset={alignOffset}
       collisionPadding={collisionPadding}
       className={cn(
         "z-50 min-w-[8rem] overflow-hidden rounded-lg border border-border-default bg-bg-surface p-1 text-text-primary shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
@@ -112,12 +118,14 @@ function DropdownMenuSubContent({
 
 function DropdownMenuContent({
   className,
+  align = "center",
   sideOffset = 4,
   collisionPadding = 0,
   ...props
 }: PartProps<typeof MenuContent>) {
   return (
     <MenuContent
+      align={align}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
@@ -130,31 +138,86 @@ function DropdownMenuContent({
   )
 }
 
+type CheckState = boolean | "indeterminate"
+
+const isHandler = (key: string) => /^on[A-Z]/.test(key)
+
 /**
  * Radix leaves a disabled item out of the keyboard order; UI SDK keeps it focusable. To match
- * Radix, a disabled item is plain markup the menu does not know about.
+ * Radix, a disabled item is plain markup the menu does not know about. It keeps its DOM props
+ * but none of its event handlers; given `child` (asChild), that element is the item.
  */
 function DisabledItem({
   role,
-  className,
+  checked,
+  child,
   children,
-  state,
+  suffix,
   ...props
-}: React.ComponentProps<"div"> & { state?: "checked" | "unchecked" }) {
-  return (
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked is set only for the checkbox and radio roles
-    <div
-      role={role}
-      aria-disabled="true"
-      aria-checked={state ? state === "checked" : undefined}
-      data-state={state}
-      data-disabled=""
-      className={className}
-      {...props}
-    >
-      {children}
-    </div>
-  )
+}: React.ComponentProps<"div"> & {
+  checked?: CheckState
+  child?: React.ReactElement<object>
+  /** Goes after the label, inside the child too. */
+  suffix?: React.ReactNode
+}) {
+  const mixed = checked === "indeterminate"
+  const attrs: Record<string, unknown> = {
+    ...Object.fromEntries(Object.entries(props).filter(([key]) => !isHandler(key))),
+    role,
+    "aria-disabled": "true",
+    "data-disabled": "",
+    ...(checked !== undefined && {
+      "aria-checked": mixed ? "mixed" : checked,
+      "data-state": mixed ? checked : checked ? "checked" : "unchecked",
+    }),
+  }
+  if (!child)
+    return (
+      <div {...attrs}>
+        {children}
+        {suffix}
+      </div>
+    )
+  const merged = mergeProps(child.props as Record<string, unknown>, attrs)
+  return React.cloneElement(child, {
+    ...merged,
+    ...Object.fromEntries(
+      Object.keys(merged)
+        .filter(isHandler)
+        .map((key) => [key, undefined]),
+    ),
+    ...(suffix && {
+      children: (
+        <>
+          {(child.props as { children?: React.ReactNode }).children}
+          {suffix}
+        </>
+      ),
+    }),
+    tabIndex: -1,
+    onClick: (e: React.MouseEvent) => e.preventDefault(),
+  } as object)
+}
+
+type FocusHeld = { el: Element; menu: HTMLElement } | null
+
+/**
+ * Toggling `disabled` swaps the item's DOM node. When the old node had focus, hand it to the
+ * menu so the keyboard stays there. A class, because only a class can look before the swap.
+ */
+class KeepMenuFocus extends React.Component<{ disabled?: boolean; children: React.ReactNode }> {
+  getSnapshotBeforeUpdate(prev: { disabled?: boolean }): FocusHeld {
+    if (prev.disabled === this.props.disabled) return null
+    const el = document.activeElement
+    const menu = el?.closest<HTMLElement>('[role="menu"]')
+    return el && menu ? { el, menu } : null
+  }
+  componentDidUpdate(_props: unknown, _state: unknown, held: FocusHeld) {
+    if (held && !held.el.isConnected) held.menu.focus({ preventScroll: true })
+  }
+  render() {
+    return this.props.children
+  }
 }
 
 const ITEM_CLASS =
@@ -166,37 +229,46 @@ function DropdownMenuItem({
   asChild,
   children,
   disabled,
-  value: _value,
-  label: _label,
-  shortcut: _shortcut,
-  closeOnSelect: _closeOnSelect,
-  destructive: _destructive,
-  onSelect: _onSelect,
+  value,
+  label,
+  shortcut,
+  closeOnSelect,
+  destructive,
+  onSelect,
   ...rest
 }: PartProps<typeof MenuItem> & { inset?: boolean; asChild?: boolean }) {
   const child = asChildElement(asChild, children)
   const cls = cn(ITEM_CLASS, inset && "pl-8", className)
-  if (disabled) {
-    return (
-      <DisabledItem role="menuitem" className={cls}>
-        {children}
-      </DisabledItem>
-    )
-  }
   return (
-    <MenuItem
-      className={cls}
-      render={child}
-      value={_value}
-      label={_label}
-      shortcut={_shortcut}
-      closeOnSelect={_closeOnSelect}
-      destructive={_destructive}
-      onSelect={_onSelect}
-      {...rest}
-    >
-      {child ? undefined : children}
-    </MenuItem>
+    <KeepMenuFocus disabled={disabled}>
+      {disabled ? (
+        <DisabledItem
+          {...rest}
+          role="menuitem"
+          className={cls}
+          child={child}
+          aria-keyshortcuts={shortcut && ariaKeyshortcuts(shortcut)}
+          data-destructive={destructive ? "" : undefined}
+          suffix={shortcut && <MenuShortcut>{formatShortcut(shortcut)}</MenuShortcut>}
+        >
+          {children}
+        </DisabledItem>
+      ) : (
+        <MenuItem
+          className={cls}
+          render={child}
+          value={value}
+          label={label}
+          shortcut={shortcut}
+          closeOnSelect={closeOnSelect}
+          destructive={destructive}
+          onSelect={onSelect}
+          {...rest}
+        >
+          {child ? undefined : children}
+        </MenuItem>
+      )}
+    </KeepMenuFocus>
   )
 }
 
@@ -207,47 +279,63 @@ function DropdownMenuCheckboxItem({
   className,
   children,
   checked,
+  defaultChecked,
+  onCheckedChange,
+  label,
   closeOnSelect = true,
   disabled,
   ...props
 }: Omit<PartProps<typeof MenuCheckboxItem>, "value" | "checked"> & {
-  checked?: boolean | "indeterminate"
+  checked?: CheckState
 }) {
   const value = React.useId()
   const cls = cn(CHECK_ITEM_CLASS, className)
-  const indicator = (
-    <span className="absolute left-2 flex size-3.5 items-center justify-center">
-      <MenuItemIndicator>
-        <CheckIcon className="size-4" />
-      </MenuItemIndicator>
-    </span>
-  )
-  if (disabled) {
-    return (
-      <DisabledItem
-        role="menuitemcheckbox"
-        className={cls}
-        state={checked === true ? "checked" : "unchecked"}
-      >
-        <span className="absolute left-2 flex size-3.5 items-center justify-center">
-          {checked === true && <CheckIcon className="size-4" />}
-        </span>
-        {children}
-      </DisabledItem>
-    )
-  }
+  // UI SDK's item is only on or off. A mixed one is "off" to it, so choosing it checks it as
+  // in Radix, and the mixed attributes and indicator are put on here.
+  const mixed = checked === "indeterminate"
+  const shown = checked ?? defaultChecked ?? false
+  const check = <CheckIcon className="size-4" />
   return (
-    <MenuCheckboxItem
-      value={value}
-      className={cls}
-      checked={checked === undefined ? undefined : checked === true}
-      closeOnSelect={closeOnSelect}
-      render={renderWithState("div", checkedState)}
-      {...props}
-    >
-      {indicator}
-      {children}
-    </MenuCheckboxItem>
+    <KeepMenuFocus disabled={disabled}>
+      {disabled ? (
+        <DisabledItem {...props} role="menuitemcheckbox" className={cls} checked={shown}>
+          <ItemMark>{shown !== false && check}</ItemMark>
+          {children}
+        </DisabledItem>
+      ) : (
+        <MenuCheckboxItem
+          value={value}
+          label={label}
+          className={cls}
+          checked={checked === "indeterminate" ? false : checked}
+          defaultChecked={defaultChecked}
+          onCheckedChange={onCheckedChange}
+          closeOnSelect={closeOnSelect}
+          render={mixed ? renderMixed : renderWithState("div", checkedState)}
+          {...props}
+        >
+          <ItemMark>{mixed ? check : <MenuItemIndicator>{check}</MenuItemIndicator>}</ItemMark>
+          {children}
+        </MenuCheckboxItem>
+      )}
+    </KeepMenuFocus>
+  )
+}
+
+const renderMixed = (part: React.ComponentProps<"div">) => (
+  // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the part brings role="menuitemcheckbox"
+  <div
+    {...part}
+    aria-checked="mixed"
+    data-state="indeterminate"
+    {...{ "data-unchecked": undefined, "data-indeterminate": "" }}
+  />
+)
+
+/** Where a checkbox or radio item shows its check or dot. */
+function ItemMark({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="absolute left-2 flex size-3.5 items-center justify-center">{children}</span>
   )
 }
 
@@ -284,39 +372,35 @@ function DropdownMenuRadioItem({
   closeOnSelect = true,
   disabled,
   value,
+  label,
   ...props
 }: PartProps<typeof MenuRadioItem>) {
   const group = React.useContext(RadioGroupValue)
   const cls = cn(CHECK_ITEM_CLASS, className)
-  if (disabled) {
-    return (
-      <DisabledItem
-        role="menuitemradio"
-        className={cls}
-        state={group === value ? "checked" : "unchecked"}
-      >
-        <span className="absolute left-2 flex size-3.5 items-center justify-center">
-          {group === value && <CircleIcon className="size-2 fill-current" />}
-        </span>
-        {children}
-      </DisabledItem>
-    )
-  }
+  const dot = <CircleIcon className="size-2 fill-current" />
   return (
-    <MenuRadioItem
-      value={value}
-      className={cls}
-      closeOnSelect={closeOnSelect}
-      render={renderWithState("div", checkedState)}
-      {...props}
-    >
-      <span className="absolute left-2 flex size-3.5 items-center justify-center">
-        <MenuItemIndicator>
-          <CircleIcon className="size-2 fill-current" />
-        </MenuItemIndicator>
-      </span>
-      {children}
-    </MenuRadioItem>
+    <KeepMenuFocus disabled={disabled}>
+      {disabled ? (
+        <DisabledItem {...props} role="menuitemradio" className={cls} checked={group === value}>
+          <ItemMark>{group === value && dot}</ItemMark>
+          {children}
+        </DisabledItem>
+      ) : (
+        <MenuRadioItem
+          value={value}
+          label={label}
+          className={cls}
+          closeOnSelect={closeOnSelect}
+          render={renderWithState("div", checkedState)}
+          {...props}
+        >
+          <ItemMark>
+            <MenuItemIndicator>{dot}</MenuItemIndicator>
+          </ItemMark>
+          {children}
+        </MenuRadioItem>
+      )}
+    </KeepMenuFocus>
   )
 }
 

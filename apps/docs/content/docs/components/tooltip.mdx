@@ -165,9 +165,8 @@ export function Demo() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `delayDuration` | `number` | `300` | Milliseconds before a tooltip opens. |
-| `skipDelayDuration` | `number` | `300` | Radix default: window in which moving to another tooltip skips the delay. |
 
-`Tooltip` is the Radix root (`open`, `defaultOpen`, `onOpenChange`, and `delayDuration` to override the provider's for one tooltip). `TooltipTrigger` is the Radix trigger (use `asChild` to wrap your own element).
+`Tooltip` holds the state (`open`, `defaultOpen`, `onOpenChange`, and `delayDuration` to override the provider's for one tooltip). `TooltipTrigger` opens it (use `asChild` to wrap your own element).
 
 `TooltipContent`
 
@@ -178,4 +177,4 @@ export function Demo() {
 | `sideOffset` | `number` | `4` | Gap from the trigger in px. |
 | `className` | `string` | `-` | Merged over the defaults. |
 
-The rest are Radix tooltip content props.
+The rest are UI SDK tooltip content props.

@@ -46,6 +46,15 @@ for (const name of THEME_NAMES) {
     `${name}: radii, spacing, font sizes are positive numbers`,
     nums.every((n) => n > 0),
   )
+  const { duration, distance, stagger } = t.motion
+  ok(
+    `${name}: motion is three ordered durations, a distance and a stagger`,
+    duration.fast > 0 &&
+      duration.fast < duration.base &&
+      duration.base < duration.slow &&
+      distance > 0 &&
+      stagger > 0,
+  )
   ok(`${name}: light and dark differ`, t.light.background !== t.dark.background)
 
   for (const depth of ["truecolor", "256"] as const) {

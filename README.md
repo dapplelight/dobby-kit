@@ -68,9 +68,9 @@ import { Button, DataTable, EmptyState } from "@dapplelight/signet-ui"
 import { Button } from "@dapplelight/signet-ui/components/button"
 ```
 
-`@dapplelight/signet-ui` lists its peer dependencies (React 19, Base UI, Radix
-primitives, TanStack Table and a few more); recharts, TanStack Hotkeys and the
-Markdown stack are optional. The full table is in the
+`@dapplelight/signet-ui` lists its peer dependencies (React 19, Base UI,
+TanStack Table and a few more); recharts, TanStack Hotkeys and the Markdown
+stack are optional. The full table is in the
 [UI README](packages/ui/README.md#peer-dependencies).
 
 Run `bun run dev` in [apps/showcase](apps/showcase) to see the components under
@@ -79,7 +79,7 @@ every theme, light and dark.
 ## The theme contract
 
 [CONTRACT.md](packages/tokens/CONTRACT.md) is the whole interface between
-components and design. Any CSS file that defines the **78 required variables**
+components and design. Any CSS file that defines the **83 required variables**
 (colour roles, radius and spacing scale, type ramp, shadows, motion) is a valid
 theme; **16 more are optional** named slots (chart colours, focus ring, brand
 accents). `bun run test` in `packages/tokens` compiles every theme against the
