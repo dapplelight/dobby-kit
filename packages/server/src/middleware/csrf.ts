@@ -8,7 +8,9 @@
  * so one config covers both.
  *
  * A request with a bearer token is skipped: browsers never attach one on their
- * own, so it cannot be forged cross-site.
+ * own, so it cannot be forged cross-site. So are `/token`, `/device/code` and
+ * `/revoke` of `clientLoginRoutes`: they never read a cookie, and a CLI or
+ * extension has no trusted `Origin` to send.
  *
  * Needed once a session cookie is `sameSite: "none"` (frontend and API on
  * different origins): Lax no longer protects you then.
@@ -18,6 +20,7 @@ import { csrf as honoCsrf } from "hono/csrf"
 import { createMiddleware } from "hono/factory"
 import { HTTPException } from "hono/http-exception"
 import { ApiException } from "../http/errors.js"
+import { isCookieFree } from "./cookie-free.js"
 import { allowedOrigins, type CorsOptions } from "./cors.js"
 
 export type CsrfOptions = Pick<CorsOptions, "originEnvKeys" | "extraOrigins" | "devOrigins">
@@ -29,6 +32,10 @@ export function csrfMiddleware(opts: CsrfOptions = {}) {
   })
   return createMiddleware(async (c, next) => {
     if (/^Bearer\s/i.test(c.req.header("authorization") ?? "")) return next()
+    // "ALL" entries are middleware. Every handler for this method must be
+    // marked, so an app's own route on the same path keeps the check.
+    const handlers = c.req.matchedRoutes.filter((r) => r.method !== "ALL")
+    if (handlers.length && handlers.every((r) => isCookieFree(r.handler))) return next()
     try {
       return await guard(c, next)
     } catch (e) {
