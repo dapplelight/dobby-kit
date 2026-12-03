@@ -25,12 +25,15 @@ import { Hono } from "hono"
 import { ApiException, errorHandler } from "@dapplelight/signet-server/http"
 import { zValidator } from "@dapplelight/signet-server/http/validate"
 import { requestId } from "@dapplelight/signet-server/middleware/request-id"
-import { rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
+import { type ClientIpTrust, rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
 import { z } from "zod"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
 
 const app = new Hono()
 app.use("*", requestId())
-app.use("/api/*", rateLimit({ max: 100, windowSeconds: 60, trust: "cloudflare" }))
+app.use("/api/*", rateLimit({ max: 100, windowSeconds: 60, trust: TRUST }))
 app.onError(errorHandler({ isProduction: () => process.env.NODE_ENV === "production" }))
 
 app.post("/api/orders", zValidator("json", z.object({ sku: z.string() })), (c) => {

@@ -11,8 +11,11 @@ import { requestId } from "@dapplelight/signet-server/middleware/request-id"
 import { secureHeaders } from "@dapplelight/signet-server/middleware/secure-headers"
 import { corsMiddleware } from "@dapplelight/signet-server/middleware/cors"
 import { csrfMiddleware } from "@dapplelight/signet-server/middleware/csrf"
-import { rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
+import { type ClientIpTrust, rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
 import { durableObjectStore } from "@dapplelight/signet-server/middleware/rate-limit-do"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
 
 const app = new Hono<{ Bindings: { RATE_LIMIT: DurableObjectNamespace } }>()
 
@@ -20,14 +23,14 @@ app.use("*", requestId())
 app.use("*", secureHeaders({ relaxedPaths: ["/docs", "/openapi.json"] }))
 app.use("*", corsMiddleware({ originEnvKeys: ["WEB_URL", "ADMIN_URL"] }))
 app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL", "ADMIN_URL"] }))
-app.use("/api/*", rateLimit({ max: 100, windowSeconds: 60, trust: "cloudflare" }))
+app.use("/api/*", rateLimit({ max: 100, windowSeconds: 60, trust: TRUST }))
 
 // A login limit is a security control: exact count, and refuse if the store is down.
 app.use("/api/auth/login", rateLimit({
   scope: "login",
   max: 5,
   windowSeconds: 60,
-  trust: "cloudflare",
+  trust: TRUST,
   store: (c) => durableObjectStore(c.env.RATE_LIMIT), // built per request: bindings live on c.env
   failOpen: false,
 }))

@@ -18,10 +18,15 @@ Mount `clientLoginRoutes` from `@dapplelight/signet-server/auth/hono` at
 `/auth/client-login` and register this CLI as a client:
 
 ```ts
+import type { ClientIpTrust } from "@dapplelight/signet-server/middleware/rate-limit"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
+
 app.route(
   "/auth/client-login",
   clientLoginRoutes({
-    trust: "cloudflare",
+    trust: TRUST,
     clients: { __APP_NAME__: {} },
     verificationUri: "https://your.app/device",
   }),

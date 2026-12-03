@@ -13,14 +13,17 @@ npm i @dapplelight/signet-server hono
 <Step>
 ### Limit the API
 ```ts title="server/app.ts"
-import { rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
+import { type ClientIpTrust, rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
 import { Hono } from "hono"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
 
 const app = new Hono()
 
-app.use("/api/*", rateLimit({ max: 100, windowSeconds: 60, trust: "cloudflare" }))
+app.use("/api/*", rateLimit({ max: 100, windowSeconds: 60, trust: TRUST }))
 ```
-The default store is per isolate on Workers, which is fine for general traffic. `trust` is required: it says which proxy header to believe.
+The default store is per isolate on Workers, which is fine for general traffic. `trust` is required: it says which proxy header to believe. Set `TRUST` for your host before you deploy: left at `"none"`, all clients share one limit.
 </Step>
 <Step>
 ### Add an exact limit for login
@@ -31,7 +34,7 @@ app.use("/api/auth/login", rateLimit({
   scope: "login",
   max: 5,
   windowSeconds: 60,
-  trust: "cloudflare",
+  trust: TRUST,
   store: (c) => durableObjectStore(c.env.RATE_LIMIT), // bindings live on c.env
   failOpen: false, // a login limit is a security control: 503 if the store is down
 }))

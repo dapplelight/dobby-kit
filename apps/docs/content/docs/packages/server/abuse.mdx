@@ -9,6 +9,10 @@ description: "Bot checks and disposable-email blocking for sign-up and reset rou
 import { Hono } from "hono"
 import { captchaVerifier, requireCaptcha } from "@dapplelight/signet-server/abuse/captcha"
 import { blockDisposableEmail } from "@dapplelight/signet-server/abuse/email"
+import type { ClientIpTrust } from "@dapplelight/signet-server/middleware/rate-limit"
+
+// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+const TRUST: ClientIpTrust = "none"
 
 type Env = { Bindings: { APP_ENV: string; TURNSTILE_SECRET: string } }
 const app = new Hono<Env>()
@@ -19,7 +23,7 @@ const bots = requireCaptcha({
     c.env.APP_ENV === "local"
       ? captchaVerifier({ provider: "test" })
       : captchaVerifier({ provider: "turnstile", secret: c.env.TURNSTILE_SECRET, hostname: "app.example.com" }),
-  trust: "cloudflare",
+  trust: TRUST,
 })
 
 app.use("/api/auth/sign-up/*", bots, blockDisposableEmail({ add: ["burner.example"], allow: ["partner.example"] }))

@@ -24,7 +24,9 @@
  *   "durable_objects": { "bindings": [{ "name": "RATE_LIMIT", "class_name": "RateLimitCounter" }] },
  *   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimitCounter"] }]
  *
- *   app.use("/api/*", rateLimit({ store: (c) => durableObjectStore(c.env.RATE_LIMIT), max: 60, trust: "cloudflare" }))
+ *   // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
+ *   const TRUST: ClientIpTrust = "none"
+ *   app.use("/api/*", rateLimit({ store: (c) => durableObjectStore(c.env.RATE_LIMIT), max: 60, trust: TRUST }))
  */
 
 import type { RateLimitResult, RateLimitStore } from "./rate-limit.js"
