@@ -1,3 +1,0 @@
-### signet-ui: Popover runs on UI SDK
-
-- `Popover`, `PopoverTrigger`, `PopoverContent` and `PopoverAnchor` now use UI SDK's popover behaviour instead of `@radix-ui/react-popover`. Same exports, `asChild` on trigger and anchor, `open`, `defaultOpen`, `onOpenChange`, `align`, `side`, `sideOffset`, `data-state` (`open` / `closed`), `data-side`, and focus goes to the first tabbable thing inside (text fields get selected) like before. Not carried over: Radix-only content props (`onOpenAutoFocus`, `onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `forceMount`, `avoidCollisions`). The popover is positioned to a fraction of a pixel instead of a whole one.
