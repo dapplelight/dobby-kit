@@ -20,7 +20,17 @@ import {
   toDesignTokens,
   toFigmaVariables,
 } from "../src/theme"
-import { block, CALLOUT_TEXT, CALLOUT_TINT, over, PAIRS, ratio, resolve, tinted } from "./contrast"
+import {
+  block,
+  CALLOUT_TEXT,
+  CALLOUT_TINT,
+  over,
+  PAIRS,
+  ratio,
+  resolve,
+  tinted,
+  toHexColour,
+} from "./contrast"
 
 let pass = 0,
   fail = 0
@@ -42,6 +52,31 @@ try {
 ok("a non-hex brand is refused", threw)
 for (const hex of ["#12833c", "#6d28d9", "#ffffff", "#000000", "#e11d48", "#facc15"])
   ok(`${hex} survives OKLCH and back`, oklchToHex(hexToOklch(hex)) === hex)
+
+// --- the formats the contrast check reads ------------------------------------
+for (const [value, hex] of [
+  ["#EEE", "#eeeeee"],
+  ["oklch(1 0 0)", "#ffffff"],
+  ["oklch(62.7955% 0.257683 29.2339deg)", "#ff0000"],
+  ["hsl(0 100% 50%)", "#ff0000"],
+  ["hsl(-240, 100%, 25%)", "#008000"],
+  ["hsla(240, 100%, 50%, 1)", "#0000ff"],
+  ["hsl(210 40% 98% / 100%)", "#f8fafc"],
+] as const)
+  ok(`reads ${value}`, toHexColour(value) === hex, toHexColour(value))
+for (const value of [
+  "oklch(0.5 0.1 20 / 0.5)",
+  "hsla(0, 0%, 0%, 0.1)",
+  "oklch(none 0 0)",
+  "oklch(from red l c h)",
+  "hsl(0 0 50)",
+  "hsl(0.5turn 0% 50%)",
+  "#ffffff80",
+  "rgb(0 0 0)",
+  "black",
+  "",
+])
+  ok(`refuses ${value || "an empty value"}`, toHexColour(value) === null, toHexColour(value))
 
 // --- contrast across random brands -------------------------------------------
 // Seeded, so a failure reproduces; the fixed list covers the edges.
