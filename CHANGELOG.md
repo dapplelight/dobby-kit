@@ -5,6 +5,10 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-server, signet-lib, signet-mcp and create-signet-app: examples no longer hardcode the client IP trust setting
+
+- The docs, READMEs, doc comments and the MCP rate-limit fix now pass one named `TRUST` value instead of `"cloudflare"`, with a comment on when to pick each option. It starts at `"none"`, which believes no header, so set it for your host. No code behaviour changes.
+
 ### signet-ui: defineComponent
 
 - New `defineComponent` in `./behaviors`: define a component's state, api and parts with Signet's own types (UI SDK runs it underneath). An instance reads a part's presence, attributes and press handler with `part(slot)`, and takes new controlled options with `setOptions(options)`.
