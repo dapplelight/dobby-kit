@@ -5,6 +5,17 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-mcp: `check_theme` no longer skips colours it cannot read
+
+- A theme written in `oklch()`, `hsl()` or `#rgb` passed the contrast check
+  without being checked. Those colours are now converted and measured.
+- Any other colour that is set on a checked token (`rgb()`, `color-mix()`, a
+  named or translucent colour, a `var()` not defined in `:root` or the mode's
+  block) is now a `contrast` error naming the token and value. A theme that
+  passed before can fail now: write that token as an opaque hex, `oklch()` or
+  `hsl()` colour. Optional tokens a theme does not set are still skipped.
+- The last declaration of a block is read even without a semicolon.
+
 ### signet-ui: Checkbox runs on UI SDK
 
 - `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.
