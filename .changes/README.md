@@ -10,6 +10,11 @@ entry and starting with its heading.
 - New `./notify/notifier`: ...
 ```
 
+CI fails a PR that removes a signet-ui export path, export or component prop
+(`scripts/check-props.ts`, compared with npm) unless its fragment names
+signet-ui with `(minor)` or `(major)` and has a line naming each removal in
+backticks: the component and the prop together.
+
 Name the packages before the colon, short or full: `signet-db`, `db, ui`,
 `signet-db and signet-server`, `all packages`. Never bump a version in the PR.
 
