@@ -21,13 +21,13 @@ describe("contract.json", () => {
 
   test("carries the spec version", () => expect(contract.version).toBe(SPEC_VERSION))
 
-  test("78 required and 16 optional, the counts CONTRACT.md states and the tokens test enforces", () => {
+  test("83 required and 16 optional, the counts CONTRACT.md states and the tokens test enforces", () => {
     const stated = readFileSync(CONTRACT_MD, "utf8").match(
       /\*\*(\d+) required, (\d+) optional\.\*\*/,
     )
-    expect(contract.required).toHaveLength(78)
+    expect(contract.required).toHaveLength(83)
     expect(contract.optional).toHaveLength(16)
-    expect([Number(stated?.[1]), Number(stated?.[2])]).toEqual([78, 16])
+    expect([Number(stated?.[1]), Number(stated?.[2])]).toEqual([83, 16])
   })
 
   test("every entry is a CSS variable with a group, and no name repeats", () => {

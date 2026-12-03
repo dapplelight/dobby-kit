@@ -80,7 +80,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "tracked-event.schema.json": "One stored analytics event.",
   "webhook-delivery.schema.json": "Webhook body, signed headers and outbox message.",
   "auth.openapi.json": "OpenAPI 3.1 for the session and client-login routes.",
-  "contract.json": "The theme contract: the 78 required and 16 optional CSS variable names.",
+  "contract.json": "The theme contract: the 83 required and 16 optional CSS variable names.",
   "conformance-cases.json": "Request and expected-response cases any backend can run.",
 }
 
