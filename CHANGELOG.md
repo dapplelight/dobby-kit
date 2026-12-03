@@ -5,6 +5,13 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-server: key rotation on routes that also accept API tokens
+
+- `requireAuth` now re-sends a cookie signed with one of `previousSecrets`,
+  signed with the current secret, as `requireSession` already did. Before, the
+  old cookie was accepted but never replaced, so its holder was signed out once
+  the old key was dropped.
+
 ### signet-server: one-item list filters
 
 - New `./http/query-list`: `queryList(item)` declares a list field in a query
