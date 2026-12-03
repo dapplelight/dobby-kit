@@ -5,6 +5,14 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-ui: defineComponent
+
+- New `defineComponent` in `./behaviors`: define a component's state, api and parts with Signet's own types (UI SDK runs it underneath). An instance reads a part's presence, attributes and press handler with `part(slot)`, and takes new controlled options with `setOptions(options)`.
+
+### signet-tokens (minor): motion values in the theme contract
+
+- The contract now requires `--duration-fast`, `--duration-base`, `--duration-slow`, `--motion-distance` and `--motion-stagger` (83 required variables). Both bundled themes set them; a custom theme must add the two new ones. `./native` returns them as `motion`. The reduced-motion rule in `base.css` zeroes the distance and stagger.
+
 ### signet-ui: Checkbox runs on UI SDK
 
 - `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.
