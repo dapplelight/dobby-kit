@@ -41,6 +41,11 @@ jobs:
       - run: bun run scripts/check-snippets.ts
       # Packages import each other through dist/ (see release.yml).
       - run: bun run build:all
+      # A PR must not drop a signet-ui option the published package has without
+      # a breaking .changes fragment naming it.
+      - run: bun run scripts/check-props.test.ts
+      - run: bun run scripts/check-props.ts
+        if: github.event_name == 'pull_request'
       - name: test + typecheck
         run: |
           for p in config tokens lib ui server ai db payments spec test mcp cli; do
