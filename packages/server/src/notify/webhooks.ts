@@ -137,7 +137,8 @@ export async function verifyTwilioSignature(
 /**
  * A Twilio status callback (`MessageSid` + `MessageStatus`) or an inbound
  * message. STOP is an opt-out: `OptOutType=STOP` (Advanced Opt-Out), or a
- * body that is just a standard opt-out keyword.
+ * body that is just a standard opt-out keyword. START (`OptOutType=START`,
+ * or a body of START, YES or UNSTOP) lifts a block that STOP made, no other.
  * https://www.twilio.com/docs/messaging/api/message-resource
  */
 export function parseTwilioEvent(p: URLSearchParams): DeliveryEvent[] {
@@ -149,16 +150,14 @@ export function parseTwilioEvent(p: URLSearchParams): DeliveryEvent[] {
     const optOut =
       p.get("OptOutType") === "STOP" ||
       ["STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"].includes(keyword)
-    return optOut && from
-      ? [
-          {
-            provider: "twilio",
-            providerId: "",
-            status: "delivered",
-            suppress: { channel: "sms", address: from, reason: "stop" },
-          },
-        ]
-      : []
+    const optIn = p.get("OptOutType") === "START" || ["START", "YES", "UNSTOP"].includes(keyword)
+    if (!from || !(optOut || optIn)) return []
+    const base: DeliveryEvent = { provider: "twilio", providerId: "", status: "delivered" }
+    return [
+      optOut
+        ? { ...base, suppress: { channel: "sms", address: from, reason: "stop" } }
+        : { ...base, unsuppress: { channel: "sms", address: from, ifReason: "stop" } },
+    ]
   }
   const map: Record<string, DeliveryStatus> = {
     sent: "sent",
@@ -216,7 +215,8 @@ type MetaPayload = {
 
 /**
  * Status updates, plus the senders of inbound messages (each opens that
- * user's 24 h service window). An inbound "STOP" suppresses WhatsApp.
+ * user's 24 h service window). An inbound "STOP" suppresses WhatsApp; "START"
+ * lifts that block.
  * https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status
  */
 export function parseMetaEvent(payload: MetaPayload): {
@@ -245,12 +245,17 @@ export function parseMetaEvent(payload: MetaPayload): {
         if (!m.from) continue
         const phone = `+${m.from.replace(/^\+/, "")}`
         inbound.push(phone)
-        if (m.type === "text" && m.text?.body?.trim().toUpperCase() === "STOP")
+        const keyword = m.type === "text" ? m.text?.body?.trim().toUpperCase() : undefined
+        const base: DeliveryEvent = { provider: "meta", providerId: "", status: "delivered" }
+        if (keyword === "STOP")
           events.push({
-            provider: "meta",
-            providerId: "",
-            status: "delivered",
+            ...base,
             suppress: { channel: "whatsapp", address: phone, reason: "stop" },
+          })
+        if (keyword === "START")
+          events.push({
+            ...base,
+            unsuppress: { channel: "whatsapp", address: phone, ifReason: "stop" },
           })
       }
     }

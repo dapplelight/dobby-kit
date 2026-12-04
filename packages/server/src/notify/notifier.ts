@@ -339,6 +339,9 @@ export type Delivery = {
 
 export type OptIn = { channel: Channel; at: string; source?: string }
 
+/** Why an address is blocked on a channel, e.g. "stop", "hard_bounce", "complaint". */
+export type Suppression = { reason: string; at: string }
+
 /** Everything notifications persist. `kvNotifyStore` is the default. */
 export type NotifyStore = {
   getPrefs(userId: string): Promise<Prefs | null>
@@ -356,6 +359,9 @@ export type NotifyStore = {
   findByProvider(provider: string, providerId: string): Promise<string | null>
   suppress(channel: Channel, address: string, reason: string): Promise<void>
   isSuppressed(channel: Channel, address: string): Promise<boolean>
+  /** Optional, with `unsuppress`: without both, a block cannot be read or lifted. */
+  getSuppression?(channel: Channel, address: string): Promise<Suppression | null>
+  unsuppress?(channel: Channel, address: string): Promise<void>
   setOptIn(userId: string, optIn: OptIn | null, channel: Channel): Promise<void>
   getOptIn(userId: string, channel: Channel): Promise<OptIn | null>
   /** WhatsApp customer service window: opened by an inbound message, 24 h. */
@@ -394,6 +400,8 @@ export function kvNotifyStore(
   const put = (key: string, v: unknown, ttlSeconds?: number) =>
     kv.set(key, JSON.stringify(v), ttlSeconds ? { ttlSeconds } : undefined)
   const ids = (u: string) => `${p}:dl:${u}`
+  const supKey = async (ch: Channel, address: string) =>
+    `${p}:sup:${ch}:${await sha256Hex(address.toLowerCase())}`
   return {
     getPrefs: (u) => json<Prefs>(`${p}:prefs:${u}`),
     setPrefs: (u, prefs) => put(`${p}:prefs:${u}`, prefs),
@@ -424,14 +432,13 @@ export function kvNotifyStore(
       kv.set(`${p}:pv:${prov}:${pid}`, id, { ttlSeconds: historyTtl }),
     findByProvider: (prov, pid) => kv.get(`${p}:pv:${prov}:${pid}`),
     async suppress(ch, address, reason) {
-      await put(`${p}:sup:${ch}:${await sha256Hex(address.toLowerCase())}`, {
-        reason,
-        at: new Date().toISOString(),
-      })
+      await put(await supKey(ch, address), { reason, at: new Date().toISOString() })
     },
     async isSuppressed(ch, address) {
-      return !!(await kv.get(`${p}:sup:${ch}:${await sha256Hex(address.toLowerCase())}`))
+      return !!(await kv.get(await supKey(ch, address)))
     },
+    getSuppression: async (ch, address) => json<Suppression>(await supKey(ch, address)),
+    unsuppress: async (ch, address) => kv.delete(await supKey(ch, address)),
     async setOptIn(u, optIn, ch) {
       if (optIn) await put(`${p}:opt:${u}:${ch}`, optIn)
       else await kv.delete(`${p}:opt:${u}:${ch}`)
@@ -485,6 +492,8 @@ export type DeliveryEvent = {
   status: DeliveryStatus
   /** Set for hard bounces, complaints and STOP: the address is suppressed. */
   suppress?: { channel: Channel; address: string; reason: string }
+  /** Set for START: lifts the address's block only if its reason is `ifReason`. */
+  unsuppress?: { channel: Channel; address: string; ifReason: string }
   at?: string
 }
 
@@ -899,6 +908,29 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
     return next
   }
 
+  // --- blocks ---
+  function blockStore() {
+    if (!store.getSuppression || !store.unsuppress)
+      throw new NotifyError(
+        "UNSUPPORTED",
+        "This NotifyStore needs getSuppression and unsuppress.",
+        true,
+      )
+    return { get: store.getSuppression.bind(store), lift: store.unsuppress.bind(store) }
+  }
+  async function lift(channel: Channel, address: string, reason: string) {
+    await blockStore().lift(channel, address)
+    emit("notify.unsuppressed", { channel, reason })
+  }
+  /** The user's current address on `channel` and its block, if any. */
+  async function findBlock(userId: string, channel: Channel) {
+    const { get } = blockStore()
+    if (channel === "push" || channel === "inApp") return null
+    const to = addressFor((await o.recipients(userId)) ?? {}, channel, userId)
+    const block = to ? await get(channel, to) : null
+    return to && block ? { to, block } : null
+  }
+
   // --- inbox ---
   const inbox = {
     /** Newest first. `cursor` is the last id of the previous page. */
@@ -982,6 +1014,24 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
     async setOptIn(userId: string, channel: Channel, optIn: { source?: string } | null) {
       await store.setOptIn(userId, optIn ? { channel, at: iso(), ...optIn } : null, channel)
     },
+    /**
+     * Why sends to the user's current address on `channel` are skipped as
+     * SUPPRESSED, or null if they are not. Preferences and opt-in are separate.
+     */
+    async blockReason(userId: string, channel: Channel): Promise<Suppression | null> {
+      return (await findBlock(userId, channel))?.block ?? null
+    },
+    /**
+     * Lift the block on the user's current address, whatever its reason. False
+     * if there was none. Call it only when the person asked to hear from you
+     * again, or the bounce is fixed. The provider may keep its own block.
+     */
+    async unblock(userId: string, channel: Channel): Promise<boolean> {
+      const found = await findBlock(userId, channel)
+      if (!found) return false
+      await lift(channel, found.to, found.block.reason)
+      return true
+    },
     /** Apply normalised webhook events: status updates, suppression. Unknown provider ids are ignored. */
     async recordEvents(events: DeliveryEvent[]): Promise<number> {
       let n = 0
@@ -998,6 +1048,15 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
         if (e.suppress) {
           await store.suppress(e.suppress.channel, e.suppress.address, e.suppress.reason)
           emit("notify.suppressed", { channel: e.suppress.channel, reason: e.suppress.reason })
+        }
+        if (e.unsuppress) {
+          const { channel, address, ifReason } = e.unsuppress
+          // A store without the optional methods stays blocked: throwing would make the provider retry.
+          if (
+            (await store.getSuppression?.(channel, address))?.reason === ifReason &&
+            store.unsuppress
+          )
+            await lift(channel, address, ifReason)
         }
         if (!e.providerId) continue
         const id = await store.findByProvider(e.provider, e.providerId)

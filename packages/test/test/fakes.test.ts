@@ -256,6 +256,10 @@ describe("fakeNotifyStore", () => {
     expect(await store.isSuppressed("email", "A@X.test")).toBe(false)
     await store.suppress("email", "a@x.test", "bounce")
     expect(await store.isSuppressed("email", "A@X.test")).toBe(true)
+    expect((await store.getSuppression?.("email", "A@X.test"))?.reason).toBe("bounce")
+    await store.unsuppress?.("email", "A@X.test")
+    expect(await store.isSuppressed("email", "a@x.test")).toBe(false)
+    expect(await store.getSuppression?.("email", "a@x.test")).toBeNull()
   })
 })
 
