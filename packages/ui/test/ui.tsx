@@ -218,7 +218,10 @@ ok(
     /data-slot="drawer-title" class="[^"]*text-text-primary/.test(d) &&
       /data-slot="drawer-description" class="[^"]*text-text-muted/.test(d),
   )
-  ok("drawer trigger is closed by default", d.includes('data-closed=""'))
+  ok(
+    "drawer trigger is closed by default",
+    d.includes('aria-expanded="false"') && d.includes('data-closed=""'),
+  )
   let msg = ""
   try {
     renderToStaticMarkup(<DrawerContent />)

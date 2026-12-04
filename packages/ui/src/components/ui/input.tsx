@@ -1,3 +1,5 @@
+"use client"
+
 // An input on UI SDK's input. Inside a Field it joins the field by itself (label, description,
 // error, aria-invalid). A string `value`; it also writes `data-filled`, `data-readonly` and
 // `data-required`, and no longer makes up an `id` when none is given.

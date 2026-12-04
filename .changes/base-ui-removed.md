@@ -10,8 +10,8 @@
 - `Combobox` takes `query`, `onQueryChange`, `itemToLabel` and `itemToValue` in place of
   `inputValue`, `onInputValueChange`, `itemToStringLabel` and `itemToStringValue`; its
   arrows wrap and a second Escape keeps the value.
-- `Drawer` is moved and dimmed by UI SDK: `data-swiping`, `data-nested-drawer-open` and
-  the `--drawer-swipe-*` variables are gone.
+- `Drawer` is moved and dimmed by UI SDK: `data-swiping` and the `--drawer-swipe-*`
+  variables are gone. `data-nested-drawer-open` and the trigger's `aria-expanded` stay.
 - `Input` joins a kit-ui `Field` by itself and writes `data-filled`, `data-readonly` and
   `data-required`.
 - Removed the `lib/popup-host` helper; a `Combobox` or `Drawer` in a `Dialog` needs nothing extra.

@@ -119,13 +119,16 @@ Space on a non-native element (`nativeButton={false}`) does not reach the click.
 `Drawer`:
 - `swipeDirection` still names the edge (`"down"` is a bottom sheet). UI SDK moves the sheet
   with its own spring and dims the page itself: the 450ms curve, the exit timed by swipe
-  strength, and `data-swiping`, `data-nested-drawer-open`, `--drawer-swipe-*`,
+  strength, and `data-swiping`, `--drawer-swipe-*`,
   `--drawer-height`, `--drawer-frontmost-height` and `--nested-drawers` are gone. Do: style
   with `data-open`, `data-side`, `--drawer-progress` and `--drawer-dim`.
 - Resting on a snap point of 0.5 the page behind dims at full strength, where it was half.
 - `DrawerPortal` passes its children through, the sheet portals itself. The swipe handle is a
   decorative bar; for the pressable one use UI SDK's `DrawerHandle`.
-- Nested sheets stack with UI SDK's `--drawer-stack`, not the parent's `data-nested-drawer-open`.
+- Nested sheets stack with UI SDK's `--drawer-stack`. The parent still gets
+  `data-nested-drawer-open` while a nested sheet is open, and now also UI SDK's
+  `data-nested-open`; the nested sheet gets `data-nested`.
+- The trigger keeps `aria-expanded` and also gets `data-open` / `data-closed`.
 
 ## app-b — small, do this first
 

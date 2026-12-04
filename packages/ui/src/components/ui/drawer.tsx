@@ -4,6 +4,9 @@
 // Escape. `swipeDirection` still names the edge it slides back to (`"down"` is a bottom sheet).
 // UI SDK moves the sheet itself with a spring, so the swipe CSS variables (`--drawer-swipe-*`,
 // `--drawer-height`, `--nested-drawers`) and `data-swiping` are gone; see MIGRATION.md.
+// Put back from Base UI: the trigger's `aria-expanded`, the parent's `data-nested-drawer-open`
+// while a nested sheet is open, and the Tab loop (UI SDK only loops Tab inside an element whose
+// `data-slot` is `drawer-content`, and here that is the inner div, not the popup).
 // Recipe: popup + focus-trap + dismiss + swipe
 import {
   DrawerBackdrop,
@@ -14,6 +17,7 @@ import {
   DrawerTitle as DrawerTitlePrimitive,
   DrawerTrigger as DrawerTriggerPrimitive,
 } from "@ui-sdk/react/drawer"
+import { renderElement } from "@ui-sdk/react/primitive"
 import type * as React from "react"
 import { createContext, useContext, useMemo } from "react"
 import { slotRender } from "../../lib/sdk-part.js"
@@ -69,11 +73,40 @@ function Drawer({
 
 function DrawerTrigger({
   className,
+  render,
   ...props
 }: Omit<React.ComponentProps<typeof DrawerTriggerPrimitive>, "className"> & {
   className?: string
 }) {
-  return <DrawerTriggerPrimitive data-slot="drawer-trigger" className={className} {...props} />
+  return (
+    <DrawerTriggerPrimitive
+      data-slot="drawer-trigger"
+      className={className}
+      render={slotRender("button", "drawer-trigger", render, (s: { open: boolean }) => ({
+        "aria-expanded": s.open,
+      }))}
+      {...props}
+    />
+  )
+}
+
+const TABBABLE =
+  "a[href],button,input:not([type=hidden]),select,textarea,summary,[contenteditable]:not([contenteditable=false]),[tabindex]"
+
+/** Tab from the last stop goes to the first, Shift+Tab from the first to the last. */
+function loopTab(e: React.KeyboardEvent<HTMLElement>) {
+  const popup = e.currentTarget
+  // A nested sheet's keys bubble here through the React tree; it loops its own.
+  if (e.key !== "Tab" || e.defaultPrevented || !popup.contains(e.target as Node)) return
+  // ponytail: DOM order only, positive tabindex is not sorted first
+  const stops = Array.from(popup.querySelectorAll<HTMLElement>(TABBABLE)).filter(
+    (el) => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]"),
+  )
+  const active = document.activeElement
+  const atEdge = e.shiftKey ? active === stops[0] || active === popup : active === stops.at(-1)
+  if (!atEdge) return
+  e.preventDefault()
+  ;((e.shiftKey ? stops.at(-1) : stops[0]) ?? popup).focus()
 }
 
 /** The sheet portals itself; this only passes its children through. */
@@ -121,6 +154,7 @@ function DrawerSwipeHandle({ className, ...props }: React.ComponentProps<"div">)
 function DrawerContent({
   className,
   children,
+  onKeyDown,
   ...props
 }: Omit<React.ComponentProps<typeof DrawerContentPrimitive>, "className" | "children"> & {
   className?: string
@@ -133,7 +167,18 @@ function DrawerContent({
     <>
       {modal === true && <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />}
       <DrawerContentPrimitive
-        render={slotRender("div", "drawer-popup")}
+        render={(p: Record<string, unknown>, state: object) =>
+          renderElement(
+            "div",
+            { ...p, "data-slot": "drawer-popup", "data-nested-drawer-open": p["data-nested-open"] },
+            undefined,
+            state as never,
+          )
+        }
+        onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
+          onKeyDown?.(e as never)
+          if (modal !== false) loopTab(e)
+        }}
         data-swipe-axis={swipeAxis}
         data-swipe-direction={swipeDirection}
         data-snap-points={hasSnapPoints ? "" : undefined}

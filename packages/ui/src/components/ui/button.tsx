@@ -1,3 +1,5 @@
+"use client"
+
 // Runs on UI SDK's button. Base UI's button is the behaviour apps know, so what
 // UI SDK does differently is put back here: a Promise from `onClick` does not hold
 // the button, `nativeButton={false}` gives a link or div `role="button"` with Space

@@ -1,3 +1,5 @@
+"use client"
+
 // A slider on UI SDK's slider: arrows, Page Up/Down and Home/End, a native range input
 // inside each thumb, and a form value under `name`. A number gives one thumb, an array one
 // thumb per number (before, anything but an array drew two). `onValueCommitted` and

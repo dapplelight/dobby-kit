@@ -71,6 +71,7 @@ await t("Drawer: open state, name, description and focus trap", async () => {
   await openSheet()
   const dialog = popup() as HTMLElement
   same("a dialog", dialog.getAttribute("role"), "dialog")
+  same("trigger expanded", trigger().getAttribute("aria-expanded"), "true")
   same(
     "named",
     document.getElementById(dialog.getAttribute("aria-labelledby") ?? "")?.textContent,
@@ -86,11 +87,12 @@ await t("Drawer: open state, name, description and focus trap", async () => {
   for (let i = 0; i < 4; i++) {
     await u.tab()
     await tick()
-    // The page behind is inert: focus stays in the sheet or drops to the body, never on the page.
-    ok(
-      `Tab ${i + 1} never reaches the page`,
-      document.activeElement !== trigger() && document.activeElement?.textContent !== "outside",
-    )
+    ok(`Tab ${i + 1} stays inside`, dialog.contains(document.activeElement))
+  }
+  for (let i = 0; i < 4; i++) {
+    await u.tab({ shift: true })
+    await tick()
+    ok(`Shift+Tab ${i + 1} stays inside`, dialog.contains(document.activeElement))
   }
 })
 
@@ -191,8 +193,12 @@ await t("Drawer: a nested drawer marks its parent and Escape closes one", async 
   more.focus()
   await press("{Enter}")
   same("two sheets open", document.querySelectorAll("[data-slot=drawer-popup]").length, 2)
+  const parent = document.querySelector("[data-slot=drawer-popup]") as HTMLElement
+  ok("parent marked", parent.hasAttribute("data-nested-drawer-open"))
+  ok("UI SDK's own mark too", parent.hasAttribute("data-nested-open"))
   await press("{Escape}")
   same("one left", document.querySelectorAll("[data-slot=drawer-popup]").length, 1)
+  ok("parent unmarked", !parent.hasAttribute("data-nested-drawer-open"))
   ok("focus back on its trigger", document.activeElement === more)
 })
 
