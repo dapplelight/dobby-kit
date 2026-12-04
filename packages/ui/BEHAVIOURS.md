@@ -12,7 +12,6 @@ Paths are under `src/`.
 |---|---|---|---|---|
 | Button | `components/ui/button.tsx` | Base UI `button` | Move | UI SDK has a button. |
 | Input | `components/ui/input.tsx` | Base UI `input` | Move | UI SDK has an input. |
-| Badge | `components/ui/badge.tsx` | Base UI `useRender` and `mergeProps` | Move | UI SDK's primitive helpers do the same `render` prop. |
 | Combobox | `components/ui/combobox.tsx` | Base UI `Combobox`, with chips | Move | UI SDK has a combobox. |
 | Dialog | `components/ui/dialog.tsx` | Base UI `dialog` | Move | UI SDK has a dialog. `CommandDialog`, `ResponsiveSheet`, the shortcuts overlay and several screens sit on this one. |
 | Drawer | `components/ui/drawer.tsx` | Base UI `drawer`, swipe to close | Move | UI SDK has a drawer. The phone sidebar and `ResponsiveSheet` sit on this one. Swipe needs a check by hand. |
@@ -22,7 +21,8 @@ Paths are under `src/`.
 | Slider | `components/ui/slider.tsx` | Base UI `slider` | Move | UI SDK has a slider. |
 | Switch | `components/ui/switch.tsx` | Base UI `switch` | Move | UI SDK has a switch. `SchemaForm` uses it. |
 | Tabs | `components/ui/tabs.tsx` | Base UI `tabs` | Move | UI SDK has tabs. |
-| `render` prop in screens | `components/screens/`: `account-screens`, `admin-screens`, `auth-screens`, `billing-screens`, `collab-screens`, `growth-screens`, `notification-screens`, `org-screens`, `privacy-screens`, `workflow-screens` | Base UI `useRender` and `mergeProps` | Move | Same helper as Badge. The `@base-ui/react` peer can go only after these and every Base UI row above. |
+
+The `@base-ui/react` peer can go only after every row above.
 
 ## Radix
 
@@ -36,6 +36,7 @@ None left: no source file imports Radix and it is not a peer dependency.
 
 | Part | File | Today | Move/Keep | Reason |
 |---|---|---|---|---|
+| `render` prop and `data-*` state on Badge and screens | `lib/part.ts`, `components/ui/badge.tsx`, `components/screens/` | Hand-written prop merging on UI SDK's `renderElement` | Keep | UI SDK merges differently: no state attributes, `undefined` is skipped, class names swap order and `preventDefault()` skips a handler. Apps rely on the old way. |
 | Dropdown menu disabled items and focus holding | `components/ui/dropdown-menu.tsx` | `DisabledItem` keeps disabled items out of the keyboard order; `KeepMenuFocus` keeps focus in the menu when an item toggles | Keep | Fills gaps in UI SDK's menu so behaviour matches what apps had. |
 | Popover initial focus | `components/ui/popover.tsx` | `focusOnMount` focuses the first control and selects a text field's text | Keep | UI SDK does not do this for a popover that mounts open, and never selects. |
 | Data grid | `components/ui/data-grid.tsx` | Own cell keys, range selection by mouse and keys, editing, copy and paste, column resize keys, size measuring for virtual rows | Keep | UI SDK has no editable grid. TanStack Table supplies the data model. |

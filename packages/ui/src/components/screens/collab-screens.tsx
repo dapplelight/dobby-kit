@@ -1,15 +1,14 @@
 "use client"
 
+import { History, MessageSquare, Pencil, Reply, RotateCcw, Trash2, Undo2 } from "lucide-react"
+import * as React from "react"
 // Record collaboration screens on signet-db's `createCollab` (or the JSON
 // from signet-server's `collabRoutes`): comment threads with replies, edit
 // and delete; a textarea with an @mention picker; the record's activity
 // feed; and a version history panel with a field diff and Restore.
 // Data in as props, actions out as callbacks.
 // Recipe: combobox (mention picker) + live-region + field-wiring
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
-import { History, MessageSquare, Pencil, Reply, RotateCcw, Trash2, Undo2 } from "lucide-react"
-import * as React from "react"
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import { Avatar, AvatarFallback, AvatarImage, initials } from "../ui/avatar.js"
 import { Badge } from "../ui/badge.js"
@@ -121,28 +120,6 @@ export type CollabLabels = typeof DEFAULT_COLLAB_LABELS
 
 function useLabels(labels?: Partial<CollabLabels>): CollabLabels {
   return React.useMemo(() => ({ ...DEFAULT_COLLAB_LABELS, ...labels }), [labels])
-}
-
-type PartProps<T extends keyof React.JSX.IntrinsicElements> = useRender.ComponentProps<T>
-
-/** One part element: `render` swaps it, `className` merges over the defaults, `state` becomes `data-*`. */
-function usePart<T extends keyof React.JSX.IntrinsicElements>(
-  tag: T,
-  slot: string,
-  base: string,
-  { className, render, ...props }: PartProps<T>,
-  extra: Record<string, unknown> = {},
-  state: Record<string, unknown> = {},
-) {
-  return useRender({
-    defaultTagName: tag,
-    render: render as useRender.RenderProp,
-    state: { slot, ...state },
-    props: mergeProps<"div">(
-      { ...extra, className: cn(base, className as string) } as never,
-      props as never,
-    ),
-  })
 }
 
 const CARD = "flex flex-col gap-4 rounded-xl bg-bg-surface p-5 ring-1 ring-border-default"
