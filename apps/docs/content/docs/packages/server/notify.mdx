@@ -66,7 +66,7 @@ export async function onShipped(env: Env, ctx: ExecutionContext, url: string) {
 | `quietMinutesLeft(quietHours, at, tz?)` | Minutes until quiet hours end, or `0`. |
 | `maskAddress(address)` | `a***@example.com`-style masking. |
 | `CHANNELS`, `NotifyError` | The channel list; the error class. |
-| `Channel`, `Priority`, `DeliveryStatus`, `Sender`, `Senders`, `Recipient`, `Templates`, `TemplateDef`, `Variants`, `EmailVariant`, `SmsVariant`, `WhatsAppVariant`, `PushVariant`, `TelegramVariant`, `InAppVariant`, `Rendered*`, `SendResult`, `EmailTheme`, `QuietHours`, `Prefs`, `InboxItem`, `Delivery`, `OptIn`, `NotifyStore`, `DeliveryEvent`, `NotifierOptions`, `NotifyOptions`, `NotifyResult`, `Notifier` | Types. |
+| `Channel`, `Priority`, `DeliveryStatus`, `Sender`, `Senders`, `Recipient`, `Templates`, `TemplateDef`, `Variants`, `EmailVariant`, `SmsVariant`, `WhatsAppVariant`, `PushVariant`, `TelegramVariant`, `InAppVariant`, `Rendered*`, `SendResult`, `EmailTheme`, `QuietHours`, `Prefs`, `InboxItem`, `Delivery`, `OptIn`, `Suppression`, `NotifyStore`, `DeliveryEvent`, `NotifierOptions`, `NotifyOptions`, `NotifyResult`, `Notifier` | Types. |
 
 | `createNotifier` option | Type | Default | |
 | --- | --- | --- | --- |
@@ -96,6 +96,8 @@ export async function onShipped(env: Env, ctx: ExecutionContext, url: string) {
 | `setOptIn(userId, channel, { source })` | Record opt-in. WhatsApp needs it. Pass `null` to remove. |
 | `recordEvents(events)` | Feed provider delivery events. A status never moves backwards. |
 | `unsubscribe(token)` | Turn a category's email off. |
+| `blockReason(userId, channel)` | `{ reason, at }` if the user's current address is suppressed, else `null`. |
+| `unblock(userId, channel)` | Lift that block, whatever its reason. `false` if there was none. Call it only when the person asked or the bounce is fixed; a provider may keep its own block. Both calls throw `UNSUPPORTED` on a custom store without `getSuppression` and `unsuppress`. |
 | `exportUser(userId)`, `deleteUser(userId)` | Prefs, opt-ins, inbox, delivery history. Call next to your database's export and erase. |
 
 ### `notify/channels` (senders)
@@ -125,7 +127,7 @@ All senders take an optional `fetch`. Provider 4xx errors are permanent except 4
 | `unsubscribeRoute(notifier)` | POST unsubscribes (RFC 8058). GET only shows a confirm button. |
 | `verifyResendSignature`, `parseResendEvent`, `verifyTwilioSignature`, `parseTwilioEvent`, `verifyMetaSignature`, `parseMetaEvent` | The pieces, for your own handler. |
 
-A hard bounce or complaint (Resend) or STOP (Twilio, WhatsApp) suppresses that address on that channel.
+A hard bounce or complaint (Resend) or STOP (Twilio, WhatsApp) suppresses that address on that channel. START (on Twilio also YES, UNSTOP and `OptOutType=START`) lifts a block that STOP made, never a bounce or complaint. For anything else use `blockReason` and `unblock`.
 
 ### `notify/email`, `notify/push`, `notify/telegram` (direct)
 

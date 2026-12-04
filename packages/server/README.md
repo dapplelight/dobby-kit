@@ -1618,6 +1618,15 @@ normalise events into `notifier.recordEvents`; a status never moves backwards.
 A hard bounce or complaint (Resend) or STOP (Twilio, WhatsApp) suppresses that
 address on that channel. Suppressions are keyed by a hash of the address.
 
+**Lifting a block.** An inbound START (Twilio: also YES, UNSTOP and
+`OptOutType=START`) lifts a block that STOP made on that channel, never a bounce
+or complaint. `notifier.blockReason(userId, channel)` returns `{ reason, at }`
+or `null`; `notifier.unblock(userId, channel)` lifts the block on the user's
+current address whatever its reason, so call it only when the person asked or the
+bounce is fixed. A provider may keep its own block list. A custom `NotifyStore`
+needs `getSuppression` and `unsuppress` for all of this; without them both calls
+throw `UNSUPPORTED` and START leaves the address blocked.
+
 **India.** SMS to `+91` is refused without `dltTemplateId` and `senderId` on
 the template (TRAI DLT), before any request is made. WhatsApp sends need
 `notifier.setOptIn(userId, "whatsapp", { source })` first. Free text goes only
