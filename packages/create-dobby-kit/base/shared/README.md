@@ -381,6 +381,6 @@ headers are never recorded.
 ## Themes
 
 `src/app.css` imports the __THEME__ theme from `@dobby-ai/kit-tokens`.
-Swap the import (`editorial`, `cinematic`, `finance`) and every component
+Swap the import (`dobby`, `editorial`, `cinematic`, `finance`) and every component
 reshapes. No component changes.
 <!-- web:end -->

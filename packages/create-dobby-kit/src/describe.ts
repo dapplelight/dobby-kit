@@ -12,13 +12,13 @@ import { INDEX } from "@dobby-ai/kit-mcp/generated"
 import { type PagePlan, planPage } from "@dobby-ai/kit-mcp/plan"
 
 export type DescribeTemplate = "web" | "api" | "full"
-export type DescribeTheme = "editorial" | "cinematic" | "finance"
+export type DescribeTheme = "dobby" | "editorial" | "cinematic" | "finance"
 export type Page = { name: string; plan: PagePlan }
 export type Described = { template: DescribeTemplate; theme: DescribeTheme; pages: Page[] }
 /** How the chosen package manager spells running a script and a bin. */
 export type Runner = { run: string; x: string }
 
-// ponytail: keyword lists, not a classifier. A sentence that names none gets web and editorial.
+// ponytail: keyword lists, not a classifier. A sentence that names none gets web and dobby.
 const BACKEND =
   /\b(api|backend|server|endpoints?|webhooks?|database|login|sign[- ]?(in|up)|accounts?|billing|payments?|subscriptions?|admin|auth\w*)\b/i
 const FINANCE =
@@ -62,12 +62,12 @@ export function describeApp(
   const theme =
     want.theme ??
     (template === "api"
-      ? "editorial"
+      ? "dobby"
       : FINANCE.test(sentence)
         ? "finance"
         : CINEMATIC.test(sentence)
           ? "cinematic"
-          : "editorial")
+          : "dobby")
   return { template, theme, pages }
 }
 

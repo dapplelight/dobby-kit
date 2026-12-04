@@ -12,7 +12,7 @@
  * No dependencies: plain functions, safe in a browser, a Worker or a CLI.
  */
 
-export type Base = "editorial" | "cinematic" | "finance"
+export type Base = "dobby" | "editorial" | "cinematic" | "finance"
 export type Mode = "light" | "dark"
 export type DensityLevel = "compact" | "comfortable" | "spacious"
 /** Runtime CSS variables of one mode, e.g. `{ "--primary": "#12833c" }`. */
@@ -182,8 +182,51 @@ type Recipe = {
   brandAccent: boolean
   /** --card / --popover: which surface they use. */
   card: "bg" | "surface"
-  popover: "bg" | "elevated"
+  popover: "bg" | "surface" | "elevated"
   secondaryBg: "surface" | "elevated"
+}
+
+const DOBBY: Record<Mode, Recipe> = {
+  light: {
+    chroma: 0.006,
+    bg: 0.97,
+    surface: 1,
+    elevated: 0.949,
+    borderSubtle: 0.935,
+    border: 0.906,
+    borderStrong: 0.838,
+    input: 0.866,
+    muted: 0.949,
+    text: 0.2,
+    secondary: 0.47,
+    textMuted: 0.5,
+    hint: 0.52,
+    disabled: 0.755,
+    brandAccent: false,
+    card: "surface",
+    popover: "surface",
+    secondaryBg: "elevated",
+  },
+  dark: {
+    chroma: 0.006,
+    bg: 0.145,
+    surface: 0.2,
+    elevated: 0.235,
+    borderSubtle: 0.225,
+    border: 0.264,
+    borderStrong: 0.345,
+    input: 0.29,
+    muted: 0.235,
+    text: 0.94,
+    secondary: 0.72,
+    textMuted: 0.65,
+    hint: 0.62,
+    disabled: 0.44,
+    brandAccent: false,
+    card: "surface",
+    popover: "surface",
+    secondaryBg: "elevated",
+  },
 }
 
 const EDITORIAL: Record<Mode, Recipe> = {
@@ -230,6 +273,7 @@ const EDITORIAL: Record<Mode, Recipe> = {
 }
 
 const RECIPES: Record<Base, Record<Mode, Recipe>> = {
+  dobby: DOBBY,
   editorial: EDITORIAL,
   finance: EDITORIAL,
   cinematic: {
@@ -347,7 +391,7 @@ function buildMode(brand: string, base: Base, mode: Mode, adjustments: Adjustmen
   v["--muted"] = neutral(r.muted)
   v["--background"] = v["--bg-base"]
   v["--card"] = v[r.card === "bg" ? "--bg-base" : "--bg-surface"] as string
-  v["--popover"] = v[r.popover === "bg" ? "--bg-base" : "--bg-elevated"] as string
+  v["--popover"] = v[`--bg-${r.popover === "bg" ? "base" : r.popover}`] as string
   v["--secondary"] = v[r.secondaryBg === "surface" ? "--bg-surface" : "--bg-elevated"] as string
   v["--border"] = v["--border-default"]
   v["--accent"] = r.brandAccent
@@ -449,7 +493,7 @@ export function buildTheme(options: BuildThemeOptions): Theme {
   const brand = normalizeHex(options.brand)
   const base = options.base ?? "editorial"
   if (!(base in RECIPES))
-    throw new Error(`Unknown base "${base}". Use editorial, cinematic or finance.`)
+    throw new Error(`Unknown base "${base}". Use dobby, editorial, cinematic or finance.`)
   const mode = options.mode ?? "both"
   const adjustments: Adjustment[] = []
   const theme: Theme = { brand, base, adjustments }
@@ -462,6 +506,7 @@ export function buildTheme(options: BuildThemeOptions): Theme {
 // ------------------------------------------------------------------ CSS
 
 const DARK_SELECTOR: Record<Base, string> = {
+  dobby: '.dark,\n  [data-theme="dobby"]',
   editorial: '.dark,\n  [data-theme="ui"]',
   finance: '.dark,\n  [data-theme="ui"]',
   cinematic: '.dark,\n  [data-theme="cinematic"]',

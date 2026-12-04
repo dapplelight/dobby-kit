@@ -59,8 +59,8 @@ describe("every theme defines every required variable in contract.json", () => {
       source(f),
     )
 
-  test("there are three themes", () =>
-    expect(themes.sort()).toEqual(["cinematic.css", "editorial.css", "finance.css"]))
+  test("there are four themes", () =>
+    expect(themes.sort()).toEqual(["cinematic.css", "dobby.css", "editorial.css", "finance.css"]))
   for (const theme of themes) {
     test(theme, () => {
       const css = source(theme)

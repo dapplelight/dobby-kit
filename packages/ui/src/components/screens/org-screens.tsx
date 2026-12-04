@@ -600,7 +600,7 @@ export function AcceptInvitePage({ org, className, ...props }: AcceptInvitePageP
 
 export type OrgSettingsProps = Omit<PartProps<"form">, "onSubmit"> & {
   org: OrgSettingsValue
-  /** Theme names to offer, e.g. ["editorial", "cinematic", "finance"]. */
+  /** Theme names to offer, e.g. ["dobby", "editorial"]. */
   themes?: string[]
   /** `PATCH /api/orgs/current` with only the changed fields. */
   onSave: (changes: Partial<OrgSettingsValue>) => void | Promise<void>
@@ -612,7 +612,7 @@ export type OrgSettingsProps = Omit<PartProps<"form">, "onSubmit"> & {
 /** Name, theme and brand colour, with a live preview of the colour. */
 export function OrgSettings({
   org,
-  themes = ["editorial", "cinematic", "finance"],
+  themes = ["dobby", "editorial", "cinematic", "finance"],
   onSave,
   readOnly = false,
   labels: labelsProp,

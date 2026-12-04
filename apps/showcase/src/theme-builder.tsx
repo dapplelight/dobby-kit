@@ -26,11 +26,11 @@ import { applyTheme } from "./themes"
 const params = new URLSearchParams(location.search)
 if (params.has("dark"))
   document.documentElement.classList.toggle("dark", params.get("dark") === "1")
-const BASES: Base[] = ["editorial", "cinematic", "finance"]
+const BASES: Base[] = ["dobby", "editorial", "cinematic", "finance"]
 const LEVELS: DensityLevel[] = ["compact", "comfortable", "spacious"]
 const initialBase = (BASES as string[]).includes(params.get("base") ?? "")
   ? (params.get("base") as Base)
-  : "editorial"
+  : "dobby"
 await applyTheme(initialBase)
 
 const download = (name: string, text: string, type: string) => {

@@ -25,7 +25,7 @@ dobby-kit theme <hex> [options]
 dobby-kit theme --import tokens.json [--out file]
 
 Options:
-  --base <name>       editorial | cinematic | finance (default: editorial)
+  --base <name>       dobby | editorial | cinematic | finance (default: editorial)
   --mode <mode>       light | dark | both (default: both)
   --density <level>   compact | comfortable | spacious, for the whole app
   --format <format>   css | tokens | figma (default: css)

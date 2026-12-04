@@ -12,6 +12,7 @@ Docs: https://signet.dapplelight.in/
 
 | File | Look |
 |---|---|
+| `dobby.css` | the default: warm off-white (near-black in dark), green primary action |
 | `editorial.css` | warm paper, ink text, green accent |
 | `cinematic.css` | cool neutrals, violet accent |
 | `finance.css` | editorial plus money and spend-category slots |
@@ -23,7 +24,7 @@ and a test checks it.
 
 ```css
 @import "tailwindcss";
-@import "@dobby-ai/kit-tokens/editorial.css";
+@import "@dobby-ai/kit-tokens/dobby.css"; /* or another theme above, or your own */
 @import "@dobby-ai/kit-tokens/base.css";
 ```
 
@@ -41,7 +42,7 @@ import { useColorScheme, View, Text } from "react-native"
 import { nativeTheme } from "@dobby-ai/kit-tokens/native"
 
 export function Card() {
-  const t = nativeTheme("editorial", useColorScheme()) // "light" | "dark" | null | "unspecified"
+  const t = nativeTheme("dobby", useColorScheme()) // "light" | "dark" | null | "unspecified"
   return (
     <View style={{ backgroundColor: t.colors.card, borderRadius: t.radius.lg, padding: t.spacing * 4 }}>
       <Text style={{ color: t.colors.cardForeground, fontSize: t.fontSize.base }}>Hello</Text>

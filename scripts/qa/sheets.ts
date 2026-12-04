@@ -1,6 +1,6 @@
 // Visual QA contact sheets and report (dev-only, never published). Runs at the end of `bun run qa`, or alone:
 //   bun run scripts/qa/sheets.ts qa-out/<run>
-// Per item: sheets/<item>.png (3 themes x light/dark x mobile/desktop, rendered by Playwright from a generated
+// Per item: sheets/<item>.png (4 themes x light/dark x mobile/desktop, rendered by Playwright from a generated
 // HTML grid of the run's shots, no image library). Per run: report.md. See CONTRIBUTING.md, "Visual QA".
 import { existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -10,7 +10,7 @@ import { QA_ITEMS } from "../../apps/showcase/src/qa-items"
 
 const ROOT = resolve(import.meta.dir, "../..")
 const USAGE = "Usage: bun run scripts/qa/sheets.ts <run-dir>"
-const THEMES = ["editorial", "cinematic", "finance"]
+const THEMES = ["dobby", "editorial", "cinematic", "finance"]
 const MODES = ["light", "dark"]
 const VIEWPORTS = [
   { name: "mobile", width: 390, scaledTo: 390 },

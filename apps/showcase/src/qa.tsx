@@ -1,4 +1,4 @@
-// QA gallery: /qa.html?item=<id>&theme=<editorial|cinematic|finance>&mode=<light|dark>
+// QA gallery: /qa.html?item=<id>&theme=<dobby|editorial|cinematic|finance>&mode=<light|dark>
 // Renders exactly one registry item (qa-items.ts) with static fixtures, for screenshots.
 // No network, a frozen clock, no motion (see qa.html). window.__qaReady flips to true once
 // fonts and the item are painted.
@@ -61,7 +61,7 @@ const params = new URLSearchParams(location.search)
 const id = params.get("item") ?? ""
 const item = QA_ITEMS.find((i) => i.id === id)
 const requestedTheme = params.get("theme") ?? ""
-const theme = THEMES.includes(requestedTheme) ? requestedTheme : "editorial"
+const theme = THEMES.includes(requestedTheme) ? requestedTheme : "dobby"
 const requestedMode = params.get("mode") ?? ""
 const mode = QA_MODES.find((m) => m === requestedMode) ?? "light"
 

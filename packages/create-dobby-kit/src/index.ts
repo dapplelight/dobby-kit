@@ -58,7 +58,7 @@ import {
   type What,
 } from "./picker.js"
 
-const THEMES = ["editorial", "cinematic", "finance"] as const
+const THEMES = ["dobby", "editorial", "cinematic", "finance"] as const
 type Theme = (typeof THEMES)[number]
 // --template is the old name for --platform, kept working; its `full` is now `--starter full`.
 const TEMPLATES = [...PLATFORMS, "full"] as const
@@ -374,7 +374,7 @@ const list = (v: string | undefined, flag: string) => {
 function parseArgs(argv: string[]) {
   const args = argv.slice(2)
   let name: string | undefined
-  let theme: Theme = "editorial"
+  let theme: Theme = "dobby"
   let template: Template = "web"
   let target: Target | undefined
   let mcp: boolean | undefined
@@ -478,7 +478,7 @@ Options:
   --mcp, --no-mcp      platform api and composed apps with an API: serve the
                        routes to agents at /mcp (the mcp part)
                        (default: asks when interactive, else --mcp)
-  -t, --theme <name>   ${THEMES.join(" | ")}   (default: editorial; anything with a web UI)
+  -t, --theme <name>   ${THEMES.join(" | ")}   (default: dobby; anything with a web UI)
   --pm <name>          ${PMS.join(" | ")}   (default: the one that ran this, else bun)
                        Sets the commands in CI, the README and below.
                        Tests (bun test) still need Bun; deno: not for platform cli
@@ -583,7 +583,7 @@ function checkCombo(
     (template === "web" || template === "cli" || template === "extension" || template === "desktop")
   )
     throw new Error("--mcp / --no-mcp apply to --platform api and composed apps only.")
-  if (theme !== "editorial" && (template === "api" || c?.api))
+  if (theme !== "dobby" && (template === "api" || c?.api))
     throw new Error("--theme applies to apps with a web UI only.")
   if (!c) return
   const withMcp = c.with.includes("mcp")
@@ -673,7 +673,7 @@ async function askWhat(themeGiven?: Theme, mcpGiven?: boolean) {
     ask(
       await select<Theme>({
         message: "Theme",
-        initialValue: "editorial",
+        initialValue: "dobby",
         options: THEMES.map((t) => ({ value: t, label: THEME_LABELS[t] ?? t })),
       }),
     ),

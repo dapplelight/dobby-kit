@@ -69,7 +69,7 @@ export function checkTheme(
       level: "error",
       check: "contract.required",
       message: `Missing ${missing.length} of ${INDEX.contractCounts.required} required variables: ${missing.map((t) => t.name).join(" ")}`,
-      fix: "Define each inside `@theme inline { ... }`. Copy the missing lines from a shipped theme (get_theme editorial, include_css) and change the values.",
+      fix: "Define each inside `@theme inline { ... }`. Copy the missing lines from a shipped theme (get_theme dobby, include_css) and change the values.",
     })
   if (!/@theme\b/.test(css))
     findings.push({
@@ -445,7 +445,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
 
   // 8. No domain vocabulary in a base package (when checking the Dobby Kit repo itself).
   const baseThemes = paths.filter((p) =>
-    /tokens\/src\/themes\/(?:editorial|cinematic)\.css$/.test(p),
+    /tokens\/src\/themes\/(?:dobby|editorial|cinematic)\.css$/.test(p),
   )
   const uiBarrel = paths.find((p) => /(?:^|\/)packages\/ui\/src\/index\.ts$/.test(p))
   if (baseThemes.length || uiBarrel) {

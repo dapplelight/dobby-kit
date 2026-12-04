@@ -26,6 +26,7 @@
       "import": "./dist/theme.js"
     },
     "./base.css": "./dist/base.css",
+    "./dobby.css": "./dist/themes/dobby.css",
     "./editorial.css": "./dist/themes/editorial.css",
     "./cinematic.css": "./dist/themes/cinematic.css",
     "./finance.css": "./dist/themes/finance.css",

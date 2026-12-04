@@ -1605,7 +1605,7 @@ that category's email off; a GET only shows a confirm button, because mail
 scanners prefetch links.
 
 **Email** is wrapped in a themed layout (`emailLayout`) whose colours are
-kit-tokens' editorial theme (`DEFAULT_EMAIL_THEME`; pass `emailTheme` for
+kit-tokens' dobby theme (`DEFAULT_EMAIL_THEME`; pass `emailTheme` for
 another). Plain text is derived from the HTML when a variant gives none.
 
 **Inbox.** `notifier.inbox.list(userId, { cursor, limit, archived })`,
