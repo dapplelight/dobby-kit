@@ -92,7 +92,7 @@
     },
     "packages/ai": {
       "name": "@dobby-ai/kit-ai",
-      "version": "0.6.7",
+      "version": "0.6.8",
       "devDependencies": {
         "@ai-sdk/react": "^4.0.180",
         "@dobby-ai/kit-lib": "^0.4.0",
