@@ -5,6 +5,11 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-ui: the combobox chip's remove button has a name
+
+- The remove button on a `ComboboxChip` had no accessible name, so screen readers announced an unnamed button. It is now called "Remove"; pass `removeLabel` to change or translate it. Nothing looks different.
+- `Combobox` and `Drawer` stay on Base UI for now: UI SDK cannot match the combobox's keyboard, or the drawer's motion, dimming and mouse text selection (see `BEHAVIOURS.md`).
+
 ### signet-ui (minor): BREAKING, Switch and Progress now run on UI SDK; slider stays on Base UI
 
 `Switch` and `Progress` (with `ProgressTrack`, `ProgressIndicator`, `ProgressLabel` and `ProgressValue`) are built on UI SDK. Exports, `data-slot` values, class strings, sizes, the `data-checked`, `data-unchecked`, `data-disabled`, `data-size` and progress state attributes, form data, `onCheckedChange` and `ProgressValue`'s `(formattedValue, value)` render function are the same, and the parity tests in `test/controls-parity.tsx` pin them. `Slider` stays on Base UI: UI SDK's slider stops a dragged range thumb at its neighbour and has no `thumbCollisionBehavior`, so it cannot match (see `BEHAVIOURS.md`).

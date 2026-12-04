@@ -1,6 +1,6 @@
 {
   "name": "@dapplelight/signet-ui",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "license": "MIT",
   "description": "Signet component kit — token-driven React primitives.",
   "keywords": [
