@@ -6,8 +6,8 @@ description: "Verify and track Apple App Store purchases and subscriptions from 
 ## Usage
 
 ```ts
-import { appstore } from "@dapplelight/signet-payments/appstore"
-import { createPayments } from "@dapplelight/signet-payments"
+import { appstore } from "@dobby-ai/kit-payments/appstore"
+import { createPayments } from "@dobby-ai/kit-payments"
 import { app } from "./app"
 import { db } from "./db"
 import { env } from "./env"
@@ -79,7 +79,7 @@ export async function restore(userId: string, jwsRepresentation: string) {
     userId,
     purchases: [{ gateway: "appstore", signedTransaction: jwsRepresentation }],
   })
-  for (const r of restored) if (r.subscription) await ent.applySubscription(r.subscription, { subject: userId }) // signet-db
+  for (const r of restored) if (r.subscription) await ent.applySubscription(r.subscription, { subject: userId }) // kit-db
   return refused
 }
 ```

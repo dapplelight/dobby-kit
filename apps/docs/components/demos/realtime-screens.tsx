@@ -5,7 +5,7 @@ import {
   type PresenceMemberView,
   RecordChangedBanner,
   TypingIndicator,
-} from "@dapplelight/signet-ui/screens/realtime-screens"
+} from "@dobby-ai/kit-ui/screens/realtime-screens"
 import { useState } from "react"
 
 const members: PresenceMemberView[] = [

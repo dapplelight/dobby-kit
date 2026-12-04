@@ -7,13 +7,13 @@ description: "Pay-by-UPI links, numbered GST tax invoices, and consent and data-
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-payments @dapplelight/signet-db drizzle-orm
+npm i @dobby-ai/kit-payments @dobby-ai/kit-db drizzle-orm
 ```
 </Step>
 <Step>
 ### Make a UPI link
 ```ts title="src/server/upi.ts"
-import { upiIntent } from "@dapplelight/signet-payments/upi"
+import { upiIntent } from "@dobby-ai/kit-payments/upi"
 
 export function payLink(orderId: string) {
   return upiIntent({ pa: "shop@okbank", pn: "Corner Shop", amount: 49_900, tr: orderId, note: "Order 42" })
@@ -24,7 +24,7 @@ Use it as an `href` on mobile or render it as a QR code yourself. Confirm paymen
 <Step>
 ### Number invoices without gaps
 ```ts title="src/db/schema.ts"
-import { sequences } from "@dapplelight/signet-db/columns/sqlite"
+import { sequences } from "@dobby-ai/kit-db/columns/sqlite"
 
 export { sequences }
 ```
@@ -32,8 +32,8 @@ export { sequences }
 <Step>
 ### Issue a GST invoice
 ```ts title="src/server/invoices.ts"
-import { financialYear, gstInvoice, invoiceNumber, renderGstInvoiceHtml } from "@dapplelight/signet-payments/gst"
-import { nextSequence } from "@dapplelight/signet-db"
+import { financialYear, gstInvoice, invoiceNumber, renderGstInvoiceHtml } from "@dobby-ai/kit-payments/gst"
+import { nextSequence } from "@dobby-ai/kit-db"
 import * as schema from "../db/schema"
 import { db } from "./db"
 
@@ -60,8 +60,8 @@ export async function issueInvoice(now: Date) {
 <Step>
 ### Record consent and data requests
 ```ts title="src/server/privacy.ts"
-import { privacyTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createPrivacy } from "@dapplelight/signet-db/privacy"
+import { privacyTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createPrivacy } from "@dobby-ai/kit-db/privacy"
 import { notes, tags, users } from "../db/schema"
 import { db } from "./db"
 

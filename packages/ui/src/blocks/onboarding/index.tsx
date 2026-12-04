@@ -6,7 +6,7 @@
 // and `content`, any React node. After every step change focus moves to the
 // step heading. `onNext` and `onFinish` may be async: the button shows a
 // spinner and the step stays put if they throw (the message shows under the
-// content). Copy it in with `signet add block onboarding` and edit it.
+// content). Copy it in with `dobby-kit add block onboarding` and edit it.
 import * as React from "react"
 import { Button } from "../../components/ui/button.js"
 import {

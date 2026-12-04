@@ -1,7 +1,7 @@
 /**
  * Default user-facing copy for every code in ERROR_CODES.
  *
- * Signet owns these codes, so it ships working copy for them; an app overrides
+ * Dobby Kit owns these codes, so it ships working copy for them; an app overrides
  * the ones its product needs to phrase differently and adds its own codes:
  *
  *   export const COPY = {
@@ -10,7 +10,7 @@
  *     PROVIDER_UNAVAILABLE: { ... },
  *   } satisfies Record<ErrorCode | AppErrorCode, ErrorCopy>
  *
- * A new Signet code arrives with its default; a new app code still fails the
+ * A new Dobby Kit code arrives with its default; a new app code still fails the
  * build until it has copy. Wording is product-neutral on purpose — no product
  * nouns, no blame.
  */
@@ -275,8 +275,8 @@ export const DEFAULT_ERROR_COPY: Record<ErrorCode, ErrorCopy> = {
 
 /**
  * Copy for a code from an ApiError. Unknown or missing codes get the table's
- * INTERNAL_ERROR copy, else Signet's — so the UI always has something to show,
- * and the result's action may be one of Signet's even with an app table.
+ * INTERNAL_ERROR copy, else Dobby Kit's — so the UI always has something to show,
+ * and the result's action may be one of Dobby Kit's even with an app table.
  */
 export function errorCopy(code: string | undefined): ErrorCopy
 export function errorCopy<A extends string>(

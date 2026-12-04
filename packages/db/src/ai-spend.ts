@@ -3,7 +3,7 @@
  * units (1 unit = one millionth of a US dollar, so spend stays an integer).
  *
  * ```ts
- * import { createAiSpend, spendKey } from "@dapplelight/signet-db/ai-spend"
+ * import { createAiSpend, spendKey } from "@dobby-ai/kit-db/ai-spend"
  * const spend = createAiSpend(db, {
  *   tables: { usageCounters, aiSpendCaps },
  *   caps: { user: { day: 200_000 }, global: { month: 50_000_000 } }, // $0.20/user/day, $50/month
@@ -22,10 +22,10 @@
  * User and org ids are stored only as `hashSubject(id)` (SHA-256 by default),
  * never raw. Rows older than `retentionDays` (default 400) are pruned.
  *
- * Fails closed like signet-ai's ledger: a database error on the counters
+ * Fails closed like kit-ai's ledger: a database error on the counters
  * refuses the call. The dated ledger is reporting only, so a failed ledger
  * write is dropped and never fails `record`.
- * `reserve` (and `ledger.reserve`, which signet-ai's extractor uses) holds an
+ * `reserve` (and `ledger.reserve`, which kit-ai's extractor uses) holds an
  * estimate against every cap atomically, so parallel calls cannot all pass.
  * A call with no estimate (`budget.maxCostUsd` unset) holds nothing, so
  * concurrent calls can still overshoot a cap by their own cost.
@@ -56,7 +56,7 @@ const PERIODS: SpendPeriod[] = ["day", "month"]
 export const usdToUnits = (usd: number): number =>
   usd > 0 ? Math.ceil(Math.round(usd * UNITS_PER_USD * 1000) / 1000) : 0
 
-/** The `budget.key` for signet-ai that charges a user and their org. */
+/** The `budget.key` for kit-ai that charges a user and their org. */
 export const spendKey = (s: SpendSubject): string => JSON.stringify([s.userId ?? "", s.orgId ?? ""])
 
 /** Reads `spendKey`'s output; any other string is taken as a user id. */
@@ -631,7 +631,7 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
 
   const globalDayCap = options.caps?.global?.day
   /**
-   * A `ledger` for signet-ai's `createExtractor`: checks the caps before a call
+   * A `ledger` for kit-ai's `createExtractor`: checks the caps before a call
    * and records its cost after. Charge a call with `budget: { key: spendKey(...) }`;
    * a plain string key is a user id.
    */
@@ -647,7 +647,7 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
       const u = await usage("global", "*", new Date(at))
       return u.day.remaining === null ? Number.POSITIVE_INFINITY : u.day.remaining / UNITS_PER_USD
     },
-    /** Same answer as signet-ai's ledger: which limit fired (`global`, else the key's own) and seconds until it resets. */
+    /** Same answer as kit-ai's ledger: which limit fired (`global`, else the key's own) and seconds until it resets. */
     async canSpend(
       estimateUsd: number,
       at = Date.now(),
@@ -665,7 +665,7 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
       await record(parseSpendKey(key), usdToUnits(usd), new Date(at))
     },
     /**
-     * Holds `estimateUsd` against every cap atomically (signet-ai's extractor
+     * Holds `estimateUsd` against every cap atomically (kit-ai's extractor
      * uses this when present, so parallel calls cannot all pass); `settle(usd)`
      * swaps the hold for the real cost. Same refusal as `canSpend`.
      */
@@ -688,9 +688,9 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
   }
 
   /**
-   * An `onUsage` for signet-ai's `streamChat`, `chat` and `ground`, which have
+   * An `onUsage` for kit-ai's `streamChat`, `chat` and `ground`, which have
    * no ledger: records each report's cost under its `key`. Check first with
-   * `check` (or `requireAiSpend` in signet-server). Do not also pass it to an
+   * `check` (or `requireAiSpend` in kit-server). Do not also pass it to an
    * extractor that has `ledger`, or spend counts twice.
    */
   const onUsage = (report: {

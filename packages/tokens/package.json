@@ -1,10 +1,10 @@
 {
-  "name": "@dapplelight/signet-tokens",
-  "version": "0.4.2",
+  "name": "@dobby-ai/kit-tokens",
+  "version": "0.4.4",
   "license": "MIT",
-  "description": "Signet design tokens. One theme file per design system; all themes satisfy CONTRACT.md.",
+  "description": "Dobby Kit design tokens. One theme file per design system; all themes satisfy CONTRACT.md.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "design-tokens",
     "tailwind",
     "theme",
@@ -13,11 +13,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/tokens"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "exports": {
@@ -26,6 +26,7 @@
       "import": "./dist/theme.js"
     },
     "./base.css": "./dist/base.css",
+    "./dobby.css": "./dist/themes/dobby.css",
     "./editorial.css": "./dist/themes/editorial.css",
     "./cinematic.css": "./dist/themes/cinematic.css",
     "./finance.css": "./dist/themes/finance.css",

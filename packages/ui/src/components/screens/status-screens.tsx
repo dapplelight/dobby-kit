@@ -1,6 +1,6 @@
 "use client"
 
-// The public status page, on signet-db's createStatus and signet-server's
+// The public status page, on kit-db's createStatus and kit-server's
 // statusRoutes: the overall status, a maintenance notice, every component
 // with its status, and recent incidents with their updates. Data comes in
 // as props shaped like `status.summary()` (or its JSON). `StatusAdmin` is
@@ -45,7 +45,7 @@ export type StatusIncidentView = {
   resolvedAt: Date | string | null
 }
 
-/** signet-db `StatusSummary`, or its JSON from `GET /status`. */
+/** kit-db `StatusSummary`, or its JSON from `GET /status`. */
 export type StatusSummaryView = {
   status: ComponentStatus
   components: readonly {

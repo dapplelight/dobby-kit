@@ -1,9 +1,9 @@
 /**
  * Your tables. drizzle-kit generates the CREATE TABLE statements from this
- * file. Added by `signet add db`; replace `notes` with your own.
+ * file. Added by `dobby-kit add db`; replace `notes` with your own.
  */
 
-import { auditLog, id, softDelete, timestamps } from "@dapplelight/signet-db/columns/sqlite"
+import { auditLog, id, softDelete, timestamps } from "@dobby-ai/kit-db/columns/sqlite"
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 export const notes = sqliteTable("notes", {

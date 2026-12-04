@@ -49,7 +49,7 @@ export function continueSession(
   return { id: randomId(), lastSeen: now }
 }
 
-/** Header names `headers()` sets and signet-server's `analyticsContext` reads. */
+/** Header names `headers()` sets and kit-server's `analyticsContext` reads. */
 export const ANALYTICS_HEADERS = {
   anonymousId: "x-signet-anonymous-id",
   sessionId: "x-signet-session-id",

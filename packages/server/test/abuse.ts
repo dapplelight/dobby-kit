@@ -3,7 +3,7 @@
  * hCaptcha), requireCaptcha on routes, disposable-email checks and
  * normalisation, blockDisposableEmail, requireAiSpend and the AI spend admin
  * routes. The spend store here is an in-memory stand-in shaped like
- * signet-db's createAiSpend; the real one runs in signet-db's tests.
+ * kit-db's createAiSpend; the real one runs in kit-db's tests.
  */
 import { Hono } from "hono"
 import {
@@ -464,7 +464,7 @@ const spend: AiSpendStore = {
     method: "PUT",
     body: JSON.stringify({ scope: "global", subject: "x", period: "day", units: 1 }),
   })
-  ok("a signet-db BAD_VALUE is a 400 envelope", dbErr.status === 400)
+  ok("a kit-db BAD_VALUE is a 400 envelope", dbErr.status === 400)
   ok(
     "invalid JSON is 400",
     (await app.request("/admin/caps", { method: "PUT", body: "{" })).status === 400,
@@ -482,7 +482,7 @@ const spend: AiSpendStore = {
 }
 
 {
-  // signet-ai's AiError, by shape: a refusal from inside a handler is never a 500.
+  // kit-ai's AiError, by shape: a refusal from inside a handler is never a 500.
   const aiError = (code: string, retryAfter?: number) =>
     Object.assign(new Error("AI budget window exhausted"), {
       name: "ApiError",

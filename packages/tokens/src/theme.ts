@@ -1,5 +1,5 @@
 /**
- * Theme builder: one brand colour in, every colour token of a Signet theme out,
+ * Theme builder: one brand colour in, every colour token of a Dobby Kit theme out,
  * light and dark, derived in OKLCH. Text tokens are guaranteed WCAG 4.5:1 on
  * the backgrounds they sit on (focus and chart colours 3:1, input borders
  * 1.3:1, as `test/contrast.ts` checks the shipped themes); a token that had to
@@ -12,7 +12,7 @@
  * No dependencies: plain functions, safe in a browser, a Worker or a CLI.
  */
 
-export type Base = "editorial" | "cinematic" | "finance"
+export type Base = "dobby" | "editorial" | "cinematic" | "finance"
 export type Mode = "light" | "dark"
 export type DensityLevel = "compact" | "comfortable" | "spacious"
 /** Runtime CSS variables of one mode, e.g. `{ "--primary": "#12833c" }`. */
@@ -182,8 +182,51 @@ type Recipe = {
   brandAccent: boolean
   /** --card / --popover: which surface they use. */
   card: "bg" | "surface"
-  popover: "bg" | "elevated"
+  popover: "bg" | "surface" | "elevated"
   secondaryBg: "surface" | "elevated"
+}
+
+const DOBBY: Record<Mode, Recipe> = {
+  light: {
+    chroma: 0.006,
+    bg: 0.97,
+    surface: 1,
+    elevated: 0.949,
+    borderSubtle: 0.935,
+    border: 0.906,
+    borderStrong: 0.838,
+    input: 0.866,
+    muted: 0.949,
+    text: 0.2,
+    secondary: 0.47,
+    textMuted: 0.5,
+    hint: 0.52,
+    disabled: 0.755,
+    brandAccent: false,
+    card: "surface",
+    popover: "surface",
+    secondaryBg: "elevated",
+  },
+  dark: {
+    chroma: 0.006,
+    bg: 0.145,
+    surface: 0.2,
+    elevated: 0.235,
+    borderSubtle: 0.225,
+    border: 0.264,
+    borderStrong: 0.345,
+    input: 0.29,
+    muted: 0.235,
+    text: 0.94,
+    secondary: 0.72,
+    textMuted: 0.65,
+    hint: 0.62,
+    disabled: 0.44,
+    brandAccent: false,
+    card: "surface",
+    popover: "surface",
+    secondaryBg: "elevated",
+  },
 }
 
 const EDITORIAL: Record<Mode, Recipe> = {
@@ -230,6 +273,7 @@ const EDITORIAL: Record<Mode, Recipe> = {
 }
 
 const RECIPES: Record<Base, Record<Mode, Recipe>> = {
+  dobby: DOBBY,
   editorial: EDITORIAL,
   finance: EDITORIAL,
   cinematic: {
@@ -347,7 +391,7 @@ function buildMode(brand: string, base: Base, mode: Mode, adjustments: Adjustmen
   v["--muted"] = neutral(r.muted)
   v["--background"] = v["--bg-base"]
   v["--card"] = v[r.card === "bg" ? "--bg-base" : "--bg-surface"] as string
-  v["--popover"] = v[r.popover === "bg" ? "--bg-base" : "--bg-elevated"] as string
+  v["--popover"] = v[`--bg-${r.popover === "bg" ? "base" : r.popover}`] as string
   v["--secondary"] = v[r.secondaryBg === "surface" ? "--bg-surface" : "--bg-elevated"] as string
   v["--border"] = v["--border-default"]
   v["--accent"] = r.brandAccent
@@ -449,7 +493,7 @@ export function buildTheme(options: BuildThemeOptions): Theme {
   const brand = normalizeHex(options.brand)
   const base = options.base ?? "editorial"
   if (!(base in RECIPES))
-    throw new Error(`Unknown base "${base}". Use editorial, cinematic or finance.`)
+    throw new Error(`Unknown base "${base}". Use dobby, editorial, cinematic or finance.`)
   const mode = options.mode ?? "both"
   const adjustments: Adjustment[] = []
   const theme: Theme = { brand, base, adjustments }
@@ -462,6 +506,7 @@ export function buildTheme(options: BuildThemeOptions): Theme {
 // ------------------------------------------------------------------ CSS
 
 const DARK_SELECTOR: Record<Base, string> = {
+  dobby: '.dark,\n  [data-theme="dobby"]',
   editorial: '.dark,\n  [data-theme="ui"]',
   finance: '.dark,\n  [data-theme="ui"]',
   cinematic: '.dark,\n  [data-theme="cinematic"]',
@@ -493,8 +538,8 @@ export function toCss(theme: Theme, { importBase = true } = {}): string {
     blocks.push(`  :root {\n${decls({ ...theme.light, ...density })}\n  }`)
   if (theme.dark) blocks.push(`  ${DARK_SELECTOR[theme.base]} {\n${decls(theme.dark)}\n  }`)
   return [
-    `/* Signet theme built from ${theme.brand} on ${theme.base}. Regenerate with: signet theme ${theme.brand} --base ${theme.base} */`,
-    importBase ? `@import "@dapplelight/signet-tokens/${theme.base}.css";\n` : "",
+    `/* Dobby Kit theme built from ${theme.brand} on ${theme.base}. Regenerate with: dobby-kit theme ${theme.brand} --base ${theme.base} */`,
+    importBase ? `@import "@dobby-ai/kit-tokens/${theme.base}.css";\n` : "",
     `@layer base {\n${blocks.join("\n\n")}\n}\n`,
   ]
     .filter(Boolean)
@@ -533,7 +578,7 @@ export function toDesignTokens(theme: Theme): DesignTokens {
       ]),
     )
   const out: DesignTokens = {
-    $description: `Signet theme from ${theme.brand} on ${theme.base}`,
+    $description: `Dobby Kit theme from ${theme.brand} on ${theme.base}`,
     $extensions: { [EXT]: { brand: theme.brand, base: theme.base } },
   }
   if (theme.light) out.light = group(theme.light)
@@ -612,7 +657,7 @@ export function fromDesignTokens(json: DesignTokens, base?: Base): Theme {
 
 /**
  * Figma Variables REST payload (`POST /v1/files/:file_key/variables`): one
- * "Signet" collection with Light and Dark modes and a COLOR variable per token
+ * "Dobby Kit" collection with Light and Dark modes and a COLOR variable per token
  * (`bg-base` becomes `bg/base` so Figma groups it), plus density as FLOATs.
  * Send it as the request body; the temporary ids are resolved by Figma.
  */
@@ -648,7 +693,7 @@ export function toFigmaVariables(theme: Theme) {
       {
         action: "CREATE",
         id: "collection:signet",
-        name: `Signet (${theme.base}, ${theme.brand})`,
+        name: `Dobby Kit (${theme.base}, ${theme.brand})`,
         initialModeId: `mode:${modes[0] ?? "light"}`,
       },
     ],

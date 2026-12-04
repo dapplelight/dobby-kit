@@ -1,6 +1,6 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Progress, ProgressLabel, ProgressValue } from "@dapplelight/signet-ui/components/progress"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Progress, ProgressLabel, ProgressValue } from "@dobby-ai/kit-ui/components/progress"
 import { useState } from "react"
 
 export function ProgressDemo() {

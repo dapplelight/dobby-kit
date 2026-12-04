@@ -1,8 +1,8 @@
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Input } from "@dapplelight/signet-ui/components/input"
-import { Label } from "@dapplelight/signet-ui/components/label"
-import { PillGroup } from "@dapplelight/signet-ui/components/pill-group"
-import { Popover, PopoverContent, PopoverTrigger } from "@dapplelight/signet-ui/components/popover"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Input } from "@dobby-ai/kit-ui/components/input"
+import { Label } from "@dobby-ai/kit-ui/components/label"
+import { PillGroup } from "@dobby-ai/kit-ui/components/pill-group"
+import { Popover, PopoverContent, PopoverTrigger } from "@dobby-ai/kit-ui/components/popover"
 import {
   MASKED_VALUE,
   MaskToggle,
@@ -11,13 +11,13 @@ import {
   RatioProgress,
   RatioText,
   usePrivacyMask,
-} from "@dapplelight/signet-ui/components/privacy-mask"
-import { Progress, ProgressLabel, ProgressValue } from "@dapplelight/signet-ui/components/progress"
-import { RadioGroup, RadioGroupItem } from "@dapplelight/signet-ui/components/radio-group"
-import { ResponsiveSheet } from "@dapplelight/signet-ui/components/responsive-sheet"
-import { RichTextContent, RichTextEditor } from "@dapplelight/signet-ui/components/rich-text-editor"
-import { SchemaForm } from "@dapplelight/signet-ui/components/schema-form"
-import { SearchInput } from "@dapplelight/signet-ui/components/search-input"
+} from "@dobby-ai/kit-ui/components/privacy-mask"
+import { Progress, ProgressLabel, ProgressValue } from "@dobby-ai/kit-ui/components/progress"
+import { RadioGroup, RadioGroupItem } from "@dobby-ai/kit-ui/components/radio-group"
+import { ResponsiveSheet } from "@dobby-ai/kit-ui/components/responsive-sheet"
+import { RichTextContent, RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
+import { SearchInput } from "@dobby-ai/kit-ui/components/search-input"
 import {
   Select,
   SelectContent,
@@ -27,8 +27,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@dapplelight/signet-ui/components/select"
-import { ShortcutsHelp, useListNavigation } from "@dapplelight/signet-ui/components/shortcuts"
+} from "@dobby-ai/kit-ui/components/select"
+import { ShortcutsHelp, useListNavigation } from "@dobby-ai/kit-ui/components/shortcuts"
 import {
   Sidebar,
   SidebarContent,
@@ -42,11 +42,11 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dapplelight/signet-ui/components/sidebar"
-import { Skeleton } from "@dapplelight/signet-ui/components/skeleton"
-import { SkipLink } from "@dapplelight/signet-ui/components/skip-link"
-import { Slider } from "@dapplelight/signet-ui/components/slider"
-import { TooltipProvider } from "@dapplelight/signet-ui/components/tooltip"
+} from "@dobby-ai/kit-ui/components/sidebar"
+import { Skeleton } from "@dobby-ai/kit-ui/components/skeleton"
+import { SkipLink } from "@dobby-ai/kit-ui/components/skip-link"
+import { Slider } from "@dobby-ai/kit-ui/components/slider"
+import { TooltipProvider } from "@dobby-ai/kit-ui/components/tooltip"
 import {
   BuildingIcon,
   FileTextIcon,
@@ -55,8 +55,8 @@ import {
   SettingsIcon,
   UsersIcon,
 } from "lucide-react"
-import type { ComponentProps, ReactNode } from "react"
-import { type Fixtures, QA_NOW } from "./shared"
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
+import { answer, type Fixtures, QA_MOTION, QA_NOW, QA_VARIANT } from "./shared"
 
 const LONG_NAME = "Northwind Logistics and Freight Forwarding Private Limited – Western Region"
 const noop = () => {}
@@ -133,7 +133,7 @@ function PillGroupFixture() {
 function PopoverFixture() {
   return (
     <div className="min-h-96">
-      <Popover open>
+      <Popover defaultOpen>
         <PopoverTrigger asChild>
           <Button variant="outline">Filters</Button>
         </PopoverTrigger>
@@ -223,9 +223,16 @@ function PrivacyMaskFixture() {
 // --- progress ---------------------------------------------------------------
 
 function ProgressFixture() {
+  // In the specimen video only, the first bar fills so there is movement to film.
+  const [first, setFirst] = useState(0)
+  useEffect(() => {
+    if (!QA_MOTION) return
+    const timer = setInterval(() => setFirst((v) => Math.min(100, v + 20)), 300)
+    return () => clearInterval(timer)
+  }, [])
   return (
     <div className="space-y-6">
-      <Progress value={0}>
+      <Progress value={first}>
         <ProgressLabel>Not started</ProgressLabel>
         <ProgressValue />
       </Progress>
@@ -286,6 +293,30 @@ function RadioGroupFixture() {
           <Label>
             <RadioGroupItem value="post" />
             Post
+          </Label>
+        </RadioGroup>
+      </Section>
+      <Section title="Whole group disabled">
+        <RadioGroup aria-label="Currency" defaultValue="inr" disabled>
+          <Label>
+            <RadioGroupItem value="inr" />
+            Rupees
+          </Label>
+          <Label>
+            <RadioGroupItem value="usd" />
+            US dollars
+          </Label>
+        </RadioGroup>
+      </Section>
+      <Section title="Invalid">
+        <RadioGroup aria-label="Tax treatment">
+          <Label>
+            <RadioGroupItem value="inclusive" aria-invalid />
+            Inclusive
+          </Label>
+          <Label>
+            <RadioGroupItem value="exclusive" aria-invalid />
+            Exclusive
           </Label>
         </RadioGroup>
       </Section>
@@ -450,7 +481,10 @@ const expenseSchema: SchemaFormSchema = {
       },
     ],
   }),
-  validateSchema: (values) => ({ success: true, data: values }),
+  validateSchema: (values) =>
+    values.vendor
+      ? { success: true, data: values }
+      : { success: false, errors: [{ path: ["vendor"], message: "Vendor is required" }] },
   getDefaultValues: () => ({
     vendor: "Northwind Ltd",
     amount: 12480,
@@ -463,7 +497,7 @@ const expenseSchema: SchemaFormSchema = {
 }
 
 function SchemaFormFixture() {
-  return <SchemaForm schema={expenseSchema} onSubmit={noop} submit="Save expense" />
+  return <SchemaForm schema={expenseSchema} onSubmit={() => answer()} submit="Save expense" />
 }
 
 // --- search-input -----------------------------------------------------------
@@ -499,6 +533,17 @@ const taxItems = [
 ]
 
 function SelectFixture() {
+  if (QA_VARIANT === "empty")
+    return (
+      <div className="min-h-40 max-w-xs">
+        <Select open items={[]}>
+          <SelectTrigger className="w-full" aria-label="Tax rate, nothing to choose">
+            <SelectValue placeholder="No tax rates" />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} />
+        </Select>
+      </div>
+    )
   return (
     <TooltipProvider>
       <div className="max-w-xs space-y-6">
@@ -579,7 +624,7 @@ function InvoiceHotkeys() {
 function ShortcutsFixture() {
   return (
     <>
-      <InvoiceHotkeys />
+      {QA_VARIANT !== "empty" && <InvoiceHotkeys />}
       <p className="text-sm text-text-secondary">
         Invoices: INV-2041, INV-2042 and INV-2043 for Northwind Ltd.
       </p>

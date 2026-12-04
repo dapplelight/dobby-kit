@@ -28,7 +28,7 @@ export type TrackedEvent = {
   name: string
   props?: Record<string, string | number | boolean | null | undefined>
   ts?: number
-  /** Random per-browser id (signet-lib's `createAnalytics`). */
+  /** Random per-browser id (kit-lib's `createAnalytics`). */
   anonymousId?: string
   /** Random per-visit id. */
   sessionId?: string

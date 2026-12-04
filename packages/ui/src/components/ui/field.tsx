@@ -3,7 +3,7 @@
 // A form field on UI SDK's field behaviour: the label names the control, the
 // description and error describe it, and aria-invalid follows the error.
 // `errors` takes a TanStack Form field's `state.meta.errors` as they are, the
-// same shape `@dapplelight/signet-lib/form`'s `errorMessages` reads.
+// same shape `@dobby-ai/kit-lib/form`'s `errorMessages` reads.
 // Recipe: field-wiring
 import {
   FieldControl as FieldControlPrimitive,
@@ -60,7 +60,7 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof FieldLa
   )
 }
 
-/** Connects a control to the field. Renders Signet's Input unless `render` says otherwise. */
+/** Connects a control to the field. Renders Dobby Kit's Input unless `render` says otherwise. */
 function FieldControl({ render, ...props }: React.ComponentProps<typeof FieldControlPrimitive>) {
   return <FieldControlPrimitive render={render ?? <Input />} {...props} />
 }

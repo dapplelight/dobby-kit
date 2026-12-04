@@ -1,13 +1,5 @@
 "use client"
 
-// Workflow screens on signet-db's durable workflows: a run timeline (each
-// step, its status, retries, and who or what the run is waiting on) and an
-// approval inbox card with Approve / Reject. Data comes in as props shaped
-// like signet-db's `wf.get(id)` and `wf.pendingApprovals(user)` (or the
-// JSON from signet-server's `workflowRoutes`); actions go out as callbacks.
-// Recipe: roving-focus (timeline) + live-region + field-wiring
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
 import {
   Check,
   Clock,
@@ -21,6 +13,13 @@ import {
   X,
 } from "lucide-react"
 import * as React from "react"
+// Workflow screens on kit-db's durable workflows: a run timeline (each
+// step, its status, retries, and who or what the run is waiting on) and an
+// approval inbox card with Approve / Reject. Data comes in as props shaped
+// like kit-db's `wf.get(id)` and `wf.pendingApprovals(user)` (or the
+// JSON from kit-server's `workflowRoutes`); actions go out as callbacks.
+// Recipe: roving-focus (timeline) + live-region + field-wiring
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import { Badge } from "../ui/badge.js"
 import { Button } from "../ui/button.js"
@@ -45,7 +44,7 @@ export type RunStatus =
   | "failed"
   | "cancelled"
 
-/** signet-db's `WorkflowRun` (dates may be ISO strings over HTTP). */
+/** kit-db's `WorkflowRun` (dates may be ISO strings over HTTP). */
 export type WorkflowRunView = {
   id: string
   workflow: string
@@ -63,7 +62,7 @@ export type WorkflowRunView = {
   } | null
 }
 
-/** signet-db's `WorkflowStep`. */
+/** kit-db's `WorkflowStep`. */
 export type WorkflowStepView = {
   stepId: string
   kind: "run" | "sleep" | "event" | "approval"
@@ -80,7 +79,7 @@ export type WorkflowStepView = {
   finishedAt?: When | null
 }
 
-/** signet-db's `PendingWorkflowApproval`. */
+/** kit-db's `PendingWorkflowApproval`. */
 export type WorkflowApprovalView = {
   runId: string
   stepId: string
@@ -146,28 +145,6 @@ export type WorkflowLabels = typeof DEFAULT_WORKFLOW_LABELS
 
 function useLabels(labels?: Partial<WorkflowLabels>): WorkflowLabels {
   return React.useMemo(() => ({ ...DEFAULT_WORKFLOW_LABELS, ...labels }), [labels])
-}
-
-type PartProps<T extends keyof React.JSX.IntrinsicElements> = useRender.ComponentProps<T>
-
-/** One part element: `render` swaps it, `className` merges over the defaults, `state` becomes `data-*`. */
-function usePart<T extends keyof React.JSX.IntrinsicElements>(
-  tag: T,
-  slot: string,
-  base: string,
-  { className, render, ...props }: PartProps<T>,
-  extra: Record<string, unknown> = {},
-  state: Record<string, unknown> = {},
-) {
-  return useRender({
-    defaultTagName: tag,
-    render: render as useRender.RenderProp,
-    state: { slot, ...state },
-    props: mergeProps<"div">(
-      { ...extra, className: cn(base, className as string) } as never,
-      props as never,
-    ),
-  })
 }
 
 const CARD = "flex flex-col gap-4 rounded-xl bg-bg-surface p-5 ring-1 ring-border-default"

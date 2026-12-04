@@ -39,7 +39,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 }
 
 const ROOT = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "")
-const BASES: Base[] = ["editorial", "cinematic", "finance"]
+const BASES: Base[] = ["dobby", "editorial", "cinematic", "finance"]
 
 // --- colour math -------------------------------------------------------------
 ok("#abc expands", normalizeHex("#ABC") === "#aabbcc")
@@ -168,7 +168,7 @@ ok(
 
 // --- shape -------------------------------------------------------------------
 // Every colour variable a shipped theme sets (not overlay, shadow or --cat-*) is built.
-for (const base of ["editorial", "cinematic"] as const) {
+for (const base of ["dobby", "editorial", "cinematic"] as const) {
   const css = readFileSync(`${ROOT}/packages/tokens/src/themes/${base}.css`, "utf8")
   const want = Object.keys(block(css, /:root\s*\{/)).filter(
     (k) => !/^--(color-|shadow-|bg-overlay|cat-)/.test(k),
@@ -199,13 +199,14 @@ ok(
 for (const base of BASES) {
   const t = buildTheme({ brand: "#0ea5e9", base, density: { all: "compact" } })
   const css = toCss(t)
-  ok(
-    `${base}: CSS imports its base`,
-    css.includes(`@import "@dapplelight/signet-tokens/${base}.css";`),
-  )
+  ok(`${base}: CSS imports its base`, css.includes(`@import "@dobby-ai/kit-tokens/${base}.css";`))
   const light = block(css, /:root\s*\{/)
   const darkSel =
-    base === "cinematic" ? /\[data-theme="cinematic"\]\s*\{/ : /\.dark,\s*\[data-theme="ui"\]\s*\{/
+    base === "cinematic"
+      ? /\[data-theme="cinematic"\]\s*\{/
+      : base === "dobby"
+        ? /\.dark,\s*\[data-theme="dobby"\]\s*\{/
+        : /\.dark,\s*\[data-theme="ui"\]\s*\{/
   const dark = block(css, darkSel)
   ok(
     `${base}: CSS carries both modes in the base's own selectors`,
@@ -231,7 +232,7 @@ const compile = async (name: string, theme: string, classes = "bg-primary text-t
   const t = buildTheme({ brand: "#0ea5e9", base: "cinematic" })
   const out = await compile(
     "built",
-    toCss(t).replace("@dapplelight/signet-tokens/", "../packages/tokens/src/themes/"),
+    toCss(t).replace("@dobby-ai/kit-tokens/", "../packages/tokens/src/themes/"),
   )
   ok("built CSS compiles", /\.bg-primary \{\s*background-color: var\(--primary\)/.test(out))
   ok("built CSS overrides --primary", out.includes(`--primary: ${t.light?.["--primary"]};`))
@@ -292,7 +293,12 @@ for (const base of BASES) {
 // --- density -----------------------------------------------------------------
 // Default look unchanged: every spacing utility in each shipped theme is the
 // theme's exact old unit times n, with both multipliers defaulting to 1.
-const UNIT = { editorial: "0.25rem", cinematic: "0.3rem", finance: "0.25rem" } as const
+const UNIT = {
+  dobby: "0.25rem",
+  editorial: "0.25rem",
+  cinematic: "0.3rem",
+  finance: "0.25rem",
+} as const
 for (const t of BASES) {
   const out = await compile(t, `@import "../packages/tokens/src/themes/${t}.css";`)
   const uses = [
@@ -323,8 +329,9 @@ const ui = $`cat ${ROOT}/packages/ui/src/components/ui/*.tsx`.text()
 const uiSrc = await ui
 for (const slot of DENSITY_SLOTS) {
   ok(
-    `density slot ${slot} exists in signet-ui and defaults to 1`,
-    (uiSrc.includes(`data-slot="${slot}"`) || uiSrc.includes(`slot: "${slot}"`)) &&
+    `density slot ${slot} exists in kit-ui and defaults to 1`,
+    // written as an attribute, as part state, or as `usePart(tag, slot, …)`
+    new RegExp(`data-slot="${slot}"|slot: "${slot}"|usePart\\("\\w+", "${slot}"`).test(uiSrc) &&
       baseCss.includes(
         `:where([data-slot="${slot}"]) {\n  --density-component: var(--density-${slot}, 1);`,
       ),

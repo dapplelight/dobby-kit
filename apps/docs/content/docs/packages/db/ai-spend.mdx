@@ -5,9 +5,9 @@ description: "Per-user, per-org and global AI spend caps per day and month, and 
 
 ## Usage
 ```ts
-import { aiSpendCaps, entitlementTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createAiSpend, spendKey } from "@dapplelight/signet-db/ai-spend"
-import { createExtractor } from "@dapplelight/signet-ai/extract"
+import { aiSpendCaps, entitlementTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createAiSpend, spendKey } from "@dobby-ai/kit-db/ai-spend"
+import { createExtractor } from "@dobby-ai/kit-ai/extract"
 import { args, providers } from "../ai"
 import { db } from "../db"
 
@@ -32,7 +32,7 @@ Amounts are cost units: 1 unit is one millionth of a US dollar, so spend stays a
 | Export | What it does |
 | --- | --- |
 | `createAiSpend(db, options)` | Spend tracker with caps |
-| `spendKey({ userId, orgId })` | Budget key for signet-ai |
+| `spendKey({ userId, orgId })` | Budget key for kit-ai |
 | `parseSpendKey(key)` | Back to `{ userId, orgId }`; a plain string is a user id |
 | `usdToUnits(usd)` | Dollars to cost units |
 | `UNITS_PER_USD` | `1_000_000` |
@@ -60,7 +60,7 @@ Returned methods:
 | `caps()` | Stored caps |
 | `setCap({ scope, subject?, period, units }, { actor? })` | Store a cap; `units: null` is unlimited |
 | `removeCap(scope, subject, period)` | Back to the option |
-| `ledger` | The `ledger` for signet-ai's `createExtractor` |
+| `ledger` | The `ledger` for kit-ai's `createExtractor` |
 | `onUsage` | The `onUsage` for `streamChat`, `chat` and `ground`; also keeps the report's `model` and `savedUsd` in the dated ledger |
 
 ### Ledger
@@ -85,8 +85,8 @@ Each row is `{ day, units, calls, cacheSavedUnits }` (`model` or `subject` in pl
 ### Check first, then record a streamed chat
 ```ts
 import { Hono } from "hono"
-import { spendKey } from "@dapplelight/signet-db/ai-spend"
-import { streamChat } from "@dapplelight/signet-ai/chat"
+import { spendKey } from "@dobby-ai/kit-db/ai-spend"
+import { streamChat } from "@dobby-ai/kit-ai/chat"
 import { args } from "../ai"
 import { spend } from "../spend"
 
@@ -105,9 +105,9 @@ Do not give an extractor both `ledger` and `onUsage`: spend would count twice.
 
 ### Daily spend for one org
 ```ts
-import { aiSpendLedger } from "@dapplelight/signet-db/columns/sqlite"
-import { createAiSpend, spendKey } from "@dapplelight/signet-db/ai-spend"
-import { streamChat } from "@dapplelight/signet-ai/chat"
+import { aiSpendLedger } from "@dobby-ai/kit-db/columns/sqlite"
+import { createAiSpend, spendKey } from "@dobby-ai/kit-db/ai-spend"
+import { streamChat } from "@dobby-ai/kit-ai/chat"
 import { args } from "../ai"
 import { db } from "../db"
 import { spendCaps, usageCounters } from "../schema"

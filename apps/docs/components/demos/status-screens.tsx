@@ -7,7 +7,7 @@ import {
   StatusAdmin,
   StatusPage,
   type StatusSummaryView,
-} from "@dapplelight/signet-ui/screens/status-screens"
+} from "@dobby-ai/kit-ui/screens/status-screens"
 
 const summary: StatusSummaryView = {
   status: "degraded",

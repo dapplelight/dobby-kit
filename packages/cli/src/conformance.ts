@@ -1,15 +1,15 @@
 /**
- * signet conformance <baseUrl>: run the Signet wire-contract cases from
- * `@dapplelight/signet-spec/conformance` against a live backend. One line per
+ * dobby-kit conformance <baseUrl>: run the Dobby Kit wire-contract cases from
+ * `@dobby-ai/kit-spec/conformance` against a live backend. One line per
  * case, exit 1 when any fails.
  */
 
-import type { ConformanceReport } from "@dapplelight/signet-spec/conformance"
+import type { ConformanceReport } from "@dobby-ai/kit-spec/conformance"
 import { SignetCliError } from "./core.js"
 import { interactive, spinner } from "./prompt.js"
 
 const USAGE =
-  "Usage: signet conformance <baseUrl> [--auth-prefix /api/auth] [--ingest /api/analytics] [--json]"
+  "Usage: dobby-kit conformance <baseUrl> [--auth-prefix /api/auth] [--ingest /api/analytics] [--json]"
 
 export const FLAGS: Record<string, "authPrefix" | "ingestPath" | "sessionsPrefix" | "jsonPath"> = {
   "--auth-prefix": "authPrefix",
@@ -53,7 +53,7 @@ export async function conformance(args: string[]): Promise<number> {
   }
 
   // Lazy, so every other command still runs when this module cannot load.
-  const { runConformance } = await import("@dapplelight/signet-spec/conformance")
+  const { runConformance } = await import("@dobby-ai/kit-spec/conformance")
   const spin = interactive(json) ? spinner() : undefined
   spin?.start(`Running the wire contract against ${baseUrl}`)
   const report = await runConformance({

@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Signet QA</title>
+    <title>Dobby Kit QA</title>
     <script>
       (() => { const q = new URLSearchParams(location.search).get("dark"); let t = null; try { t = localStorage.getItem("signet-theme") } catch {} const d = q !== null ? q === "1" : t === "dark" || ((!t || t === "system") && matchMedia("(prefers-color-scheme: dark)").matches); document.documentElement.classList.toggle("dark", d); document.documentElement.style.colorScheme = d ? "dark" : "light" })()
     </script>
-    <style>
+    <style id="qa-freeze">
       /* Screenshots must not catch a component mid-motion: Spinner, Skeleton and Progress sit in their first frame. */
       *, *::before, *::after {
         animation-duration: 0s !important;

@@ -1,5 +1,5 @@
 "use client"
-import { Fold } from "@dapplelight/signet-ui/components/fold"
+import { Fold } from "@dobby-ai/kit-ui/components/fold"
 
 export const BUILDER_NOTES = `Changed \`packages/ui\` only.
 

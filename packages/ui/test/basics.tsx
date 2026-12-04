@@ -2,7 +2,7 @@
  * Keyboard, focus and ARIA checks for the components built on UI SDK
  * (toast, alert-dialog, field, avatar, radio-group, command, timeline,
  * stepper) and the ones composed here (sidebar, breadcrumb, spinner).
- * UI SDK is in beta; these pin the behaviour Signet relies on, so an upgrade
+ * UI SDK is in beta; these pin the behaviour Dobby Kit relies on, so an upgrade
  * that changes it fails here first.
  */
 import { GlobalRegistrator } from "@happy-dom/global-registrator"
@@ -236,7 +236,7 @@ await t("Field", async () => {
   const input = screen.getByRole("textbox", { name: "Email" })
   ok("Field: label names the control", !!input)
   ok(
-    "Field: renders Signet's Input",
+    "Field: renders Dobby Kit's Input",
     input.getAttribute("data-slot") === "field-control" && input.className.includes("rounded-lg"),
   )
   ok(
@@ -710,8 +710,8 @@ await t("Spinner", async () => {
   )
 })
 
-// --- Trigger with a Signet Button ---
-await t("AlertDialog: Signet Button as the trigger", async () => {
+// --- Trigger with a Dobby Kit Button ---
+await t("AlertDialog: Dobby Kit Button as the trigger", async () => {
   render(
     <AlertDialog>
       <AlertDialogTrigger render={<Button variant="destructive" />}>Remove</AlertDialogTrigger>

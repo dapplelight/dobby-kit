@@ -40,19 +40,19 @@ function schemaFile(name: string, title: string, schema: z.ZodType): [string, ob
 /** File name -> exact file contents. */
 export function generate(): Record<string, string> {
   const files = Object.fromEntries([
-    schemaFile("error-envelope", "Signet error envelope", errorEnvelopeSchema),
+    schemaFile("error-envelope", "Dobby Kit error envelope", errorEnvelopeSchema),
     schemaFile(
       "analytics-ingest-request",
-      "Signet analytics ingest request",
+      "Dobby Kit analytics ingest request",
       analyticsIngestRequestSchema,
     ),
     schemaFile(
       "analytics-ingest-response",
-      "Signet analytics ingest response (202)",
+      "Dobby Kit analytics ingest response (202)",
       analyticsIngestResponseSchema,
     ),
-    schemaFile("tracked-event", "Signet tracked event", trackedEventSchema),
-    schemaFile("webhook-delivery", "Signet webhook delivery", webhookDeliverySchema),
+    schemaFile("tracked-event", "Dobby Kit tracked event", trackedEventSchema),
+    schemaFile("webhook-delivery", "Dobby Kit webhook delivery", webhookDeliverySchema),
   ]) as Record<string, object>
   files["error-codes.json"] = { specVersion: SPEC_VERSION, codes: ERROR_CODE_STATUS }
   files["contract.json"] = parseContract(readFileSync(CONTRACT_MD, "utf8"), SPEC_VERSION)

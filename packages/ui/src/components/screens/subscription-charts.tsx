@@ -4,10 +4,10 @@
 // when the server has rates), active subscribers and trials, new versus renewal
 // revenue and refunds, churn and trial conversions, and paywall impressions
 // against conversions, with filters by store, plan, country and offering,
-// saved audiences and CSV export. Data is signet-db's `charts.metrics(...)`
+// saved audiences and CSV export. Data is kit-db's `charts.metrics(...)`
 // result (or the JSON of `GET /charts`); filter changes go out as a callback.
 // recharts is an optional peer, so this screen has its own export path,
-// `@dapplelight/signet-ui/screens/subscription-charts`, never the barrel.
+// `@dobby-ai/kit-ui/screens/subscription-charts`, never the barrel.
 import { Download } from "lucide-react"
 import * as React from "react"
 import * as R from "recharts"
@@ -29,7 +29,7 @@ import { formatMoney } from "./billing-screens.js"
 
 type PerCurrency = Readonly<Record<string, number>>
 
-/** signet-db `ChartDay`. */
+/** kit-db `ChartDay`. */
 export type ChartDayView = {
   day: string
   activeSubscribers: number
@@ -48,7 +48,7 @@ export type ChartDayView = {
   conversions: number
 }
 
-/** signet-db `ChartResult`, or its JSON from `GET /charts`. */
+/** kit-db `ChartResult`, or its JSON from `GET /charts`. */
 export type ChartResultView = {
   from: string
   to: string

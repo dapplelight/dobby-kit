@@ -1,8 +1,8 @@
 /**
- * signet theme <hex>: a whole theme from one brand colour, printed as a CSS
+ * dobby-kit theme <hex>: a whole theme from one brand colour, printed as a CSS
  * file (default), W3C Design Tokens JSON or the Figma Variables API body.
  * `--import tokens.json` turns a token file back into CSS. The builder is
- * signet-tokens' own (`@dapplelight/signet-tokens/theme`).
+ * kit-tokens' own (`@dobby-ai/kit-tokens/theme`).
  */
 
 import { readFileSync, writeFileSync } from "node:fs"
@@ -21,11 +21,11 @@ import {
 import { SignetCliError } from "./core.js"
 
 const HELP = `
-signet theme <hex> [options]
-signet theme --import tokens.json [--out file]
+dobby-kit theme <hex> [options]
+dobby-kit theme --import tokens.json [--out file]
 
 Options:
-  --base <name>       editorial | cinematic | finance (default: editorial)
+  --base <name>       dobby | editorial | cinematic | finance (default: editorial)
   --mode <mode>       light | dark | both (default: both)
   --density <level>   compact | comfortable | spacious, for the whole app
   --format <format>   css | tokens | figma (default: css)
@@ -33,7 +33,7 @@ Options:
   --out <file>        Write here instead of stdout
 
 Example:
-  signet theme "#e11d48" --base cinematic --out src/brand.css
+  dobby-kit theme "#e11d48" --base cinematic --out src/brand.css
 `
 
 export function theme(args: string[]): number {

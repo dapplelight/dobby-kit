@@ -1,4 +1,4 @@
-# Signet
+# Dobby Kit
 
 Shared design system and backend kit.
 
@@ -12,7 +12,7 @@ packages/server             auth, http, env, middleware, notify,
 packages/ai                 structured LLM calls: budget, cache, failover
 packages/db                 Drizzle helpers: scoping, money, encrypted fields, audit
 packages/config             Biome preset + tsconfig bases; ci-bun.yml is the CI half
-packages/create-signet-app  scaffolder
+packages/create-dobby-kit  scaffolder
 packages/mcp                MCP server for agents; its src/generated/ index is
                             gitignored and rebuilt by build/test/typecheck
 apps/showcase               theme switcher demo (other apps/* are gitignored)
@@ -28,7 +28,7 @@ crawling. It is regenerated on main after each merge; a PR never edits it.
   and `bun run lint` (Biome) at the root. Suppress a rule only with a reason.
   Every assertion exists because something that read as correct
   turned out not to be when compiled.
-- **No business logic or domain vocabulary in Signet.** An app's own categories,
+- **No business logic or domain vocabulary in Dobby Kit.** An app's own categories,
   rules and workflows live in the app (budget category colours are in the app's
   CSS, not `finance.css`). `trend-chip` is under
   `ui/domain/`, not the barrel. Badge's default must stay `bg-primary`.

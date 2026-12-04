@@ -1,6 +1,6 @@
 "use client"
-import { Badge } from "@dapplelight/signet-ui/components/badge"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   Card,
   CardAction,
@@ -9,8 +9,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@dapplelight/signet-ui/components/card"
-import { Progress } from "@dapplelight/signet-ui/components/progress"
+} from "@dobby-ai/kit-ui/components/card"
+import { Progress } from "@dobby-ai/kit-ui/components/progress"
 
 /** The homepage "Monthly revenue" tile, also the Card composition. */
 export function RevenueCardDemo() {

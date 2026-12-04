@@ -7,12 +7,12 @@ description: "Structured JSON logging with redaction, request tracing and logs, 
 
 ```ts
 import { Hono } from "hono"
-import { errorHandler } from "@dapplelight/signet-server/http"
-import { requestId } from "@dapplelight/signet-server/middleware/request-id"
-import { createLogger, type Logger } from "@dapplelight/signet-server/observability/logger"
-import { requestLog } from "@dapplelight/signet-server/observability/request-log"
-import { createSentry } from "@dapplelight/signet-server/observability/sentry"
-import { traceMiddleware } from "@dapplelight/signet-server/observability/trace"
+import { errorHandler } from "@dobby-ai/kit-server/http"
+import { requestId } from "@dobby-ai/kit-server/middleware/request-id"
+import { createLogger, type Logger } from "@dobby-ai/kit-server/observability/logger"
+import { requestLog } from "@dobby-ai/kit-server/observability/request-log"
+import { createSentry } from "@dobby-ai/kit-server/observability/sentry"
+import { traceMiddleware } from "@dobby-ai/kit-server/observability/trace"
 import { env } from "./env"
 
 export const log = createLogger({ level: "info", base: { service: "api" } })
@@ -84,7 +84,7 @@ Secrets are redacted by default at any depth: password, passwd, token, secret, a
 | `skipPaths` | `string[]` | none | Exact paths that get no span, such as `/health/live`. |
 | `attributes` | `(c) => Record<string, string \| number \| boolean>` | none | Extra attributes per request. Nothing here is scrubbed. |
 
-The span is named `GET /orders/:id`. Status 5xx marks it as an error. Errors are recorded on the span and rethrown. An incoming W3C `traceparent` header continues the caller's trace. Spans and log lines carry method, route pattern and status. They never carry bodies, query strings or headers. `@opentelemetry/api` is an optional peer dependency, loaded on first use. Without an OpenTelemetry SDK registered, every call is a no-op. Signet adds no exporter. Needs `hono` 4.8 or later.
+The span is named `GET /orders/:id`. Status 5xx marks it as an error. Errors are recorded on the span and rethrown. An incoming W3C `traceparent` header continues the caller's trace. Spans and log lines carry method, route pattern and status. They never carry bodies, query strings or headers. `@opentelemetry/api` is an optional peer dependency, loaded on first use. Without an OpenTelemetry SDK registered, every call is a no-op. Dobby Kit adds no exporter. Needs `hono` 4.8 or later.
 
 ### `observability/request-log`
 
@@ -100,7 +100,7 @@ The span is named `GET /orders/:id`. Status 5xx marks it as an error. Errors are
 | `slowMs` | `number` | off | A completed request at or over this gets `slow: true`. The message stays `request.completed`. |
 | `level` | `(status) => LevelName` | below 400 `info`, 4xx `warn`, 5xx `error` | Level of `request.completed`. `request.started` is `info`; `request.failed` is `error`. |
 
-Fields are `method`, `route` (the pattern, never the raw path), `status`, `durationMs` (an integer), `reqId` and `traceId`. `request.failed` adds `error`, the message only. `reqId` comes from `requestId`, `traceId` from `traceMiddleware` or the incoming `traceparent`. Mount it after both. The `slow` flag is Signet's; the Hono middleware it was modelled on has no slow field.
+Fields are `method`, `route` (the pattern, never the raw path), `status`, `durationMs` (an integer), `reqId` and `traceId`. `request.failed` adds `error`, the message only. `reqId` comes from `requestId`, `traceId` from `traceMiddleware` or the incoming `traceparent`. Mount it after both. The `slow` flag is Dobby Kit's; the Hono middleware it was modelled on has no slow field.
 
 ### `observability/sentry`
 
@@ -144,7 +144,7 @@ Fields are `method`, `route` (the pattern, never the raw path), `status`, `durat
 `/live` always returns 200 and runs nothing. `/ready` runs every check at once. A check that returns false, throws, or takes longer than `timeoutMs` counts as failed. Any failure returns 503. The body holds only true or false per check, never error text. Keys keep the order of `checks`. Responses carry `Cache-Control: no-store`. No other route answers. Takes config and never reads env.
 
 ```ts
-import { healthRoutes } from "@dapplelight/signet-server/observability/health"
+import { healthRoutes } from "@dobby-ai/kit-server/observability/health"
 import { app } from "./app"
 import { pingDb, pingKv } from "./checks"
 
@@ -155,7 +155,7 @@ Pass `/health/live` and `/health/ready` to `skipPaths` in `traceMiddleware` and 
 
 ### http/observability
 
-Read-only admin routes for AI cost over time, on signet-db's `createAiSpend` with an `aiSpendLedger` table (typed structurally, so this package does not import signet-db). Every route is denied unless authorize returns true.
+Read-only admin routes for AI cost over time, on kit-db's `createAiSpend` with an `aiSpendLedger` table (typed structurally, so this package does not import kit-db). Every route is denied unless authorize returns true.
 
 | Export | What it does |
 | --- | --- |
@@ -172,7 +172,7 @@ Read-only admin routes for AI cost over time, on signet-db's `createAiSpend` wit
 `days` is a whole number from 1 to 400 (default 30). An empty ledger is a 200 with an empty array or zero totals. Errors use the same envelope as `aiSpendAdminRoutes`: 403 `FORBIDDEN`, 400 `VALIDATION_FAILED` with `details.fieldErrors`, and any other store error goes to your `errorHandler`. Subjects appear only as their hash; no raw id and no prompt is ever in a response.
 
 ```ts
-import { observabilityAdminRoutes } from "@dapplelight/signet-server/http/observability"
+import { observabilityAdminRoutes } from "@dobby-ai/kit-server/http/observability"
 import { app } from "./app"
 import { spend } from "./spend"
 
@@ -187,7 +187,7 @@ app.route("/api/admin/observability", observabilityAdminRoutes({
 ### Add your own redaction
 
 ```ts
-import { createLogger } from "@dapplelight/signet-server/observability/logger"
+import { createLogger } from "@dobby-ai/kit-server/observability/logger"
 
 const log = createLogger({ redact: ["email", "user.phone", "items.*.card"] })
 log.info({ user: { phone: "+919876543210" }, token: "abc" }, "signed in") // phone and token become "[redacted]"
@@ -196,7 +196,7 @@ log.info({ user: { phone: "+919876543210" }, token: "abc" }, "signed in") // pho
 ### Report with request context on Workers
 
 ```ts
-import { redactFields } from "@dapplelight/signet-server/observability/logger"
+import { redactFields } from "@dobby-ai/kit-server/observability/logger"
 import { app } from "./app"
 import { sentry } from "./sentry"
 
@@ -214,7 +214,7 @@ app.onError((err, c) => {
 
 ### Tracing on Workers
 
-Signet adds no exporter. The runtime or the app brings one, and the two options below differ only in who does.
+Dobby Kit adds no exporter. The runtime or the app brings one, and the two options below differ only in who does.
 
 #### With @microlabs/otel-cf-workers
 
@@ -223,7 +223,7 @@ The app installs [@microlabs/otel-cf-workers on npm](https://www.npmjs.com/packa
 ```ts
 import { instrument, type ResolveConfigFn } from "@microlabs/otel-cf-workers"
 import { Hono } from "hono"
-import { traceMiddleware, withSpan } from "@dapplelight/signet-server/observability/trace"
+import { traceMiddleware, withSpan } from "@dobby-ai/kit-server/observability/trace"
 
 const app = new Hono<{ Bindings: { OTLP_URL: string; OTLP_AUTH: string } }>()
 app.use("*", traceMiddleware({ serviceName: "api" }))
@@ -249,7 +249,7 @@ Turn tracing on in `wrangler.jsonc`. Cloudflare records the Worker's own spans a
 }
 ```
 
-Signet's spans join those traces only when the runtime exposes an OpenTelemetry tracer provider to `@opentelemetry/api`. Otherwise `traceMiddleware` stays a no-op. `requestLog` still writes the `traceId` from the incoming `traceparent` header, so log lines match the trace.
+Dobby Kit's spans join those traces only when the runtime exposes an OpenTelemetry tracer provider to `@opentelemetry/api`. Otherwise `traceMiddleware` stays a no-op. `requestLog` still writes the `traceId` from the incoming `traceparent` header, so log lines match the trace.
 
 <Cards>
   <Card title="Trace a Request Across Logs, Sentry and Spans" href="/docs/guides/observability" description="One traceId links JSON logs, Sentry reports and OpenTelemetry spans, plus AI cost, health checks and what is never recorded." />

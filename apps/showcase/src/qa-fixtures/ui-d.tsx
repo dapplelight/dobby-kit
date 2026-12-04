@@ -1,15 +1,15 @@
-import { Badge } from "@dapplelight/signet-ui/components/badge"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   DecisionCallout,
   DecisionCalloutReason,
   DecisionCalloutTitle,
-} from "@dapplelight/signet-ui/components/decision-callout"
-import { Spinner } from "@dapplelight/signet-ui/components/spinner"
-import { StageRail } from "@dapplelight/signet-ui/components/stage-rail"
-import { StatStrip } from "@dapplelight/signet-ui/components/stat-strip"
-import { Stepper } from "@dapplelight/signet-ui/components/stepper"
-import { Switch } from "@dapplelight/signet-ui/components/switch"
+} from "@dobby-ai/kit-ui/components/decision-callout"
+import { Spinner } from "@dobby-ai/kit-ui/components/spinner"
+import { StageRail } from "@dobby-ai/kit-ui/components/stage-rail"
+import { StatStrip } from "@dobby-ai/kit-ui/components/stat-strip"
+import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
+import { Switch } from "@dobby-ai/kit-ui/components/switch"
 import {
   Table,
   TableBody,
@@ -18,10 +18,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@dapplelight/signet-ui/components/table"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dapplelight/signet-ui/components/tabs"
-import { Textarea } from "@dapplelight/signet-ui/components/textarea"
-import { ThemeToggle, ThemeToggleButton } from "@dapplelight/signet-ui/components/theme-toggle"
+} from "@dobby-ai/kit-ui/components/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
+import { Textarea } from "@dobby-ai/kit-ui/components/textarea"
+import { ThemeToggle, ThemeToggleButton } from "@dobby-ai/kit-ui/components/theme-toggle"
 import {
   Timeline,
   TimelineConnector,
@@ -30,17 +30,17 @@ import {
   TimelineMarker,
   TimelineTime,
   TimelineTitle,
-} from "@dapplelight/signet-ui/components/timeline"
-import { Toaster, toast } from "@dapplelight/signet-ui/components/toast"
+} from "@dobby-ai/kit-ui/components/timeline"
+import { Toaster, toast } from "@dobby-ai/kit-ui/components/toast"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@dapplelight/signet-ui/components/tooltip"
-import { Amount } from "@dapplelight/signet-ui/domain/amount"
-import { type CsvField, CsvImport, type CsvSchema } from "@dapplelight/signet-ui/domain/csv-import"
-import { type JobRun, JobRuns } from "@dapplelight/signet-ui/domain/job-runs"
+} from "@dobby-ai/kit-ui/components/tooltip"
+import { Amount } from "@dobby-ai/kit-ui/domain/amount"
+import { type CsvField, CsvImport, type CsvSchema } from "@dobby-ai/kit-ui/domain/csv-import"
+import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
 import {
   Kanban,
   type KanbanBoard,
@@ -49,12 +49,12 @@ import {
   KanbanColumnTitle,
   KanbanItem,
   KanbanList,
-} from "@dapplelight/signet-ui/domain/kanban"
-import { TrendChip } from "@dapplelight/signet-ui/domain/trend-chip"
-import { Upload, type UploadTransport } from "@dapplelight/signet-ui/domain/upload"
+} from "@dobby-ai/kit-ui/domain/kanban"
+import { TrendChip } from "@dobby-ai/kit-ui/domain/trend-chip"
+import { Upload, type UploadTransport } from "@dobby-ai/kit-ui/domain/upload"
 import { CheckIcon, InfoIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
-import { type Fixtures, minutesAgo } from "./shared"
+import { answer, type Fixtures, minutesAgo } from "./shared"
 
 const LONG_NAME =
   "Tailspin Toys International Holdings (Asia Pacific) Private Limited, Mumbai Branch"
@@ -610,15 +610,23 @@ function ToastFixture() {
       id: "qa-info",
       duration: Number.POSITIVE_INFINITY,
     })
+    toast.loading("Importing the bank statement", {
+      id: "qa-loading",
+      duration: Number.POSITIVE_INFINITY,
+    })
+    toast.warning("Two invoices are overdue", {
+      id: "qa-warning",
+      duration: Number.POSITIVE_INFINITY,
+    })
     return () => toast.dismiss()
   }, [])
   return (
     <>
       <p className="text-sm text-text-secondary">
-        Three toasts (success with an action, error with a long description, info) show in the
-        bottom-right stack.
+        Five toasts (success with an action, error with a long description, info, loading, warning)
+        show in the bottom-right stack.
       </p>
-      <Toaster expand closeButton />
+      <Toaster expand closeButton visibleToasts={5} />
     </>
   )
 }
@@ -627,6 +635,14 @@ function TooltipItem() {
   return (
     <TooltipProvider>
       <div className="flex flex-col gap-20 pt-14 pb-28">
+        <Block title="Closed">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="outline">Archive</Button>
+            </TooltipTrigger>
+            <TooltipContent>Archive INV-1042</TooltipContent>
+          </Tooltip>
+        </Block>
         <Block title="Top, short text">
           <Tooltip open>
             <TooltipTrigger asChild>
@@ -665,6 +681,7 @@ function AmountItem() {
     ["Minor units (paise)", <Amount key="a" value={1248000} minorUnits />],
     ["Bigint minor units", <Amount key="a" value={123456789012345678n} minorUnits />],
     ["String value", <Amount key="a" value="9999.5" />],
+    ["Not a number", <Amount key="a" value="n/a" />],
     ["Whole", <Amount key="a" value={12480.75} notation="whole" />],
     ["Compact lakh", <Amount key="a" value={1250000} notation="compact" />],
     ["Compact crore", <Amount key="a" value={12000000} notation="compact" />],
@@ -780,7 +797,7 @@ function CsvImportItem() {
         <CsvImport
           fields={CSV_FIELDS}
           schema={CSV_SCHEMA}
-          onImport={(rows) => ({ inserted: rows.length })}
+          onImport={(rows) => answer({ inserted: rows.length })}
         />
       </Block>
       <Block title="Step 2: match columns to fields">

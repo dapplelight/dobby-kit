@@ -1,5 +1,5 @@
 /**
- * What `signet check --pages` and the repo's `bun run qa` share: the two
+ * What `dobby-kit check --pages` and the repo's `bun run qa` share: the two
  * viewports, the axe rule tags and the script that runs axe in a page. No
  * imports, so the dev-only runner in scripts/qa can use it as it is.
  */

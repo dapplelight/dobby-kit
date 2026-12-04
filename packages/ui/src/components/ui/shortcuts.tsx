@@ -3,7 +3,7 @@
 /**
  * Keyboard shortcuts on TanStack Hotkeys (`@tanstack/react-hotkeys`, an
  * optional peer). Apps register keys with its own hooks and describe them in
- * `meta`; Signet adds the `?` overlay that lists them, and j/k list focus.
+ * `meta`; Dobby Kit adds the `?` overlay that lists them, and j/k list focus.
  *
  *   useHotkey("Mod+K", openSearch, { meta: { name: "Search", group: "General" } })
  *   useHotkey(["G", "I"], goInbox, { meta: { name: "Go to inbox" } })

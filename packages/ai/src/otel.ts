@@ -88,7 +88,7 @@ export function onUsageAll(...hooks: OnUsage[]): OnUsage {
 
 export type SpendSubject = { userId?: string | null; orgId?: string | null }
 
-/** Structural match for `createAiSpend(...)` from `@dapplelight/signet-db`, so this package does not import it. */
+/** Structural match for `createAiSpend(...)` from `@dobby-ai/kit-db`, so this package does not import it. */
 export type SpendRecorder = {
   record(subject: SpendSubject, units: number): unknown
 }
@@ -99,7 +99,7 @@ export type SpendUsageConfig = {
   subject: (report: UsageReport) => SpendSubject
 }
 
-// Same as `usdToUnits` in signet-db: 1 unit = 1e-6 USD, rounded up.
+// Same as `usdToUnits` in kit-db: 1 unit = 1e-6 USD, rounded up.
 const toUnits = (usd: number): number =>
   usd > 0 ? Math.ceil(Math.round(usd * 1_000_000 * 1000) / 1000) : 0
 

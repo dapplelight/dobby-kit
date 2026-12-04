@@ -995,7 +995,7 @@ describe("restorePurchases", () => {
       productId: "pro.monthly",
       currentPeriodEnd: new Date(T0 + 30 * 864e5),
     })
-    // The shape signet-db's storeStateOf reads: Apple's status, transaction and renewal info.
+    // The shape kit-db's storeStateOf reads: Apple's status, transaction and renewal info.
     expect(r.restored[0]?.subscription?.raw).toMatchObject({
       status: 1,
       transaction: { expiresDate: T0 + 30 * 864e5 },

@@ -2,7 +2,7 @@
 
 // A command menu on UI SDK's command behaviour: typing filters and ranks,
 // arrow keys move the highlight while focus stays in the input, Enter runs.
-// CommandDialog puts it in Signet's Dialog and opens it with ⌘K / Ctrl+K.
+// CommandDialog puts it in Dobby Kit's Dialog and opens it with ⌘K / Ctrl+K.
 // Recipe: selection + typeahead + filter; CommandDialog adds popup + focus-trap + dismiss + shortcut + controllable-state
 import {
   CommandEmpty as CommandEmptyPrimitive,

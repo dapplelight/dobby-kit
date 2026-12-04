@@ -42,6 +42,9 @@ function result(findings: Finding[], ran: string[]): CheckResult {
 const stripCssComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "")
 
 // Tailwind's stock colour scales. A theme must not repaint them (CONTRACT.md).
+/** Apps not yet moved to the new names still import the old package. */
+const LEGACY_SERVER = "@dapplelight/signet-server" // legacy-name
+
 const STOCK =
   "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone"
 
@@ -66,7 +69,7 @@ export function checkTheme(
       level: "error",
       check: "contract.required",
       message: `Missing ${missing.length} of ${INDEX.contractCounts.required} required variables: ${missing.map((t) => t.name).join(" ")}`,
-      fix: "Define each inside `@theme inline { ... }`. Copy the missing lines from a shipped theme (get_theme editorial, include_css) and change the values.",
+      fix: "Define each inside `@theme inline { ... }`. Copy the missing lines from a shipped theme (get_theme dobby, include_css) and change the values.",
     })
   if (!/@theme\b/.test(css))
     findings.push({
@@ -113,7 +116,7 @@ export function checkTheme(
       check: "contract.no-source",
       message:
         "The theme carries `@source`. A theme cannot know where it is installed; the consuming app declares it.",
-      fix: 'Delete the @source line here; the app adds `@source "../node_modules/@dapplelight/signet-ui/dist";` after its imports.',
+      fix: 'Delete the @source line here; the app adds `@source "../node_modules/@dobby-ai/kit-ui/dist";` after its imports.',
     })
 
   let checked = 0
@@ -240,14 +243,14 @@ function envSchemaKeys(src: string): { key: string; optional: boolean }[] | null
 const TEMPLATE_RATE_LIMIT = [
   '// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket',
   'const TRUST: ClientIpTrust = "none"',
-  'app.use("/api/*", rateLimit({ max: 60, trust: TRUST }))   // rateLimit and ClientIpTrust from "@dapplelight/signet-server/middleware/rate-limit"',
+  'app.use("/api/*", rateLimit({ max: 60, trust: TRUST }))   // rateLimit and ClientIpTrust from "@dobby-ai/kit-server/middleware/rate-limit"',
 ].join("\n")
 const TEMPLATE_CSRF =
-  'app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL"] }))   // from "@dapplelight/signet-server/middleware/csrf"'
+  'app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL"] }))   // from "@dobby-ai/kit-server/middleware/csrf"'
 
 /**
- * Signet's conventions over an app's files (path -> contents, paths relative
- * to the app root). Works on a Worker API, a web app, or the Signet repo itself.
+ * Dobby Kit's conventions over an app's files (path -> contents, paths relative
+ * to the app root). Works on a Worker API, a web app, or the Dobby Kit repo itself.
  */
 export function checkApp(files: Record<string, string>): CheckResult {
   const findings: Finding[] = []
@@ -289,7 +292,9 @@ export function checkApp(files: Record<string, string>): CheckResult {
   ran.push("env-module-scope")
   for (const p of sources) {
     const src = text(p)
-    const server = /from\s+["'](?:hono|@dapplelight\/signet-server[^"']*)["']/.test(src)
+    const server = new RegExp(
+      `from\\s+["'](?:hono|(?:@dobby-ai\\/kit-server|${LEGACY_SERVER})[^"']*)["']`,
+    ).test(src)
     // A Bun or Node entry runs with its env already loaded; that is where module-scope reads belong.
     const processEntry =
       /Bun\.serve\(|@hono\/node-server|from\s+["']node:http["']|\/\/\/\s*<reference types="bun"\s*\/>/.test(
@@ -304,7 +309,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
         line: lineOf(src, at),
         message:
           "Reads env when the module loads. Workers do not populate env at import time, so this is undefined in production.",
-        fix: "Declare the key in the createEnv schema (@dapplelight/signet-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).",
+        fix: "Declare the key in the createEnv schema (@dobby-ai/kit-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).",
       })
   }
 
@@ -326,8 +331,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
         check: "rate-limit",
         file: l.p,
         line: lineOf(text(l.p), l.index),
-        message:
-          "rateLimit without `trust` or `keyFor` throws at construction (signet-server 0.4.0).",
+        message: "rateLimit without `trust` or `keyFor` throws at construction (kit-server 0.4.0).",
         fix: 'Pass trust: "cloudflare" on Cloudflare Workers, trust: { cloudflare: { originLocked: true } } on another runtime whose origin only accepts Cloudflare IP ranges, trust: { forwardedHops: n } behind n proxies of your own, or trust: "none" to put every client in one bucket.',
       })
     }
@@ -369,7 +373,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
           ? 'A sameSite: "none" cookie with no csrfMiddleware: cross-site form posts ride the session.'
           : cookies
             ? "Cookies are set but csrfMiddleware is not mounted."
-            : "csrfMiddleware is not mounted. The create-signet-app API template enables it on /api/*.",
+            : "csrfMiddleware is not mounted. The create-dobby-kit API template enables it on /api/*.",
         fix: TEMPLATE_CSRF,
       })
     }
@@ -383,8 +387,8 @@ export function checkApp(files: Record<string, string>): CheckResult {
         level: "warn",
         check: "error-handler",
         message:
-          "No errorHandler: errors will not be the Signet envelope, and 500s may leak their message.",
-        fix: 'app.onError(errorHandler({ isProduction }))   // from "@dapplelight/signet-server/http"',
+          "No errorHandler: errors will not be the Dobby Kit envelope, and 500s may leak their message.",
+        fix: 'app.onError(errorHandler({ isProduction }))   // from "@dobby-ai/kit-server/http"',
       })
   }
 
@@ -426,22 +430,22 @@ export function checkApp(files: Record<string, string>): CheckResult {
   // 7. A web app's CSS must let Tailwind see the components.
   for (const p of paths.filter((p) => p.endsWith(".css"))) {
     const css = stripCssComments(text(p))
-    if (!/@import\s+["']@dapplelight\/signet-tokens\//.test(css)) continue
+    if (!/@import\s+["']@dobby-ai\/kit-tokens\//.test(css)) continue
     ran.push("tailwind-source")
-    if (!/@source\s+["'][^"']*signet-ui/.test(css))
+    if (!/@source\s+["'][^"']*kit-ui/.test(css))
       findings.push({
         level: "error",
         check: "tailwind-source",
         file: p,
         message:
-          "Imports a Signet theme but has no @source for @dapplelight/signet-ui: every component renders unstyled.",
-        fix: '@source "../node_modules/@dapplelight/signet-ui/dist";   // after the @import lines',
+          "Imports a Dobby Kit theme but has no @source for @dobby-ai/kit-ui: every component renders unstyled.",
+        fix: '@source "../node_modules/@dobby-ai/kit-ui/dist";   // after the @import lines',
       })
   }
 
-  // 8. No domain vocabulary in a base package (when checking the Signet repo itself).
+  // 8. No domain vocabulary in a base package (when checking the Dobby Kit repo itself).
   const baseThemes = paths.filter((p) =>
-    /tokens\/src\/themes\/(?:editorial|cinematic)\.css$/.test(p),
+    /tokens\/src\/themes\/(?:dobby|editorial|cinematic)\.css$/.test(p),
   )
   const uiBarrel = paths.find((p) => /(?:^|\/)packages\/ui\/src\/index\.ts$/.test(p))
   if (baseThemes.length || uiBarrel) {
@@ -466,7 +470,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
         check: "domain-vocabulary",
         file: uiBarrel,
         message: "The ui barrel re-exports a domain/ component.",
-        fix: "Export it only from its own subpath (@dapplelight/signet-ui/domain/<name>).",
+        fix: "Export it only from its own subpath (@dobby-ai/kit-ui/domain/<name>).",
       })
   }
 

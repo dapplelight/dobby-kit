@@ -3,7 +3,7 @@
  *
  * While on, every request outside the allowlist gets a 503 with
  * `Retry-After` and the standard envelope (`code: "MAINTENANCE"`). The state
- * comes from a callback, usually signet-db's `status.maintenance()`, toggled
+ * comes from a callback, usually kit-db's `status.maintenance()`, toggled
  * from admin (`statusAdminRoutes`' `PUT /maintenance`).
  *
  * ```ts

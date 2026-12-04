@@ -5,7 +5,7 @@
 // (cents, paise) and go through `formatMoney`; Discount and Tax rows show only
 // when they are not zero. There is no payment logic here: `onPay` is where you
 // open your provider's checkout (it may be async: the button shows a spinner
-// and a thrown message shows under it). Copy it in with `signet add block
+// and a thrown message shows under it). Copy it in with `dobby-kit add block
 // checkout-summary` and edit it.
 import * as React from "react"
 import { formatMoney } from "../../components/screens/billing-screens.js"

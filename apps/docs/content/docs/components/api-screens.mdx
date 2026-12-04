@@ -9,7 +9,7 @@ import { ApiReferenceDemo, WebhookDeliveryLogDemo } from "@/components/demos/api
   <ApiReferenceDemo />
 
 ```tsx
-import { ApiReference, type ApiSpec } from "@dapplelight/signet-ui/screens/api-screens"
+import { ApiReference, type ApiSpec } from "@dobby-ai/kit-ui/screens/api-screens"
 
 const spec: ApiSpec = {
   info: { title: "Orders API", version: "1.0.0" },
@@ -65,28 +65,28 @@ export function ApiReferenceDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add api-screens
+bun path/to/dobby-kit/packages/cli/src/index.ts add api-screens
 ```
 
 </Tab>
@@ -95,7 +95,7 @@ bun path/to/signet/packages/cli/src/index.ts add api-screens
 ## Usage
 
 ```tsx
-import { ApiReference, WebhookDeliveryLog } from "@dapplelight/signet-ui/screens/api-screens"
+import { ApiReference, WebhookDeliveryLog } from "@dobby-ai/kit-ui/screens/api-screens"
 import { spec } from "./spec"
 
 <ApiReference spec={spec} />
@@ -109,7 +109,7 @@ import { spec } from "./spec"
   <ApiReferenceDemo />
 
 ```tsx
-import { ApiReference, type ApiSpec } from "@dapplelight/signet-ui/screens/api-screens"
+import { ApiReference, type ApiSpec } from "@dobby-ai/kit-ui/screens/api-screens"
 
 const spec: ApiSpec = {
   info: { title: "Orders API", version: "1.0.0" },
@@ -165,7 +165,7 @@ export function ApiReferenceDemo() {
   <WebhookDeliveryLogDemo />
 
 ```tsx
-import { WebhookDeliveryLog, type WebhookStatusFilter } from "@dapplelight/signet-ui/screens/api-screens"
+import { WebhookDeliveryLog, type WebhookStatusFilter } from "@dobby-ai/kit-ui/screens/api-screens"
 import { useState } from "react"
 import { deliveries } from "./deliveries"
 
@@ -202,7 +202,7 @@ export function WebhookDeliveryLogDemo() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `deliveries` | `WebhookDeliveryEntry[]` | — | Rows of signet-db's webhook delivery log. |
+| `deliveries` | `WebhookDeliveryEntry[]` | — | Rows of kit-db's webhook delivery log. |
 | `endpoints` | `Record<string, string>` | `{}` | Endpoint id to URL, to show where each went. |
 | `status` | `WebhookStatusFilter` | — | Controlled filter: `all`, `failed`, `retrying` or `delivered`. |
 | `defaultStatus` | `WebhookStatusFilter` | `"all"` | Initial filter when uncontrolled. |

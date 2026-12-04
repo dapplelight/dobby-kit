@@ -1,5 +1,5 @@
 /**
- * Proves the theme contract: compile Tailwind against the real @dapplelight/signet-ui
+ * Proves the theme contract: compile Tailwind against the real @dobby-ai/kit-ui
  * components under each theme and assert the same utility classes resolve to
  * different values.
  *
@@ -15,7 +15,7 @@ import { THEME_OPTIONAL, THEME_REQUIRED, validateTheme } from "../src/theme"
 
 const ROOT = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "")
 const TMP = `${ROOT}/.themebuild`
-const THEMES = ["editorial", "cinematic", "finance"] as const
+const THEMES = ["dobby", "editorial", "cinematic", "finance"] as const
 /** Stock Tailwind shades an app might use directly; a theme must not repaint them. */
 const STOCK = [
   "red-500",
@@ -182,7 +182,7 @@ for (const t of THEMES) {
 }
 const STOCK_SCALE =
   /--color-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d+\s*:/
-for (const f of ["editorial", "cinematic", "finance"]) {
+for (const f of THEMES) {
   const src = readFileSync(`${ROOT}/packages/tokens/src/themes/${f}.css`, "utf8")
   ok(
     `${f}.css defines no stock-scale variable`,
@@ -246,13 +246,13 @@ for (const t of THEMES) {
   ok(`${t}: every optional slot it defines is complete`, broken.length === 0, broken.join("; "))
 }
 
-// Generic slots are in both base themes, so apps can rely on them under any theme.
-for (const t of ["editorial", "cinematic"]) {
+// Generic slots are in every base theme, so apps can rely on them under any theme.
+for (const t of ["dobby", "editorial", "cinematic"]) {
   const absent = OPTIONAL_GENERIC.filter((v) => !defines(source(t), v))
   ok(`${t} provides the generic optional slots`, absent.length === 0, absent.join(" "))
 }
 // Domain slots stay in the domain overlay — the same rule as --cat-*.
-for (const t of ["editorial", "cinematic"]) {
+for (const t of ["dobby", "editorial", "cinematic"]) {
   const leaked = OPTIONAL_DOMAIN.filter((v) => defines(source(t), v) || css[t].includes(v))
   ok(`${t} carries no domain optional slots`, leaked.length === 0, leaked.join(" "))
 }

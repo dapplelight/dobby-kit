@@ -9,7 +9,7 @@ import { ProgressDemo, ProgressLabelledDemo, ProgressControlledDemo, ProgressRan
   <ProgressDemo />
 
 ```tsx
-import { Progress } from "@dapplelight/signet-ui/components/progress"
+import { Progress } from "@dobby-ai/kit-ui/components/progress"
 
 export function Demo() {
   return <Progress value={64} aria-label="Storage used" />
@@ -24,28 +24,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add progress
+bun path/to/dobby-kit/packages/cli/src/index.ts add progress
 ```
 
 </Tab>
@@ -58,12 +58,12 @@ import {
   Progress,
   ProgressLabel,
   ProgressValue,
-} from "@dapplelight/signet-ui/components/progress"
+} from "@dobby-ai/kit-ui/components/progress"
 
 <Progress value={64} aria-label="Storage used" />
 ```
 
-Built on Base UI's Progress, so the root takes its props.
+Built on UI SDK's progress, so the root takes its props.
 
 ## Examples
 
@@ -73,7 +73,7 @@ Built on Base UI's Progress, so the root takes its props.
   <ProgressLabelledDemo />
 
 ```tsx
-import { Progress, ProgressLabel, ProgressValue } from "@dapplelight/signet-ui/components/progress"
+import { Progress, ProgressLabel, ProgressValue } from "@dobby-ai/kit-ui/components/progress"
 
 <Progress value={72}>
   <ProgressLabel>Storage used</ProgressLabel>
@@ -90,8 +90,8 @@ import { Progress, ProgressLabel, ProgressValue } from "@dapplelight/signet-ui/c
 
 ```tsx
 import { useState } from "react"
-import { Progress, ProgressLabel, ProgressValue } from "@dapplelight/signet-ui/components/progress"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Progress, ProgressLabel, ProgressValue } from "@dobby-ai/kit-ui/components/progress"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 
 const [value, setValue] = useState(30)
 
@@ -110,7 +110,7 @@ const [value, setValue] = useState(30)
   <ProgressRangeDemo />
 
 ```tsx
-import { Progress, ProgressLabel, ProgressValue } from "@dapplelight/signet-ui/components/progress"
+import { Progress, ProgressLabel, ProgressValue } from "@dobby-ai/kit-ui/components/progress"
 
 <Progress value={3} min={0} max={5}>
   <ProgressLabel>Onboarding steps</ProgressLabel>
@@ -126,7 +126,7 @@ import { Progress, ProgressLabel, ProgressValue } from "@dapplelight/signet-ui/c
   <ProgressIndeterminateDemo />
 
 ```tsx
-import { Progress, ProgressLabel } from "@dapplelight/signet-ui/components/progress"
+import { Progress, ProgressLabel } from "@dobby-ai/kit-ui/components/progress"
 
 <Progress value={null} aria-label="Syncing">
   <ProgressLabel>Syncing orders</ProgressLabel>

@@ -18,9 +18,9 @@ export const ARMS: Record<ArmId, Arm> = {
   },
   B: {
     id: "B",
-    label: "Signet, MCP server and llms.txt",
+    label: "Dobby Kit, MCP server and llms.txt",
     mcp: true,
-    denyTools: ["mcp__signet__plan_page"],
+    denyTools: ["mcp__dobby-kit__plan_page"],
     check: true,
   },
   C: {
@@ -38,7 +38,7 @@ export function validateArm(a: Arm | undefined, id: string): string | null {
   if (a.id !== id) return `arm ${id}: id: must equal the key`
   if (!a.label.trim()) return `arm ${id}: label: must not be empty`
   if (a.denyTools.length && !a.mcp) return `arm ${id}: denyTools: needs mcp`
-  if (a.check && !a.mcp) return `arm ${id}: check: scored only for Signet arms`
+  if (a.check && !a.mcp) return `arm ${id}: check: scored only for Dobby Kit arms`
   return null
 }
 
@@ -47,7 +47,7 @@ const write = (dir: string, file: string, text: string) => {
   writeFileSync(join(dir, file), text)
 }
 
-/** Notes for arm A: the usual stack an agent reaches for without Signet. */
+/** Notes for arm A: the usual stack an agent reaches for without Dobby Kit. */
 export const notesA = `# Notes
 
 This app uses React and Tailwind CSS v4 (already set up in src/index.css).
@@ -58,7 +58,7 @@ This app uses React and Tailwind CSS v4 (already set up in src/index.css).
 
 /**
  * Files for a Vite + React + TypeScript app with Tailwind v4: what an agent would
- * start from without Signet. No Signet anywhere; shadcn/ui is allowed (see notesA).
+ * start from without Dobby Kit. No Dobby Kit anywhere; shadcn/ui is allowed (see notesA).
  */
 export function plainApp(): Record<string, string> {
   return {
@@ -113,26 +113,26 @@ export function plainApp(): Record<string, string> {
 }
 
 const mcpConfig = () =>
-  `${JSON.stringify({ mcpServers: { signet: { command: "bun", args: [MCP_BIN] } } }, null, 2)}\n`
+  `${JSON.stringify({ mcpServers: { "dobby-kit": { command: "bun", args: [MCP_BIN] } } }, null, 2)}\n`
 
 /** Notes for arm B: the docs and the MCP lookups, nothing from the page-building loop. */
 export const notesB = `# Notes
 
-This app uses Signet components and tokens.
+This app uses Dobby Kit components and tokens.
 
 - The docs index for agents is ${LLMS_TXT}. Fetch it to find a page.
-- The \`signet\` MCP server is connected. Use search_docs, read_doc, list_components, get_component and compose_component.
-- Use only Signet components and token classes. Do not hard-code colours.
+- The \`dobby-kit\` MCP server is connected. Use search_docs, read_doc, list_components, get_component and compose_component.
+- Use only Dobby Kit components and token classes. Do not hard-code colours.
 `
 
 /** Notes for arm C: the plan, blocks, plan_page and check. */
 export const notesC = `# Notes
 
-This app uses Signet components and tokens. PLAN.md lists the pages to build and AGENTS.md says how.
+This app uses Dobby Kit components and tokens. PLAN.md lists the pages to build and AGENTS.md says how.
 
 - Read AGENTS.md and PLAN.md first, then build the pages in the plan's build order.
 - The docs index for agents is ${LLMS_TXT}.
-- The \`signet\` MCP server is connected. Call plan_page for a page the plan does not cover.
+- The \`dobby-kit\` MCP server is connected. Call plan_page for a page the plan does not cover.
 - Add blocks with \`bun ${join(ROOT, "packages/cli/src/index.ts")} add block <name>\`.
 - Before you finish, run \`bun ${join(ROOT, "packages/cli/src/index.ts")} check\` and fix every error it prints.
 `
@@ -160,7 +160,7 @@ export async function scaffold(arm: ArmId, task: Task, dir: string): Promise<str
   const app = join(dir, "app")
   if (arm === "A") for (const [f, text] of Object.entries(plainApp())) write(app, f, text)
   else {
-    const cli = join(ROOT, "packages/create-signet-app/src/index.ts")
+    const cli = join(ROOT, "packages/create-dobby-kit/src/index.ts")
     const args =
       arm === "B"
         ? ["--template", "web", "--pm", "bun"]

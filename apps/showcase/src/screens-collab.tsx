@@ -9,7 +9,7 @@ import {
   type CollabVersion,
   CommentThreads,
   VersionHistory,
-} from "@dapplelight/signet-ui/screens/collab-screens"
+} from "@dobby-ai/kit-ui/screens/collab-screens"
 import { type ReactNode, StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme } from "./themes"
@@ -188,7 +188,7 @@ function Page() {
   const names = only && SCREENS[only] ? [only] : Object.keys(SCREENS)
   return (
     <main className="flex min-h-dvh flex-col items-center gap-10 bg-background p-8 text-foreground">
-      <h1 className="sr-only">Signet screens: collaboration</h1>
+      <h1 className="sr-only">Dobby Kit screens: collaboration</h1>
       <a href="./" className="self-start text-sm text-text-secondary underline">
         Showcase
       </a>

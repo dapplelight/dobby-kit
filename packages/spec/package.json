@@ -1,10 +1,10 @@
 {
-  "name": "@dapplelight/signet-spec",
+  "name": "@dobby-ai/kit-spec",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Signet's wire contract as Zod: the error envelope and every error code with its HTTP status, plus versioned JSON Schema files.",
+  "description": "Dobby Kit's wire contract as Zod: the error envelope and every error code with its HTTP status, plus versioned JSON Schema files.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "spec",
     "zod",
     "json-schema",
@@ -13,11 +13,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/spec"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "sideEffects": false,

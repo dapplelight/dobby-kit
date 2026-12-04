@@ -1,0 +1,5 @@
+# The scaffolder's docs moved when it was renamed. Cloudflare Pages reads this.
+/docs/packages/create-signet-app /docs/packages/create-dobby-kit 301
+/docs/packages/create-signet-app/* /docs/packages/create-dobby-kit/:splat 301
+/llms.mdx/docs/packages/create-signet-app.md /llms.mdx/docs/packages/create-dobby-kit.md 301
+/llms.mdx/docs/packages/create-signet-app/* /llms.mdx/docs/packages/create-dobby-kit/:splat 301

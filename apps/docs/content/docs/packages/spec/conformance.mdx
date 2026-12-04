@@ -6,7 +6,7 @@ description: "Language-neutral test cases for the wire contract, and a runner th
 ## Usage
 
 ```ts
-import { runConformance } from "@dapplelight/signet-spec/conformance"
+import { runConformance } from "@dobby-ai/kit-spec/conformance"
 
 const { failed, results } = await runConformance({
   baseUrl: "http://localhost:3000",
@@ -18,7 +18,7 @@ console.log(failed, results.filter((r) => !r.ok))
 
 `fetch` is optional and defaults to the global one. The runner reads no environment variables.
 
-The cases are in [conformance-cases.json](/spec/v1/conformance-cases.json), and in the package as `@dapplelight/signet-spec/conformance/cases.json`. A test runs them against the real error handler, ingest route, client-login routes and session routes with in-memory stores, and requires every case to pass. A second test runs them against an app whose envelope lacks `success` and requires failures.
+The cases are in [conformance-cases.json](/spec/v1/conformance-cases.json), and in the package as `@dobby-ai/kit-spec/conformance/cases.json`. A test runs them against the real error handler, ingest route, client-login routes and session routes with in-memory stores, and requires every case to pass. A second test runs them against an app whose envelope lacks `success` and requires failures.
 
 ## Cases
 
@@ -49,11 +49,11 @@ The envelope is described at [Error](/docs/packages/spec/error).
 
 1. Fetch [/spec/v1/index.json](/spec/v1/index.json). It lists every file under `/spec/v1/` with its URL and what it is.
 2. Validate request and response bodies with the schemas it lists, such as `error-envelope.schema.json`.
-3. Run `signet conformance <url>` against your server. It prints one line per case and exits 1 when any fails. See [CLI](/docs/packages/cli).
+3. Run `dobby-kit conformance <url>` against your server. It prints one line per case and exits 1 when any fails. See [CLI](/docs/packages/cli).
 4. Optionally run [Schemathesis](https://schemathesis.readthedocs.io) against `auth.openapi.json`.
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts conformance http://localhost:8000 --json-path /api/json
+bun path/to/dobby-kit/packages/cli/src/index.ts conformance http://localhost:8000 --json-path /api/json
 ```
 
 ## API

@@ -7,10 +7,10 @@ description: "Every theme as plain JS values for React Native and anything witho
 
 ```tsx
 import { useColorScheme, View, Text } from "react-native"
-import { nativeTheme } from "@dapplelight/signet-tokens/native"
+import { nativeTheme } from "@dobby-ai/kit-tokens/native"
 
 export function InvoiceCard({ total }: { total: string }) {
-  const t = nativeTheme("editorial", useColorScheme())
+  const t = nativeTheme("dobby", useColorScheme())
   return (
     <View style={{ backgroundColor: t.colors.card, borderRadius: t.radius.lg, padding: t.spacing * 4 }}>
       <Text style={{ color: t.colors.cardForeground, fontSize: t.fontSize.base }}>{total}</Text>
@@ -45,7 +45,7 @@ Colour names are the contract's in camelCase: `--color-card-foreground` is `card
 ### Theme picker
 
 ```tsx
-import { THEME_NAMES, nativeTheme } from "@dapplelight/signet-tokens/native"
+import { THEME_NAMES, nativeTheme } from "@dobby-ai/kit-tokens/native"
 
 const swatches = THEME_NAMES.map((name) => ({
   name,

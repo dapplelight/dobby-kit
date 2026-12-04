@@ -7,11 +7,11 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   PaceChart,
-} from "@dapplelight/signet-ui/components/chart"
-import { Tabs, TabsList, TabsTrigger } from "@dapplelight/signet-ui/components/tabs"
+} from "@dobby-ai/kit-ui/components/chart"
+import { Tabs, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis } from "recharts"
 
-// Docs shows `from "recharts"`; this app does not depend on it, so the demo reuses the copy signet-ui resolves (one instance, as chart context needs).
+// Docs shows `from "recharts"`; this app does not depend on it, so the demo reuses the copy kit-ui resolves (one instance, as chart context needs).
 
 const data = [
   { month: "Jun", revenue: 31200, expenses: 24100 },

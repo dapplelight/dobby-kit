@@ -6,7 +6,7 @@ import { defineConfig } from "@playwright/test"
 
 if (process.platform !== "linux")
   console.warn(
-    `signet-test e2e: screenshot baselines are Linux-only; the comparison specs are skipped on ${process.platform}.`,
+    `kit-test e2e: screenshot baselines are Linux-only; the comparison specs are skipped on ${process.platform}.`,
   )
 
 export default defineConfig({

@@ -2,7 +2,7 @@
 // entitlements) under every injected failure: declines, timeouts, 5xx,
 // duplicate and out-of-order webhooks. Nothing here touches the network.
 import { describe, expect, test } from "bun:test"
-import { isPaymentsError } from "@dapplelight/signet-payments"
+import { isPaymentsError } from "@dobby-ai/kit-payments"
 import { DAY } from "../src/clock"
 import { type FakeGateway, fakeGateway, type GatewayShape } from "../src/payments"
 import { books } from "./harness"

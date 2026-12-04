@@ -105,7 +105,7 @@ function armPassAtK(rs: RunResult[]) {
 function armTable(arms: ArmId[], rs: RunResult[]) {
   const rows = arms.map((a) => {
     const s = stats(byArm(rs, a))
-    const noCheck = a === "A" // arm A has no signet check; never show 0
+    const noCheck = a === "A" // arm A has no dobby-kit check; never show 0
     return [
       a,
       String(s.n),
@@ -248,7 +248,7 @@ function winTable(arms: ArmId[], pairs: Pair[]) {
   )
 }
 
-/** Which Signet MCP tools and CLIs each arm's runs called, and the C runs that called none. */
+/** Which Dobby Kit MCP tools and CLIs each arm's runs called, and the C runs that called none. */
 function toolTable(arms: ArmId[], rs: RunResult[]) {
   const logged = (a: ArmId) => byArm(rs, a).filter((r) => r.signet)
   const names = [...new Set(rs.flatMap((r) => Object.keys(r.signet ?? {})))].sort()
@@ -268,11 +268,11 @@ function toolTable(arms: ArmId[], rs: RunResult[]) {
   })
   const none = byArm(rs, "C").filter((r) => r.signet && !Object.keys(r.signet).length)
   return [
-    table(["Arm", "Runs", "Runs with a tool log", "Runs with no Signet call", ...names], rows),
+    table(["Arm", "Runs", "Runs with a tool log", "Runs with no Dobby Kit call", ...names], rows),
     "",
     none.length
-      ? `Flag: ${none.length} arm C run${none.length === 1 ? "" : "s"} called no Signet tool or CLI, so ${none.length === 1 ? "it was" : "they were"} not really arm C: ${none.map((r) => r.id).join(", ")}.`
-      : "No arm C run went without a Signet call.",
+      ? `Flag: ${none.length} arm C run${none.length === 1 ? "" : "s"} called no Dobby Kit tool or CLI, so ${none.length === 1 ? "it was" : "they were"} not really arm C: ${none.map((r) => r.id).join(", ")}.`
+      : "No arm C run went without a Dobby Kit call.",
   ].join("\n")
 }
 
@@ -329,11 +329,11 @@ export function renderReport(meta: Meta, rs: RunResult[], pairs: Pair[] = []): s
     "",
     "A judge saw one screenshot from each of two arms for the same task and run, labelled X and Y in random order with no arm named, and picked one or called a tie. The win rate is the first arm's wins over all judged pairs.",
     "",
-    "## Signet tool use",
+    "## Dobby Kit tool use",
     "",
     toolTable(meta.arms, rs),
     "",
-    "Counts come from the tool calls in the agent's JSON output: Signet MCP tools by name, and `cli:check`, `cli:add` and `cli:describe` from Bash commands.",
+    "Counts come from the tool calls in the agent's JSON output: Dobby Kit MCP tools by name, and `cli:check`, `cli:add` and `cli:describe` from Bash commands.",
     "",
     "## Spot-check",
     "",
@@ -349,6 +349,7 @@ export function runLine(i: number, total: number, r: RunResult): string {
   const what = r.failed ? `failed: ${r.failed}` : passed(r) ? "pass" : "fail"
   const cost =
     r.turns === null ? "" : `, ${r.turns} turns, ${fmtUsd(r.usd ?? 0)}, ${fmtTime(r.wallMs ?? 0)}`
-  const flag = r.arm === "C" && r.signet && !Object.keys(r.signet).length ? ", no Signet call" : ""
+  const flag =
+    r.arm === "C" && r.signet && !Object.keys(r.signet).length ? ", no Dobby Kit call" : ""
   return `[${i}/${total}] ${r.task} ${r.arm} run ${r.run}: ${what}${cost}${flag}`
 }

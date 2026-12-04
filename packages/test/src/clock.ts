@@ -1,5 +1,5 @@
 /**
- * A clock tests move by hand. Signet modules that care about time take a
+ * A clock tests move by hand. Dobby Kit modules that care about time take a
  * `now: () => number` (epoch milliseconds, like `Date.now`); pass `clock.now`.
  *
  *   const clock = fakeClock("2026-11-01T10:00:00Z")

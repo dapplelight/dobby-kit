@@ -3,14 +3,14 @@ title: "Page Blocks"
 description: "Whole pages you copy into your app and edit: dashboard, list-detail, settings, auth, onboarding, pricing, checkout, empty and error pages."
 ---
 
-A block is a page-level layout built only from Signet components. You copy it into your app as source, then change the data, the text and the markup. Agents compose from blocks instead of inventing layouts.
+A block is a page-level layout built only from Dobby Kit components. You copy it into your app as source, then change the data, the text and the markup. Agents compose from blocks instead of inventing layouts.
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add block analytics-dashboard
+bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard
 ```
 
 ```text
-Added utils, badge, card, ..., analytics-dashboard (signet-ui 0.3.5).
+Added utils, badge, card, ..., analytics-dashboard (kit-ui 0.3.5).
   wrote blocks/analytics-dashboard/index.tsx
   wrote blocks/analytics-dashboard/sample.ts
   ...
@@ -30,7 +30,7 @@ The previews below are the showcase pages in an iframe. Use the width buttons to
 
 ## Analytics dashboard
 
-A range picker, a row of stats, an area chart and a recent-activity table. It needs `recharts`, an optional peer of signet-ui.
+A range picker, a row of stats, an area chart and a recent-activity table. It needs `recharts`, an optional peer of kit-ui.
 
 <BlockPreview block="analytics-dashboard" />
 
@@ -218,7 +218,7 @@ import { ErrorPage } from "@/components/signet/blocks/error-page"
 
 ## Add your own block
 
-A block is a folder `packages/ui/src/blocks/<name>/` with an `index.tsx`, a `block.json` and a matching `./blocks/<name>` entry in signet-ui's `exports`. `block.json` lists `name`, `description`, `files` and `deps` (the signet-ui items it imports). The registry build checks that the file tells the truth and fails when it does not. A block imports only its own files and signet-ui components.
+A block is a folder `packages/ui/src/blocks/<name>/` with an `index.tsx`, a `block.json` and a matching `./blocks/<name>` entry in kit-ui's `exports`. `block.json` lists `name`, `description`, `files` and `deps` (the kit-ui items it imports). The registry build checks that the file tells the truth and fails when it does not. A block imports only its own files and kit-ui components.
 
 ## Previews in these docs
 

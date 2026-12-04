@@ -1,6 +1,6 @@
-# Signet showcase
+# Dobby Kit showcase
 
-One page that renders a representative set of Signet components under every
+One page that renders a representative set of Dobby Kit components under every
 theme in `packages/tokens/src/themes`, light and dark. Static: `bun run build`
 writes `dist/`, which any static host can serve (asset paths are relative).
 

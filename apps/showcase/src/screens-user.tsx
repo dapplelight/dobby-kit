@@ -6,21 +6,21 @@ import {
   ApiKeysManager,
   ProfileCard,
   SessionsList,
-} from "@dapplelight/signet-ui/screens/account-screens"
+} from "@dobby-ai/kit-ui/screens/account-screens"
 import {
   AuthScreen,
   SessionExpiredScreen,
   VerifyCodeScreen,
-} from "@dapplelight/signet-ui/screens/auth-screens"
+} from "@dobby-ai/kit-ui/screens/auth-screens"
 import {
   NotificationInbox,
   NotificationPreferences,
-} from "@dapplelight/signet-ui/screens/notification-screens"
+} from "@dobby-ai/kit-ui/screens/notification-screens"
 import {
   ConsentList,
   type DataRequestRow,
   DataRequests,
-} from "@dapplelight/signet-ui/screens/privacy-screens"
+} from "@dobby-ai/kit-ui/screens/privacy-screens"
 import { type ReactNode, StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme } from "./themes"
@@ -269,7 +269,7 @@ function Page() {
   const names = only && SCREENS[only] ? [only] : Object.keys(SCREENS)
   return (
     <main className="flex min-h-dvh flex-col items-center gap-10 bg-background p-8 text-foreground">
-      <h1 className="sr-only">Signet screens</h1>
+      <h1 className="sr-only">Dobby Kit screens</h1>
       <a href="./" className="self-start text-sm text-text-secondary underline">
         Showcase
       </a>

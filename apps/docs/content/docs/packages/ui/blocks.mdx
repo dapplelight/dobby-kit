@@ -5,16 +5,16 @@ description: "Whole-page starting points: dashboard, auth, pricing, settings and
 
 ## Usage
 
-A block is a full page built from Signet components. Copy it into your app and edit it:
+A block is a full page built from Dobby Kit components. Copy it into your app and edit it:
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add block pricing
+bun path/to/dobby-kit/packages/cli/src/index.ts add block pricing
 ```
 
 You can also import one directly while you prototype:
 
 ```tsx
-import { Pricing } from "@dapplelight/signet-ui/blocks/pricing"
+import { Pricing } from "@dobby-ai/kit-ui/blocks/pricing"
 import { startCheckout } from "./billing"
 
 export function Plans() {
@@ -35,7 +35,7 @@ Like screens, a block is data in, callbacks out: no fetch or router inside. Pric
 
 ## API
 
-Each block is its own path, `@dapplelight/signet-ui/blocks/<name>`.
+Each block is its own path, `@dobby-ai/kit-ui/blocks/<name>`.
 
 | Block | What it is |
 | --- | --- |

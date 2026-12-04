@@ -17,11 +17,11 @@ export type Config = {
   dir: string
   /** Import prefix that points at `dir`, e.g. @/components/signet. Empty keeps relative imports. */
   alias: string
-  /** Added items: signet-ui version and item hash at the time of the last add or upgrade. */
+  /** Added items: kit-ui version and item hash at the time of the last add or upgrade. */
   items: Record<string, { version: string; hash: string }>
   /** Every copied file (registry path) -> hash of the upstream file it was copied from. */
   files: Record<string, string>
-  /** Codemods `signet upgrade` has applied (src/codemods.ts ids). */
+  /** Codemods `dobby-kit upgrade` has applied (src/codemods.ts ids). */
   codemods?: string[]
 }
 
@@ -73,7 +73,7 @@ export function resolve(reg: Registry, names: string[]): string[] {
     if (!item) {
       const near = Object.keys(reg.items).filter((k) => k.includes(n) || n.includes(k))
       throw new SignetCliError(
-        `No item "${n}".${near.length ? ` Did you mean: ${near.join(", ")}?` : ""} Run signet list.`,
+        `No item "${n}".${near.length ? ` Did you mean: ${near.join(", ")}?` : ""} Run dobby-kit list.`,
       )
     }
     for (const d of item.deps) visit(d)
@@ -223,7 +223,7 @@ export function upgrade(
   const p = paths(root, c, reg)
   const wanted = names.length ? names : Object.keys(c.items)
   for (const n of wanted)
-    if (!c.items[n]) throw new SignetCliError(`"${n}" is not added. Run signet add ${n}.`)
+    if (!c.items[n]) throw new SignetCliError(`"${n}" is not added. Run dobby-kit add ${n}.`)
   const items = resolve(reg, wanted)
   const res: UpgradeResult = {
     files: [],
@@ -252,7 +252,7 @@ export function upgrade(
       f.status = "updated"
       writes.push([path, theirs])
     } else {
-      const m = merge3(ours, base, theirs, ["app", "base", `signet-ui ${reg.version}`])
+      const m = merge3(ours, base, theirs, ["app", "base", `kit-ui ${reg.version}`])
       if (!m) f.status = "needs-merge"
       else {
         f.status = m[1] ? "conflict" : "merged"
@@ -294,7 +294,7 @@ export function unifiedDiff(a: string, b: string, label: string): string {
 /** What changed upstream since the copy, per file (base -> current registry). */
 export function diff(root: string, reg: Registry, name: string): string {
   const c = loadConfig(root)
-  if (!c.items[name]) throw new SignetCliError(`"${name}" is not added. Run signet add ${name}.`)
+  if (!c.items[name]) throw new SignetCliError(`"${name}" is not added. Run dobby-kit add ${name}.`)
   const p = paths(root, c, reg)
   return resolve(reg, [name])
     .slice(-1)

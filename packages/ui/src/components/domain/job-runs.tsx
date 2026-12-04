@@ -6,7 +6,7 @@ import { Button } from "../ui/button.js"
 import { DataTable, type DataTableFeatures, TruncatedCell } from "../ui/data-table.js"
 
 /**
- * One background-job run, as signet-server's `jobs.status(id)` or a dead-letter
+ * One background-job run, as kit-server's `jobs.status(id)` or a dead-letter
  * entry describes it. Plain data: this component imports nothing from a server.
  */
 export type JobRun = {

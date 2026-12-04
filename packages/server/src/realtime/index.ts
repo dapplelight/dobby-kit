@@ -55,7 +55,7 @@ export type RealtimeIdentity = {
   orgId: string
   name?: string
   avatar?: string
-  /** The member's permissions, for `authorize` (signet-db's membership permissions). */
+  /** The member's permissions, for `authorize` (kit-db's membership permissions). */
   permissions?: string[]
   /** Epoch ms after which the connection is closed (the session's expiry). */
   expiresAt?: number
@@ -757,7 +757,7 @@ export function createRealtime(options: RealtimeOptions = {}): RealtimeHub {
 }
 
 /**
- * An outbox queue for signet-db's `drainOutbox`: delivers `REALTIME_TOPIC`
+ * An outbox queue for kit-db's `drainOutbox`: delivers `REALTIME_TOPIC`
  * rows (`{ orgId, channel, event, data }`) to a hub or `roomPublisher`. The
  * outbox row id becomes the event id, so a redelivered row is a duplicate the
  * client can drop.
@@ -822,7 +822,7 @@ export async function admit(
   return who
 }
 
-/** The membership lookup `sessionAuth` needs: signet-db's `createOrgs(...)` has it. */
+/** The membership lookup `sessionAuth` needs: kit-db's `createOrgs(...)` has it. */
 export type RealtimeMembers = {
   membership(
     orgId: string,
@@ -831,7 +831,7 @@ export type RealtimeMembers = {
 }
 
 /**
- * `authenticate` from a signet-server session cookie plus org membership. The
+ * `authenticate` from a kit-server session cookie plus org membership. The
  * org comes from the `org` query parameter, else the `signet_org` cookie that
  * `orgRoutes`' switch sets; the user must be a member of it, or the socket is
  * refused. Pass `verify` for stored sessions or Better Auth.

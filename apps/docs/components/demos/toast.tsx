@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Toaster, toast } from "@dapplelight/signet-ui/components/toast"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Toaster, toast } from "@dobby-ai/kit-ui/components/toast"
 
 export function ToastDemo() {
   return (

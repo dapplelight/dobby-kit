@@ -7,14 +7,14 @@ description: "MRR, churn and trial conversion charts, free-trial and win-back of
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server @dapplelight/signet-ui recharts hono drizzle-orm
+npm i @dobby-ai/kit-server @dobby-ai/kit-ui recharts hono drizzle-orm
 ```
 This builds on [Add remote paywalls](/docs/guides/add-monetisation).
 </Step>
 <Step>
 ### Create the charts
 ```ts title="server/charts.ts"
-import { chartsCsv, createCharts } from "@dapplelight/signet-db/charts"
+import { chartsCsv, createCharts } from "@dobby-ai/kit-db/charts"
 import { actor } from "./auth"
 import { db } from "./db"
 import { chartAudiences, customerEvents, offerings } from "./db/schema"
@@ -42,7 +42,7 @@ export async function logPaywallView(userId: string) {
 ### Serve and draw them
 ```ts title="server/app.ts"
 import { Hono } from "hono"
-import { monetisationAdminRoutes } from "@dapplelight/signet-server/http/monetisation"
+import { monetisationAdminRoutes } from "@dobby-ai/kit-server/http/monetisation"
 import { actor, authorize } from "./auth"
 import { charts } from "./charts"
 import { customers, off } from "./monetisation"
@@ -52,7 +52,7 @@ const app = new Hono()
 app.route("/api/admin/billing", monetisationAdminRoutes({ offerings: off, customers, charts, authorize, actor }))
 ```
 ```tsx title="app/admin/revenue.tsx"
-import { SubscriptionCharts } from "@dapplelight/signet-ui/screens/subscription-charts"
+import { SubscriptionCharts } from "@dobby-ai/kit-ui/screens/subscription-charts"
 ```
 </Step>
 <Step>
@@ -95,7 +95,7 @@ It lapses exactly at its expiry, with no job to run, and charts leave it out.
 <Step>
 ### Answer Apple refund requests
 ```ts title="server/customers.ts"
-import { createCustomers } from "@dapplelight/signet-db/customers"
+import { createCustomers } from "@dobby-ai/kit-db/customers"
 import { db } from "./db"
 import { tables } from "./db/schema"
 import { ent, privacy, store } from "./services"

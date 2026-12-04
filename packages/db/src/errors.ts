@@ -1,5 +1,5 @@
 /**
- * Every error signet-db throws is a `SignetDbError` with a stable `code` to
+ * Every error kit-db throws is a `SignetDbError` with a stable `code` to
  * branch on and a message that says what was wrong and how to fix it.
  */
 

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      # Commit bun.lock: --frozen-lockfile fails the build if it is missing or stale.
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      # A package update can add a column. Fails unless drizzle/ already covers the schema.
+      - name: No migration missing (else run bun run db:generate and commit drizzle/)
+        run: bun run db:generate 2>&1 | tee db-generate.log && grep "No schema changes" db-generate.log
+      - run: bun run test
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      # Commit bun.lock: --frozen-lockfile fails the build if it is missing or stale.
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run test

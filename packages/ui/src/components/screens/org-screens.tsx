@@ -1,15 +1,14 @@
 "use client"
 
-// Org screens on signet-db's orgs module and signet-server's `orgRoutes`: an
+import { buildTheme } from "@dobby-ai/kit-tokens/theme"
+import { Building2, Check, ChevronsUpDown, Copy, Plus, Trash2, UserPlus } from "lucide-react"
+import * as React from "react"
+// Org screens on kit-db's orgs module and kit-server's `orgRoutes`: an
 // org switcher, the member list with roles, an invite dialog, the accept-invite
 // page and org settings (name, theme, brand colour). Data comes in as
 // props shaped like those routes' responses; actions go out as callbacks.
 // Recipe: popup + dismiss + live-region + field-wiring + controllable-state
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
-import { buildTheme } from "@dapplelight/signet-tokens/theme"
-import { Building2, Check, ChevronsUpDown, Copy, Plus, Trash2, UserPlus } from "lucide-react"
-import * as React from "react"
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import { Avatar, AvatarFallback, AvatarImage, initials } from "../ui/avatar.js"
 import { Badge } from "../ui/badge.js"
@@ -28,7 +27,7 @@ import { InviteAccept, type InviteAcceptProps } from "./growth-screens.js"
 
 // -------------------------------------------------------------------- types
 
-/** An org as signet-db's `Org` (the fields these screens read). */
+/** An org as kit-db's `Org` (the fields these screens read). */
 export type OrgSummary = {
   id: string
   name: string
@@ -121,28 +120,6 @@ export type OrgLabels = typeof DEFAULT_ORG_LABELS
 
 function useLabels(labels?: Partial<OrgLabels>): OrgLabels {
   return React.useMemo(() => ({ ...DEFAULT_ORG_LABELS, ...labels }), [labels])
-}
-
-type PartProps<T extends keyof React.JSX.IntrinsicElements> = useRender.ComponentProps<T>
-
-/** One part element: `render` swaps it, `className` merges over the defaults, `state` becomes `data-*`. */
-function usePart<T extends keyof React.JSX.IntrinsicElements>(
-  tag: T,
-  slot: string,
-  base: string,
-  { className, render, ...props }: PartProps<T>,
-  extra: Record<string, unknown> = {},
-  state: Record<string, unknown> = {},
-) {
-  return useRender({
-    defaultTagName: tag,
-    render: render as useRender.RenderProp,
-    state: { slot, ...state },
-    props: mergeProps<"div">(
-      { ...extra, className: cn(base, className as string) } as never,
-      props as never,
-    ),
-  })
 }
 
 const CARD = "flex flex-col gap-4 rounded-xl bg-bg-surface p-5 ring-1 ring-border-default"
@@ -623,7 +600,7 @@ export function AcceptInvitePage({ org, className, ...props }: AcceptInvitePageP
 
 export type OrgSettingsProps = Omit<PartProps<"form">, "onSubmit"> & {
   org: OrgSettingsValue
-  /** Theme names to offer, e.g. ["editorial", "cinematic", "finance"]. */
+  /** Theme names to offer, e.g. ["dobby", "editorial"]. */
   themes?: string[]
   /** `PATCH /api/orgs/current` with only the changed fields. */
   onSave: (changes: Partial<OrgSettingsValue>) => void | Promise<void>
@@ -635,7 +612,7 @@ export type OrgSettingsProps = Omit<PartProps<"form">, "onSubmit"> & {
 /** Name, theme and brand colour, with a live preview of the colour. */
 export function OrgSettings({
   org,
-  themes = ["editorial", "cinematic", "finance"],
+  themes = ["dobby", "editorial", "cinematic", "finance"],
   onSave,
   readOnly = false,
   labels: labelsProp,

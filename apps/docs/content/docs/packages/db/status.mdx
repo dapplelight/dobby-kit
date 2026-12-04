@@ -5,8 +5,8 @@ description: "A status page with components and incidents, plus the maintenance 
 
 ## Usage
 ```ts
-import { auditLog, statusTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createStatus } from "@dapplelight/signet-db/status"
+import { auditLog, statusTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createStatus } from "@dobby-ai/kit-db/status"
 import { db } from "./db"
 import { staffId } from "./session"
 
@@ -62,7 +62,7 @@ npx drizzle-kit generate && npx drizzle-kit migrate
 | `maintenance()` | Current `{ on, message, until }`. |
 | `summary({ days? })` | `{ status, components, incidents, maintenance }`; `days` defaults to 7. |
 
-Component keys are 1 to 64 letters, digits, `.`, `_` or `-`. signet-server's `maintenanceMode` middleware reads `maintenance()`.
+Component keys are 1 to 64 letters, digits, `.`, `_` or `-`. kit-server's `maintenanceMode` middleware reads `maintenance()`.
 
 ## Examples
 ### Public status endpoint

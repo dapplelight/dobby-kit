@@ -4,7 +4,7 @@ import { z } from "zod"
 export const SPEC_VERSION = "v1"
 
 /**
- * The error envelope every Signet server answers a failed request with. Zod is
+ * The error envelope every Dobby Kit server answers a failed request with. Zod is
  * the source of truth; `schemas/error-envelope.schema.json` is generated from it.
  */
 export const errorEnvelopeSchema = z.object({
@@ -24,7 +24,7 @@ export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>
 
 /**
  * Every error code and the HTTP status it is sent with, in the order of
- * `ERROR_CODES` in `@dapplelight/signet-lib/api`. A test fails if the two lists
+ * `ERROR_CODES` in `@dobby-ai/kit-lib/api`. A test fails if the two lists
  * differ. The codes the server maps from a bare status (`STATUS_CODES`) keep
  * that status. The others take the status of the place that raises them; codes
  * that are thrown at start-up rather than sent to a client are 500.

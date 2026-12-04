@@ -7,15 +7,15 @@ description: "One traceId links JSON logs, Sentry reports and OpenTelemetry span
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server @opentelemetry/api
+npm i @dobby-ai/kit-server @opentelemetry/api
 ```
-`@opentelemetry/api` is an optional peer of Signet. Without an OpenTelemetry SDK registered, every span call is a no-op and logs and Sentry work as before. Signet adds no exporter. The steps below that read the active span in your own code, such as the logger mixin, import it yourself.
+`@opentelemetry/api` is an optional peer of Dobby Kit. Without an OpenTelemetry SDK registered, every span call is a no-op and logs and Sentry work as before. Dobby Kit adds no exporter. The steps below that read the active span in your own code, such as the logger mixin, import it yourself.
 </Step>
 <Step>
 ### Logger with trace mixin
 ```ts title="server/log.ts"
 import { trace } from "@opentelemetry/api"
-import { createLogger } from "@dapplelight/signet-server/observability/logger"
+import { createLogger } from "@dobby-ai/kit-server/observability/logger"
 
 export const log = createLogger({
   level: "info",
@@ -29,10 +29,10 @@ export const log = createLogger({
 ### traceMiddleware and requestLog
 ```ts title="server/app.ts"
 import { Hono } from "hono"
-import type { Logger } from "@dapplelight/signet-server/observability/logger"
-import { requestId } from "@dapplelight/signet-server/middleware/request-id"
-import { requestLog } from "@dapplelight/signet-server/observability/request-log"
-import { traceMiddleware } from "@dapplelight/signet-server/observability/trace"
+import type { Logger } from "@dobby-ai/kit-server/observability/logger"
+import { requestId } from "@dobby-ai/kit-server/middleware/request-id"
+import { requestLog } from "@dobby-ai/kit-server/observability/request-log"
+import { traceMiddleware } from "@dobby-ai/kit-server/observability/trace"
 import { log } from "./log"
 
 export const app = new Hono<{ Variables: { reqId: string; logger: Logger } }>()
@@ -50,8 +50,8 @@ An incoming W3C `traceparent` header continues the caller's trace, so the same `
 <Step>
 ### Sentry with traceId
 ```ts title="server/app.ts"
-import { createSentry } from "@dapplelight/signet-server/observability/sentry"
-import { traceContext } from "@dapplelight/signet-server/observability/trace"
+import { createSentry } from "@dobby-ai/kit-server/observability/sentry"
+import { traceContext } from "@dobby-ai/kit-server/observability/trace"
 import type { Env } from "./env"
 
 const sentryFor = (env: Env) =>
@@ -68,7 +68,7 @@ The report carries the id as the `trace_id` tag. Search Sentry for that tag, gre
 </Step>
 <Step>
 ### Tracing on Workers
-Signet adds no exporter. The runtime or the app brings one, and the two options below differ only in who does.
+Dobby Kit adds no exporter. The runtime or the app brings one, and the two options below differ only in who does.
 
 #### With @microlabs/otel-cf-workers
 
@@ -77,7 +77,7 @@ The app installs [@microlabs/otel-cf-workers on npm](https://www.npmjs.com/packa
 ```ts title="worker.ts"
 import { instrument, type ResolveConfigFn } from "@microlabs/otel-cf-workers"
 import { Hono } from "hono"
-import { traceMiddleware, withSpan } from "@dapplelight/signet-server/observability/trace"
+import { traceMiddleware, withSpan } from "@dobby-ai/kit-server/observability/trace"
 
 const app = new Hono<{ Bindings: { OTLP_URL: string; OTLP_AUTH: string } }>()
 app.use("*", traceMiddleware({ serviceName: "api" }))
@@ -103,17 +103,17 @@ Turn tracing on in `wrangler.jsonc`. Cloudflare records the Worker's own spans a
 }
 ```
 
-Signet's spans join those traces only when the runtime exposes an OpenTelemetry tracer provider to `@opentelemetry/api`. Otherwise `traceMiddleware` stays a no-op. `requestLog` still writes the `traceId` from the incoming `traceparent` header, so log lines match the trace.
+Dobby Kit's spans join those traces only when the runtime exposes an OpenTelemetry tracer provider to `@opentelemetry/api`. Otherwise `traceMiddleware` stays a no-op. `requestLog` still writes the `traceId` from the incoming `traceparent` header, so log lines match the trace.
 </Step>
 <Step>
 ### AI cost
 Wire usage to the active span and to the spend ledger with one `onUsage`. Build the tracker where env exists, in a request handler, not at module scope.
 
 ```ts title="server/ai.ts"
-import { createExtractor, type Provider } from "@dapplelight/signet-ai"
-import { onUsageAll, otelUsage, spendUsage } from "@dapplelight/signet-ai/otel"
-import { aiSpendCaps, aiSpendLedger, entitlementTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createAiSpend, parseSpendKey } from "@dapplelight/signet-db/ai-spend"
+import { createExtractor, type Provider } from "@dobby-ai/kit-ai"
+import { onUsageAll, otelUsage, spendUsage } from "@dobby-ai/kit-ai/otel"
+import { aiSpendCaps, aiSpendLedger, entitlementTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createAiSpend, parseSpendKey } from "@dobby-ai/kit-db/ai-spend"
 import type { Db } from "./db"
 
 export const { usageCounters } = entitlementTables()
@@ -138,7 +138,7 @@ The ledger keeps one row per UTC day, model, scope and subject. Subjects are sto
 Then expose the ledger to the admin and draw it:
 
 ```ts title="server/app.ts"
-import { observabilityAdminRoutes } from "@dapplelight/signet-server/http/observability"
+import { observabilityAdminRoutes } from "@dobby-ai/kit-server/http/observability"
 import { aiFor } from "./ai"
 import { db } from "./db"
 import { providers } from "./providers"
@@ -151,7 +151,7 @@ app.route("/api/admin/observability", observabilityAdminRoutes({
 }))
 ```
 ```tsx title="src/admin/cost.tsx"
-import { CostDashboard } from "@dapplelight/signet-ui/screens/cost-dashboard"
+import { CostDashboard } from "@dobby-ai/kit-ui/screens/cost-dashboard"
 
 const get = (path: string, days: number) =>
   fetch(`/api/admin/observability/cost/${path}?days=${days}`).then((r) => r.json())
@@ -176,7 +176,7 @@ The dashboard needs the optional peer `recharts`. It shows one state at a time:
 <Step>
 ### Health
 ```ts title="server/app.ts"
-import { healthRoutes } from "@dapplelight/signet-server/observability/health"
+import { healthRoutes } from "@dobby-ai/kit-server/observability/health"
 import { pingDb, pingKv } from "./checks"
 
 app.route("/health", healthRoutes({ checks: { db: () => pingDb(), kv: () => pingKv() } }))

@@ -10,7 +10,7 @@ import { OrgSwitcherDemo, MembersListDemo, InviteDialogDemo, AcceptInvitePageDem
 
 ```tsx
 import { useState } from "react"
-import { MembersList, type OrgMember, type OrgInvitation } from "@dapplelight/signet-ui/screens/org-screens"
+import { MembersList, type OrgMember, type OrgInvitation } from "@dobby-ai/kit-ui/screens/org-screens"
 
 function MembersListDemo() {
   const [members, setMembers] = useState<OrgMember[]>([
@@ -48,28 +48,28 @@ function MembersListDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add org-screens
+bun path/to/dobby-kit/packages/cli/src/index.ts add org-screens
 ```
 
 </Tab>
@@ -83,13 +83,13 @@ import {
   MembersList,
   InviteDialog,
   OrgSettings,
-} from "@dapplelight/signet-ui/screens/org-screens"
+} from "@dobby-ai/kit-ui/screens/org-screens"
 ```
 
-Data is shaped like signet-server's `orgRoutes` responses; actions come out as callbacks.
+Data is shaped like kit-server's `orgRoutes` responses; actions come out as callbacks.
 
 ```tsx
-import { MembersList } from "@dapplelight/signet-ui/screens/org-screens"
+import { MembersList } from "@dobby-ai/kit-ui/screens/org-screens"
 import { members, remove } from "./org"
 
 <MembersList members={members} roles={["admin", "member"]} canManage onRemove={remove} />
@@ -104,7 +104,7 @@ import { members, remove } from "./org"
 
 ```tsx
 import { useState } from "react"
-import { OrgSwitcher } from "@dapplelight/signet-ui/screens/org-screens"
+import { OrgSwitcher } from "@dobby-ai/kit-ui/screens/org-screens"
 import { orgs } from "./org"
 
 function OrgSwitcherDemo() {
@@ -129,7 +129,7 @@ function OrgSwitcherDemo() {
 
 ```tsx
 import { useState } from "react"
-import { MembersList, type OrgMember, type OrgInvitation } from "@dapplelight/signet-ui/screens/org-screens"
+import { MembersList, type OrgMember, type OrgInvitation } from "@dobby-ai/kit-ui/screens/org-screens"
 
 function MembersListDemo() {
   const [members, setMembers] = useState<OrgMember[]>([
@@ -168,8 +168,8 @@ function MembersListDemo() {
 
 ```tsx
 import { useState } from "react"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { InviteDialog } from "@dapplelight/signet-ui/screens/org-screens"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { InviteDialog } from "@dobby-ai/kit-ui/screens/org-screens"
 
 function InviteDialogDemo() {
   const [open, setOpen] = useState(false)
@@ -197,7 +197,7 @@ function InviteDialogDemo() {
   <AcceptInvitePageDemo />
 
 ```tsx
-import { AcceptInvitePage } from "@dapplelight/signet-ui/screens/org-screens"
+import { AcceptInvitePage } from "@dobby-ai/kit-ui/screens/org-screens"
 
 function AcceptInvitePageDemo() {
   return (
@@ -220,7 +220,7 @@ function AcceptInvitePageDemo() {
   <OrgSettingsDemo />
 
 ```tsx
-import { OrgSettings } from "@dapplelight/signet-ui/screens/org-screens"
+import { OrgSettings } from "@dobby-ai/kit-ui/screens/org-screens"
 
 function OrgSettingsDemo() {
   return (
@@ -294,6 +294,6 @@ Also accepts `form` props except `onSubmit`.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `org` | `OrgSettingsValue` | required | `name`, `theme` and `brandColor`. |
-| `themes` | `string[]` | `["editorial", "cinematic", "finance"]` | Theme names to offer. |
+| `themes` | `string[]` | `["dobby", "editorial", "cinematic", "finance"]` | Theme names to offer. |
 | `onSave` | `(changes: Partial<OrgSettingsValue>) => void \| Promise<void>` | required | Called with only the changed fields. |
 | `readOnly` | `boolean` | `false` | Disable editing. |

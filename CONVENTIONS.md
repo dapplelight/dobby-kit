@@ -6,13 +6,13 @@ Decisions made 2026-09-22.
 |---|---|---|
 | Language | TypeScript, strict | 8,775 `.ts` + 4,599 `.tsx` vs 123 `.js`/`.jsx`. Not a decision so much as an observation. |
 | Framework | Vite + React SPA | 13 of 23. Next.js only 2, both incidental. |
-| Styling | Tailwind v4 + `@dapplelight/signet-tokens` | Already 12 of 23; v3 stragglers should move. |
+| Styling | Tailwind v4 + `@dobby-ai/kit-tokens` | Already 12 of 23; v3 stragglers should move. |
 | Database | **Drizzle** | Led 3 families to Prisma's 1, and the only ORM that runs properly on Workers. `app-i` migrates off Prisma eventually. |
 | Toast | **sonner** | Already in 3 families. `RoomToast` and the hand-rolled one go. Building our own means re-solving stacking, swipe and a11y. |
 | Lint + format | **Biome** | One binary replacing eslint + prettier + a five-package plugin graph. Biome covers the react-hooks rules (`useExhaustiveDependencies`, `useHookAtTopLevel`), so the objection to it did not hold. |
-| Forms | **TanStack Form** + zod | Zero of 23 used any form library. Coherent with the TanStack Query already in 7 families, and `@dapplelight/signet-lib/form` closes the loop with the server error envelope. |
+| Forms | **TanStack Form** + zod | Zero of 23 used any form library. Coherent with the TanStack Query already in 7 families, and `@dobby-ai/kit-lib/form` closes the loop with the server error envelope. |
 | Backend | Hono + Workers | 4 families on Hono, 5 on wrangler. |
-| Errors | `@dapplelight/signet-lib/api` envelope | `{ success: false, error, code?, details? }`, written by `@dapplelight/signet-server/http`. |
+| Errors | `@dobby-ai/kit-lib/api` envelope | `{ success: false, error, code?, details? }`, written by `@dobby-ai/kit-server/http`. |
 | Analytics | Cloudflare, two tiers | See `packages/lib/ANALYTICS.md`. Nothing in app-a or app-e. |
 
 ## Why Biome, specifically
@@ -47,16 +47,16 @@ Three majors broke real code and were fixed rather than pinned back:
 
 Run `bun run test` in every package after any bump. The suites caught all three.
 
-## Signet ships a default for everything it owns
+## Dobby Kit ships a default for everything it owns
 
-Where Signet defines a behaviour — an error code, the envelope's message, the
+Where Dobby Kit defines a behaviour — an error code, the envelope's message, the
 429 text, a guard's failure, a validation message, a retry policy, a
 notification template — it ships a working, product-neutral default **and** an
 override point: an option, a spreadable object, or a callback. An app then
 writes only what its product needs to say differently, never the same
 boilerplate every other app writes.
 
-Example: `DEFAULT_ERROR_COPY` in `@dapplelight/signet-lib/api`. An app spreads it,
+Example: `DEFAULT_ERROR_COPY` in `@dobby-ai/kit-lib/api`. An app spreads it,
 overrides a few entries and adds its own codes, and `satisfies
 Record<ErrorCode | AppErrorCode, ErrorCopy>` keeps it complete at compile time.
 

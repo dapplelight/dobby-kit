@@ -7,20 +7,20 @@ description: "A full light and dark theme from one brand colour, checked for WCA
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-tokens
+npm i @dobby-ai/kit-tokens
 ```
 </Step>
 <Step>
 ### Generate it from the CLI
 ```bash
-bun path/to/signet/packages/cli/src/index.ts theme "#e11d48" --base cinematic > src/brand.css
+bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic > src/brand.css
 ```
 Import `src/brand.css` in place of the base theme.
 </Step>
 <Step>
 ### Or build it in code
 ```ts title="scripts/theme.ts"
-import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dapplelight/signet-tokens/theme"
+import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dobby-ai/kit-tokens/theme"
 
 const theme = buildTheme({ brand: "#e11d48", base: "cinematic" }) // mode: "light" | "dark" | "both"
 console.log(toCss(theme))           // overrides the base's colours in light and dark
@@ -33,7 +33,7 @@ A pale brand comes back darker in light mode, with the change listed.
 <Step>
 ### Write one by hand
 ```css title="src/brand.css"
-@import "@dapplelight/signet-tokens/editorial.css";
+@import "@dobby-ai/kit-tokens/dobby.css";
 
 @theme inline {
   --color-primary: #e11d48;
@@ -41,7 +41,7 @@ A pale brand comes back darker in light mode, with the change listed.
   --color-ring: #e11d48;
 }
 ```
-Keep every variable the contract lists; `@dapplelight/signet-ui` reads only those.
+Keep every variable the contract lists; `@dobby-ai/kit-ui` reads only those.
 </Step>
 </Steps>
 

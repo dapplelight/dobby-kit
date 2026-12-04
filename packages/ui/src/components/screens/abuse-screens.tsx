@@ -1,8 +1,8 @@
 "use client"
 
 // Abuse kit screens: a bot-check widget that loads Cloudflare Turnstile or
-// hCaptcha and hands back a token for signet-server's requireCaptcha, and the
-// admin AI spend screen on signet-server's aiSpendAdminRoutes (spend against
+// hCaptcha and hands back a token for kit-server's requireCaptcha, and the
+// admin AI spend screen on kit-server's aiSpendAdminRoutes (spend against
 // caps today and this month, the biggest spenders, and setting caps). Data
 // comes in as props shaped like those routes' JSON; actions go out as
 // callbacks, so any client fits.
@@ -20,7 +20,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 
 export type CaptchaProvider = "turnstile" | "hcaptcha" | "test"
 
-/** The token signet-server's test-mode verifier accepts. */
+/** The token kit-server's test-mode verifier accepts. */
 export const CAPTCHA_TEST_PASS = "signet-captcha-test-pass"
 
 export const CAPTCHA_SCRIPTS = {
@@ -80,7 +80,7 @@ export type CaptchaWidgetProps = Omit<React.ComponentProps<"div">, "onError"> & 
 /**
  * Renders the provider's widget and reports its token. `provider="test"`
  * loads nothing and reports `CAPTCHA_TEST_PASS` at once, for local
- * development and tests against signet-server's test-mode verifier.
+ * development and tests against kit-server's test-mode verifier.
  */
 export function CaptchaWidget({
   provider,
@@ -163,9 +163,9 @@ export function CaptchaWidget({
 export type SpendScope = "user" | "org" | "global"
 export type SpendPeriod = "day" | "month"
 
-/** One period from signet-db `usage(...)`, or its JSON. */
+/** One period from kit-db `usage(...)`, or its JSON. */
 export type PeriodUsage = { used: number; cap: number | null; remaining: number | null }
-/** signet-db `SubjectUsage`, or its JSON. */
+/** kit-db `SubjectUsage`, or its JSON. */
 export type SubjectUsage = {
   scope: SpendScope
   subject: string
@@ -194,7 +194,7 @@ export type AiSpendCapInput = {
   units: number | null
 }
 
-/** Cost units per US dollar (signet-db's `UNITS_PER_USD`). */
+/** Cost units per US dollar (kit-db's `UNITS_PER_USD`). */
 export const UNITS_PER_USD = 1_000_000
 
 /** `$0.0123` from cost units. */

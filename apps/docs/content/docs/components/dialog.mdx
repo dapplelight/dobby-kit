@@ -9,10 +9,10 @@ import { DialogDemo, DialogControlledDemo, DialogNoCloseDemo } from "@/component
   <DialogDemo />
 
 ```tsx
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@dapplelight/signet-ui/components/dialog"
-import { Input } from "@dapplelight/signet-ui/components/input"
-import { Label } from "@dapplelight/signet-ui/components/label"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@dobby-ai/kit-ui/components/dialog"
+import { Input } from "@dobby-ai/kit-ui/components/input"
+import { Label } from "@dobby-ai/kit-ui/components/label"
 
 export function Demo() {
   return (
@@ -45,28 +45,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add dialog
+bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
 ```
 
 </Tab>
@@ -84,8 +84,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@dapplelight/signet-ui/components/dialog"
-import { Button } from "@dapplelight/signet-ui/components/button"
+} from "@dobby-ai/kit-ui/components/dialog"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 
 <Dialog>
   <DialogTrigger render={<Button variant="outline" />}>Open</DialogTrigger>
@@ -108,9 +108,9 @@ import { Button } from "@dapplelight/signet-ui/components/button"
 
 ```tsx
 import { useState } from "react"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@dapplelight/signet-ui/components/dialog"
-import { Input } from "@dapplelight/signet-ui/components/input"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@dobby-ai/kit-ui/components/dialog"
+import { Input } from "@dobby-ai/kit-ui/components/input"
 
 export function Demo() {
   const [open, setOpen] = useState(false)
@@ -142,8 +142,8 @@ export function Demo() {
   <DialogNoCloseDemo />
 
 ```tsx
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@dapplelight/signet-ui/components/dialog"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@dobby-ai/kit-ui/components/dialog"
 
 export function Demo() {
   return (

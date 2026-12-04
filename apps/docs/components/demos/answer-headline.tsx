@@ -2,8 +2,8 @@
 import {
   AnswerHeadline,
   type AnswerHeadlineData,
-} from "@dapplelight/signet-ui/components/answer-headline"
-import { Button } from "@dapplelight/signet-ui/components/button"
+} from "@dobby-ai/kit-ui/components/answer-headline"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 
 const onTrack: AnswerHeadlineData = {
   question: "Are we on track this month?",

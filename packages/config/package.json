@@ -1,21 +1,21 @@
 {
-  "name": "@dapplelight/signet-config",
+  "name": "@dobby-ai/kit-config",
   "version": "0.2.2",
   "license": "MIT",
-  "description": "Signet's shared Biome preset and TypeScript bases.",
+  "description": "Dobby Kit's shared Biome preset and TypeScript bases.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "biome",
     "tsconfig"
   ],
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/config"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "exports": {

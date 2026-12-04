@@ -1,5 +1,5 @@
 "use client"
-import { TrendChip } from "@dapplelight/signet-ui/domain/trend-chip"
+import { TrendChip } from "@dobby-ai/kit-ui/domain/trend-chip"
 
 export function TrendChipDemo() {
   return (

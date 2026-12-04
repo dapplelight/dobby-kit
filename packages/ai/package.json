@@ -1,10 +1,10 @@
 {
-  "name": "@dapplelight/signet-ai",
-  "version": "0.6.6",
+  "name": "@dobby-ai/kit-ai",
+  "version": "0.6.7",
   "license": "MIT",
   "description": "Provider-agnostic structured LLM calls with budget caps, caching and failover.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "llm",
     "structured-output",
     "budget",
@@ -13,11 +13,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/ai"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "sideEffects": false,
@@ -82,7 +82,7 @@
     "prepublishOnly": "bun run build"
   },
   "peerDependencies": {
-    "@dapplelight/signet-lib": "^0.2.0 || ^0.3.0 || ^0.4.0",
+    "@dobby-ai/kit-lib": "^0.2.0 || ^0.3.0 || ^0.4.0",
     "zod": "^4.6.7",
     "ai": ">=7.0.0",
     "@ai-sdk/react": ">=4.0.0",
@@ -100,7 +100,7 @@
     }
   },
   "devDependencies": {
-    "@dapplelight/signet-lib": "^0.4.0",
+    "@dobby-ai/kit-lib": "^0.4.0",
     "zod": "^4.6.7",
     "typescript": "^7.0.2",
     "@types/bun": "^1.4.4",

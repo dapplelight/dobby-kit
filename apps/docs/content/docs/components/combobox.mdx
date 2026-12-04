@@ -16,7 +16,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from "@dapplelight/signet-ui/components/combobox"
+} from "@dobby-ai/kit-ui/components/combobox"
 
 const customers = ["Acme Corp", "Globex", "Initech", "Umbrella Ltd", "Wayne Enterprises", "Stark Industries"]
 
@@ -47,28 +47,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add combobox
+bun path/to/dobby-kit/packages/cli/src/index.ts add combobox
 ```
 
 </Tab>
@@ -89,7 +89,7 @@ import {
   ComboboxList,
   ComboboxValue,
   useComboboxAnchor,
-} from "@dapplelight/signet-ui/components/combobox"
+} from "@dobby-ai/kit-ui/components/combobox"
 
 const items = ["Acme Corp", "Globex", "Initech"]
 
@@ -112,7 +112,7 @@ const items = ["Acme Corp", "Globex", "Initech"]
   <ComboboxClearDemo />
 
 ```tsx
-import { Combobox, ComboboxInput } from "@dapplelight/signet-ui/components/combobox"
+import { Combobox, ComboboxInput } from "@dobby-ai/kit-ui/components/combobox"
 
 const customers = ["Acme Corp", "Globex", "Initech"]
 
@@ -138,7 +138,7 @@ import {
   ComboboxContent,
   ComboboxValue,
   useComboboxAnchor,
-} from "@dapplelight/signet-ui/components/combobox"
+} from "@dobby-ai/kit-ui/components/combobox"
 
 const customers = ["Acme Corp", "Globex", "Initech"]
 const anchor = useComboboxAnchor()
@@ -171,7 +171,7 @@ const anchor = useComboboxAnchor()
 
 ```tsx
 import * as React from "react"
-import { Combobox } from "@dapplelight/signet-ui/components/combobox"
+import { Combobox } from "@dobby-ai/kit-ui/components/combobox"
 
 const customers = ["Acme Corp", "Globex", "Umbrella Ltd"]
 const [value, setValue] = React.useState<string | null>("Umbrella Ltd")
@@ -237,6 +237,7 @@ For grouped lists: a group, its label, the group's item collection and a divider
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `showRemove` (`ComboboxChip`) | `boolean` | `true` | Show the remove button on a chip. |
+| `removeLabel` (`ComboboxChip`) | `string` | `"Remove"` | What screen readers call that button. |
 
 `ComboboxChips` is the field for multiple selection, `ComboboxChip` one selected value and `ComboboxChipsInput` the typing area.
 

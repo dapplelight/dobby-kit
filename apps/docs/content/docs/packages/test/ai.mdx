@@ -6,7 +6,7 @@ description: "A fake language model on the AI SDK's own mock. No network, no spe
 ## Usage
 
 ```ts
-import { fakeModel } from "@dapplelight/signet-test/ai"
+import { fakeModel } from "@dobby-ai/kit-test/ai"
 import { generateText } from "ai"
 
 const model = fakeModel(["first answer", { budget: 8000 }])
@@ -15,7 +15,7 @@ await generateText({ model, prompt: "Plan a snowboard trip" })
 console.log(model.prompts()[0]) // contains "snowboard"
 ```
 
-Pass it anywhere a `LanguageModel` goes: `generateText`, `streamText`, signet-ai's `aiSdkProvider`, `streamChat`. Needs `ai` installed.
+Pass it anywhere a `LanguageModel` goes: `generateText`, `streamText`, kit-ai's `aiSdkProvider`, `streamChat`. Needs `ai` installed.
 
 ## API
 
@@ -39,16 +39,16 @@ Streams arrive word by word. `prompts()` returns every prompt so far (generate a
 ### Test an extractor
 
 ```ts
-import { fakeModel } from "@dapplelight/signet-test/ai"
+import { fakeModel } from "@dobby-ai/kit-test/ai"
 
 const model = fakeModel({ vendor: "Acme Supplies", total: 1250 })
-// pass `model` to aiSdkProvider({ name: "fake", model, pricing }) in your signet-ai setup
+// pass `model` to aiSdkProvider({ name: "fake", model, pricing }) in your kit-ai setup
 ```
 
 ### Reply based on the prompt
 
 ```ts
-import { fakeModel } from "@dapplelight/signet-test/ai"
+import { fakeModel } from "@dobby-ai/kit-test/ai"
 
 const model = fakeModel((prompt) => (prompt.includes("refund") ? "Refund approved" : "Thanks"))
 ```

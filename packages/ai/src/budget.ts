@@ -13,7 +13,7 @@ export function costOf(usage: Usage | undefined, pricing: Pricing | undefined): 
  * Where spend is kept. The default, `memoryBudgetStore`, lives in one isolate:
  * on Workers every isolate has its own and a cold start empties it, so the real
  * cap is `windowUsd × isolates`. Share a cap across isolates with
- * `durableObjectBudgetStore` (exact, from `@dapplelight/signet-ai/budget-do`)
+ * `durableObjectBudgetStore` (exact, from `@dobby-ai/kit-ai/budget-do`)
  * or `kvBudgetStore` (approximate, cheap).
  */
 export type BudgetStore = {

@@ -1,6 +1,6 @@
 // Visual QA contact sheets and report (dev-only, never published). Runs at the end of `bun run qa`, or alone:
 //   bun run scripts/qa/sheets.ts qa-out/<run>
-// Per item: sheets/<item>.png (3 themes x light/dark x mobile/desktop, rendered by Playwright from a generated
+// Per item: sheets/<item>.png (4 themes x light/dark x mobile/desktop, rendered by Playwright from a generated
 // HTML grid of the run's shots, no image library). Per run: report.md. See CONTRIBUTING.md, "Visual QA".
 import { existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -10,7 +10,7 @@ import { QA_ITEMS } from "../../apps/showcase/src/qa-items"
 
 const ROOT = resolve(import.meta.dir, "../..")
 const USAGE = "Usage: bun run scripts/qa/sheets.ts <run-dir>"
-const THEMES = ["editorial", "cinematic", "finance"]
+const THEMES = ["dobby", "editorial", "cinematic", "finance"]
 const MODES = ["light", "dark"]
 const VIEWPORTS = [
   { name: "mobile", width: 390, scaledTo: 390 },
@@ -33,10 +33,22 @@ export type Entry = {
 type AxeNode = { target?: unknown[] }
 type AxeViolation = { id: string; impact?: string | null; help?: string; nodes?: AxeNode[] }
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
-const where = (e: Entry) => `${e.item} / ${e.theme} / ${e.mode} / ${e.viewport}`
+export const where = (e: Pick<Entry, "item" | "theme" | "mode" | "viewport">) =>
+  `${e.item} / ${e.theme} / ${e.mode} / ${e.viewport}`
+
+/** The look of a sheet, shared with compare.ts. */
+export const SHEET_STYLE = `
+body{margin:0;padding:16px;background:#fff;color:#111;font:14px/1.4 system-ui,sans-serif}
+h1{font-size:18px;margin:0 0 12px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:392px 642px;gap:12px;align-items:start}
+.tile{box-sizing:content-box;border:1px solid #ccc;background:#fff}
+.label{padding:4px 6px;border-bottom:1px solid #ccc;font-size:14px;color:#111;overflow-wrap:anywhere}
+.none{min-height:120px;padding:6px;color:#111;overflow-wrap:anywhere}
+img{display:block}
+`
 const find = (shots: Entry[], item: string, theme: string, mode: string, viewport: string) =>
   shots.find(
     (e) => e.item === item && e.theme === theme && e.mode === mode && e.viewport === viewport,
@@ -72,15 +84,7 @@ function sheetHtml(dir: string, shots: Entry[], item: string) {
   const tiles = THEMES.flatMap((t) =>
     MODES.flatMap((m) => VIEWPORTS.map((vp) => tile(dir, shots, item, t, m, vp))),
   )
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:16px;background:#fff;color:#111;font:14px/1.4 system-ui,sans-serif}
-h1{font-size:18px;margin:0 0 12px;overflow-wrap:anywhere}
-.grid{display:grid;grid-template-columns:392px 642px;gap:12px;align-items:start}
-.tile{box-sizing:content-box;border:1px solid #ccc;background:#fff}
-.label{padding:4px 6px;border-bottom:1px solid #ccc;font-size:14px;color:#111;overflow-wrap:anywhere}
-.none{min-height:120px;padding:6px;color:#111;overflow-wrap:anywhere}
-img{display:block}
-</style></head><body><h1>${esc(item)}${kind ? ` · ${kind}` : ""}</h1><div class="grid">${tiles.join("")}</div></body></html>`
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${SHEET_STYLE}</style></head><body><h1>${esc(item)}${kind ? ` · ${kind}` : ""}</h1><div class="grid">${tiles.join("")}</div></body></html>`
 }
 
 function readViolations(dir: string, e: Entry): AxeViolation[] {

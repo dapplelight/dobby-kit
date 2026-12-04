@@ -175,7 +175,7 @@ type Tinted = {
   tint: boolean
   on: string[]
 }
-// Called from check() only: signet-mcp copies this file and must not read ui/.
+// Called from check() only: kit-mcp copies this file and must not read ui/.
 export const tinted = (): Tinted[] => [
   {
     name: "inactive TabsTrigger",
@@ -209,6 +209,7 @@ function check() {
   const TINTED = tinted()
   const EDITORIAL_DARK = /\.dark,\s*\[data-theme="ui"\]\s*\{/
   for (const [file, darkSel, base] of [
+    ["dobby.css", /\.dark,\s*\[data-theme="dobby"\]\s*\{/],
     ["editorial.css", EDITORIAL_DARK],
     ["cinematic.css", /\[data-theme="cinematic"\]\s*\{/],
     // finance.css is an overlay: it @imports editorial.css, so layer it on top.

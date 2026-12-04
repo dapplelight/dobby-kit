@@ -1,6 +1,6 @@
 "use client"
 
-import { Skeleton } from "@dapplelight/signet-ui/components/skeleton"
+import { Skeleton } from "@dobby-ai/kit-ui/components/skeleton"
 
 export function SkeletonDemo() {
   return (

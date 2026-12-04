@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Scaffold a new app, or add Signet to a React app you already have.
+description: Scaffold a new app, or add Dobby Kit to a React app you already have.
 ---
 
 | Path | Use it when | Start |
@@ -12,9 +12,9 @@ description: Scaffold a new app, or add Signet to a React app you already have.
 
 | Need | Version | Why |
 | --- | --- | --- |
-| Node.js | 22+ | Signet's CI tests 22 and 24; `--target node` needs 22.18+ |
+| Node.js | 22+ | Dobby Kit's CI tests 22 and 24; `--target node` needs 22.18+ |
 | Bun | 1.3+ | `full` runs its API, tests and CI under Bun, whatever installs it |
-| React | 19+ | Peer of `signet-ui` |
+| React | 19+ | Peer of `kit-ui` |
 | Tailwind CSS | 4+ | The themes are Tailwind v4 CSS |
 
 ## Add to an existing React app
@@ -28,8 +28,8 @@ description: Scaffold a new app, or add Signet to a React app you already have.
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui @dapplelight/signet-tokens
-npm i @dapplelight/signet-lib
+npm i @dobby-ai/kit-ui @dobby-ai/kit-tokens
+npm i @dobby-ai/kit-lib
 npm i @base-ui/react class-variance-authority clsx
 npm i tailwind-merge lucide-react
 ```
@@ -38,8 +38,8 @@ npm i tailwind-merge lucide-react
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui @dapplelight/signet-tokens
-pnpm add @dapplelight/signet-lib
+pnpm add @dobby-ai/kit-ui @dobby-ai/kit-tokens
+pnpm add @dobby-ai/kit-lib
 pnpm add @base-ui/react class-variance-authority clsx
 pnpm add tailwind-merge lucide-react
 ```
@@ -48,8 +48,8 @@ pnpm add tailwind-merge lucide-react
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui @dapplelight/signet-tokens
-bun add @dapplelight/signet-lib
+bun add @dobby-ai/kit-ui @dobby-ai/kit-tokens
+bun add @dobby-ai/kit-lib
 bun add @base-ui/react class-variance-authority clsx
 bun add tailwind-merge lucide-react
 ```
@@ -64,16 +64,16 @@ bun add tailwind-merge lucide-react
 
 ```css title="src/app.css"
 @import "tailwindcss";
-@import "@dapplelight/signet-tokens/editorial.css";
-@import "@dapplelight/signet-tokens/base.css";
+@import "@dobby-ai/kit-tokens/dobby.css";
+@import "@dobby-ai/kit-tokens/base.css";
 
 /* Tailwind does not scan node_modules, and
-   @dapplelight/signet-ui ships compiled JS whose class names
+   @dobby-ai/kit-ui ships compiled JS whose class names
    must be seen or every component renders unstyled. The theme
    cannot declare this: a package does not know where it is
    installed. Must come after the @import rules: CSS requires
    imports first. */
-@source "../node_modules/@dapplelight/signet-ui/dist";
+@source "../node_modules/@dobby-ai/kit-ui/dist";
 ```
 
 Other themes: [Themes](/docs/packages/tokens/themes). Your own: [Make a Theme](/docs/guides/add-theme).
@@ -122,7 +122,7 @@ export default defineConfig({ plugins: [react(), tailwindcss()] })
 
 ```tsx title="src/main.tsx"
 import { ThemeProvider } from
-  "@dapplelight/signet-ui/components/theme-provider"
+  "@dobby-ai/kit-ui/components/theme-provider"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./App"
@@ -143,10 +143,10 @@ createRoot(document.getElementById("root")!).render(
 ### Render a Button
 
 ```tsx title="src/App.tsx"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 
 export function App() {
-  return <Button>Hello Signet</Button>
+  return <Button>Hello Dobby Kit</Button>
 }
 ```
 

@@ -6,7 +6,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { Hono, type MiddlewareHandler } from "hono"
 import { kvRateLimitStore, memoryKv } from "../src/adapters"
 import { createApiKey, kvApiKeyStore, listApiKeys, revokeApiKey } from "../src/auth/api-keys"
-import { requireApiKey, requireSession, sessionRoutes } from "../src/auth/hono"
+import { requireApiKey, requireAuth, requireSession, sessionRoutes } from "../src/auth/hono"
 import { authTools } from "../src/auth/mcp"
 import {
   devSmsSender,
@@ -71,6 +71,24 @@ const UA_IPHONE =
     "rotation: requireSession accepts the old key and re-sends the cookie",
     res.status === 200 && set.startsWith(`sid=${checked?.resigned}`),
     set,
+  )
+  const dual = new Hono()
+    .use(
+      "*",
+      requireAuth({
+        session: rotated,
+        tokenPrefix: "app",
+        findUserByTokenHash: async () => null,
+        findUserBySub: async (sub) => sub,
+      }),
+    )
+    .get("/", (c) => c.text(c.get("user" as never) as string))
+  const dualRes = await dual.request("/", { headers: { cookie: `sid=${token}` } })
+  const dualSet = dualRes.headers.get("set-cookie") ?? ""
+  ok(
+    "rotation: requireAuth accepts the old key and re-sends the cookie",
+    dualRes.status === 200 && dualSet.startsWith(`sid=${checked?.resigned}`),
+    dualSet,
   )
   ok(
     "rotation: tampered token is refused under every key",

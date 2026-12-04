@@ -125,12 +125,12 @@ test("arms: A has no MCP and no check, B denies plan_page, C allows it", () => {
   for (const [id, a] of Object.entries(ARMS)) expect(validateArm(a, id)).toBeNull()
   expect(validateArm(undefined, "Z")).toContain("arm Z: id: unknown arm")
   expect(ARMS.A).toMatchObject({ mcp: false, check: false })
-  expect(ARMS.B.denyTools).toEqual(["mcp__signet__plan_page"])
+  expect(ARMS.B.denyTools).toEqual(["mcp__dobby-kit__plan_page"])
   expect(ARMS.C.denyTools).toEqual([])
 })
 
-test("arm A's app has no Signet in it", () => {
-  expect(JSON.stringify(plainApp())).not.toMatch(/signet/i)
+test("arm A's app has no Dobby Kit in it", () => {
+  expect(JSON.stringify(plainApp())).not.toMatch(/signet|dobby/i)
 })
 
 test("every arm gets the same prompt and model; only the MCP flags differ", () => {
@@ -142,7 +142,7 @@ test("every arm gets the same prompt and model; only the MCP flags differ", () =
   }
   expect(args("A")).not.toContain("--mcp-config")
   expect(args("B")).toContain("--mcp-config")
-  expect(args("B")).toContain("mcp__signet__plan_page")
+  expect(args("B")).toContain("mcp__dobby-kit__plan_page")
   expect(args("C")).not.toContain("--disallowedTools")
 })
 
@@ -174,19 +174,19 @@ test("parseAgent reads turns, tokens and USD from claude's JSON", () => {
   expect(() => parseAgent("boom")).toThrow("claude printed no JSON")
 })
 
-test("parseAgent counts Signet MCP tools and CLIs from the message log", () => {
+test("parseAgent counts Dobby Kit MCP tools and CLIs from the message log", () => {
   const tool = (name: string, command?: string) => ({
     type: "assistant",
     message: { content: [{ type: "tool_use", name, input: command ? { command } : {} }] },
   })
   const log = [
     { type: "system" },
-    tool("mcp__signet__plan_page"),
-    tool("mcp__signet__plan_page"),
-    tool("mcp__signet__get_component"),
+    tool("mcp__dobby-kit__plan_page"),
+    tool("mcp__dobby-kit__plan_page"),
+    tool("mcp__dobby-kit__get_component"),
     tool("Bash", "bun /x/packages/cli/src/index.ts check"),
-    tool("Bash", "bunx signet add block pricing"),
-    tool("Bash", "bun create-signet-app app --describe 'a form'"),
+    tool("Bash", "bunx dobby-kit add block pricing"),
+    tool("Bash", "bun create-dobby-kit app --describe 'a form'"),
     tool("Bash", "bun run build"),
     tool("Read"),
     { type: "result", subtype: "success", num_turns: 3, total_cost_usd: 1, result: "ok" },
@@ -317,12 +317,12 @@ test("the report shows blind pairwise win rates and tool use, and flags a C run 
   expect(md).toContain("| C vs B | 4 | 2 | 1 | 1 | 50% |")
   expect(md).toContain("| C | 3 | 2 | 1 |")
   expect(md).toContain("1/2 runs, 1 calls") // plan_page: 1 of the 2 C runs with a log
-  expect(md).toContain("Flag: 1 arm C run called no Signet tool or CLI")
+  expect(md).toContain("Flag: 1 arm C run called no Dobby Kit tool or CLI")
   expect(md).toContain("s__C__2")
   expect(md).not.toContain("s__C__3.")
-  expect(runLine(1, 3, result({ arm: "C", signet: {} }))).toContain(", no Signet call")
+  expect(runLine(1, 3, result({ arm: "C", signet: {} }))).toContain(", no Dobby Kit call")
   expect(renderReport(meta, [result({ arm: "C", signet: { plan_page: 1 } })])).toContain(
-    "No arm C run went without a Signet call.",
+    "No arm C run went without a Dobby Kit call.",
   )
   expect(renderReport(meta, rs)).toContain("No pairwise verdicts")
 })

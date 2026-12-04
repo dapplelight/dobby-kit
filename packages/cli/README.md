@@ -1,22 +1,22 @@
-# @dapplelight/signet-cli
+# @dobby-ai/kit-cli
 
-`signet add` copies signet-ui components into your app as source you own and
-edit. `signet upgrade` brings later signet-ui changes into those copies with a
+`dobby-kit add` copies kit-ui components into your app as source you own and
+edit. `dobby-kit upgrade` brings later kit-ui changes into those copies with a
 3-way merge, so your edits survive. This is the last customisation level:
 when tokens, props, `className` and parts are not enough, own the code.
 
-Not on npm yet. Inside the Signet repo, run it with
+Not on npm yet. Inside the Dobby Kit repo, run it with
 `bun packages/cli/src/index.ts <command> --cwd <app>` after
 `bun run build` in `packages/cli`.
 
 ## Add a component
 
 ```bash
-signet add dialog
+dobby-kit add dialog
 ```
 
-This copies `dialog` and what it imports from signet-ui (`button`, `utils`)
-into `src/components/signet/`, keeping signet-ui's layout
+This copies `dialog` and what it imports from kit-ui (`button`, `utils`)
+into `src/components/signet/`, keeping kit-ui's layout
 (`components/ui/dialog.tsx`, `lib/utils.ts`), and rewrites relative imports
 to your alias:
 
@@ -31,28 +31,28 @@ import { Dialog } from "@/components/signet/components/ui/dialog"
 ```
 
 It prints the npm packages the copies need that your `package.json` lacks, as
-a `bun add` line. Run `signet list` for every item name; any subpath of
-signet-ui's exports map is an item (`button`, `data-table`, `utils`,
+a `bun add` line. Run `dobby-kit list` for every item name; any subpath of
+kit-ui's exports map is an item (`button`, `data-table`, `utils`,
 `behaviors`, `trend-chip`).
 
-`add` never overwrites a file you have edited when signet-ui also changed it:
-it writes nothing, lists the files, and points you to `signet upgrade`.
-`--force` overwrites them. An edited file that signet-ui did not change is
+`add` never overwrites a file you have edited when kit-ui also changed it:
+it writes nothing, lists the files, and points you to `dobby-kit upgrade`.
+`--force` overwrites them. An edited file that kit-ui did not change is
 left alone.
 
 ## Add a backend module
 
 ```bash
-signet add auth payments
+dobby-kit add auth payments
 ```
 
-Five modules wire Signet's server packages into an app made with
-`create-signet-app --template api`:
+Five modules wire Dobby Kit's server packages into an app made with
+`create-dobby-kit --template api`:
 
 | Module | Files | Wires |
 |---|---|---|
 | `auth` | `src/server/auth.ts` | stored sessions: `signIn`, `requireAuth`, `/api/sessions`; `SESSION_SECRET` |
-| `db` | `src/server/db.ts`, `schema.ts` | signet-db on D1 (binding `DB`): `dbFor`, a table, the audit log |
+| `db` | `src/server/db.ts`, `schema.ts` | kit-db on D1 (binding `DB`): `dbFor`, a table, the audit log |
 | `admin` | `src/server/admin.ts` | `/api/admin` over the schema, deny by default; adds `auth` and `db` |
 | `payments` | `src/server/payments.ts` | Razorpay and Stripe, the webhook inbox at `/webhooks/:gateway`; their keys |
 | `notify` | `src/server/notify.ts` | a notifier with one template, unsubscribe and Resend webhook at `/notify` (outside `/api`, so CSRF does not block one-click unsubscribe); `API_URL`, `EMAIL_FROM`, `NOTIFY_SECRET`, Resend keys |
@@ -68,20 +68,20 @@ manager, read from its lockfile (`bun.lock`, `pnpm-lock.yaml`,
 `package-lock.json`; bun without one). `--no-install` prints the command
 instead.
 
-Module files are items like any other: `signet upgrade` merges upstream
-changes into your edited copies, and `signet diff auth` shows them.
+Module files are items like any other: `dobby-kit upgrade` merges upstream
+changes into your edited copies, and `dobby-kit diff auth` shows them.
 
 ## Codemods
 
-`signet upgrade` also migrates your own code when a Signet package you have
+`dobby-kit upgrade` also migrates your own code when a Dobby Kit package you have
 installed needs it, once per app (recorded in `signet.json`):
 
-- signet-ai 0.4: `generateObject` from `ai` becomes
+- kit-ai 0.4: `generateObject` from `ai` becomes
   `generateText({ output: Output.object({ schema }) })`, reads of
   `result.object` become `result.output`, and `ai` goes to `^7.0.0`.
-- signet-db: each `setPlan(` call is listed, since it no longer overrides a
+- kit-db: each `setPlan(` call is listed, since it no longer overrides a
   live subscription on a later plan.
-- signet-server after 0.4.0: each `registerIngest(` without a `userId`
+- kit-server after 0.4.0: each `registerIngest(` without a `userId`
   resolver or `trustClientUserId` is listed, since a client-sent userId is
   now dropped.
 
@@ -103,9 +103,9 @@ reported and skipped.
 ```
 
 - `dir`: where copies go. `--dir` on `add` sets it.
-- `alias`: the import prefix that points at `dir` (create-signet-app's `@/`
-  maps to `src/`). `--alias ""` keeps signet-ui's relative imports.
-- `items` and `files`: written by the CLI, the signet-ui version and content
+- `alias`: the import prefix that points at `dir` (create-dobby-kit's `@/`
+  maps to `src/`). `--alias ""` keeps kit-ui's relative imports.
+- `items` and `files`: written by the CLI, the kit-ui version and content
   hash each copy started from.
 
 `.signet/base/` holds the copies exactly as they were written. Upgrades merge
@@ -114,27 +114,27 @@ against them, so commit both `signet.json` and `.signet/`.
 ## Upgrade
 
 ```bash
-signet diff dialog          # what changed in signet-ui since you copied it
-signet upgrade --dry-run    # what an upgrade would do, writing nothing
-signet upgrade dialog       # or no name: every added item
+dobby-kit diff dialog          # what changed in kit-ui since you copied it
+dobby-kit upgrade --dry-run    # what an upgrade would do, writing nothing
+dobby-kit upgrade dialog       # or no name: every added item
 ```
 
 Per file: a copy you never edited is replaced; one only you changed is kept; one
 both sides changed gets `git merge-file` (base, upstream, yours). Where the same
 lines changed on both sides, the file keeps git conflict markers: your lines
-under a seven-`<` line labelled `app`, signet-ui's under a seven-`=` line, closed
-by a seven-`>` line labelled `signet-ui <version>`.
+under a seven-`<` line labelled `app`, kit-ui's under a seven-`=` line, closed
+by a seven-`>` line labelled `kit-ui <version>`.
 
 Resolve them and run your checks. The command exits 1 when any file has
 conflicts or could not be merged. Without git on the machine, edited files
-are reported as `needs-merge` and left untouched; `signet diff` shows the
-upstream change to apply by hand. A dependency signet-ui added to an item is
+are reported as `needs-merge` and left untouched; `dobby-kit diff` shows the
+upstream change to apply by hand. A dependency kit-ui added to an item is
 copied in on upgrade.
 
 ## Check: the verify loop
 
 ```bash
-signet check --api http://localhost:8787 --pages /dashboard
+dobby-kit check --api http://localhost:8787 --pages /dashboard
 ```
 
 Run it from the app root, after you or an agent changed code. It runs five steps
@@ -145,7 +145,7 @@ so it can gate CI.
 
 `conventions` reads your source for three rules: `env-module-scope` (server code
 reads `process.env` at import time), `error-handler` (a Hono app without
-Signet's `errorHandler`, a warning) and `raw-colour` (a hex, `rgb()` or stock
+Dobby Kit's `errorHandler`, a warning) and `raw-colour` (a hex, `rgb()` or stock
 Tailwind colour where a theme token belongs).
 
 `pages` opens each page at 390 and 1280 px, saves a screenshot to
@@ -168,10 +168,10 @@ or Biome is missing.
 ## Conformance
 
 ```bash
-signet conformance http://localhost:3000 --json-path /api/json
+dobby-kit conformance http://localhost:3000 --json-path /api/json
 ```
 
-Runs the cases from signet-spec against a live backend: one line per case,
+Runs the cases from kit-spec against a live backend: one line per case,
 `pass` or `fail` with the reason. Exits 1 when any case fails. It needs no
 registry or app directory.
 
@@ -184,20 +184,20 @@ registry or app directory.
 
 ## Theme
 
-`signet theme <hex> [--base editorial|cinematic|finance] [--out <file>]`
-generates a whole theme from one brand colour; `signet theme --help` lists the
+`dobby-kit theme <hex> [--base dobby|editorial|cinematic|finance] [--out <file>]`
+generates a whole theme from one brand colour; `dobby-kit theme --help` lists the
 rest.
 
 ## Commands
 
 ```
-signet add <name...>      [--force] [--dir <path>] [--alias <prefix>] [--no-install]
-signet upgrade [name...]  [--dry-run]
-signet diff <name>
-signet list
-signet theme <hex>        [--base <theme>] [--out <file>]
-signet conformance <url>  [--auth-prefix <path>] [--ingest <path>] [--sessions <path>] [--json-path <path>]
-signet check              [--api <url>] [--pages <path...>] [--web <url>]
+dobby-kit add <name...>      [--force] [--dir <path>] [--alias <prefix>] [--no-install]
+dobby-kit upgrade [name...]  [--dry-run]
+dobby-kit diff <name>
+dobby-kit list
+dobby-kit theme <hex>        [--base <theme>] [--out <file>]
+dobby-kit conformance <url>  [--auth-prefix <path>] [--ingest <path>] [--sessions <path>] [--json-path <path>]
+dobby-kit check              [--api <url>] [--pages <path...>] [--web <url>]
 ```
 
 Every command takes `--cwd <app>` and `--json`.
@@ -206,5 +206,5 @@ Every command takes `--cwd <app>` and `--json`.
 
 `bun run build` reads `packages/ui` and writes `dist/registry.json`: each
 item's files and contents, the items it depends on, the npm packages it
-imports with signet-ui's range, and a content hash. It is generated, not
+imports with kit-ui's range, and a content hash. It is generated, not
 committed, and ships in the published package.

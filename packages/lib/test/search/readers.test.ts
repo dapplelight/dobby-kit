@@ -126,7 +126,7 @@ describe("commands", () => {
     ).toBe(1200))
 })
 
-// Found in review of the Signet PR (12 Nov 2026). Each was a real wrong answer.
+// Found in review of the Dobby Kit PR (12 Nov 2026). Each was a real wrong answer.
 describe("review fixes", () => {
   it("full name beats an earlier first name", () => {
     const out = people(() => ["Rahul Sharma", "Rahul Verma"]).read(pad("rahul verma"), ctx)

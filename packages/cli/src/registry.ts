@@ -1,8 +1,8 @@
 /**
- * The registry: every signet-ui item an app can copy in, built from
+ * The registry: every kit-ui item an app can copy in, built from
  * packages/ui at build time (`bun run build` writes dist/registry.json).
  *
- * An item is one subpath of signet-ui's `exports` map (`./components/button`
+ * An item is one subpath of kit-ui's `exports` map (`./components/button`
  * is `button`, `./utils` is `utils`). Its files are the entry plus any
  * non-exported file it reaches by relative import; an exported module it
  * reaches is a dependency instead, so `add dialog` also adds `button` and
@@ -22,19 +22,19 @@ export type RegistryFile = {
   root?: "app"
 }
 export type RegistryItem = {
-  /** Paths relative to signet-ui's src, e.g. components/ui/button.tsx. */
+  /** Paths relative to kit-ui's src, e.g. components/ui/button.tsx. */
   files: string[]
   /** Other items this one imports. */
   deps: string[]
-  /** npm packages the files import, with signet-ui's range for each. */
+  /** npm packages the files import, with kit-ui's range for each. */
   peers: Record<string, string>
   /** Changes whenever any of `files` changes. */
   hash: string
-  /** Set on a page-level block (`signet add block <name>`), from its block.json. */
+  /** Set on a page-level block (`dobby-kit add block <name>`), from its block.json. */
   block?: { description: string }
   /** "app": a backend module (src/modules.ts); its files go under the app's src/. */
   root?: "app"
-  /** Peers that are not on npm yet (`private: true` in the Signet repo). */
+  /** Peers that are not on npm yet (`private: true` in the Dobby Kit repo). */
   private?: string[]
   /** Lines a backend module adds to src/app.ts, src/env.ts and .env.example. */
   wire?: Wire
@@ -51,7 +51,7 @@ export type Wire = {
   example?: string[]
 }
 export type Registry = {
-  /** signet-ui's version when the registry was built. */
+  /** kit-ui's version when the registry was built. */
   version: string
   items: Record<string, RegistryItem>
   files: Record<string, RegistryFile>
@@ -119,7 +119,7 @@ export function buildRegistry(uiDir: string): Registry {
   const resolveFile = (noExt: string): string => {
     for (const c of [".tsx", ".ts", "/index.tsx", "/index.ts"])
       if (existsSync(join(src, noExt + c))) return noExt + c
-    throw new Error(`registry: cannot resolve ${noExt} in signet-ui/src`)
+    throw new Error(`registry: cannot resolve ${noExt} in kit-ui/src`)
   }
 
   const entries = new Map<string, string>() // file -> item name
@@ -161,7 +161,7 @@ export function buildRegistry(uiDir: string): Registry {
     // A types-only import (`mdast`) is satisfied by its @types package.
     const types = pkg.devDependencies?.[`@types/${name}`]
     if (types) return [`@types/${name}`, types]
-    throw new Error(`registry: signet-ui imports "${name}" but does not declare it`)
+    throw new Error(`registry: kit-ui imports "${name}" but does not declare it`)
   }
 
   const items: Record<string, RegistryItem> = {}

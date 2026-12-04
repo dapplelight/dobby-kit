@@ -60,7 +60,7 @@ export type TraceConfig = {
 
 export type TraceIds = { traceId: string | undefined; spanId: string | undefined }
 
-const DEFAULT_TRACER = "@dapplelight/signet-server"
+const DEFAULT_TRACER = "@dobby-ai/kit-server"
 const KEY = "signetTrace"
 const TRACEPARENT = /^(?!ff)[0-9a-f]{2}-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/
 const ZERO_TRACE = "0".repeat(32)

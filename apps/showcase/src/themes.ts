@@ -13,7 +13,7 @@ const KEY = "showcase-theme"
 export function initialTheme(): string {
   // ?theme=cinematic links straight to a theme.
   const saved = new URLSearchParams(location.search).get("theme") ?? localStorage.getItem(KEY)
-  return saved && THEMES.includes(saved) ? saved : "editorial"
+  return saved && THEMES.includes(saved) ? saved : "dobby"
 }
 
 export async function applyTheme(name: string): Promise<void> {

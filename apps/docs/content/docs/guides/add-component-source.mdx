@@ -1,21 +1,21 @@
 ---
 title: "Own a Component's Source"
-description: "Copy a signet-ui component into your app, edit it freely, and merge upstream changes later."
+description: "Copy a kit-ui component into your app, edit it freely, and merge upstream changes later."
 ---
 
 <Steps>
 <Step>
 ### Install the shared dependencies
 ```bash
-npm i @dapplelight/signet-tokens clsx tailwind-merge
+npm i @dobby-ai/kit-tokens clsx tailwind-merge
 ```
 </Step>
 <Step>
 ### Copy the component
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add dialog
+bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
 ```
-It copies `dialog` and what it imports into `src/components/signet/`. The CLI is not on npm yet: `path/to/signet` is your clone, see [Run from source](/docs/packages/cli#run-from-source-today).
+It copies `dialog` and what it imports into `src/components/signet/`. The CLI is not on npm yet: `path/to/dobby-kit` is your clone, see [Run from source](/docs/packages/cli#run-from-source-today).
 </Step>
 <Step>
 ### Import your copy
@@ -37,11 +37,11 @@ Commit `signet.json` and `.signet/`: upgrades merge against them.
 <Step>
 ### Upgrade later
 ```bash
-bun path/to/signet/packages/cli/src/index.ts diff dialog
-bun path/to/signet/packages/cli/src/index.ts upgrade --dry-run
-bun path/to/signet/packages/cli/src/index.ts upgrade dialog
+bun path/to/dobby-kit/packages/cli/src/index.ts diff dialog
+bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
+bun path/to/dobby-kit/packages/cli/src/index.ts upgrade dialog
 ```
-Where you and signet-ui changed the same lines, the file keeps git conflict markers. Resolve them, then run lint, typecheck and tests.
+Where you and kit-ui changed the same lines, the file keeps git conflict markers. Resolve them, then run lint, typecheck and tests.
 </Step>
 </Steps>
 

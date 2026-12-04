@@ -5,9 +5,9 @@ description: "Outbound signed webhooks with retries, a delivery log and SSRF pro
 
 ## Usage
 ```ts
-import { outbox, webhookTables } from "@dapplelight/signet-db/columns/sqlite"
-import { drainOutbox } from "@dapplelight/signet-db"
-import { createWebhooks, WEBHOOK_TOPIC } from "@dapplelight/signet-db/webhooks"
+import { outbox, webhookTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { drainOutbox } from "@dobby-ai/kit-db"
+import { createWebhooks, WEBHOOK_TOPIC } from "@dobby-ai/kit-db/webhooks"
 import { db } from "../db"
 import { orders } from "../schema"
 import { queue } from "../queue"
@@ -44,7 +44,7 @@ await drainOutbox(db, {
 })
 ```
 
-The db needs the outbox table: `createDb(sqlite, { outbox: outboxTable })`. Generate and apply the migration as for any table (`npx drizzle-kit generate && npx drizzle-kit migrate`). Receivers dedupe on `webhook-id` (the event id), which is the same on every retry. They verify with `verifyWebhook` from `@dapplelight/signet-lib/webhooks`.
+The db needs the outbox table: `createDb(sqlite, { outbox: outboxTable })`. Generate and apply the migration as for any table (`npx drizzle-kit generate && npx drizzle-kit migrate`). Receivers dedupe on `webhook-id` (the event id), which is the same on every retry. They verify with `verifyWebhook` from `@dobby-ai/kit-lib/webhooks`.
 
 ## API
 | Export | What it does |

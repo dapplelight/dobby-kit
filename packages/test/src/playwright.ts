@@ -1,8 +1,8 @@
 /**
- * Playwright helpers for Signet apps. `@playwright/test` is an optional peer:
+ * Playwright helpers for Dobby Kit apps. `@playwright/test` is an optional peer:
  * install it in the app that runs the browser tests.
  *
- *   import { expectAcrossThemes, seed, signInAs } from "@dapplelight/signet-test/playwright"
+ *   import { expectAcrossThemes, seed, signInAs } from "@dobby-ai/kit-test/playwright"
  *
  *   test("dashboard", async ({ page }) => {
  *     await signInAs(page, "user_1", { session: { cookieName: "app_session", secret } })
@@ -16,12 +16,12 @@
  * Screenshots differ by OS and browser build, so make baselines on the
  * machine (or CI image) that checks them.
  */
-import type { SessionOptions } from "@dapplelight/signet-server/auth/session"
-import { issueSession } from "@dapplelight/signet-server/auth/session"
+import type { SessionOptions } from "@dobby-ai/kit-server/auth/session"
+import { issueSession } from "@dobby-ai/kit-server/auth/session"
 import { expect, type Page, type PageAssertionsToHaveScreenshotOptions } from "@playwright/test"
 
-/** The three themes in `@dapplelight/signet-tokens`. */
-export const THEMES = ["editorial", "cinematic", "finance"] as const
+/** The themes in `@dobby-ai/kit-tokens`, the default first. */
+export const THEMES = ["dobby", "editorial", "cinematic", "finance"] as const
 export const MODES = ["light", "dark"] as const
 export type Mode = (typeof MODES)[number]
 
@@ -59,7 +59,7 @@ export type AcrossThemesOptions = {
 }
 
 /**
- * Screenshot the current page in every theme and mode (3 × 2 by default) and
+ * Screenshot the current page in every theme and mode (4 × 2 by default) and
  * compare each with its stored baseline, `<name>-<theme>-<mode>.png`. Every
  * combination is checked before the test fails (soft assertions), so one run
  * shows all the breakage. Animations are disabled and fonts awaited.
@@ -87,7 +87,7 @@ export async function expectAcrossThemes(
 
 /**
  * Sign the browser in as `userId` by setting a session cookie, without the
- * sign-in UI. With `session`, mints a signet-server stateless session
+ * sign-in UI. With `session`, mints a kit-server stateless session
  * (`issueSession`) with the app's own cookie name and secret; for stored
  * sessions or Better Auth, mint the token yourself and pass `token`.
  * `url` is the app origin (default: the page's current origin; required
@@ -121,7 +121,7 @@ export async function signInAs(
 
 /**
  * Load test data through the app's seed endpoint: demo mode's
- * `/__signet/seed` by default (see `@dapplelight/signet-test/demo`). Returns
+ * `/__signet/seed` by default (see `@dobby-ai/kit-test/demo`). Returns
  * the endpoint's JSON. Throws on a non-2xx answer.
  */
 export async function seed<T = unknown>(

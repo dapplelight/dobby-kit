@@ -12,14 +12,14 @@ import {
   memoryKv,
   memoryQueue,
   processDefer,
-} from "@dapplelight/signet-server/adapters"
-import { cloudflareQueue } from "@dapplelight/signet-server/adapters/cloudflare"
-import { fsBlobStore } from "@dapplelight/signet-server/adapters/node"
-import { upstashKv } from "@dapplelight/signet-server/adapters/upstash"
-import { vercelDefer } from "@dapplelight/signet-server/adapters/vercel"
-import { createAnalyticsEngine } from "@dapplelight/signet-server/analytics/engine"
-import { httpSink, memorySink } from "@dapplelight/signet-server/analytics/sinks"
-import { createTestJobs, defineJob, inProcessJobs } from "@dapplelight/signet-server/jobs"
+} from "@dobby-ai/kit-server/adapters"
+import { cloudflareQueue } from "@dobby-ai/kit-server/adapters/cloudflare"
+import { fsBlobStore } from "@dobby-ai/kit-server/adapters/node"
+import { upstashKv } from "@dobby-ai/kit-server/adapters/upstash"
+import { vercelDefer } from "@dobby-ai/kit-server/adapters/vercel"
+import { createAnalyticsEngine } from "@dobby-ai/kit-server/analytics/engine"
+import { httpSink, memorySink } from "@dobby-ai/kit-server/analytics/sinks"
+import { createTestJobs, defineJob, inProcessJobs } from "@dobby-ai/kit-server/jobs"
 import { z } from "zod"
 
 let pass = 0
@@ -139,8 +139,8 @@ console.log(`node ${process.version}`)
         "export async function resolve(s, c, n) { if (s === '@opentelemetry/api') throw Object.assign(new Error('absent'), { code: 'ERR_MODULE_NOT_FOUND' }); return n(s, c) }"))
     }
     const { Hono } = await import("hono")
-    const { traceMiddleware, withSpan } = await import("@dapplelight/signet-server/observability/trace")
-    const { requestLog } = await import("@dapplelight/signet-server/observability/request-log")
+    const { traceMiddleware, withSpan } = await import("@dobby-ai/kit-server/observability/trace")
+    const { requestLog } = await import("@dobby-ai/kit-server/observability/request-log")
     const lines = []
     const logger = Object.fromEntries(["trace", "debug", "info", "warn", "error", "fatal"].map((l) => [l, (m, f) => lines.push({ m, ...f })]))
     const app = new Hono()

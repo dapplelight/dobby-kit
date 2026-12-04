@@ -1,4 +1,4 @@
 @import "tailwindcss";
-@import "@dapplelight/signet-tokens/cinematic.css";
-@import "@dapplelight/signet-tokens/base.css";
-@source "../../node_modules/@dapplelight/signet-ui/dist";
+@import "@dobby-ai/kit-tokens/cinematic.css";
+@import "@dobby-ai/kit-tokens/base.css";
+@source "../../node_modules/@dobby-ai/kit-ui/dist";

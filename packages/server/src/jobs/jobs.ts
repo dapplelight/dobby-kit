@@ -19,6 +19,7 @@ import type { RateLimitStore } from "../middleware/rate-limit.js"
 import { runDueSchedules, type Schedule } from "./cron.js"
 import {
   approvalEvent,
+  locked,
   makeSteps,
   type PendingApproval,
   type Steps,
@@ -26,7 +27,7 @@ import {
   stepStore,
 } from "./steps.js"
 
-/** Who caused a run. Same shape as signet-db's audit actor, so `ctx.actor` can go straight to `audited()`. */
+/** Who caused a run. Same shape as kit-db's audit actor, so `ctx.actor` can go straight to `audited()`. */
 export type JobActor = { type: "user" | "agent" | "system"; id: string }
 
 export type RetryPolicy = {
@@ -66,7 +67,7 @@ export type JobContext = {
   recordCost(usd: number): Promise<void>
 }
 
-/** signet-ai's `BudgetStore`, structurally. */
+/** kit-ai's `BudgetStore`, structurally. */
 export type BudgetStoreLike = {
   spent(key: string, windowSeconds: number, now: number): number | Promise<number>
   record(key: string, usd: number, windowSeconds: number, now: number): void | Promise<void>
@@ -242,7 +243,7 @@ export type CreateJobsOptions = {
   /** Replaces the store-backed dead-letter list. */
   deadLetter?: DeadLetterSink
   /**
-   * Run keyed jobs inside this, e.g. signet-db's
+   * Run keyed jobs inside this, e.g. kit-db's
    * `(key, scope, fn) => withIdempotency(db, key, scope, fn)`. `scope` is the job name.
    */
   idempotency?: (key: string, scope: string, fn: () => Promise<unknown>) => Promise<unknown>
@@ -259,7 +260,7 @@ export type CreateJobsOptions = {
   throttleDelaySeconds?: number
   /** How long step results and waits are kept. Default 30 days. */
   stepTtlSeconds?: number
-  /** Spend for jobs with a `budget`, e.g. signet-ai's `kvBudgetStore(kv)` or `durableObjectBudgetStore`. */
+  /** Spend for jobs with a `budget`, e.g. kit-ai's `kvBudgetStore(kv)` or `durableObjectBudgetStore`. */
   budgetStore?: BudgetStoreLike
   /** Keep `jobs.status(id)` records (one KeyValue write per state change). Default true. */
   trackStatus?: boolean
@@ -324,12 +325,12 @@ export type Jobs = {
   outboxEvent(event: string, payload: unknown): { topic: string; payload: unknown }
   /** Enqueue the schedules due at `now`'s UTC minute (default: now). Returns their names. */
   runDueSchedules(now?: Date): Promise<string[]>
-  /** The row for signet-db's outbox: `enqueue(db, m.topic, m.payload)`. Validates now. */
+  /** The row for kit-db's outbox: `enqueue(db, m.topic, m.payload)`. Validates now. */
   outboxMessage<S extends Schema>(
     job: Job<S>,
     input: z.input<S>,
   ): { topic: string; payload: unknown }
-  /** Give this to signet-db's `drainOutbox(db, jobs.outboxQueue)`. Dedupes on the outbox row id. */
+  /** Give this to kit-db's `drainOutbox(db, jobs.outboxQueue)`. Dedupes on the outbox row id. */
   readonly outboxQueue: {
     send(message: { id: string; topic: string; payload: unknown }): Promise<void>
   }
@@ -460,9 +461,11 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     return job
   }
 
+  const enqueueKey = (name: string, key: string) => `signet-job:key:${name}:${key}`
+
   /** True the first time a key is seen. Exact with `incr`, approximate without. */
   const claimKey = async (name: string, key: string) => {
-    const k = `signet-job:key:${name}:${key}`
+    const k = enqueueKey(name, key)
     if (store.incr) return (await store.incr(k, keyTtlSeconds)) === 1
     if (await store.get(k)) return false
     await store.set(k, "1", { ttlSeconds: keyTtlSeconds })
@@ -480,7 +483,13 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     const message: JobMessage = { id, job: name, input: data, attempt: 1 }
     if (opts.key) message.key = opts.key
     if (opts.actor) message.actor = opts.actor
-    await queue.send(message, opts.delaySeconds ? { delaySeconds: opts.delaySeconds } : undefined)
+    try {
+      await queue.send(message, opts.delaySeconds ? { delaySeconds: opts.delaySeconds } : undefined)
+    } catch (err) {
+      // Nothing was queued: free the key so the caller can try again.
+      if (opts.key) await store.delete(enqueueKey(name, opts.key)).catch(onError)
+      throw err
+    }
     await setStatus(message, { state: "queued" })
     return { id, enqueued: true }
   }
@@ -503,24 +512,27 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     return { status: "dead", code: codeOf(err) }
   }
 
-  /** A concurrency slot: claim one of `limit` keys, release by deleting it. Exact with `incr`. */
+  /** A concurrency slot: claim one of `limit` keys, release by deleting it. Exact across processes with `incr`. */
   const acquire = async (job: AnyJob, input: unknown) => {
     const c = job.concurrency
     if (!c) return async () => {}
     const lease = Math.max(60, Math.ceil(job.timeoutSeconds ?? 900))
     const base = `signet-job:slot:${job.name}:${c.key(input)}`
-    for (let i = 0; i < c.limit; i++) {
-      const k = `${base}:${i}`
-      let mine: boolean
-      if (store.incr) mine = (await store.incr(k, lease)) === 1
-      else {
-        // ponytail: without incr (Workers KV) two runs can take the same slot.
-        mine = !(await store.get(k))
-        if (mine) await store.set(k, "1", { ttlSeconds: lease })
+    const claim = async () => {
+      for (let i = 0; i < c.limit; i++) {
+        const k = `${base}:${i}`
+        let mine: boolean
+        if (store.incr) mine = (await store.incr(k, lease)) === 1
+        else {
+          mine = !(await store.get(k))
+          if (mine) await store.set(k, "1", { ttlSeconds: lease })
+        }
+        if (mine) return () => store.delete(k)
       }
-      if (mine) return () => store.delete(k)
+      return null
     }
-    return null
+    // ponytail: without incr (Workers KV) two processes can still take the same slot.
+    return store.incr ? claim() : locked(store, base, claim)
   }
 
   const handle = async (message: JobMessage): Promise<HandleResult> => {

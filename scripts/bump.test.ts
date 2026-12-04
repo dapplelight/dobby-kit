@@ -31,24 +31,24 @@ const run = (...args: string[]) =>
       ...process.env,
       CHANGES_ROOT: tmp,
       BUMP_PUBLISHED: JSON.stringify({
-        "@dapplelight/signet-db": ["0.2.0"],
-        "@dapplelight/signet-ui": ["0.4.0"],
-        "@dapplelight/signet-server": ["0.6.1"],
-        "create-signet-app": ["0.5.0"],
-        // signet-lib 0.4.3 is not listed: bumped by hand, waiting for release.
+        "@dobby-ai/kit-db": ["0.2.0"],
+        "@dobby-ai/kit-ui": ["0.4.0"],
+        "@dobby-ai/kit-server": ["0.6.1"],
+        "create-dobby-kit": ["0.5.0"],
+        // kit-lib 0.4.3 is not listed: bumped by hand, waiting for release.
       }),
     },
     encoding: "utf8",
   })
 
 try {
-  pkg("db", "@dapplelight/signet-db", "0.2.0")
-  pkg("ui", "@dapplelight/signet-ui", "0.4.0")
-  pkg("server", "@dapplelight/signet-server", "0.6.1")
-  pkg("lib", "@dapplelight/signet-lib", "0.4.3")
-  pkg("create-signet-app", "create-signet-app", "0.5.0")
-  pkg("test", "@dapplelight/signet-test", "0.0.1", true)
-  pkg("config", "@dapplelight/signet-config", "0.3.0")
+  pkg("db", "@dobby-ai/kit-db", "0.2.0")
+  pkg("ui", "@dobby-ai/kit-ui", "0.4.0")
+  pkg("server", "@dobby-ai/kit-server", "0.6.1")
+  pkg("lib", "@dobby-ai/kit-lib", "0.4.3")
+  pkg("create-dobby-kit", "create-dobby-kit", "0.5.0")
+  pkg("test", "@dobby-ai/kit-test", "0.0.1", true)
+  pkg("config", "@dobby-ai/kit-config", "0.3.0")
   mkdirSync(join(tmp, ".changes"))
   frag("README.md", "# not an entry\n")
 
@@ -62,17 +62,17 @@ try {
   git("add", "-A")
   git("commit", "-q", "-m", "release: hand-set versions")
   // post-merge bumped config 0.3.0 -> 0.3.1; its release is still running, so 0.3.1 is not on npm.
-  pkg("config", "@dapplelight/signet-config", "0.3.1")
+  pkg("config", "@dobby-ai/kit-config", "0.3.1")
   git("add", "-A")
   git("commit", "-q", "-m", "chore: release, fold changelog fragments, regenerate API.md [skip ci]")
 
   ok("no fragments bumps nothing", run().status === 0 && version("db") === "0.2.0")
 
-  frag("a.md", "### signet-db: ledger\n\n- x\n")
-  frag("b.md", "### db and signet-server: shared fix\n\n- y\n")
-  frag("c.md", "### ui (minor), create-signet-app: new screen\n\n- z\n")
-  frag("d.md", "### signet-ui: small fix\n\n- w\n")
-  frag("e.md", "### signet-lib, signet-test, signet-config: tweak\n\n- v\n")
+  frag("a.md", "### kit-db: ledger\n\n- x\n")
+  frag("b.md", "### db and kit-server: shared fix\n\n- y\n")
+  frag("c.md", "### ui (minor), create-dobby-kit: new screen\n\n- z\n")
+  frag("d.md", "### kit-ui: small fix\n\n- w\n")
+  frag("e.md", "### kit-lib, kit-test, kit-config: tweak\n\n- v\n")
 
   ok("--check passes known names", run("--check").status === 0)
   ok("--check writes nothing", version("db") === "0.2.0")
@@ -81,7 +81,7 @@ try {
   ok("two fragments for db bump it once", version("db") === "0.2.1")
   ok("'and' names both packages", version("server") === "0.6.2")
   ok("highest level wins: ui minor beats a later patch", version("ui") === "0.5.0")
-  ok("unscoped create-signet-app bumps", version("create-signet-app") === "0.5.1")
+  ok("unscoped create-dobby-kit bumps", version("create-dobby-kit") === "0.5.1")
   ok("a version not on npm yet is left as is", version("lib") === "0.4.3")
   ok(
     "a version post-merge just set, release still running, is bumped again",
@@ -91,7 +91,7 @@ try {
   ok(
     "only the version line changes",
     readFileSync(join(tmp, "packages/db/package.json"), "utf8") ===
-      '{\n  "name": "@dapplelight/signet-db",\n  "version": "0.2.1",\n  "type": "module"\n}\n',
+      '{\n  "name": "@dobby-ai/kit-db",\n  "version": "0.2.1",\n  "type": "module"\n}\n',
   )
 
   frag("f.md", "### Release notes: nothing\n\n- u\n")
@@ -100,6 +100,9 @@ try {
   rmSync(join(tmp, ".changes/f.md"))
   frag("g.md", "### all packages: shared bump\n\n- t\n")
   ok("all packages is a known name", run("--check").status === 0)
+  const OLD = "### signet-db, create-signet-app: old branch\n" // legacy-name
+  frag("h.md", OLD)
+  ok("names from before the rename still resolve", run("--check").status === 0)
 } finally {
   rmSync(tmp, { recursive: true, force: true })
 }

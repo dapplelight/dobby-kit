@@ -8,17 +8,17 @@ import {
   toCss,
   toDesignTokens,
   toFigmaVariables,
-} from "@dapplelight/signet-tokens/theme"
-import { Alert, AlertDescription, AlertTitle } from "@dapplelight/signet-ui/components/alert"
-import { Badge } from "@dapplelight/signet-ui/components/badge"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@dapplelight/signet-ui/components/card"
-import { Input } from "@dapplelight/signet-ui/components/input"
-import { Progress } from "@dapplelight/signet-ui/components/progress"
-import { Switch } from "@dapplelight/signet-ui/components/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dapplelight/signet-ui/components/tabs"
-import { ThemeProvider } from "@dapplelight/signet-ui/components/theme-provider"
-import { ThemeToggle } from "@dapplelight/signet-ui/components/theme-toggle"
+} from "@dobby-ai/kit-tokens/theme"
+import { Alert, AlertDescription, AlertTitle } from "@dobby-ai/kit-ui/components/alert"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@dobby-ai/kit-ui/components/card"
+import { Input } from "@dobby-ai/kit-ui/components/input"
+import { Progress } from "@dobby-ai/kit-ui/components/progress"
+import { Switch } from "@dobby-ai/kit-ui/components/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
+import { ThemeProvider } from "@dobby-ai/kit-ui/components/theme-provider"
+import { ThemeToggle } from "@dobby-ai/kit-ui/components/theme-toggle"
 import { StrictMode, useEffect, useMemo, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme } from "./themes"
@@ -26,11 +26,11 @@ import { applyTheme } from "./themes"
 const params = new URLSearchParams(location.search)
 if (params.has("dark"))
   document.documentElement.classList.toggle("dark", params.get("dark") === "1")
-const BASES: Base[] = ["editorial", "cinematic", "finance"]
+const BASES: Base[] = ["dobby", "editorial", "cinematic", "finance"]
 const LEVELS: DensityLevel[] = ["compact", "comfortable", "spacious"]
 const initialBase = (BASES as string[]).includes(params.get("base") ?? "")
   ? (params.get("base") as Base)
-  : "editorial"
+  : "dobby"
 await applyTheme(initialBase)
 
 const download = (name: string, text: string, type: string) => {
@@ -88,7 +88,7 @@ function Builder() {
     <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-border bg-background px-6 py-3">
         <a href="./" className="mr-2 font-medium">
-          Signet
+          Dobby Kit
         </a>
         <span className="text-text-secondary">Theme builder</span>
         <label className="ml-auto flex items-center gap-2 text-sm">

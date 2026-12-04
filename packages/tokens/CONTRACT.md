@@ -1,7 +1,7 @@
 # Theme contract
 
-`@dapplelight/signet-ui` reads **only** the variables below. Any file that defines all of them is a
-valid Signet theme — that is the whole mechanism by which one component kit serves
+`@dobby-ai/kit-ui` reads **only** the variables below. Any file that defines all of them is a
+valid Dobby Kit theme — that is the whole mechanism by which one component kit serves
 products with different design systems.
 
 **83 required, 16 optional.** `bun run test` counts the code blocks in this file
@@ -96,7 +96,7 @@ not use them; do not expect them to reshape anything on their own.
 
 Names for things a brand layer otherwise invents (app-a's Fern layer did, for
 all of these). A theme **may** define any of them; nothing requires them, and
-no component in `@dapplelight/signet-ui` reads them. They exist so two products that
+no component in `@dobby-ai/kit-ui` reads them. They exist so two products that
 want a chart palette or a focus ring call it the same thing.
 
 Each colour slot is a runtime variable `--X`, set in both the light and the
@@ -104,8 +104,8 @@ dark block like `--ring` is, and exposed to Tailwind as `--color-X: var(--X)`
 so `bg-chart-1`, `ring-focus-ring` and so on work. A theme that defines a slot
 must do both. The code blocks list the `@theme` names.
 
-Generic — `editorial.css` and `cinematic.css` define these, as aliases of their
-existing tokens, so an app can use them under any Signet theme:
+Generic — `dobby.css`, `editorial.css` and `cinematic.css` define these, as
+aliases of their existing tokens, so an app can use them under any Dobby Kit theme:
 ```
 --color-chart-1 --color-chart-2 --color-chart-3
 --color-chart-4 --color-chart-5 --color-chart-6
@@ -123,7 +123,7 @@ existing tokens, so an app can use them under any Signet theme:
 | `--accent-primary` / `-fg` | the brand accent and ink on it | `var(--primary)` / `var(--primary-fg)` |
 | `--accent-primary-subtle` | tinted brand background | `--primary` at 10% (12–14% dark), like the other `-subtle`s |
 | `--accent-red-fg` | ink on a solid `--accent-red` fill | `var(--primary-fg)` |
-| `--leading-display` | line height for `text-display` / `text-hero` | editorial `1.1`, cinematic `1` |
+| `--leading-display` | line height for `text-display` / `text-hero` | dobby `1.05`, editorial `1.1`, cinematic `1` |
 
 Override the slot, not what it aliases: a layer that sets
 `--ring: var(--focus-ring)` must also set `--focus-ring`, or the two form a
@@ -193,7 +193,7 @@ are what changed.
 
 ## Verified, not asserted
 
-`bun run test` compiles Tailwind against the real `@dapplelight/signet-ui` components under
+`bun run test` compiles Tailwind against the real `@dobby-ai/kit-ui` components under
 every theme and asserts that the same utility class resolves to different
 values. Current results:
 
@@ -223,13 +223,13 @@ The app declares it, after the imports, because CSS requires `@import` first:
 
 ```css
 @import "tailwindcss";
-@import "@dapplelight/signet-tokens/editorial.css";
-@import "@dapplelight/signet-tokens/base.css";
+@import "@dobby-ai/kit-tokens/dobby.css"; /* the default; any theme goes here */
+@import "@dobby-ai/kit-tokens/base.css";
 
-@source "../node_modules/@dapplelight/signet-ui/dist";
+@source "../node_modules/@dobby-ai/kit-ui/dist";
 ```
 
-`create-signet-app` emits this. `create-signet-app`'s test asserts the built
+`create-dobby-kit` emits this. `create-dobby-kit`'s test asserts the built
 bundle contains `data-slot` and `.bg-primary`, which is what catches a
 regression here — the theme variables alone are not evidence that components
 were scanned.

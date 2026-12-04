@@ -9,7 +9,7 @@ import { StageRailDemo, RunTraceDemo } from "@/components/demos/run-trace"
   <StageRailDemo />
 
 ```tsx
-import { StageRail } from "@dapplelight/signet-ui/components/stage-rail"
+import { StageRail } from "@dobby-ai/kit-ui/components/stage-rail"
 
 export function Demo() {
   return (
@@ -31,28 +31,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add stage-rail
+bun path/to/dobby-kit/packages/cli/src/index.ts add stage-rail
 ```
 
 </Tab>
@@ -61,7 +61,7 @@ bun path/to/signet/packages/cli/src/index.ts add stage-rail
 ## Usage
 
 ```tsx
-import { StageRail } from "@dapplelight/signet-ui/components/stage-rail"
+import { StageRail } from "@dobby-ai/kit-ui/components/stage-rail"
 
 <StageRail aria-label="Run progress" stages={["Plan", "Build", "Ship"]} current={1} />
 ```
@@ -78,9 +78,9 @@ A rail above a vertical [Timeline](/docs/components/timeline) of the same five s
   <RunTraceDemo />
 
 ```tsx
-import { DecisionCallout, DecisionCalloutReason, DecisionCalloutTitle } from "@dapplelight/signet-ui/components/decision-callout"
-import { StageRail } from "@dapplelight/signet-ui/components/stage-rail"
-import { Timeline, TimelineConnector, TimelineDescription, TimelineItem, TimelineMarker, TimelineTime, TimelineTitle } from "@dapplelight/signet-ui/components/timeline"
+import { DecisionCallout, DecisionCalloutReason, DecisionCalloutTitle } from "@dobby-ai/kit-ui/components/decision-callout"
+import { StageRail } from "@dobby-ai/kit-ui/components/stage-rail"
+import { Timeline, TimelineConnector, TimelineDescription, TimelineItem, TimelineMarker, TimelineTime, TimelineTitle } from "@dobby-ai/kit-ui/components/timeline"
 
 const stages = ["Plan", "Build", "Verify", "Review", "Ship"]
 
@@ -139,7 +139,7 @@ export function Demo() {
 2. **Props.** `stages` and `current`. The words screen readers hear (`stageDone`, `stageCurrent`, `stageUpcoming`) come from `LabelsProvider`, so an app can translate them.
 3. **`className`.** Merged onto the root, for example `max-w-md`.
 4. **`classNames`.** `segment` and `label` replace or extend the classes of every segment and of its screen-reader text.
-5. **Own the source.** `signet add stage-rail` copies the file into your project.
+5. **Own the source.** `dobby-kit add stage-rail` copies the file into your project.
 
 ## API Reference
 

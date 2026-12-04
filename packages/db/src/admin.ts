@@ -198,9 +198,9 @@ export type AdminRequest = {
 export type AdminResponse = { status: 200 | 201; body: unknown }
 
 /**
- * A deliberate failure with an HTTP status and the Signet envelope's code.
+ * A deliberate failure with an HTTP status and the Dobby Kit envelope's code.
  * `getResponse()` makes it read as an HTTPException by shape, so
- * signet-server's MCP tools keep its code and message instead of masking it.
+ * kit-server's MCP tools keep its code and message instead of masking it.
  */
 export class AdminError extends SignetDbError {
   readonly status: 400 | 403 | 404 | 405
@@ -866,7 +866,7 @@ function build<C extends AdminContext>(
    *   POST   /:table/bulk-delete      bulk delete, body { ids }
    *   POST   /:table/:id/:action      run an action
    *
-   * Throws `AdminError` for a deliberate failure; signet-server's
+   * Throws `AdminError` for a deliberate failure; kit-server's
    * `adminRoutes` turns it into the error envelope.
    */
   async function handle(db: SignetDb<unknown>, ctx: C, req: AdminRequest): Promise<AdminResponse> {
@@ -988,13 +988,13 @@ export type AdminTool = {
   readonly annotations: { readOnlyHint: boolean; destructiveHint: boolean }
   readonly input: z.ZodType<Rec>
   readonly inputSchema: Record<string, unknown>
-  /** `toolCtx` is signet-server's `ToolContext`, passed to `approve`. */
+  /** `toolCtx` is kit-server's `ToolContext`, passed to `approve`. */
   run(input: unknown, toolCtx?: unknown): Promise<unknown>
   handler(input: unknown, toolCtx?: unknown): Promise<unknown>
 }
 
 /**
- * Same contract as signet-server's `requireApproval`: undefined to go ahead,
+ * Same contract as kit-server's `requireApproval`: undefined to go ahead,
  * anything else is returned from the tool as-is and nothing is written.
  */
 export type Approve = (
@@ -1007,7 +1007,7 @@ export type AdminToolsOptions<C> = {
   /** The caller, as for `handle`. */
   ctx: C
   /**
-   * Gate for create, update, delete and actions; pass signet-server's
+   * Gate for create, update, delete and actions; pass kit-server's
    * `requireApproval`. Without it no write tools are made.
    */
   approve?: Approve
@@ -1022,7 +1022,7 @@ export type AdminToolsOptions<C> = {
  * allows this caller are listed, and each call is authorized again.
  *
  * ```ts
- * import { requireApproval } from "@dapplelight/signet-server/mcp"
+ * import { requireApproval } from "@dobby-ai/kit-server/mcp"
  * tools: async ({ c }) => adminTools(admin, { db: dbFor(c), ctx: await adminCtx(c), approve: requireApproval })
  * ```
  */

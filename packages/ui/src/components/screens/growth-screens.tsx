@@ -1,13 +1,5 @@
 "use client"
 
-// Growth screens on signet-db's growth module: waitlist join with position,
-// invite accept, a referral share card, an onboarding checklist, a feedback
-// widget and a changelog "what's new" widget. Data comes in as props shaped
-// like signet-db's results (`joinWaitlist`, `acceptInvite`, `referralStats`,
-// `onboarding`, `unseenChangelog`); actions go out as callbacks.
-// Recipe: selection + roving-focus + controllable-state + popup + dismiss + live-region + field-wiring
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
 import {
   ArrowRight,
   Bug,
@@ -27,6 +19,13 @@ import {
 } from "lucide-react"
 import * as React from "react"
 import { useControllableState } from "../../behaviors/index.js"
+// Growth screens on kit-db's growth module: waitlist join with position,
+// invite accept, a referral share card, an onboarding checklist, a feedback
+// widget and a changelog "what's new" widget. Data comes in as props shaped
+// like kit-db's results (`joinWaitlist`, `acceptInvite`, `referralStats`,
+// `onboarding`, `unseenChangelog`); actions go out as callbacks.
+// Recipe: selection + roving-focus + controllable-state + popup + dismiss + live-region + field-wiring
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import { Avatar, AvatarFallback, AvatarImage, initials } from "../ui/avatar.js"
 import { Badge } from "../ui/badge.js"
@@ -118,28 +117,6 @@ function useLabels(labels?: Partial<GrowthLabels>): GrowthLabels {
   return React.useMemo(() => ({ ...DEFAULT_GROWTH_LABELS, ...labels }), [labels])
 }
 
-type PartProps<T extends keyof React.JSX.IntrinsicElements> = useRender.ComponentProps<T>
-
-/** One part element: `render` swaps it, `className` merges over the defaults, `state` becomes `data-*`. */
-function usePart<T extends keyof React.JSX.IntrinsicElements>(
-  tag: T,
-  slot: string,
-  base: string,
-  { className, render, ...props }: PartProps<T>,
-  extra: Record<string, unknown> = {},
-  state: Record<string, unknown> = {},
-) {
-  return useRender({
-    defaultTagName: tag,
-    render: render as useRender.RenderProp,
-    state: { slot, ...state },
-    props: mergeProps<"div">(
-      { ...extra, className: cn(base, className as string) } as never,
-      props as never,
-    ),
-  })
-}
-
 const CARD = "flex flex-col gap-4 rounded-xl bg-bg-surface p-5 ring-1 ring-border-default"
 
 /** A polite live region; children change, the region stays. */
@@ -153,7 +130,7 @@ function Status({ children, className }: { children: React.ReactNode; className?
 
 // ------------------------------------------------------------------ waitlist
 
-/** signet-db `joinWaitlist` result. */
+/** kit-db `joinWaitlist` result. */
 export type WaitlistResult = { email?: string; position: number; joined: boolean }
 
 export type WaitlistJoinProps = Omit<PartProps<"section">, "onSubmit"> & {
@@ -272,7 +249,7 @@ export type InviteDetails = {
   expiresAt?: Date | string
 }
 
-/** signet-db `acceptInvite` result, as it is. */
+/** kit-db `acceptInvite` result, as it is. */
 export type InviteAcceptResult =
   | { ok: true; already?: boolean }
   | { ok: false; reason: "not_found" | "expired" | "used" | "revoked" | "email_mismatch" }
@@ -663,7 +640,7 @@ const KIND_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
 export type FeedbackFormProps = Omit<PartProps<"form">, "onSubmit"> & {
   /** Send it: `growth.sendFeedback({ subject, page, ...input })`. */
   onSubmit: (input: FeedbackInput) => Promise<unknown> | unknown
-  /** signet-db `feedbackKinds`. Default bug, idea, praise, other. */
+  /** kit-db `feedbackKinds`. Default bug, idea, praise, other. */
   kinds?: readonly string[]
   /** Ask for 1 to 5 stars too. */
   rating?: boolean

@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -15,7 +15,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@dapplelight/signet-ui/components/dropdown-menu"
+} from "@dobby-ai/kit-ui/components/dropdown-menu"
 import { useState } from "react"
 
 export function DropdownMenuDemo() {

@@ -78,9 +78,43 @@ async function readJson<T>(store: KeyValue, key: string, fallback: T): Promise<T
   return raw ? (JSON.parse(raw) as T) : fallback
 }
 
-// ponytail: the waiter and approval lists are read-modify-write in the
-// KeyValue, so two writers at the same instant can drop an entry. Fine for a
-// handful of waits; a table-backed store if many runs wait on one event.
+const held = new WeakMap<KeyValue, Set<string>>()
+const LOCK_SECONDS = 10
+
+/**
+ * Run `fn` alone for `key`, so a read-modify-write cannot lose an update. Always
+ * exclusive among users of the same `store` object; with `incr`, across processes too.
+ *
+ * ponytail: without `incr` other processes are not locked out, and a holder
+ * slower than LOCK_SECONDS can be overtaken. A store with compare-and-set or a
+ * table (kit-db workflows) if that matters.
+ */
+export async function locked<T>(store: KeyValue, key: string, fn: () => Promise<T>): Promise<T> {
+  const lock = `signet-job:lock:${key}`
+  const mine = held.get(store) ?? new Set<string>()
+  held.set(store, mine)
+  const giveUp = Date.now() + LOCK_SECONDS * 3000
+  // Polls rather than chaining promises: Workers forbid resolving one request's promise from another.
+  for (let wait = 1; Date.now() < giveUp; wait = Math.min(wait * 2, 50)) {
+    if (!mine.has(lock)) {
+      mine.add(lock)
+      try {
+        if (!store.incr || (await store.incr(lock, LOCK_SECONDS)) === 1) {
+          try {
+            return await fn()
+          } finally {
+            if (store.incr) await store.delete(lock)
+          }
+        }
+      } finally {
+        mine.delete(lock)
+      }
+    }
+    await new Promise((r) => setTimeout(r, wait * (0.5 + Math.random())))
+  }
+  throw new Error(`Timed out waiting for the lock on "${key}".`)
+}
+
 export function stepStore(deps: StepDeps) {
   const { store, ttlSeconds } = deps
   const read = (id: string, name: string) =>
@@ -92,15 +126,21 @@ export function stepStore(deps: StepDeps) {
     read,
     write,
     async addWaiter(event: string, waiter: Waiter) {
-      const list = await readJson<Waiter[]>(store, waitersKey(event), [])
-      list.push(waiter)
-      await store.set(waitersKey(event), JSON.stringify(list), { ttlSeconds })
+      const key = waitersKey(event)
+      await locked(store, key, async () => {
+        const list = await readJson<Waiter[]>(store, key, [])
+        list.push(waiter)
+        await store.set(key, JSON.stringify(list), { ttlSeconds })
+      })
     },
     /** Resolve every run waiting on `event` with `payload` and wake it. Returns how many. */
     async wake(event: string, payload: unknown): Promise<number> {
-      const list = await readJson<Waiter[]>(store, waitersKey(event), [])
-      if (!list.length) return 0
-      await store.delete(waitersKey(event))
+      const key = waitersKey(event)
+      const list = await locked(store, key, async () => {
+        const waiting = await readJson<Waiter[]>(store, key, [])
+        if (waiting.length) await store.delete(key)
+        return waiting
+      })
       let woken = 0
       for (const { message, step } of list) {
         const state = await read(message.id, step)
@@ -114,17 +154,20 @@ export function stepStore(deps: StepDeps) {
     },
     listApprovals: () => readJson<PendingApproval[]>(store, APPROVALS, []),
     async addApproval(entry: PendingApproval) {
-      const list = await readJson<PendingApproval[]>(store, APPROVALS, [])
-      if (!list.some((a) => a.id === entry.id && a.step === entry.step)) list.push(entry)
-      await store.set(APPROVALS, JSON.stringify(list))
+      await locked(store, APPROVALS, async () => {
+        const list = await readJson<PendingApproval[]>(store, APPROVALS, [])
+        if (!list.some((a) => a.id === entry.id && a.step === entry.step)) list.push(entry)
+        await store.set(APPROVALS, JSON.stringify(list))
+      })
     },
-    async removeApproval(id: string, step: string): Promise<boolean> {
-      const list = await readJson<PendingApproval[]>(store, APPROVALS, [])
-      const rest = list.filter((a) => !(a.id === id && a.step === step))
-      if (rest.length === list.length) return false
-      await store.set(APPROVALS, JSON.stringify(rest))
-      return true
-    },
+    removeApproval: (id: string, step: string): Promise<boolean> =>
+      locked(store, APPROVALS, async () => {
+        const list = await readJson<PendingApproval[]>(store, APPROVALS, [])
+        const rest = list.filter((a) => !(a.id === id && a.step === step))
+        if (rest.length === list.length) return false
+        await store.set(APPROVALS, JSON.stringify(rest))
+        return true
+      }),
   }
 }
 

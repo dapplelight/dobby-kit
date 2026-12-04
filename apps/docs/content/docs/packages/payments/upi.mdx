@@ -6,7 +6,7 @@ description: "Build upi://pay intents for links and QR codes."
 ## Usage
 
 ```ts
-import { upiIntent } from "@dapplelight/signet-payments/upi"
+import { upiIntent } from "@dobby-ai/kit-payments/upi"
 
 const link = upiIntent({
   pa: "shop@okbank",
@@ -54,8 +54,8 @@ Use it as an `href` on mobile, or as the payload of a QR code. No QR encoder shi
 ### Show a QR payload on an invoice page
 
 ```ts
-import { toMinor } from "@dapplelight/signet-payments"
-import { upiIntent } from "@dapplelight/signet-payments/upi"
+import { toMinor } from "@dobby-ai/kit-payments"
+import { upiIntent } from "@dobby-ai/kit-payments/upi"
 import { config } from "./config"
 import { invoice } from "./invoice"
 

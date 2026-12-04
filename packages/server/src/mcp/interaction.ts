@@ -210,9 +210,9 @@ function approvalResult(
 
 /**
  * Gate a risky action (a write, money, a delete) on the person's approval.
- * The one approval step every Signet write tool goes through: route tools
- * (`appTools`), auth and job tools, and — through `approvalGate` — signet-db's
- * and signet-payments' tool factories. Returns undefined when approved — go
+ * The one approval step every Dobby Kit write tool goes through: route tools
+ * (`appTools`), auth and job tools, and — through `approvalGate` — kit-db's
+ * and kit-payments' tool factories. Returns undefined when approved — go
  * ahead — and otherwise a result to return as-is:
  *
  * ```ts
@@ -301,7 +301,7 @@ export async function requireApproval(
 }
 
 /**
- * `requireApproval` in the shape signet-db's and signet-payments' tool
+ * `requireApproval` in the shape kit-db's and kit-payments' tool
  * factories take as `approve`, so their write tools use the same step:
  *
  *   entitlementTools({ ..., approve: approvalGate })

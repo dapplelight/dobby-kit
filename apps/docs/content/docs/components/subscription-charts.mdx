@@ -10,7 +10,7 @@ import { SubscriptionChartsDemo, SubscriptionChartsEmptyDemo } from "@/component
 
 ```tsx
 import { useState } from "react"
-import { SubscriptionCharts, type ChartFilterView } from "@dapplelight/signet-ui/screens/subscription-charts"
+import { SubscriptionCharts, type ChartFilterView } from "@dobby-ai/kit-ui/screens/subscription-charts"
 import { data } from "./charts"
 
 function SubscriptionChartsDemo() {
@@ -40,28 +40,28 @@ function SubscriptionChartsDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add subscription-charts
+bun path/to/dobby-kit/packages/cli/src/index.ts add subscription-charts
 ```
 
 </Tab>
@@ -72,14 +72,14 @@ bun path/to/signet/packages/cli/src/index.ts add subscription-charts
 `recharts` is an optional peer, so this screen has its own export path and is never in the barrel. Install `recharts` first.
 
 ```tsx
-import { SubscriptionCharts } from "@dapplelight/signet-ui/screens/subscription-charts"
+import { SubscriptionCharts } from "@dobby-ai/kit-ui/screens/subscription-charts"
 ```
 
-`data` is signet-db's `charts.metrics(...)` result (or the JSON of `GET /charts`); filter changes go out through `onFilterChange`.
+`data` is kit-db's `charts.metrics(...)` result (or the JSON of `GET /charts`); filter changes go out through `onFilterChange`.
 
 ```tsx
 import { useState } from "react"
-import { SubscriptionCharts, type ChartFilterView } from "@dapplelight/signet-ui/screens/subscription-charts"
+import { SubscriptionCharts, type ChartFilterView } from "@dobby-ai/kit-ui/screens/subscription-charts"
 import { data } from "./charts"
 
 const [filter, setFilter] = useState<ChartFilterView>({ from: data.from, to: data.to })
@@ -98,7 +98,7 @@ Change the dates or a filter to see `onFilterChange` fire. In an app you refetch
 
 ```tsx
 import { useState } from "react"
-import { SubscriptionCharts, type ChartFilterView } from "@dapplelight/signet-ui/screens/subscription-charts"
+import { SubscriptionCharts, type ChartFilterView } from "@dobby-ai/kit-ui/screens/subscription-charts"
 import { data } from "./charts"
 
 function SubscriptionChartsDemo() {
@@ -130,7 +130,7 @@ While `data` is `null` the screen shows its empty state.
   <SubscriptionChartsEmptyDemo />
 
 ```tsx
-import { SubscriptionCharts } from "@dapplelight/signet-ui/screens/subscription-charts"
+import { SubscriptionCharts } from "@dobby-ai/kit-ui/screens/subscription-charts"
 
 function SubscriptionChartsEmptyDemo() {
   return (

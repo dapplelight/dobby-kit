@@ -1,35 +1,35 @@
-<p align="center"><img src="https://raw.githubusercontent.com/dapplelight/signet/main/docs/brand/mark-color.svg" width="72" height="72" alt="Signet"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dapplelight/dobby-kit/main/docs/brand/mark-color.svg" width="72" height="72" alt="Dobby Kit"></p>
 
-# @dapplelight/signet-test
+# @dobby-ai/kit-test
 
-Testing kit for [Signet](https://github.com/dapplelight/signet) apps. Fake
+Testing kit for [Dobby Kit](https://github.com/dapplelight/dobby-kit) apps. Fake
 providers with the real interfaces, Playwright helpers with visual regression
 across every theme, a dev overlay and a demo mode that runs an app fully
 offline. Not on npm yet (`private: true`).
 
 | Import | What |
 |---|---|
-| `@dapplelight/signet-test` | `fakeClock`, `fakeFetch`, `fakeSenders` / `fakeSender` / `createOutbox`, `fakeNotifyStore` |
-| `@dapplelight/signet-test/payments` | `fakeGateway`: Razorpay, Stripe and PayU servers behind the real adapters |
-| `@dapplelight/signet-test/stores` | `fakeAppStore`, `fakeGooglePlay`: signed payloads from test-generated keys (Node/Bun) |
-| `@dapplelight/signet-test/ai` | `fakeModel`: the AI SDK's mock language model |
-| `@dapplelight/signet-test/playwright` | `signInAs`, `seed`, `expectAcrossThemes`, `applyTheme`, `THEMES` |
-| `@dapplelight/signet-test/overlay` | `DevOverlay` |
-| `@dapplelight/signet-test/demo` | `createDemo`, `isDemo` |
+| `@dobby-ai/kit-test` | `fakeClock`, `fakeFetch`, `fakeSenders` / `fakeSender` / `createOutbox`, `fakeNotifyStore` |
+| `@dobby-ai/kit-test/payments` | `fakeGateway`: Razorpay, Stripe and PayU servers behind the real adapters |
+| `@dobby-ai/kit-test/stores` | `fakeAppStore`, `fakeGooglePlay`: signed payloads from test-generated keys (Node/Bun) |
+| `@dobby-ai/kit-test/ai` | `fakeModel`: the AI SDK's mock language model |
+| `@dobby-ai/kit-test/playwright` | `signInAs`, `seed`, `expectAcrossThemes`, `applyTheme`, `THEMES` |
+| `@dobby-ai/kit-test/overlay` | `DevOverlay` |
+| `@dobby-ai/kit-test/demo` | `createDemo`, `isDemo` |
 
 Every peer is optional; install the one a subpath needs
-(`@dapplelight/signet-payments`, `@dapplelight/signet-server` for the notify
+(`@dobby-ai/kit-payments`, `@dobby-ai/kit-server` for the notify
 fakes and `signInAs`, `ai`, `@playwright/test`, `react` and
-`@dapplelight/signet-ui`).
+`@dobby-ai/kit-ui`).
 
 ## Fake providers
 
-Each fake implements the interface the real Signet module takes, so the code
+Each fake implements the interface the real Dobby Kit module takes, so the code
 under test runs unchanged, and each records its calls for assertions.
 
 ### Payments
 
-`fakeGateway("razorpay" | "stripe" | "payu")` is the real signet-payments
+`fakeGateway("razorpay" | "stripe" | "payu")` is the real kit-payments
 adapter pointed at an in-memory server that speaks that gateway's HTTP API:
 its id formats, request and response bodies, checkout handoff (Razorpay order
 id, Stripe client secret, PayU POST form), idempotency keys and signed
@@ -37,8 +37,8 @@ webhooks. Nothing reaches the network. Your webhook route, the inbox and the
 ledger run as in production.
 
 ```ts
-import { createPayments, memoryStore } from "@dapplelight/signet-payments"
-import { fakeGateway } from "@dapplelight/signet-test/payments"
+import { createPayments, memoryStore } from "@dobby-ai/kit-payments"
+import { fakeGateway } from "@dobby-ai/kit-test/payments"
 
 const gw = fakeGateway("razorpay")
 const payments = createPayments({ gateways: [gw], db: memoryStore() })
@@ -74,9 +74,9 @@ real `appstore()` / `googleplay()` adapter; signed transactions and server
 notifications then verify through the adapter's own code.
 
 ```ts
-import { appstore } from "@dapplelight/signet-payments/appstore"
-import { googleplay } from "@dapplelight/signet-payments/googleplay"
-import { fakeAppStore, fakeGooglePlay } from "@dapplelight/signet-test/stores"
+import { appstore } from "@dobby-ai/kit-payments/appstore"
+import { googleplay } from "@dobby-ai/kit-payments/googleplay"
+import { fakeAppStore, fakeGooglePlay } from "@dobby-ai/kit-test/stores"
 
 const apple = fakeAppStore()
 const event = await appstore(apple.config).verifyWebhook(
@@ -95,9 +95,9 @@ for a grace period, otherwise billing retry / account hold), `cancelRenewal`
 (Play: `cancel`), `expire`, `refund` and, on the App Store, `revoke`.
 
 ```ts
-import { appstore } from "@dapplelight/signet-payments/appstore"
-import { DAY, fakeClock } from "@dapplelight/signet-test"
-import { fakeAppStore } from "@dapplelight/signet-test/stores"
+import { appstore } from "@dobby-ai/kit-payments/appstore"
+import { DAY, fakeClock } from "@dobby-ai/kit-test"
+import { fakeAppStore } from "@dobby-ai/kit-test/stores"
 
 const clock = fakeClock("2026-11-01T10:00:00Z")
 const store = fakeAppStore({ now: clock.now })
@@ -119,8 +119,8 @@ transaction; `apple.calls` / `play.calls` record what the adapter asked.
 opt-ins, suppressions) whose TTLs follow the clock you pass.
 
 ```ts
-import { createNotifier, defineTemplates } from "@dapplelight/signet-server/notify/notifier"
-import { fakeNotifyStore, fakeSenders } from "@dapplelight/signet-test"
+import { createNotifier, defineTemplates } from "@dobby-ai/kit-server/notify/notifier"
+import { fakeNotifyStore, fakeSenders } from "@dobby-ai/kit-test"
 import { z } from "zod"
 
 const { outbox, senders } = fakeSenders()
@@ -151,12 +151,12 @@ would a provider's. A resend with the same idempotency key is recorded once.
 ### AI model
 
 `fakeModel(replies)` is the AI SDK's `MockLanguageModelV4`: use it with
-`generateText`, `streamText`, signet-ai's `aiSdkProvider` or `streamChat`.
+`generateText`, `streamText`, kit-ai's `aiSdkProvider` or `streamChat`.
 A string reply is text, anything else is sent as JSON; a list answers in
 order; a function gets the prompt. Streams arrive word by word.
 
 ```ts
-import { fakeModel } from "@dapplelight/signet-test/ai"
+import { fakeModel } from "@dobby-ai/kit-test/ai"
 import { generateText } from "ai"
 
 const model = fakeModel(["first", { budget: 8000 }])
@@ -166,7 +166,7 @@ console.log(model.prompts()[0]) // contains "snowboard"
 
 ### Clock
 
-`fakeClock(start)` gives `now()` (epoch ms) for every Signet option named
+`fakeClock(start)` gives `now()` (epoch ms) for every Dobby Kit option named
 `now`, plus `advance(ms)` and `set(time)`. It does not patch `Date`; use
 `setSystemTime` from `bun:test` or Playwright's `page.clock` for that.
 
@@ -174,7 +174,7 @@ console.log(model.prompts()[0]) // contains "snowboard"
 
 ```ts
 import { test } from "@playwright/test"
-import { expectAcrossThemes, seed, signInAs } from "@dapplelight/signet-test/playwright"
+import { expectAcrossThemes, seed, signInAs } from "@dobby-ai/kit-test/playwright"
 
 const BASE = "http://localhost:5173"
 const secret = process.env.SESSION_SECRET as string
@@ -187,13 +187,13 @@ test("dashboard", async ({ page }) => {
 })
 ```
 
-- `signInAs` sets the session cookie directly: a signet-server stateless
+- `signInAs` sets the session cookie directly: a kit-server stateless
   session minted with your cookie name and secret, or any `token` you mint
   (stored sessions, Better Auth) with `cookieName`.
 - `seed` posts to demo mode's `/__signet/seed` (or `path`).
-- `expectAcrossThemes(page, name)` screenshots the page in editorial,
+- `expectAcrossThemes(page, name)` screenshots the page in dobby, editorial,
   cinematic and finance, light and dark, and compares each with its baseline
-  `<name>-<theme>-<mode>.png` (Playwright's `toHaveScreenshot`). All six are
+  `<name>-<theme>-<mode>.png` (Playwright's `toHaveScreenshot`). All eight are
   checked before the test fails. The default switch reloads with `?theme=` and
   sets `signet-theme` in localStorage plus the `.dark` class; pass `apply` if
   your app switches differently, and `themes` / `modes` to narrow it.
@@ -205,8 +205,8 @@ Linux baselines and skips the comparison elsewhere; CI runs it in Chromium.
 ## Dev overlay
 
 ```tsx
-import { DevOverlay } from "@dapplelight/signet-test/overlay"
-import { THEMES } from "@dapplelight/signet-test/playwright"
+import { DevOverlay } from "@dobby-ai/kit-test/overlay"
+import { THEMES } from "@dobby-ai/kit-test/playwright"
 
 export const Dev = ({ theme, setTheme }: { theme: string; setTheme: (t: string) => void }) => (
   <DevOverlay themes={THEMES} theme={theme} onThemeChange={setTheme} />
@@ -233,11 +233,11 @@ Keeping it out of production:
 runs with no network and no real provider.
 
 ```ts
-import { createPayments, type PaymentsStore } from "@dapplelight/signet-payments"
-import { razorpay } from "@dapplelight/signet-payments/razorpay"
-import { type Sender, kvNotifyStore } from "@dapplelight/signet-server/notify/notifier"
-import type { KeyValue } from "@dapplelight/signet-server/adapters"
-import { createDemo, isDemo } from "@dapplelight/signet-test/demo"
+import { createPayments, type PaymentsStore } from "@dobby-ai/kit-payments"
+import { razorpay } from "@dobby-ai/kit-payments/razorpay"
+import { type Sender, kvNotifyStore } from "@dobby-ai/kit-server/notify/notifier"
+import type { KeyValue } from "@dobby-ai/kit-server/adapters"
+import { createDemo, isDemo } from "@dobby-ai/kit-test/demo"
 
 declare const env: Record<string, string | undefined>
 declare const db: PaymentsStore

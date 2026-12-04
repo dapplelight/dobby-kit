@@ -8,7 +8,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@dapplelight/signet-ui/components/select"
+} from "@dobby-ai/kit-ui/components/select"
 import { useState } from "react"
 
 export function SelectDemo() {

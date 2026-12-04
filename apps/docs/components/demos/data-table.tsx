@@ -1,7 +1,7 @@
 "use client"
-import { Badge } from "@dapplelight/signet-ui/components/badge"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { DataTable, type DataTableProps } from "@dapplelight/signet-ui/components/data-table"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { DataTable, type DataTableProps } from "@dobby-ai/kit-ui/components/data-table"
 import { useState } from "react"
 
 type Invoice = {

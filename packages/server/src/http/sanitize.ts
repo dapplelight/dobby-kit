@@ -1,5 +1,5 @@
 /**
- * Server-side cleaning for rich text stored as markdown (signet-ui's
+ * Server-side cleaning for rich text stored as markdown (kit-ui's
  * `RichTextEditor` value, comment bodies, notes). Run it on the request body
  * before saving: the editor's own output is already clean, but anything can
  * POST to your route, and stored markdown may later go through a renderer
@@ -11,13 +11,13 @@
  * - rewrites link and image targets that are not http(s), mailto, tel or
  *   relative to `#`, after decoding entities and dropping the whitespace and
  *   control characters browsers ignore (`jav&#x61;script:`, `java\tscript:`);
- * - keeps signet-db mention tokens (`@[Name](user:<id>)`);
+ * - keeps kit-db mention tokens (`@[Name](user:<id>)`);
  * - removes control characters and bidirectional overrides;
  * - leaves code spans and fenced code blocks as written.
  */
 
 const SAFE_SCHEMES = new Set(["http", "https", "mailto", "tel"])
-// Must match signet-db's MENTION_PATTERN.
+// Must match kit-db's MENTION_PATTERN.
 const MENTION = /^@\[[^\]\n]{1,100}\]\(user:[A-Za-z0-9_.:-]{1,80}\)/
 const NAMED: Record<string, string> = {
   colon: ":",

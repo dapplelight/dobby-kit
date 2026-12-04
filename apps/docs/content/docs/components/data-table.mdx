@@ -9,8 +9,8 @@ import { DataTableDemo, DataTableSortableDemo, DataTableSelectableDemo, DataTabl
   <DataTableDemo />
 
 ```tsx
-import { Badge } from "@dapplelight/signet-ui/components/badge"
-import { DataTable, type DataTableProps } from "@dapplelight/signet-ui/components/data-table"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
+import { DataTable, type DataTableProps } from "@dobby-ai/kit-ui/components/data-table"
 
 type Invoice = {
   id: string
@@ -76,28 +76,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add data-table
+bun path/to/dobby-kit/packages/cli/src/index.ts add data-table
 ```
 
 </Tab>
@@ -106,7 +106,7 @@ bun path/to/signet/packages/cli/src/index.ts add data-table
 ## Usage
 
 ```tsx
-import { DataTable } from "@dapplelight/signet-ui/components/data-table"
+import { DataTable } from "@dobby-ai/kit-ui/components/data-table"
 import { columns, invoices } from "./invoices"
 
 <DataTable columns={columns} data={invoices} getRowId={(row) => row.id} sortable />
@@ -120,7 +120,7 @@ import { columns, invoices } from "./invoices"
   <DataTableSortableDemo />
 
 ```tsx
-import { DataTable } from "@dapplelight/signet-ui/components/data-table"
+import { DataTable } from "@dobby-ai/kit-ui/components/data-table"
 import { columns, invoices } from "./invoices"
 
 // uses the invoices and columns from the first example
@@ -141,8 +141,8 @@ export function Demo() {
   <DataTableSelectableDemo />
 
 ```tsx
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { DataTable } from "@dapplelight/signet-ui/components/data-table"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { DataTable } from "@dobby-ai/kit-ui/components/data-table"
 import { columns, invoices } from "./invoices"
 
 // uses the invoices and columns from the first example
@@ -173,7 +173,7 @@ export function Demo() {
   <DataTableToolbarDemo />
 
 ```tsx
-import { DataTable } from "@dapplelight/signet-ui/components/data-table"
+import { DataTable } from "@dobby-ai/kit-ui/components/data-table"
 import { columns, invoices } from "./invoices"
 
 // uses the invoices and columns from the first example
@@ -203,7 +203,7 @@ export function Demo() {
 
 ```tsx
 import { useState } from "react"
-import { DataTable } from "@dapplelight/signet-ui/components/data-table"
+import { DataTable } from "@dobby-ai/kit-ui/components/data-table"
 import { columns, invoices, type Invoice } from "./invoices"
 
 // uses the invoices and columns from the first example
@@ -234,7 +234,7 @@ export function Demo() {
   <DataTableEmptyDemo />
 
 ```tsx
-import { DataTable } from "@dapplelight/signet-ui/components/data-table"
+import { DataTable } from "@dobby-ai/kit-ui/components/data-table"
 import { columns } from "./invoices"
 
 // uses the invoices and columns from the first example

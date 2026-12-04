@@ -1,12 +1,12 @@
-// End to end: spawn the built `signet-mcp` bin under node and talk to it over
-// stdio as Claude Code or Cursor would, through signet-server's MCP client (its
+// End to end: spawn the built `kit-mcp` bin under node and talk to it over
+// stdio as Claude Code or Cursor would, through kit-server's MCP client (its
 // fetch is bridged to the child's stdin and stdout). Then the same server over
-// HTTP through signetMcpFetch, and with signet-db's agent tools for two users.
+// HTTP through signetMcpFetch, and with kit-db's agent tools for two users.
 // Needs `bun run build:all`.
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process"
 import { existsSync } from "node:fs"
-import { resolveMcpServer } from "@dapplelight/signet-server/mcp"
-import { createMcpClient, McpClientError } from "@dapplelight/signet-server/mcp/client"
+import { resolveMcpServer } from "@dobby-ai/kit-server/mcp"
+import { createMcpClient, McpClientError } from "@dobby-ai/kit-server/mcp/client"
 import { createMcpHandler } from "@modelcontextprotocol/server"
 import { agentTools } from "../../db/src/agent"
 import { scoped } from "../../db/src/scoped"
@@ -130,7 +130,7 @@ try {
     capabilities: {},
     clientInfo: { name: "e2e", version: "0" },
   })
-  ok("initialize: serverInfo is signet", init.result?.serverInfo?.name === "signet", init)
+  ok("initialize: serverInfo is dobby-kit", init.result?.serverInfo?.name === "dobby-kit", init)
   ok(
     "initialize: instructions point at the tools",
     String(init.result?.instructions).includes("search_docs"),
@@ -170,13 +170,12 @@ try {
     "list_exports: server lists /middleware/rate-limit with rateLimit",
     le.json?.packages?.[0]?.exports?.some(
       (e: any) =>
-        e.path === "@dapplelight/signet-server/middleware/rate-limit" &&
-        e.symbols.includes("rateLimit"),
+        e.path === "@dobby-ai/kit-server/middleware/rate-limit" && e.symbols.includes("rateLimit"),
     ),
   )
 
   const ge = await call("get_export", {
-    path: "@dapplelight/signet-server/http/validate",
+    path: "@dobby-ai/kit-server/http/validate",
     symbol: "parseBody",
   })
   ok(
@@ -186,7 +185,7 @@ try {
     ge.json,
   )
   const missing = await call("get_export", {
-    path: "@dapplelight/signet-server/http",
+    path: "@dobby-ai/kit-server/http",
     symbol: "nope",
   })
   ok(
@@ -208,7 +207,7 @@ try {
     gc.json?.cva?.[0]?.variants?.variant?.includes("destructive") &&
       gc.json.cva[0].defaults.variant === "default" &&
       gc.json.tokens.includes("--color-primary") &&
-      gc.json.example.includes('from "@dapplelight/signet-ui/components/button"'),
+      gc.json.example.includes('from "@dobby-ai/kit-ui/components/button"'),
     gc.json,
   )
 
@@ -255,7 +254,7 @@ try {
     "plan_page: a pricing description returns the pricing block, its command and the plans recipe",
     pp.json?.target === "web" &&
       pp.json.recipe === "add-plans" &&
-      pp.json.blocks?.[0]?.command === "npx @dapplelight/signet-cli add block pricing",
+      pp.json.blocks?.[0]?.command === "npx @dobby-ai/kit-cli add block pricing",
     pp.json,
   )
   const ppBad = await call("plan_page", { description: "a pricing page", target: "mobile" })
@@ -263,8 +262,8 @@ try {
 
   const lt = await call("list_themes")
   ok(
-    "list_themes: editorial, cinematic, finance",
-    ["editorial", "cinematic", "finance"].every((n) =>
+    "list_themes: dobby, editorial, cinematic, finance",
+    ["dobby", "editorial", "cinematic", "finance"].every((n) =>
       lt.json?.themes?.some((t: any) => t.name === n),
     ),
   )
@@ -294,7 +293,7 @@ try {
   const bt = await call("build_theme", { brand: "#facc15", base: "cinematic" })
   ok(
     "build_theme: CSS, contrast clean, pale brand adjusted",
-    bt.json?.css?.includes('@import "@dapplelight/signet-tokens/cinematic.css"') &&
+    bt.json?.css?.includes('@import "@dobby-ai/kit-tokens/cinematic.css"') &&
       bt.json.contrast.checked > 20 &&
       bt.json.contrast.failed.length === 0 &&
       bt.json.adjustments.some((a: { token: string }) => a.token === "--primary"),
@@ -312,21 +311,20 @@ try {
   const sa = await call("scaffold_app", { name: "my-api", template: "api" })
   ok(
     "scaffold_app: the exact command and file list",
-    sa.json?.command === "bunx create-signet-app my-api --template api" &&
+    sa.json?.command === "bunx create-dobby-kit my-api --template api" &&
       sa.json.files.includes("wrangler.jsonc"),
     sa.json,
   )
   const st = await call("scaffold_app", { name: "my-app", starter: "saas" })
   ok(
     "scaffold_app: a starter gives the --starter command",
-    st.json?.command === "bunx create-signet-app my-app --starter saas --theme editorial",
+    st.json?.command === "bunx create-dobby-kit my-app --starter saas --theme dobby",
     st.json,
   )
   const billing = await call("scaffold_app", { name: "my-api", starter: "api-billing" })
   ok(
     "scaffold_app: the api-billing starter (formerly api) is indexed",
-    billing.json?.command ===
-      "bunx create-signet-app my-api --starter api-billing --theme editorial" &&
+    billing.json?.command === "bunx create-dobby-kit my-api --starter api-billing --theme dobby" &&
       billing.json?.notes?.startsWith("the API half only"),
     billing.json,
   )
@@ -356,15 +354,15 @@ try {
   )
   ok(
     "scaffold_files: the theme is filled in",
-    css.includes('@import "@dapplelight/signet-tokens/cinematic.css"'),
+    css.includes('@import "@dobby-ai/kit-tokens/cinematic.css"'),
     css,
   )
   ok(
-    "scaffold_files: package.json is named and depends on signet-ui",
-    pkg.name === "my-app" && "@dapplelight/signet-ui" in pkg.dependencies,
+    "scaffold_files: package.json is named and depends on kit-ui",
+    pkg.name === "my-app" && "@dobby-ai/kit-ui" in pkg.dependencies,
   )
 
-  const ca = await call("check_app", { path: "../create-signet-app/template-api" })
+  const ca = await call("check_app", { path: "../create-dobby-kit/template-api" })
   ok(
     "check_app: reads a directory from disk (stdio), template-api is clean",
     ca.json?.ok === true && ca.json.passed.includes("rate-limit-do"),
@@ -386,7 +384,7 @@ try {
   ok(
     "recipe: rate limiting has an install line and the docs' own code",
     rc.json?.id === "add-rate-limit" &&
-      rc.json.install.startsWith("bun add @dapplelight/signet-server") &&
+      rc.json.install.startsWith("bun add @dobby-ai/kit-server") &&
       rc.json.steps.some((st: any) => st.markdown.includes("rateLimit(")),
     rc.json?.id,
   )
@@ -398,17 +396,17 @@ try {
   )
   const own = await call("recipe", { task: "copy a component into my app and own the code" })
   ok(
-    "recipe: add-component-source is cut from the cli README and runs signet add / upgrade",
+    "recipe: add-component-source is cut from the cli README and runs dobby-kit add / upgrade",
     own.json?.id === "add-component-source" &&
-      own.json.steps.some((st: any) => st.markdown.includes("signet add dialog")) &&
-      own.json.steps.some((st: any) => st.markdown.includes("signet upgrade")),
+      own.json.steps.some((st: any) => st.markdown.includes("dobby-kit add dialog")) &&
+      own.json.steps.some((st: any) => st.markdown.includes("dobby-kit upgrade")),
     own.json?.id,
   )
   const mod = await call("recipe", { task: "wire a backend module and a codemod" })
   ok(
     "recipe: add-backend-module is cut from the cli README and covers wiring and codemods",
     mod.json?.id === "add-backend-module" &&
-      mod.json.steps.some((st: any) => st.markdown.includes("signet add auth payments")) &&
+      mod.json.steps.some((st: any) => st.markdown.includes("dobby-kit add auth payments")) &&
       mod.json.steps.some((st: any) => st.markdown.includes("generateText")),
     mod.json?.id,
   )
@@ -422,12 +420,12 @@ try {
   )
   const tr = await call("recipe", { task: "playwright visual regression with fake payments" })
   ok(
-    "recipe: add-tests is cut from the signet-test README and covers fakes, themes and demo mode",
+    "recipe: add-tests is cut from the kit-test README and covers fakes, themes and demo mode",
     tr.json?.id === "add-tests" &&
       ["fakeGateway", "expectAcrossThemes", "createDemo", "DevOverlay"].every((t) =>
         JSON.stringify(tr.json).includes(t),
       ) &&
-      !tr.json.install.includes("@dapplelight/signet-test"),
+      !tr.json.install.includes("@dobby-ai/kit-test"),
     tr.json?.id,
   )
   const pub = await call("recipe", { task: "openapi docs and outbound webhooks" })
@@ -446,14 +444,14 @@ try {
       pub.json.steps[2].markdown.includes("createWebhooks(db") &&
       pub.json.steps[3].markdown.includes("verifyWebhook(") &&
       pub.json.steps[4].markdown.includes("httpCache(") &&
-      pub.json.install.includes("@dapplelight/signet-db"),
+      pub.json.install.includes("@dobby-ai/kit-db"),
     pub.json?.id,
   )
   const dbr = await call("recipe", { task: "add a database" })
   ok(
-    "recipe: add-db is cut from the db README headings and installs signet-db",
+    "recipe: add-db is cut from the db README headings and installs kit-db",
     dbr.json?.id === "add-db" &&
-      dbr.json.title === "Add a database (D1, SQLite, Postgres) with signet-db" &&
+      dbr.json.title === "Add a database (D1, SQLite, Postgres) with kit-db" &&
       JSON.stringify(dbr.json.steps.map((st: any) => st.title)) ===
         JSON.stringify([
           "Quick start",
@@ -467,7 +465,7 @@ try {
           "Errors",
         ]) &&
       dbr.json.steps.some((st: any) => st.markdown.includes("agentTools(db")) &&
-      dbr.json.install.includes("@dapplelight/signet-db"),
+      dbr.json.install.includes("@dobby-ai/kit-db"),
     dbr.json,
   )
 
@@ -491,7 +489,7 @@ try {
         "createPricing(db",
         "monetisationRoutes(",
       ].every((t) => JSON.stringify(mon.json).includes(t)) &&
-      mon.json.install.includes("@dapplelight/signet-db"),
+      mon.json.install.includes("@dobby-ai/kit-db"),
     mon.json?.id,
   )
 
@@ -506,7 +504,7 @@ try {
       ["requireCaptcha(", "blockDisposableEmail(", "createAiSpend(db", "requireAiSpend("].every(
         (t) => JSON.stringify(abuse.json).includes(t),
       ) &&
-      abuse.json.install.includes("@dapplelight/signet-db"),
+      abuse.json.install.includes("@dobby-ai/kit-db"),
     abuse.json?.id,
   )
 
@@ -532,7 +530,7 @@ try {
         "maintenanceMode(",
         "experimentAdminRoutes(",
       ].every((t) => JSON.stringify(exr.json).includes(t)) &&
-      exr.json.install.includes("@dapplelight/signet-db"),
+      exr.json.install.includes("@dobby-ai/kit-db"),
     exr.json?.id,
   )
 
@@ -578,7 +576,7 @@ try {
         "funnelRoutes(",
         "payment_method_domains",
       ].every((t) => JSON.stringify(fun.json).includes(t)) &&
-      fun.json.install.includes("@dapplelight/signet-db"),
+      fun.json.install.includes("@dobby-ai/kit-db"),
     fun.json?.id,
   )
 
@@ -589,7 +587,7 @@ try {
       ["defineWorkflow", "step.approval", "tick()", "workflowRoutes", "cron trigger"].every((t) =>
         JSON.stringify(wfr.json).includes(t),
       ) &&
-      wfr.json.install.includes("@dapplelight/signet-db"),
+      wfr.json.install.includes("@dobby-ai/kit-db"),
     wfr.json?.id,
   )
 
@@ -606,7 +604,7 @@ try {
         "collabRoutes",
         "notifyMentions",
       ].every((t) => JSON.stringify(col.json).includes(t)) &&
-      col.json.install.includes("@dapplelight/signet-db"),
+      col.json.install.includes("@dobby-ai/kit-db"),
     col.json?.id,
   )
 
@@ -648,7 +646,7 @@ try {
     "migration: server 0.3 -> 0.4 has breaking bullets",
     mg.json?.entries?.length > 0 &&
       mg.json.entries.some((e: any) => e.breaking.length > 0) &&
-      mg.json.currentVersions["@dapplelight/signet-server"],
+      mg.json.currentVersions["@dobby-ai/kit-server"],
     mg.json?.entries?.map((e: any) => e.heading),
   )
 
@@ -669,7 +667,7 @@ try {
       "lib",
       "ai",
       "config",
-      "create-signet-app",
+      "create-dobby-kit",
       "mcp",
     ].every((n) => uris.includes(`signet://docs/${n}`)),
     uris,
@@ -726,7 +724,7 @@ try {
   )
 }
 
-// --- signet-db: the agent tools for the caller, scoped, writes off by default ---
+// --- kit-db: the agent tools for the caller, scoped, writes off by default ---
 {
   const { db, S } = await backends[0]!.make({})
   const rowsOf = (user: string, ...labels: string[]) =>
@@ -753,7 +751,7 @@ try {
   const listed = await reader.listTools()
   const listedNames = listed.map((t) => t.name)
   ok(
-    "db: Signet's tools first, then the read tools, no write tools by default",
+    "db: Dobby Kit's tools first, then the read tools, no write tools by default",
     JSON.stringify(listedNames) ===
       JSON.stringify([...EXPECTED, "tags_list", "tags_get", "tags_search"]),
     listedNames,

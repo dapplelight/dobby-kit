@@ -7,9 +7,9 @@ description: "One notify call to email, SMS, WhatsApp, push, Telegram and an in-
 
 ```ts
 import { z } from "zod"
-import { createNotifier, defineTemplates, kvNotifyStore } from "@dapplelight/signet-server/notify/notifier"
-import { resendSender } from "@dapplelight/signet-server/notify/channels"
-import { kvRateLimitStore, waitUntilDefer } from "@dapplelight/signet-server/adapters"
+import { createNotifier, defineTemplates, kvNotifyStore } from "@dobby-ai/kit-server/notify/notifier"
+import { resendSender } from "@dobby-ai/kit-server/notify/channels"
+import { kvRateLimitStore, waitUntilDefer } from "@dobby-ai/kit-server/adapters"
 import { db } from "./db"
 import type { Env } from "./env"
 import { kv } from "./kv"
@@ -66,7 +66,7 @@ export async function onShipped(env: Env, ctx: ExecutionContext, url: string) {
 | `quietMinutesLeft(quietHours, at, tz?)` | Minutes until quiet hours end, or `0`. |
 | `maskAddress(address)` | `a***@example.com`-style masking. |
 | `CHANNELS`, `NotifyError` | The channel list; the error class. |
-| `Channel`, `Priority`, `DeliveryStatus`, `Sender`, `Senders`, `Recipient`, `Templates`, `TemplateDef`, `Variants`, `EmailVariant`, `SmsVariant`, `WhatsAppVariant`, `PushVariant`, `TelegramVariant`, `InAppVariant`, `Rendered*`, `SendResult`, `EmailTheme`, `QuietHours`, `Prefs`, `InboxItem`, `Delivery`, `OptIn`, `NotifyStore`, `DeliveryEvent`, `NotifierOptions`, `NotifyOptions`, `NotifyResult`, `Notifier` | Types. |
+| `Channel`, `Priority`, `DeliveryStatus`, `Sender`, `Senders`, `Recipient`, `Templates`, `TemplateDef`, `Variants`, `EmailVariant`, `SmsVariant`, `WhatsAppVariant`, `PushVariant`, `TelegramVariant`, `InAppVariant`, `Rendered*`, `SendResult`, `EmailTheme`, `QuietHours`, `Prefs`, `InboxItem`, `Delivery`, `OptIn`, `Suppression`, `NotifyStore`, `DeliveryEvent`, `NotifierOptions`, `NotifyOptions`, `NotifyResult`, `Notifier` | Types. |
 
 | `createNotifier` option | Type | Default | |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ export async function onShipped(env: Env, ctx: ExecutionContext, url: string) {
 | `rateLimit` | `{ max, windowSeconds }` | 30 per hour per channel | Off without `rateLimitStore`. |
 | `rateLimitStore` | `RateLimitStore` | none | |
 | `retry` | `Partial<RetryPolicy>` | 3 attempts, 2 s doubling | In-process, when there is no job. |
-| `emailTheme`, `emailFooter` | | editorial theme | |
+| `emailTheme`, `emailFooter` | | dobby theme | |
 | `payloadTtlSeconds` | `number` | 2 days | How long a queued body is kept. |
 | `onEvent` | `(event, data) => void` | none | Ids, channels, statuses, reason codes. Never bodies or codes. |
 
@@ -96,6 +96,8 @@ export async function onShipped(env: Env, ctx: ExecutionContext, url: string) {
 | `setOptIn(userId, channel, { source })` | Record opt-in. WhatsApp needs it. Pass `null` to remove. |
 | `recordEvents(events)` | Feed provider delivery events. A status never moves backwards. |
 | `unsubscribe(token)` | Turn a category's email off. |
+| `blockReason(userId, channel)` | `{ reason, at }` if the user's current address is suppressed, else `null`. |
+| `unblock(userId, channel)` | Lift that block, whatever its reason. `false` if there was none. Call it only when the person asked or the bounce is fixed; a provider may keep its own block. Both calls throw `UNSUPPORTED` on a custom store without `getSuppression` and `unsuppress`. |
 | `exportUser(userId)`, `deleteUser(userId)` | Prefs, opt-ins, inbox, delivery history. Call next to your database's export and erase. |
 
 ### `notify/channels` (senders)
@@ -125,7 +127,7 @@ All senders take an optional `fetch`. Provider 4xx errors are permanent except 4
 | `unsubscribeRoute(notifier)` | POST unsubscribes (RFC 8058). GET only shows a confirm button. |
 | `verifyResendSignature`, `parseResendEvent`, `verifyTwilioSignature`, `parseTwilioEvent`, `verifyMetaSignature`, `parseMetaEvent` | The pieces, for your own handler. |
 
-A hard bounce or complaint (Resend) or STOP (Twilio, WhatsApp) suppresses that address on that channel.
+A hard bounce or complaint (Resend) or STOP (Twilio, WhatsApp) suppresses that address on that channel. START (on Twilio also YES, UNSTOP and `OptOutType=START`) lifts a block that STOP made, never a bounce or complaint. For anything else use `blockReason` and `unblock`.
 
 ### `notify/email`, `notify/push`, `notify/telegram` (direct)
 
@@ -153,7 +155,7 @@ Plain `fetch` helpers for sending without templates. They return `false` or a co
 ### Verify delivery webhooks
 
 ```ts
-import { resendWebhook, twilioWebhook, unsubscribeRoute } from "@dapplelight/signet-server/notify/webhooks"
+import { resendWebhook, twilioWebhook, unsubscribeRoute } from "@dobby-ai/kit-server/notify/webhooks"
 import { app } from "./app"
 import { notifier } from "./notifier"
 
@@ -165,7 +167,7 @@ app.all("/unsubscribe", (c) => unsubscribeRoute(notifier)(c.req.raw))
 ### Web push on Workers
 
 ```ts
-import { createPusher, webCryptoPushSender } from "@dapplelight/signet-server/notify/push"
+import { createPusher, webCryptoPushSender } from "@dobby-ai/kit-server/notify/push"
 import { db } from "./db"
 import { subscriptions } from "./subscriptions"
 import { privateKey, publicKey } from "./vapid"
@@ -181,7 +183,7 @@ await pusher.sendTo(subscriptions, { title: "Invoice paid", message: "Invoice 10
 
 ```ts
 import { z } from "zod"
-import { defineTemplates } from "@dapplelight/signet-server/notify/notifier"
+import { defineTemplates } from "@dobby-ai/kit-server/notify/notifier"
 
 const templates = defineTemplates({
   "order.shipped": {
@@ -203,7 +205,7 @@ const templates = defineTemplates({
 ### Phone codes through a real provider
 
 ```ts
-import { msg91Sms, smsSenderFor } from "@dapplelight/signet-server/notify/channels"
+import { msg91Sms, smsSenderFor } from "@dobby-ai/kit-server/notify/channels"
 import { env } from "./env"
 
 const sender = smsSenderFor(msg91Sms({ authKey: env.MSG91_KEY }), {
@@ -218,9 +220,9 @@ const sender = smsSenderFor(msg91Sms({ authKey: env.MSG91_KEY }), {
 ### Send every notification as a job
 
 ```ts
-import { notifyJob } from "@dapplelight/signet-server/notify/notifier"
+import { notifyJob } from "@dobby-ai/kit-server/notify/notifier"
 import { z } from "zod"
-import { createJobs } from "@dapplelight/signet-server/jobs"
+import { createJobs } from "@dobby-ai/kit-server/jobs"
 import { notifier } from "./notifier"
 import { queue } from "./queue"
 import { store } from "./store"

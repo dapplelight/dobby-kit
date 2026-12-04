@@ -1,5 +1,5 @@
 /**
- * Fake notification senders: `Sender<C>` from `@dapplelight/signet-server/notify/notifier`,
+ * Fake notification senders: `Sender<C>` from `@dobby-ai/kit-server/notify/notifier`,
  * the interface `createNotifier` takes, writing to an in-memory outbox instead
  * of Resend, Twilio, MSG91, WhatsApp, web push or Telegram.
  *
@@ -19,7 +19,7 @@ import {
   type Rendered,
   type Sender,
   type SendResult,
-} from "@dapplelight/signet-server/notify/notifier"
+} from "@dobby-ai/kit-server/notify/notifier"
 
 export type SendChannel = Exclude<Channel, "inApp">
 export const SEND_CHANNELS: readonly SendChannel[] = [
@@ -91,7 +91,7 @@ export function createOutbox(options: { now?: () => number } = {}): Outbox {
         try {
           l(stored)
         } catch (err) {
-          console.error("signet-test: outbox listener threw", err)
+          console.error("kit-test: outbox listener threw", err)
         }
     },
   }
@@ -170,6 +170,7 @@ export function fakeNotifyStore(options: { now?: () => number } = {}): FakeNotif
   const inboxes = new Map<string, InboxItem[]>()
   const prefs = new Map<string, Prefs>()
   const suppressed = new Map<string, string>()
+  const suppressedAt = new Map<string, string>()
   const payloads = new Map<string, { value: unknown; until: number }>()
   const providers = new Map<string, string>()
   const optIns = new Map<string, OptIn>()
@@ -205,8 +206,17 @@ export function fakeNotifyStore(options: { now?: () => number } = {}): FakeNotif
     deletePayload: async (id) => void payloads.delete(id),
     linkProvider: async (p, pid, id) => void providers.set(`${p}:${pid}`, id),
     findByProvider: async (p, pid) => providers.get(`${p}:${pid}`) ?? null,
-    suppress: async (ch, a, reason) => void suppressed.set(`${ch}:${a.toLowerCase()}`, reason),
+    async suppress(ch, a, reason) {
+      suppressed.set(`${ch}:${a.toLowerCase()}`, reason)
+      suppressedAt.set(`${ch}:${a.toLowerCase()}`, new Date(now()).toISOString())
+    },
     isSuppressed: async (ch, a) => suppressed.has(`${ch}:${a.toLowerCase()}`),
+    async getSuppression(ch, a) {
+      const k = `${ch}:${a.toLowerCase()}`
+      const reason = suppressed.get(k)
+      return reason === undefined ? null : { reason, at: suppressedAt.get(k) ?? "" }
+    },
+    unsuppress: async (ch, a) => void suppressed.delete(`${ch}:${a.toLowerCase()}`),
     async setOptIn(u, o, ch) {
       if (o) optIns.set(`${u}:${ch}`, copy(o))
       else optIns.delete(`${u}:${ch}`)
@@ -233,6 +243,7 @@ export function fakeNotifyStore(options: { now?: () => number } = {}): FakeNotif
         inboxes,
         prefs,
         suppressed,
+        suppressedAt,
         payloads,
         providers,
         optIns,

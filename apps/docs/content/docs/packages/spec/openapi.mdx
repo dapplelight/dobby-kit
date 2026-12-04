@@ -6,14 +6,14 @@ description: "OpenAPI 3.1 document for the session and client-login auth routes.
 ## Usage
 
 ```ts
-import auth from "@dapplelight/signet-spec/openapi/auth.openapi.json" with { type: "json" }
+import auth from "@dobby-ai/kit-spec/openapi/auth.openapi.json" with { type: "json" }
 
 auth.paths["/token"].post.operationId // "token"
 ```
 
 Paths are relative to the mount prefix. The `authPrefix` server variable defaults to `/api/auth`. The session routes are mounted apart, at `/api/sessions` by default, because their middleware guards every path under its prefix.
 
-Session routes use the Signet error envelope, described at [Error](/docs/packages/spec/error). They are guarded by the stored-session cookie.
+Session routes use the Dobby Kit error envelope, described at [Error](/docs/packages/spec/error). They are guarded by the stored-session cookie.
 
 OAuth routes answer `{ error, error_description? }`, send `Cache-Control: no-store` and may send `Retry-After`. `POST /token` takes the grants `authorization_code`, `refresh_token` and `urn:ietf:params:oauth:grant-type:device_code`. The error values are `invalid_request`, `invalid_client`, `invalid_grant`, `unsupported_grant_type`, `authorization_pending`, `slow_down`, `expired_token`, `invalid_code` and `rate_limited`.
 

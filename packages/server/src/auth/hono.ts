@@ -1,7 +1,7 @@
 /**
  * Hono middleware. Requires `hono` as a peer dependency.
  *
- * Imported from "@dapplelight/signet-server/auth/hono" so apps that do not use Hono never
+ * Imported from "@dobby-ai/kit-server/auth/hono" so apps that do not use Hono never
  * pull it in.
  */
 
@@ -27,7 +27,6 @@ import {
   type SessionOptions,
   type SessionPayload,
   sessionCookie,
-  verifySession,
 } from "./session.js"
 import { type StoredSessionOptions, type ValidSession, validateSession } from "./sessions.js"
 
@@ -185,7 +184,9 @@ export type DualAuthOptions<U> = {
 }
 
 /**
- * Accept either a machine API token or a browser session, in that order.
+ * Accept either a machine API token or a browser session, in that order. As in
+ * `requireSession`, a cookie signed by one of `previousSecrets` is re-sent
+ * signed with the current secret.
  *
  * The pattern app-a arrived at: one protected route serves both the web app and
  * the CLI/MCP client without duplicating the route.
@@ -202,10 +203,12 @@ export function requireAuth<U>(opts: DualAuthOptions<U>): MiddlewareHandler {
     }
 
     const token = readSessionCookie(c.req.header("cookie"), opts.session)
-    const session = await verifySession(token, opts.session)
-    if (!session?.sub) throw new HTTPException(401, { message: "Unauthorized" })
-    const user = await opts.findUserBySub(session.sub)
+    const checked = await checkSession(token, opts.session)
+    if (!checked?.payload.sub || checked.payload.sid !== undefined)
+      throw new HTTPException(401, { message: "Unauthorized" })
+    const user = await opts.findUserBySub(checked.payload.sub)
     if (!user) throw new HTTPException(401, { message: "User not found" })
+    if (checked.resigned) resendResigned(c, opts.session, checked.resigned, checked.payload.exp)
     c.set("user", user)
     await next()
   }

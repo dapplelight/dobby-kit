@@ -4,7 +4,7 @@
  *
  * - **Timeline:** one view per user of purchases, renewals, refunds,
  *   cancellations, billing issues and grace periods, recorded from the
- *   signet-payments events you already feed to `applyBillingEvent`, plus the
+ *   kit-payments events you already feed to `applyBillingEvent`, plus the
  *   user's payments and ledger postings when you pass the payments store.
  * - **Identity merge:** an anonymous app user buys, then signs in; their
  *   subscriptions, grants, payments, timeline and requests move to the
@@ -17,7 +17,7 @@
  * const customers = createCustomers(db, {
  *   tables: { ...entitlementTables(), ...monetisationTables() },
  *   entitlements: ent,
- *   payments: store,                                   // signet-payments store
+ *   payments: store,                                   // kit-payments store
  *   notify: (n) => notifier.notify(teamId, "customer.request", n),
  *   cancel: (s) => payments.gateway(s.gateway).cancelSubscription(s.subscriptionId, { atPeriodEnd: true }),
  * })
@@ -56,10 +56,10 @@ export type TimelineKind =
   | "refund_request"
   /** A promotional plan granted from admin (`grantPromotional`); it lapses on its own. */
   | "promotional"
-  /** A funnel discount code, recorded by signet-db funnels when the purchase is paid. */
+  /** A funnel discount code, recorded by kit-db funnels when the purchase is paid. */
   | "discount"
 
-/** The part of a signet-payments `Event` the timeline reads. */
+/** The part of a kit-payments `Event` the timeline reads. */
 export type CustomerEventLike = {
   id: string
   gateway: string
@@ -99,7 +99,7 @@ export type TimelineTotal = {
   approximate: boolean
 }
 
-/** The part of a signet-payments `PaymentsStore` customers read. */
+/** The part of a kit-payments `PaymentsStore` customers read. */
 export type PaymentsStoreLike = {
   listPayments(q: {
     userId?: string
@@ -118,7 +118,7 @@ export type PaymentsStoreLike = {
   reassignUser?(from: string, to: string): Promise<number>
 }
 
-/** The part of signet-db's `Resolved` (from `ent.get`) customers read. */
+/** The part of kit-db's `Resolved` (from `ent.get`) customers read. */
 export type ResolvedLike = {
   plan: string
   status: string | null
@@ -147,7 +147,7 @@ export type ConsumptionContext = {
   event: CustomerEventLike
 }
 
-/** Apple's ConsumptionRequest (signet-payments `ConsumptionRequest`). */
+/** Apple's ConsumptionRequest (kit-payments `ConsumptionRequest`). */
 export type ConsumptionInfo = {
   customerConsented: true
   deliveryStatus:
@@ -247,10 +247,10 @@ export type CustomerTables = {
 
 export type CustomersOptions = {
   tables: CustomerTables
-  /** signet-db's `createEntitlements(...)` (only `get` is read). */
+  /** kit-db's `createEntitlements(...)` (only `get` is read). */
   entitlements: {
     get(subject: string): Promise<ResolvedLike>
-    /** signet-db entitlements' own; needed by `grantPromotional`. */
+    /** kit-db entitlements' own; needed by `grantPromotional`. */
     grantPromotional?(
       subject: string,
       plan: never,
@@ -258,7 +258,7 @@ export type CustomersOptions = {
     ): Promise<{ id: string; expiresAt: Date }>
     endPromotional?(subject: string, id: string, opts: { actor: Actor }): Promise<boolean>
   }
-  /** signet-payments' store: payments and ledger on the timeline, payment ownership, and moving payments in a merge. */
+  /** kit-payments' store: payments and ledger on the timeline, payment ownership, and moving payments in a merge. */
   payments?: PaymentsStoreLike
   /** Tell the team about a refund request or support message. Recorded first, so a failed send is retried on the next identical request. */
   notify?: (notice: CustomerNotice) => unknown
@@ -280,7 +280,7 @@ export type CustomersOptions = {
     eligible?: (ctx: { subject: string; overview: Omit<Overview, "retention"> }) => unknown
     apply: (ctx: { subject: string; source: SubscriptionSource; offer: RetentionOffer }) => unknown
   }
-  /** For merges within an org: is `userId` a member of `orgId`? signet-db orgs: `async (u, o) => !!(await orgs.membership(o, u))`. */
+  /** For merges within an org: is `userId` a member of `orgId`? kit-db orgs: `async (u, o) => !!(await orgs.membership(o, u))`. */
   isMember?: (userId: string, orgId: string) => unknown
   /**
    * Answering Apple's CONSUMPTION_REQUEST (`consumptionInfo`). `consented` is
@@ -319,7 +319,7 @@ export function isTrial(e: CustomerEventLike): boolean {
 }
 
 /**
- * The timeline kind of a signet-payments event, or undefined for one that is
+ * The timeline kind of a kit-payments event, or undefined for one that is
  * not on the timeline. Grace periods are told apart from billing issues by the
  * store's own state (App Store status 4, Play IN_GRACE_PERIOD).
  */
@@ -498,7 +498,7 @@ export function createCustomers(db: SignetDb<unknown>, options: CustomersOptions
   })
 
   /**
-   * Put a signet-payments event on its customer's timeline, once per (gateway,
+   * Put a kit-payments event on its customer's timeline, once per (gateway,
    * event id). The customer is `opts.subject`, else the owner of the event's
    * subscription (entitlements) or payment (payments store), resolved through
    * merges. Call it from `onEvent` after `applyBillingEvent`.
@@ -1116,7 +1116,7 @@ export function createCustomers(db: SignetDb<unknown>, options: CustomersOptions
 
   /**
    * The answer to an App Store CONSUMPTION_REQUEST notification, built from
-   * the customer's data, or why there is none. Send it with signet-payments'
+   * the customer's data, or why there is none. Send it with kit-payments'
    * `appstore(...).sendConsumptionInfo(transactionId, body)` within 12 hours.
    * No consent (`consumption.consented`) means no answer, as Apple requires.
    */

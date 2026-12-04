@@ -7,15 +7,15 @@ description: "An OpenAPI spec and reference page generated from your validators,
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server @dapplelight/signet-lib hono zod
+npm i @dobby-ai/kit-server @dobby-ai/kit-lib hono zod
 ```
 </Step>
 <Step>
 ### Serve OpenAPI from your validators
 ```ts title="server/app.ts"
 import { Hono } from "hono"
-import { apiDoc, serveOpenApi } from "@dapplelight/signet-server/http/openapi"
-import { zValidator } from "@dapplelight/signet-server/http/validate"
+import { apiDoc, serveOpenApi } from "@dobby-ai/kit-server/http/openapi"
+import { zValidator } from "@dobby-ai/kit-server/http/validate"
 import { create, get, health, sync } from "./notes"
 import { Id, Note, NoteInput } from "./schemas"
 
@@ -36,8 +36,8 @@ serveOpenApi(app, {
 <Step>
 ### Register outbound webhooks
 ```ts title="server/db/webhooks.ts"
-import { webhookTables } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
-import { createWebhooks } from "@dapplelight/signet-db/webhooks"
+import { webhookTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { createWebhooks } from "@dobby-ai/kit-db/webhooks"
 import { db } from "./index"
 
 export const { webhookEndpoints, webhookDeliveries } = webhookTables()
@@ -45,8 +45,8 @@ export const { webhookEndpoints, webhookDeliveries } = webhookTables()
 export const webhooks = createWebhooks(db, { endpoints: webhookEndpoints, deliveries: webhookDeliveries })
 ```
 ```ts title="server/app.ts"
-import { webhookRoutes } from "@dapplelight/signet-server/http/webhooks"
-import { requireStoredSession } from "@dapplelight/signet-server/auth/hono"
+import { webhookRoutes } from "@dobby-ai/kit-server/http/webhooks"
+import { requireStoredSession } from "@dobby-ai/kit-server/auth/hono"
 import { webhooks } from "./db/webhooks"
 import { sessionOpts } from "./session"
 
@@ -72,8 +72,8 @@ export async function createOrder(orgId: string, order: typeof orders.$inferInse
 <Step>
 ### Deliver from a cron
 ```ts title="worker/index.ts"
-import { drainOutbox } from "@dapplelight/signet-db"
-import { WEBHOOK_TOPIC } from "@dapplelight/signet-db/webhooks"
+import { drainOutbox } from "@dobby-ai/kit-db"
+import { WEBHOOK_TOPIC } from "@dobby-ai/kit-db/webhooks"
 import { db } from "../server/db"
 import { webhooks } from "../server/db/webhooks"
 import { queue } from "./queue"
@@ -85,7 +85,7 @@ await drainOutbox(db, { send: (m) => (m.topic === WEBHOOK_TOPIC ? webhooks.send(
 ### Verify on the receiving side
 ```ts title="receiver/hooks.ts"
 import { Hono } from "hono"
-import { verifyWebhook } from "@dapplelight/signet-lib/webhooks"
+import { verifyWebhook } from "@dobby-ai/kit-lib/webhooks"
 import { WEBHOOK_SECRET } from "./env"
 
 const app = new Hono()
@@ -101,8 +101,8 @@ app.post("/hooks/orders", async (c) => {
 <Step>
 ### Cache read endpoints
 ```ts title="server/app.ts"
-import { cachedResponse, httpCache } from "@dapplelight/signet-server/http/cache"
-import { requireStoredSession } from "@dapplelight/signet-server/auth/hono"
+import { cachedResponse, httpCache } from "@dobby-ai/kit-server/http/cache"
+import { requireStoredSession } from "@dobby-ai/kit-server/auth/hono"
 import { buildStats, listPlans, myOrders, orgId } from "./handlers"
 import { kv } from "./kv"
 

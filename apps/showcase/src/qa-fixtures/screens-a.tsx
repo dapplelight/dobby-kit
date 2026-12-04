@@ -1,6 +1,6 @@
 // QA fixtures for the abuse, account, admin, api, auth and billing screens: static data and
 // in-memory stubs, no network. Shapes follow the showcase pages (screens-user, screens-ops).
-import { AiSpendAdmin, CaptchaWidget } from "@dapplelight/signet-ui/screens/abuse-screens"
+import { AiSpendAdmin, CaptchaWidget } from "@dobby-ai/kit-ui/screens/abuse-screens"
 import {
   AccountSection,
   AccountSectionHeader,
@@ -8,9 +8,10 @@ import {
   ApiKeysManager,
   ProfileCard,
   SessionsList,
-} from "@dapplelight/signet-ui/screens/account-screens"
+} from "@dobby-ai/kit-ui/screens/account-screens"
 import {
   type AdminApi,
+  AdminApiError,
   AdminHeader,
   type AdminListQuery,
   AdminMain,
@@ -22,20 +23,20 @@ import {
   type AdminRow,
   AdminScreen,
   AdminTable,
-} from "@dapplelight/signet-ui/screens/admin-screens"
+} from "@dobby-ai/kit-ui/screens/admin-screens"
 import {
   ApiReference,
   type ApiSpec,
   type WebhookDeliveryEntry,
   WebhookDeliveryLog,
-} from "@dapplelight/signet-ui/screens/api-screens"
+} from "@dobby-ai/kit-ui/screens/api-screens"
 import {
   AuthScreen,
   CodeRequestForm,
   SessionExpiredScreen,
   VerifyCodeForm,
   VerifyCodeScreen,
-} from "@dapplelight/signet-ui/screens/auth-screens"
+} from "@dobby-ai/kit-ui/screens/auth-screens"
 import {
   type BillingInvoice,
   type BillingPlan,
@@ -47,16 +48,16 @@ import {
   RestorePurchasesButton,
   UsageMeters,
   WalletCard,
-} from "@dapplelight/signet-ui/screens/billing-screens"
+} from "@dobby-ai/kit-ui/screens/billing-screens"
 import type { ReactNode } from "react"
-import { type Fixtures, minutesAgo } from "./shared"
+import { answer, type Fixtures, minutesAgo, QA_LOAD } from "./shared"
 
 const noop = () => {}
-const ok = async () => {}
+const ok = () => answer()
 
 /** Screens that are a bare card or form get page padding and a readable width. */
 function Page({ children, width = "max-w-xl" }: { children: ReactNode; width?: string }) {
-  return <div className={`mx-auto w-full p-4 sm:p-6 ${width}`}>{children}</div>
+  return <div className={`mx-auto w-full space-y-6 p-4 sm:p-6 ${width}`}>{children}</div>
 }
 
 // ------------------------------------------------------------------ abuse
@@ -97,6 +98,20 @@ function AiSpendFixture() {
           { id: "c3", scope: "user", subject: "usr_9f2c1d", period: "month", units: usd(100) },
           { id: "c4", scope: "org", subject: "org_blueharbor", period: "day", units: null },
         ]}
+        onSetCap={() => answer(true)}
+        onRemoveCap={noop}
+      />
+      <AiSpendAdmin
+        overview={{
+          global: {
+            scope: "global",
+            subject: "*",
+            day: { used: 0, cap: null, remaining: null },
+            month: { used: 0, cap: null, remaining: null },
+          },
+          top: { users: [], orgs: [] },
+        }}
+        caps={[]}
         onSetCap={() => true}
         onRemoveCap={noop}
       />
@@ -109,6 +124,12 @@ function CaptchaFixture() {
   return (
     <Page width="max-w-sm">
       <CaptchaWidget provider="test" onToken={noop} />
+      {/* A script that loads but defines no provider: the widget's own load error, offline. */}
+      <CaptchaWidget provider="turnstile" scriptSrc="data:text/javascript," onToken={noop} />
+      {/* Loading: the specimen holds this request open; elsewhere it fails like the one above. */}
+      {QA_LOAD === "pending" && (
+        <CaptchaWidget provider="hcaptcha" scriptSrc="/qa-hang.js" onToken={noop} />
+      )}
     </Page>
   )
 }
@@ -128,6 +149,8 @@ function ProfileFixture() {
         }}
         onSave={ok}
       />
+      <ProfileCard profile={{}} onSave={ok} />
+      <ProfileCard profile={{ name: "Read-only Reader", email: "reader@northwind.example" }} />
     </Page>
   )
 }
@@ -155,6 +178,7 @@ function SessionsFixture() {
         onRevoke={ok}
         onRevokeOthers={ok}
       />
+      <SessionsList sessions={[]} onRevoke={ok} onRevokeOthers={ok} />
     </Page>
   )
 }
@@ -179,9 +203,10 @@ function ApiKeysFixture() {
             lastUsedAt: null,
           },
         ]}
-        onCreate={async () => ({ token: "app_7be210c4e9f14b2a8d3e6f0a1b2c3d4e" })}
+        onCreate={() => answer({ token: "app_7be210c4e9f14b2a8d3e6f0a1b2c3d4e" })}
         onRevoke={ok}
       />
+      <ApiKeysManager keys={[]} onCreate={() => answer({ token: "app_7be210" })} onRevoke={ok} />
     </Page>
   )
 }
@@ -321,30 +346,60 @@ const AUDIT: AdminRow[] = [
   },
 ]
 
+/** `?load=`: pending, fail or empty for the table; meta-pending or meta-fail for the schema. */
+async function read<T>(value: T, empty: T): Promise<T> {
+  if (QA_LOAD === "pending") await new Promise(() => {})
+  if (QA_LOAD === "fail") throw new Error("The ledger service did not answer.")
+  return QA_LOAD === "empty" ? empty : value
+}
+
+/** A write: like `answer`, but a refusal carries the field errors a real server would send. */
+async function write<T>(value: T): Promise<T> {
+  if (window.__qaOutcome === "refuse")
+    throw new AdminApiError(422, "Check the highlighted fields.", "invalid", {
+      name: ["Enter a name."],
+      email: ["That address is already used by another customer."],
+    })
+  return answer(value)
+}
+
 const adminApi: AdminApi = {
-  meta: async () => ADMIN_META,
+  meta: async () => {
+    if (QA_LOAD === "meta-pending") await new Promise(() => {})
+    if (QA_LOAD === "meta-fail") throw new Error("No schema.")
+    return ADMIN_META
+  },
   list: async (table: string, q: AdminListQuery) => {
+    const none = { rows: [], nextCursor: null }
     if (table === "audit_log") return { rows: AUDIT, nextCursor: null }
-    if (table !== "customers") return { rows: [], nextCursor: null }
+    if (table !== "customers" || q.q === "zzz") return none
     const start = Number(q.cursor ?? 0)
     const limit = q.limit ?? 25
-    return {
-      rows: CUSTOMERS.slice(start, start + limit),
-      nextCursor: start + limit < CUSTOMERS.length ? String(start + limit) : null,
-    }
+    return read<{ rows: AdminRow[]; nextCursor: string | null }>(
+      {
+        rows: CUSTOMERS.slice(start, start + limit),
+        nextCursor: start + limit < CUSTOMERS.length ? String(start + limit) : null,
+      },
+      none,
+    )
   },
-  get: async (_t, id) => CUSTOMERS.find((r) => r.id === id) ?? {},
-  create: async (_t, v) => v,
-  update: async (_t, _id, v) => v,
-  remove: async (_t, id) => ({ id, soft: true }),
-  bulkDelete: async (_t, ids) => ({ ids, soft: true }),
-  action: async () => null,
+  get: async (_t, id) => {
+    const row = CUSTOMERS.find((r) => r.id === id) ?? {}
+    return read<AdminRow>(row, row)
+  },
+  create: (_t, v) => write(v),
+  update: (_t, _id, v) => write(v),
+  remove: (_t, id) => write({ id, soft: true }),
+  bulkDelete: (_t, ids) => write({ ids, soft: true }),
+  action: () => write(null),
 }
+
+const ADMIN_META_PROP = QA_LOAD?.startsWith("meta-") ? {} : { meta: ADMIN_META }
 
 function AdminScreenFixture() {
   return (
     <div className="p-4 md:p-8">
-      <AdminScreen api={adminApi} meta={ADMIN_META} pageSize={10} className="min-h-[44rem]" />
+      <AdminScreen api={adminApi} {...ADMIN_META_PROP} pageSize={10} className="min-h-[44rem]" />
     </div>
   )
 }
@@ -355,7 +410,7 @@ function AdminPanelFixture() {
     <div className="p-4 md:p-8">
       <AdminPanel
         api={adminApi}
-        meta={ADMIN_META}
+        {...ADMIN_META_PROP}
         defaultTable="customers"
         defaultRecord={{ id: "cus_9101" }}
         pageSize={5}
@@ -471,6 +526,7 @@ function ApiReferenceFixture() {
   return (
     <Page width="max-w-4xl">
       <ApiReference spec={SPEC} defaultOpen={["listInvoices"]} />
+      <ApiReference spec={{ info: { title: "Empty API", version: "0.0.0" }, paths: {} }} />
     </Page>
   )
 }
@@ -541,6 +597,7 @@ function WebhookLogFixture() {
         onLoadMore={noop}
         hasMore
       />
+      <WebhookDeliveryLog deliveries={[]} onRedeliver={ok} />
     </Page>
   )
 }
@@ -569,7 +626,7 @@ function AuthScreenFixture() {
         onOAuth={ok}
         onRequestCode={ok}
         onVerify={ok}
-        resendAfterSeconds={NO_WAIT}
+        resendAfterSeconds={QA_LOAD === "countdown" ? 600 : NO_WAIT}
         footer="By continuing you agree to the Terms and Privacy Policy."
       />
     </Page>
@@ -585,7 +642,7 @@ function VerifyScreenFixture() {
         onVerify={ok}
         onResend={ok}
         onBack={noop}
-        resendAfterSeconds={NO_WAIT}
+        resendAfterSeconds={QA_LOAD === "countdown" ? 600 : NO_WAIT}
       />
     </Page>
   )
@@ -607,6 +664,7 @@ function CodeRequestFixture() {
         defaultValue="finance-operations.northwind-logistics-group@mail.northwind.example"
         onSubmit={ok}
       />
+      <CodeRequestForm channel="phone" onSubmit={ok} />
     </Page>
   )
 }
@@ -614,7 +672,11 @@ function CodeRequestFixture() {
 function VerifyFormFixture() {
   return (
     <Page width="max-w-sm">
-      <VerifyCodeForm onVerify={ok} onResend={ok} resendAfterSeconds={NO_WAIT} />
+      <VerifyCodeForm
+        onVerify={ok}
+        onResend={ok}
+        resendAfterSeconds={QA_LOAD === "countdown" ? 600 : NO_WAIT}
+      />
     </Page>
   )
 }
@@ -726,17 +788,32 @@ function PlanPickerFixture() {
   return (
     <Page width="max-w-5xl">
       <PlanPicker plans={PLANS} currentPlan="free" onSubscribe={ok} />
+      <PlanPicker plans={[]} onSubscribe={ok} />
     </Page>
   )
 }
 
+const restore = () => answer(true)
+
 function RestoreFixture() {
   return (
     <Page>
-      <RestorePurchasesButton onRestore={() => true} />
+      <RestorePurchasesButton onRestore={restore} />
+      <RestorePurchasesButton onRestore={restore} disabled />
     </Page>
   )
 }
+
+/** Every status a subscription can be in, and none at all. */
+const PLAN_STATES = [
+  { ...SUBSCRIPTION, status: "trialing" as const },
+  { ...SUBSCRIPTION, status: "pending" as const, currentPeriodEnd: null },
+  { ...SUBSCRIPTION, status: "past_due" as const, graceUntil: "2026-01-20T12:00:00.000Z" },
+  { ...SUBSCRIPTION, status: "paused" as const },
+  { ...SUBSCRIPTION, status: "cancelled" as const },
+  { ...SUBSCRIPTION, status: "expired" as const, currentPeriodEnd: "2025-12-14T12:00:00.000Z" },
+  { plan: "free", status: null, currentPeriodEnd: null, source: null },
+]
 
 function CurrentPlanFixture() {
   return (
@@ -745,8 +822,16 @@ function CurrentPlanFixture() {
         subscription={{ ...SUBSCRIPTION, plan: "enterprise", source: { gateway: "appstore" } }}
         plans={PLANS}
         onManage={noop}
-        onRestore={() => true}
+        onRestore={restore}
       />
+      {PLAN_STATES.map((subscription) => (
+        <CurrentPlanCard
+          key={subscription.status ?? "none"}
+          subscription={subscription}
+          plans={PLANS}
+          onManage={noop}
+        />
+      ))}
     </Page>
   )
 }
@@ -755,6 +840,13 @@ function UsageFixture() {
   return (
     <Page>
       <UsageMeters usage={USAGE} />
+      <UsageMeters
+        usage={[
+          { key: "projects", period: "total", used: 0, limit: 50, remaining: 50 },
+          { key: "credits", period: "2026-01", used: 1240, limit: 1000, remaining: 0 },
+        ]}
+      />
+      <UsageMeters usage={[]} />
     </Page>
   )
 }
@@ -763,6 +855,13 @@ function InvoicesFixture() {
   return (
     <Page>
       <InvoiceList invoices={INVOICES} />
+      <InvoiceList
+        invoices={INVOICES.slice(0, 2).map((inv, i) => ({
+          ...inv,
+          status: i ? undefined : ("void" as const),
+        }))}
+      />
+      <InvoiceList invoices={[]} />
     </Page>
   )
 }
@@ -771,6 +870,8 @@ function WalletFixture() {
   return (
     <Page width="max-w-sm">
       <WalletCard balance={1_248_000} currency="INR" onTopUp={noop} />
+      <WalletCard balance={0} currency="INR" onTopUp={noop} />
+      <WalletCard balance={-49_900} currency="INR" />
     </Page>
   )
 }
@@ -784,8 +885,9 @@ function PaywallFixture() {
         currentPlan="free"
         subtitle="Unlock exports, more projects and priority support."
         onSubscribe={ok}
-        onRestore={() => true}
+        onRestore={restore}
       />
+      <Paywall plans={[]} className="mt-12" />
     </div>
   )
 }
@@ -801,7 +903,15 @@ function BillingScreenFixture() {
         wallet={{ balance: 1_248_000, currency: "INR", onTopUp: noop }}
         invoices={INVOICES}
         onManage={noop}
-        onRestore={() => true}
+        onRestore={restore}
+        onSubscribe={ok}
+      />
+      <BillingScreen
+        className="mt-12"
+        plans={PLANS}
+        subscription={{ plan: "free", status: null, currentPeriodEnd: null, source: null }}
+        usage={[]}
+        invoices={[]}
         onSubscribe={ok}
       />
     </div>

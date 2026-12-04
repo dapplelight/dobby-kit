@@ -1,10 +1,10 @@
 {
-  "name": "@dapplelight/signet-db",
-  "version": "0.3.1",
+  "name": "@dobby-ai/kit-db",
+  "version": "0.3.3",
   "license": "MIT",
   "description": "Drizzle helpers: sortable ids, money, encrypted fields, per-user scoping, audit trail, migration checks.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "drizzle",
     "sqlite",
     "d1",
@@ -15,11 +15,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/db"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "sideEffects": false,
@@ -175,7 +175,7 @@
     "prepublishOnly": "bun run build"
   },
   "peerDependencies": {
-    "@dapplelight/signet-lib": "^0.4.0",
+    "@dobby-ai/kit-lib": "^0.4.0",
     "drizzle-orm": "^0.45.0",
     "postgres": ">=3.4.0",
     "zod": "^4.6.7"
@@ -189,7 +189,7 @@
     }
   },
   "devDependencies": {
-    "@dapplelight/signet-lib": "^0.4.0",
+    "@dobby-ai/kit-lib": "^0.4.0",
     "@electric-sql/pglite": "^0.5.16",
     "@types/bun": "^1.4.4",
     "@types/node": "^26.6.6",

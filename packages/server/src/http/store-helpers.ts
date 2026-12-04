@@ -1,6 +1,6 @@
 /**
- * Internal helpers for the routes over signet-db stores (experiments,
- * status), typed by shape so this package does not depend on signet-db.
+ * Internal helpers for the routes over kit-db stores (experiments,
+ * status), typed by shape so this package does not depend on kit-db.
  * Not an export path.
  */
 
@@ -16,7 +16,7 @@ const STATUS: Record<string, ApiErrorStatus> = {
   FORBIDDEN: 403,
 }
 
-/** `app.onError`: signet-db errors (by shape) become the envelope; anything else goes on. */
+/** `app.onError`: kit-db errors (by shape) become the envelope; anything else goes on. */
 export const storeError = (e: Error) => {
   const code = (e as { code?: unknown }).code
   if (e.name === "SignetDbError" && typeof code === "string" && STATUS[code])

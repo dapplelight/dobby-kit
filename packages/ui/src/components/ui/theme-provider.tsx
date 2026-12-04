@@ -1,5 +1,5 @@
 /**
- * Dark mode. Toggles the `.dark` class that every @dapplelight/signet-tokens theme keys off.
+ * Dark mode. Toggles the `.dark` class that every @dobby-ai/kit-tokens theme keys off.
  *
  * Four products hand-wrote this (app-e, app-a, app-f, app-j). The
  * parts that are easy to get wrong and are handled here:

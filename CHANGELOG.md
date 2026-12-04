@@ -5,6 +5,201 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-test: peer range accepts signet-ui 0.8
+
+- The `signet-ui` peer dependency now includes `^0.8.0`, so installing the test
+  package next to signet-ui 0.8 no longer reports a peer conflict (ERESOLVE).
+
+### signet-server: a refused hand-off no longer leaves a notification stuck
+
+- `jobs.enqueue(input, { key })` frees the key when `queue.send` throws, so the
+  same key can be enqueued again instead of answering `enqueued: false`.
+- With a job queue, a repeated `notify` with the same `idempotencyKey` hands over
+  again a delivery that is still `queued` and was never attempted, and reports it
+  `queued` instead of `DUPLICATE`. `notifyJob` keys the job on the delivery id, so
+  one already waiting is not queued twice. A custom `enqueue` should dedupe on
+  the id.
+
+### create-dobby-kit: notification settings show only channels that can send
+
+- A new app's notification settings no longer show Email and SMS switches when
+  nothing sends email or SMS. `GET /api/notifications/prefs` now returns
+  `offered`, the channels each category has both a sender and a message for, and
+  the screen shows only those. To add a channel, give a template that variant
+  and add its sender to `senders` in `api/services.ts`.
+
+### kit-server and kit-test: blocked channels can be turned back on
+
+- An inbound START now lifts a block that STOP made (Twilio: also YES, UNSTOP and
+  `OptOutType=START`; WhatsApp: START). It never lifts a bounce or complaint.
+- New `notifier.blockReason(userId, channel)` says why a channel is blocked, and
+  `notifier.unblock(userId, channel)` lifts the block.
+- `DeliveryEvent` has a new `unsuppress` field. `NotifyStore` has two new
+  optional methods, `getSuppression` and `unsuppress`; `kvNotifyStore` and
+  `fakeNotifyStore` implement them. Add both to a custom store to use the above.
+
+### kit-tokens, create-dobby-kit (minor), kit-test (minor), kit-ui, kit-server, kit-mcp, kit-cli: Dobby is the default theme
+
+- New theme `@dobby-ai/kit-tokens/dobby.css`: warm off-white (`#f6f5f1`), near-black
+  in dark (`#0a0a09`), neutral chrome and focus ring, Dobby green (`#0d7b43`,
+  `#3fe08a` in dark) as `--primary`. It satisfies the theme contract and is also
+  in `./native` and `./ansi`.
+- It is now the default: new apps from `create-dobby-kit` (including
+  `--describe` and the CLI template's colours), the MCP `scaffold_app` and
+  `scaffold_files` tools, `DEFAULT_EMAIL_THEME`, and the first choice in
+  `OrgSettings`' theme list.
+- `buildTheme`, `dobby-kit theme` and the MCP `build_theme` tool accept `dobby`
+  as a base. Their default base is still `editorial`.
+- `kit-test`'s `THEMES` has four entries, `dobby` first.
+
+Migration. Existing apps keep their look: they import a theme file, and none of
+those changed. To keep an old default:
+
+- `create-dobby-kit my-app --theme editorial`.
+- Emails: pass your own `emailTheme`; the previous colours were background
+  `#faf9f7`, foreground `#1a1814`, card `#f2f0ec`, primary `#117e3a`, mutedFg
+  `#6d665e`, border `#d8d4cc`.
+- Screenshot tests: pass `themes: ["editorial", "cinematic", "finance"]` to
+  `expectAcrossThemes`, or add baselines for `dobby`.
+
+To switch an app to the new theme, import `dobby.css` in place of its current
+theme file.
+
+### kit-tokens, kit-ui, kit-lib, kit-server, kit-ai, kit-db, kit-payments, kit-spec, kit-config, kit-mcp, kit-cli, kit-test and create-dobby-kit: Signet is renamed to Dobby Kit
+
+- **Breaking:** every package has a new name. `@dapplelight/signet-*` is now
+  `@dobby-ai/kit-*` and `create-signet-app` is now `create-dobby-kit`. The
+  `signet` command is now `dobby-kit`, and the repository is
+  `dapplelight/dobby-kit`.
+- Migration: replace `@dapplelight/signet-` with `@dobby-ai/kit-` in your app, set
+  each of those ranges to the first version published under the new name, and
+  reinstall. See "Signet is now Dobby Kit" in MIGRATION.md.
+- Nothing an app has stored or calls changed: storage keys, cookies, headers,
+  tables, exported identifiers and the existing bins keep their names.
+
+### create-signet-app and signet-db: CI fails when a migration is missing
+
+- A signet-db update can add a column, such as `experiment` on `placements`.
+  An app without the migration could pass its tests and still read that column
+  wrong, or fail on the next write. The CI of a new app with a database now
+  fails until the migration is committed.
+- Already have an app? Add this step to its CI, using your package manager, then
+  run `db:generate` and commit `drizzle/` whenever it fails:
+  `bun run db:generate 2>&1 | tee db-generate.log && grep "No schema changes" db-generate.log`
+
+### signet-server: jobs no longer lose waits or approvals under load
+
+- Runs that started waiting on the same event, or asked for approval, at the
+  same moment could overwrite each other: only one was woken or listed. Those
+  lists are now locked: across processes with a store that has `incr`, within
+  one store object without it.
+- A `concurrency` limit on a store without `incr` now holds among runs sharing
+  one store object. Across processes it is still approximate (see the warning
+  in the Jobs guide).
+
+### ui: textarea and search input run on UI SDK
+
+- `Textarea` and the field in `SearchInput` now run on UI SDK's textarea and input behaviour. Exports, props and looks are the same, and neither starts taking attributes from a surrounding `Field`: use `FieldControl` for that, as before.
+- Both fields gain the state attributes `data-filled`, `data-disabled`, `data-readonly` and `data-required`.
+- Both files are now client components (`"use client"`). Server components can still render them.
+- Pagination, label, calendar, the code input and fold stay as they are; `BEHAVIOURS.md` says why.
+
+### signet-ui: the combobox chip's remove button has a name
+
+- The remove button on a `ComboboxChip` had no accessible name, so screen readers announced an unnamed button. It is now called "Remove"; pass `removeLabel` to change or translate it. Nothing looks different.
+- `Combobox` and `Drawer` stay on Base UI for now: UI SDK cannot match the combobox's keyboard, or the drawer's motion, dimming and mouse text selection (see `BEHAVIOURS.md`).
+
+### signet-ui (minor): BREAKING, Switch and Progress now run on UI SDK; slider stays on Base UI
+
+`Switch` and `Progress` (with `ProgressTrack`, `ProgressIndicator`, `ProgressLabel` and `ProgressValue`) are built on UI SDK. Exports, `data-slot` values, class strings, sizes, the `data-checked`, `data-unchecked`, `data-disabled`, `data-size` and progress state attributes, form data, `onCheckedChange` and `ProgressValue`'s `(formattedValue, value)` render function are the same, and the parity tests in `test/controls-parity.tsx` pin them. `Slider` stays on Base UI: UI SDK's slider stops a dragged range thumb at its neighbour and has no `thumbCollisionBehavior`, so it cannot match (see `BEHAVIOURS.md`).
+
+**`Switch`**
+
+- `Switch`: delete `inputRef` and `nativeButton`; there is no replacement. Put a ref on `Switch` itself to reach the control.
+- `Switch`: delete `onSelect`; listen for `onCheckedChange`.
+- `Switch`: `onCheckedChange` is called with the new state only; Base UI's second argument (`eventDetails`) is no longer passed. Drop any use of `eventDetails.reason`, `.event` or `.cancel()`; to refuse a change, keep `checked` as it is.
+- `Switch`: `className` is a string; a function of the state is no longer accepted. Style states with `data-checked:` and `data-unchecked:` classes.
+- `Switch`: the element is now a `<button type="button" role="switch">`, not a `<span>`, so a `ref` is an `HTMLButtonElement` and a `render` function or element must render a button. `render` functions get `(props, state)` with UI SDK's state (`checked`, `disabled`, `readOnly`, `required`).
+- `Switch`: `id` now lands on the button (before, on the hidden input), so `document.getElementById(id)` is the control that takes focus and a `<label htmlFor={id}>` still toggles it. `aria-invalid`, `aria-describedby` and `onBlur` land on the same button.
+- `Switch`: the hidden checkbox input has `data-slot="switch-input"` and no `id`; a selector that finds it by `id` stops matching.
+
+**`Progress`**
+
+- `Progress`: `className` on the root and its parts is a string; a function of the state is no longer accepted.
+- `Progress`: a `render` function gets `(props, state)` with UI SDK's state (`value`, `percent`, `status`); Base UI's `{ value, status }` object keys differ.
+- `ProgressValue`: the render function still gets `(formattedValue, value)`; its first argument is `"indeterminate"` while `value` is `null`, as before.
+- `Progress`: a hidden `<span role="presentation">` that Base UI added for `aria-label` is gone; the name comes from `aria-label` on the bar.
+- `Progress`: the root gains `--progress-value` (a custom property with the percentage) and the indicator no longer has `height: inherit`; its `h-full` class gives the same height.
+- `Progress`: a `value` that is `NaN` or infinite draws an empty, indeterminate bar, as before.
+
+Not a change: a screen reader still hears `aria-valuetext` (`"indeterminate progress"` while `value` is `null`, your `aria-valuetext` or `getAriaValueText` otherwise).
+
+### ui: Badge and the ready-made screens no longer use Base UI's render helpers
+
+`Badge` and the screen parts that take a `render` prop now build on UI SDK.
+Exports, props, markup, `data-*` state attributes and handler order are the
+same.
+
+One thing goes away: Base UI's `event.preventBaseUIHandler()` is no longer on
+the events these parts pass to your handlers. If a handler on a `render`
+element called it to stop the part's own action (for example an `InboxItem`
+link that should not mark the item read), remove the call, which would now
+throw. The part's handler always runs.
+
+### signet-ui (minor): BREAKING, options removed by the move to UI SDK, with upgrade steps
+
+No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `Tooltip` (0.5.11), `Popover` and `DropdownMenu` (up to 0.6.0): comparing their props with 0.5.9, the last version on Radix, shows that more was removed than those notes said, and some of it in patch releases. TypeScript rejects each option below.
+
+**`Checkbox`**
+
+- `Checkbox`: `asChild` has no replacement; style it with `className`.
+- `Checkbox`: use `onCheckedChange` instead of `onChange`, and `defaultChecked` instead of `defaultValue`. Delete `onSelect`.
+
+**`Tooltip`**
+
+- `Tooltip` and `TooltipProvider`: delete `disableHoverableContent`; there is no replacement.
+- `TooltipProvider`: delete `skipDelayDuration`; the next tooltip still opens at once just after another, but you cannot set how long that lasts.
+- `TooltipTrigger`: for `value`, `defaultValue` or `onChange`, use `asChild` and set them on your own element.
+- `TooltipContent`: instead of `asChild`, put your element inside it. Delete `forceMount`; a closed tooltip already stays in the page, hidden.
+- `TooltipContent`: instead of `onEscapeKeyDown` or `onPointerDownOutside`, use `<Tooltip onOpenChange={(open, details) => …}>`: check `details.reason` (`"escape-key"`, `"outside-press"`) and call `details.cancel()` to stay open.
+- `TooltipContent`: delete `avoidCollisions`, `collisionBoundary`, `sticky`, `hideWhenDetached` and `updatePositionStrategy`. It always flips when there is no room; `collisionPadding` sets the gap to the viewport edge.
+
+**`Popover`**
+
+- `PopoverAnchor`: instead of `virtualRef`, pass the point or the object with `getBoundingClientRect` as `anchor` on `PopoverContent`.
+- `PopoverAnchor`: instead of `ref`, use `asChild` and put the ref on your own element.
+- `PopoverTrigger`: for `value`, `defaultValue` or `onChange`, use `asChild` and set them on your own element.
+- `PopoverContent`: instead of `asChild`, put your element inside it. Use `keepMounted` instead of `forceMount`.
+- `PopoverContent`: instead of `onOpenAutoFocus`, pass `initialFocus` (a selector or element inside the popover); focus still moves in. Instead of `onCloseAutoFocus`, pass `finalFocus` (`"none"`, a selector or an element).
+- `PopoverContent`: instead of `onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside` or `onInteractOutside`, use `<Popover onOpenChange={(open, details) => …}>`: check `details.reason` (`"escape-key"`, `"outside-press"`, `"focus-out"`) and call `details.cancel()` to stay open.
+- `PopoverContent`: delete `avoidCollisions`, `collisionBoundary`, `sticky`, `hideWhenDetached`, `updatePositionStrategy` and `deferPointerDownOutside`. It always flips when there is no room; `collisionPadding` sets the gap to the viewport edge.
+
+**`DropdownMenu`**
+
+- `DropdownMenu`: instead of `dir`, set the `dir` attribute on an element around the menu.
+- `DropdownMenuPortal`: pass `container` to `DropdownMenuContent` instead, and `keepMounted` there instead of `forceMount`.
+- `DropdownMenuContent` and `DropdownMenuSubContent`: move `loop` to `DropdownMenu` and `DropdownMenuSub`. Use `keepMounted` instead of `forceMount`. Instead of `asChild`, put your element inside.
+- `DropdownMenuContent`: instead of `onCloseAutoFocus`, pass `finalFocus` (`"none"`, a selector or an element).
+- `DropdownMenuContent` and `DropdownMenuSubContent`: instead of `onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside` or `onInteractOutside`, use `onOpenChange={(open, details) => …}` on `DropdownMenu` or `DropdownMenuSub`: check `details.reason` and call `details.cancel()` to stay open.
+- `DropdownMenuContent` and `DropdownMenuSubContent`: delete `avoidCollisions`, `collisionBoundary`, `sticky`, `hideWhenDetached` and `updatePositionStrategy`. They always flip when there is no room; `collisionPadding` sets the gap to the viewport edge.
+- `DropdownMenuItem`, `DropdownMenuCheckboxItem` and `DropdownMenuRadioItem`: use `label` instead of `textValue`.
+- `DropdownMenuSubTrigger`: delete `textValue`; there is no replacement.
+- `DropdownMenuCheckboxItem`: instead of `onSelect`, use `onCheckedChange`, with `closeOnSelect={false}` to keep the menu open.
+- `DropdownMenuRadioItem`: instead of `onSelect`, use `onValueChange` on `DropdownMenuRadioGroup`, with `closeOnSelect={false}` on the item to keep the menu open.
+- `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem`, `DropdownMenuSubTrigger`, `DropdownMenuGroup`, `DropdownMenuRadioGroup`, `DropdownMenuLabel` and `DropdownMenuSeparator`: instead of `asChild`, drop it and put your element inside (nothing goes inside a separator).
+- `DropdownMenuTrigger`: for `value`, `defaultValue`, `defaultChecked`, `onChange` or `onSelect`, use `asChild` and set them on your own element.
+- `DropdownMenuSubTrigger`: delete `onSelect`; use `onOpenChange` on `DropdownMenuSub`.
+- `DropdownMenuItem`, `DropdownMenuRadioItem` and `DropdownMenuSubTrigger`: delete `defaultChecked`, `defaultValue` and `onChange`.
+- `DropdownMenuCheckboxItem`: delete `defaultValue` and `onChange` (`defaultChecked` stays).
+- `DropdownMenuRadioGroup`: delete `defaultChecked`, `onChange` and `onSelect` (`defaultValue` and `onValueChange` stay).
+
+### signet-server: key rotation on routes that also accept API tokens
+
+- `requireAuth` now re-sends a cookie signed with one of `previousSecrets`,
+  signed with the current secret, as `requireSession` already did. Before, the
+  old cookie was accepted but never replaced, so its holder was signed out once
+  the old key was dropped.
+
 ### signet-server: one-item list filters
 
 - New `./http/query-list`: `queryList(item)` declares a list field in a query

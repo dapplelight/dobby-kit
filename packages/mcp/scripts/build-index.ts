@@ -4,7 +4,7 @@
  * self-contained and says only what the repo says:
  *
  *   index.ts         docs, exports with signatures and JSDoc, components,
- *                    themes, contract tokens, recipes, create-signet-app templates
+ *                    themes, contract tokens, recipes, create-dobby-kit templates
  *   doctor-check.ts  packages/server/src/doctor/check.ts, verbatim
  *   contrast.ts      packages/tokens/test/contrast.ts, verbatim but for its theme.ts import
  *   theme.ts         packages/tokens/src/theme.ts (the theme builder), verbatim
@@ -617,7 +617,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-auth",
     title: "Add authentication (passcode gate, sessions, Better Auth)",
     keywords: ["auth", "login", "session", "passcode", "better-auth", "sign in", "user"],
-    install: ["@dapplelight/signet-server", "hono"],
+    install: ["@dobby-ai/kit-server", "hono"],
     refs: [
       ["server", "Modules"],
       ["server", "Passcode gate"],
@@ -633,7 +633,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-rate-limit",
     title: "Add rate limiting (memory, Durable Object, Upstash)",
     keywords: ["rate limit", "ratelimit", "throttle", "429", "durable object", "abuse"],
-    install: ["@dapplelight/signet-server", "hono"],
+    install: ["@dobby-ai/kit-server", "hono"],
     refs: [
       ["server", "Middleware", true],
       ["server", "Rate limiting has a pluggable store, on purpose"],
@@ -647,7 +647,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-csrf",
     title: "Add CSRF protection",
     keywords: ["csrf", "cross-site", "origin", "samesite", "cookie"],
-    install: ["@dapplelight/signet-server", "hono"],
+    install: ["@dobby-ai/kit-server", "hono"],
     refs: [
       ["server", "Middleware", true],
       ["server", 'CSRF: turn it on with `sameSite: "none"`'],
@@ -658,7 +658,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-error-envelope",
     title: "Add the error envelope and request validation",
     keywords: ["error", "envelope", "validation", "parseBody", "errorHandler", "zod", "400", "500"],
-    install: ["@dapplelight/signet-server", "@dapplelight/signet-lib", "hono", "zod"],
+    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-lib", "hono", "zod"],
     refs: [
       ["server", "HTTP — error envelope and validation"],
       ["lib", "The contract"],
@@ -669,7 +669,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-env",
     title: "Add Workers-safe env configuration",
     keywords: ["env", "environment", "config", "secrets", "process.env", "wrangler vars"],
-    install: ["@dapplelight/signet-server", "zod"],
+    install: ["@dobby-ai/kit-server", "zod"],
     refs: [["server", "Env — Workers-safe configuration"]],
     verify: ["check_app: no env read at module scope; env schema matches wrangler vars"],
   },
@@ -688,7 +688,7 @@ const RECIPES: RecipeSpec[] = [
       "sse",
       "ndjson",
     ],
-    install: ["@dapplelight/signet-lib"],
+    install: ["@dobby-ai/kit-lib"],
     refs: [
       ["lib", "Use"],
       ["lib", "The contract"],
@@ -699,7 +699,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-web-push",
     title: "Add web push and other notifications",
     keywords: ["push", "web push", "notification", "vapid", "email", "telegram", "notify"],
-    install: ["@dapplelight/signet-server"],
+    install: ["@dobby-ai/kit-server"],
     refs: [["server", "Notifications and reporting"]],
     verify: ["bun run test"],
   },
@@ -720,7 +720,7 @@ const RECIPES: RecipeSpec[] = [
       "kv",
       "cost saved",
     ],
-    install: ["@dapplelight/signet-ai", "zod", "ai"],
+    install: ["@dobby-ai/kit-ai", "zod", "ai"],
     refs: [
       ["ai", ""],
       ["ai", "Persistent caches"],
@@ -747,7 +747,7 @@ const RECIPES: RecipeSpec[] = [
       "citations",
       "token usage",
     ],
-    install: ["@dapplelight/signet-ai", "zod", "ai", "@ai-sdk/react"],
+    install: ["@dobby-ai/kit-ai", "zod", "ai", "@ai-sdk/react"],
     refs: [
       ["ai", "Usage reporting"],
       ["ai", "Tool loops"],
@@ -774,7 +774,7 @@ const RECIPES: RecipeSpec[] = [
       "reconciliation",
       "gateway",
     ],
-    install: ["@dapplelight/signet-payments"],
+    install: ["@dobby-ai/kit-payments"],
     refs: [
       ["payments", "Capability matrix"],
       ["payments", "Quick start", true],
@@ -799,7 +799,7 @@ const RECIPES: RecipeSpec[] = [
       "changelog",
       "feedback",
     ],
-    install: ["@dapplelight/signet-db", "drizzle-orm"],
+    install: ["@dobby-ai/kit-db", "drizzle-orm"],
     refs: [["db", "Growth: waitlist, invites, referrals, onboarding, changelog, feedback"]],
     verify: ["bun run test", "accept the same invite twice: the second gets already: true or used"],
   },
@@ -820,7 +820,7 @@ const RECIPES: RecipeSpec[] = [
       "collaboration",
       "avatar stack",
     ],
-    install: ["@dapplelight/signet-server", "@dapplelight/signet-ui"],
+    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-ui"],
     refs: [
       ["server", "Real-time: presence, live updates, shared state"],
       ["ui", "Real-time"],
@@ -848,7 +848,7 @@ const RECIPES: RecipeSpec[] = [
       "tick",
       "cron trigger",
     ],
-    install: ["@dapplelight/signet-server", "@dapplelight/signet-db", "hono", "drizzle-orm"],
+    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-db", "hono", "drizzle-orm"],
     refs: [
       ["db", "Workflows: durable runs with approval steps"],
       ["server", "Workflow routes"],
@@ -879,9 +879,9 @@ const RECIPES: RecipeSpec[] = [
       "collaboration",
     ],
     install: [
-      "@dapplelight/signet-server",
-      "@dapplelight/signet-db",
-      "@dapplelight/signet-ui",
+      "@dobby-ai/kit-server",
+      "@dobby-ai/kit-db",
+      "@dobby-ai/kit-ui",
       "hono",
       "drizzle-orm",
     ],
@@ -918,12 +918,7 @@ const RECIPES: RecipeSpec[] = [
       "sanitise",
       "xss",
     ],
-    install: [
-      "@dapplelight/signet-ui",
-      "@dapplelight/signet-server",
-      "@dapplelight/signet-db",
-      "zod",
-    ],
+    install: ["@dobby-ai/kit-ui", "@dobby-ai/kit-server", "@dobby-ai/kit-db", "zod"],
     refs: [
       ["ui", "Data editing"],
       ["db", "Bulk import"],
@@ -952,7 +947,7 @@ const RECIPES: RecipeSpec[] = [
       "erasure",
       "privacy",
     ],
-    install: ["@dapplelight/signet-payments", "@dapplelight/signet-db", "drizzle-orm"],
+    install: ["@dobby-ai/kit-payments", "@dobby-ai/kit-db", "drizzle-orm"],
     refs: [
       ["payments", "UPI intents"],
       ["payments", "GST invoices"],
@@ -978,7 +973,7 @@ const RECIPES: RecipeSpec[] = [
       "retention",
       "headline",
     ],
-    install: ["@dapplelight/signet-lib", "@dapplelight/signet-server"],
+    install: ["@dobby-ai/kit-lib", "@dobby-ai/kit-server"],
     refs: [
       ["analytics", "Tier 1 — invite, gift and marketing sites"],
       ["analytics", "Tier 2 — products wanting custom events"],
@@ -1009,7 +1004,7 @@ const RECIPES: RecipeSpec[] = [
       "blob",
       "r2",
     ],
-    install: ["@dapplelight/signet-server"],
+    install: ["@dobby-ai/kit-server"],
     refs: [["server", "Portability adapters"]],
     verify: ["bun run test"],
   },
@@ -1028,7 +1023,7 @@ const RECIPES: RecipeSpec[] = [
       "qstash",
       "dead letter",
     ],
-    install: ["@dapplelight/signet-server", "zod"],
+    install: ["@dobby-ai/kit-server", "zod"],
     refs: [
       ["server", "Jobs"],
       ["server", "Wiring: Cloudflare (Queues + KV + cron trigger)"],
@@ -1041,13 +1036,13 @@ const RECIPES: RecipeSpec[] = [
     id: "add-uploads",
     title: "Add file uploads: presigned, checked, per user",
     keywords: ["upload", "uploads", "file", "storage", "presign", "s3", "r2", "image", "quota"],
-    install: ["@dapplelight/signet-server", "@dapplelight/signet-ui"],
+    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-ui"],
     refs: [["server", "Storage"]],
     verify: ["try a renamed file and an oversize file: both refused; bun run test"],
   },
   {
     id: "add-db",
-    title: "Add a database (D1, SQLite, Postgres) with signet-db",
+    title: "Add a database (D1, SQLite, Postgres) with kit-db",
     keywords: [
       "database",
       "db",
@@ -1063,7 +1058,7 @@ const RECIPES: RecipeSpec[] = [
       "scoped",
       "agent tools",
     ],
-    install: ["@dapplelight/signet-db", "drizzle-orm", "zod"],
+    install: ["@dobby-ai/kit-db", "drizzle-orm", "zod"],
     refs: [
       ["db", "Quick start"],
       ["db", "Money"],
@@ -1097,13 +1092,7 @@ const RECIPES: RecipeSpec[] = [
       "stale-while-revalidate",
       "vary",
     ],
-    install: [
-      "@dapplelight/signet-server",
-      "@dapplelight/signet-db",
-      "@dapplelight/signet-lib",
-      "hono",
-      "zod",
-    ],
+    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-db", "@dobby-ai/kit-lib", "hono", "zod"],
     refs: [
       ["server", "OpenAPI from the validators"],
       ["server", "Outbound webhooks"],
@@ -1119,7 +1108,7 @@ const RECIPES: RecipeSpec[] = [
   },
   {
     id: "add-plans",
-    title: "Add plans, entitlements, usage limits and feature flags (signet-db)",
+    title: "Add plans, entitlements, usage limits and feature flags (kit-db)",
     keywords: [
       "plans",
       "pricing",
@@ -1139,7 +1128,7 @@ const RECIPES: RecipeSpec[] = [
       "restore purchases",
       "revenuecat",
     ],
-    install: ["@dapplelight/signet-db", "drizzle-orm"],
+    install: ["@dobby-ai/kit-db", "drizzle-orm"],
     refs: [
       ["db", "Plans and entitlements"],
       ["db", "App Store, Google Play and restore"],
@@ -1170,7 +1159,7 @@ const RECIPES: RecipeSpec[] = [
       "monetisation",
       "monetization",
     ],
-    install: ["@dapplelight/signet-server", "@dapplelight/signet-db", "hono", "drizzle-orm"],
+    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-db", "hono", "drizzle-orm"],
     refs: [
       ["db", "Offerings and remote paywalls"],
       ["db", "Customer timeline"],
@@ -1206,9 +1195,9 @@ const RECIPES: RecipeSpec[] = [
       "usage cap",
     ],
     install: [
-      "@dapplelight/signet-server",
-      "@dapplelight/signet-db",
-      "@dapplelight/signet-ai",
+      "@dobby-ai/kit-server",
+      "@dobby-ai/kit-db",
+      "@dobby-ai/kit-ai",
       "hono",
       "drizzle-orm",
     ],
@@ -1245,7 +1234,7 @@ const RECIPES: RecipeSpec[] = [
       "price test",
       "incidents admin",
     ],
-    install: ["@dapplelight/signet-server", "@dapplelight/signet-db", "hono", "drizzle-orm"],
+    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-db", "hono", "drizzle-orm"],
     refs: [
       ["db", "Experiments"],
       ["db", "Pricing experiments"],
@@ -1281,9 +1270,9 @@ const RECIPES: RecipeSpec[] = [
       "csv export",
     ],
     install: [
-      "@dapplelight/signet-server",
-      "@dapplelight/signet-db",
-      "@dapplelight/signet-ui",
+      "@dobby-ai/kit-server",
+      "@dobby-ai/kit-db",
+      "@dobby-ai/kit-ui",
       "recharts",
       "hono",
       "drizzle-orm",
@@ -1322,9 +1311,9 @@ const RECIPES: RecipeSpec[] = [
       "express checkout",
     ],
     install: [
-      "@dapplelight/signet-server",
-      "@dapplelight/signet-db",
-      "@dapplelight/signet-payments",
+      "@dobby-ai/kit-server",
+      "@dobby-ai/kit-db",
+      "@dobby-ai/kit-payments",
       "hono",
       "drizzle-orm",
     ],
@@ -1345,7 +1334,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-mcp-tools",
     title: "Add MCP tools to an app",
     keywords: ["mcp", "tools", "model context protocol", "agent", "defineTool", "stdio"],
-    install: ["@dapplelight/signet-server", "@modelcontextprotocol/server", "zod"],
+    install: ["@dobby-ai/kit-server", "@modelcontextprotocol/server", "zod"],
     refs: [
       ["server", "MCP servers", true],
       ["server", "stdio"],
@@ -1369,10 +1358,10 @@ const RECIPES: RecipeSpec[] = [
       "visible",
       "agent",
     ],
-    install: ["@dapplelight/signet-server", "@modelcontextprotocol/server", "hono", "zod"],
+    install: ["@dobby-ai/kit-server", "@modelcontextprotocol/server", "hono", "zod"],
     refs: [
       ["server", "Apps inside agents"],
-      ["create-signet-app", "`--platform api`: a Hono API on the runtime you pick"],
+      ["create-dobby-kit", "`--platform api`: a Hono API on the runtime you pick"],
     ],
     verify: [
       "tools/list shows each zValidator route; a write answers APPROVAL_PENDING or APPROVAL_REQUIRED until approved",
@@ -1383,7 +1372,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-oauth",
     title: "Protect an API or MCP endpoint with OAuth 2.1 (resource server)",
     keywords: ["oauth", "token", "jwt", "jwks", "bearer", "scope", "resource server"],
-    install: ["@dapplelight/signet-server", "hono"],
+    install: ["@dobby-ai/kit-server", "hono"],
     refs: [["server", "OAuth 2.1 resource server"]],
     verify: ["bun run test"],
   },
@@ -1391,33 +1380,33 @@ const RECIPES: RecipeSpec[] = [
     id: "add-logging",
     title: "Add structured logging and Sentry",
     keywords: ["log", "logging", "logger", "sentry", "observability", "errors"],
-    install: ["@dapplelight/signet-server"],
+    install: ["@dobby-ai/kit-server"],
     refs: [["server", "Logging", true]],
     verify: ["bun run test"],
   },
   {
     id: "add-component-source",
-    title: "Own a component's code: copy signet-ui source into the app, upgrade later",
+    title: "Own a component's code: copy kit-ui source into the app, upgrade later",
     keywords: [
       "copy",
       "own the code",
       "eject",
       "source",
-      "signet add",
-      "signet upgrade",
+      "dobby-kit add",
+      "dobby-kit upgrade",
       "customise",
       "fork component",
     ],
-    // signet-cli is `private: true` (not on npm yet); these are what every copy imports.
-    install: ["@dapplelight/signet-tokens", "clsx", "tailwind-merge"],
+    // kit-cli is `private: true` (not on npm yet); these are what every copy imports.
+    install: ["@dobby-ai/kit-tokens", "clsx", "tailwind-merge"],
     refs: [
       ["cli", "Add a component"],
       ["cli", "Configuration"],
       ["cli", "Upgrade"],
     ],
     verify: [
-      "signet list shows the item as added; bun run typecheck passes with the copies",
-      "after signet upgrade: no <<<<<<< markers left (grep), then bun run lint, typecheck and test",
+      "dobby-kit list shows the item as added; bun run typecheck passes with the copies",
+      "after dobby-kit upgrade: no <<<<<<< markers left (grep), then bun run lint, typecheck and test",
     ],
   },
   {
@@ -1437,7 +1426,7 @@ const RECIPES: RecipeSpec[] = [
       "dev overlay",
       "outbox",
     ],
-    // signet-test is `private: true` (not on npm yet), so it is not in the install line.
+    // kit-test is `private: true` (not on npm yet), so it is not in the install line.
     install: ["@playwright/test"],
     refs: [
       ["test", "Fake providers", true],
@@ -1449,14 +1438,14 @@ const RECIPES: RecipeSpec[] = [
     ],
     verify: [
       "bun run test with the fakes; npx playwright test --update-snapshots once, then npx playwright test",
-      "a production build (vite build) contains no 'Signet dev overlay' string",
+      "a production build (vite build) contains no 'Dobby Kit dev overlay' string",
     ],
   },
   {
     id: "add-backend-module",
     title: "Wire auth, a database, payments, notifications or an admin API into an api app",
     keywords: [
-      "signet add auth",
+      "dobby-kit add auth",
       "backend module",
       "wire",
       "payments",
@@ -1466,22 +1455,22 @@ const RECIPES: RecipeSpec[] = [
       "codemod",
       "migrate",
     ],
-    // signet-cli is `private: true`; the module's other packages are installed by signet add.
-    install: ["@dapplelight/signet-server", "hono", "zod"],
+    // kit-cli is `private: true`; the module's other packages are installed by dobby-kit add.
+    install: ["@dobby-ai/kit-server", "hono", "zod"],
     refs: [
       ["cli", "Add a backend module"],
       ["cli", "Codemods"],
     ],
     verify: [
       "src/app.ts has the module's .route(...) once and src/env.ts its keys; bun run typecheck passes",
-      "signet upgrade --dry-run shows codemod diffs before they are applied",
+      "dobby-kit upgrade --dry-run shows codemod diffs before they are applied",
     ],
   },
   {
     id: "add-theme",
     title: "Make a theme",
     keywords: ["theme", "tokens", "css variables", "design", "colors", "dark mode"],
-    install: ["@dapplelight/signet-tokens"],
+    install: ["@dobby-ai/kit-tokens"],
     refs: [
       ["tokens", "Make your own theme"],
       ["contributing", "Add a theme"],
@@ -1511,10 +1500,10 @@ const blocks: BlockInfo[] = readdirSync(join(ROOT, "packages/ui/src/blocks"))
 
 // ---------------------------------------------------------------- scaffold
 
-const CSA = read("packages/create-signet-app/src/index.ts")
+const CSA = read("packages/create-dobby-kit/src/index.ts")
 function objectConst(name: string): Record<string, string> {
   const m = new RegExp(`const ${name} = \\{`).exec(CSA)
-  if (!m) throw new Error(`create-signet-app lost ${name}`)
+  if (!m) throw new Error(`create-dobby-kit lost ${name}`)
   const open = m.index + m[0].length - 1
   return Object.fromEntries(
     objectEntries(CSA.slice(open + 1, matchClose(CSA, open))).map(([k, v]) => [
@@ -1525,7 +1514,7 @@ function objectConst(name: string): Record<string, string> {
 }
 function scripts(kind: "api" | "web"): Record<string, string> {
   const m = /scripts:\s*template === "api"\s*\?\s*\{/.exec(CSA)
-  if (!m) throw new Error("create-signet-app lost its scripts")
+  if (!m) throw new Error("create-dobby-kit lost its scripts")
   const apiOpen = m.index + m[0].length - 1
   const apiClose = matchClose(CSA, apiOpen)
   const webOpen = CSA.indexOf("{", apiClose + 1)
@@ -1536,10 +1525,10 @@ function scripts(kind: "api" | "web"): Record<string, string> {
   // The api scripts spread the target's own first; the index mirrors the default target.
   return kind === "api" ? { ...apiTarget("scripts"), ...own } : own
 }
-/** A field of the default --target (cloudflare) in create-signet-app's API_TARGETS. */
+/** A field of the default --target (cloudflare) in create-dobby-kit's API_TARGETS. */
 function apiTarget(field: "scripts" | "devDeps"): Record<string, string> {
   const t = /^ {2}cloudflare: \{/m.exec(CSA)
-  if (!t) throw new Error("create-signet-app lost its cloudflare target")
+  if (!t) throw new Error("create-dobby-kit lost its cloudflare target")
   const tClose = matchClose(CSA, t.index + t[0].length - 1)
   const m = new RegExp(`${field}: \\{`).exec(CSA.slice(t.index, tClose))
   if (!m) return {}
@@ -1551,8 +1540,8 @@ function apiTarget(field: "scripts" | "devDeps"): Record<string, string> {
     ]),
   )
 }
-/** What create-signet-app copies: the tracked template files, renamed as it renames them. */
-// As create-signet-app's applyMcp with MCP chosen (its non-interactive default):
+/** What create-dobby-kit copies: the tracked template files, renamed as it renames them. */
+// As create-dobby-kit's applyMcp with MCP chosen (its non-interactive default):
 // the `_mcp/` overlay is laid on and the `// mcp:begin` / `// mcp:end` markers go.
 const dropMcpMarkers = (text: string) => text.replace(/^[ \t]*\/\/ mcp:(begin|end)\n/gm, "")
 
@@ -1583,7 +1572,7 @@ function templateFiles(dir: string, target?: string): TemplateFile[] {
 }
 const themeNames = /const THEMES = \[([^\]]*)\]/.exec(CSA)?.[1]?.match(/[\w-]+/g) ?? []
 // Starter name and its one-line description, as compose.ts lists them.
-const COMPOSE = read("packages/create-signet-app/src/compose.ts")
+const COMPOSE = read("packages/create-dobby-kit/src/compose.ts")
 const startersBlock = /export const STARTERS = \{([\s\S]*?)\n\} satisfies/.exec(COMPOSE)?.[1] ?? ""
 const starters = Object.fromEntries(
   [...startersBlock.matchAll(/^ {2}"?([\w-]+)"?: \{\s*description: "([^"]+)"/gm)].map((m) => [
@@ -1591,18 +1580,18 @@ const starters = Object.fromEntries(
     m[2],
   ]),
 )
-if (!starters.full || !starters.blank) throw new Error("create-signet-app lost its STARTERS")
+if (!starters.full || !starters.blank) throw new Error("create-dobby-kit lost its STARTERS")
 const scaffold: SignetIndex["scaffold"] = {
   themes: themeNames,
   starters,
   web: {
-    files: templateFiles("packages/create-signet-app/template"),
+    files: templateFiles("packages/create-dobby-kit/template"),
     scripts: scripts("web"),
     dependencies: { ...objectConst("DEPS"), ...objectConst("I18N_DEPS") },
     devDependencies: { ...objectConst("DEV_DEPS"), ...objectConst("PWA_DEV_DEPS") },
   } satisfies ScaffoldTemplate,
   api: {
-    files: templateFiles("packages/create-signet-app/template-api", "cloudflare"),
+    files: templateFiles("packages/create-dobby-kit/template-api", "cloudflare"),
     scripts: scripts("api"),
     dependencies: { ...objectConst("API_DEPS"), ...objectConst("MCP_DEPS") },
     devDependencies: { ...objectConst("API_DEV_DEPS"), ...apiTarget("devDeps") },

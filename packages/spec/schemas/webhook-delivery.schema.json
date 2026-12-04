@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://signet.dapplelight.in/spec/v1/webhook-delivery.schema.json",
   "specVersion": "v1",
-  "title": "Signet webhook delivery",
+  "title": "Dobby Kit webhook delivery",
   "type": "object",
   "properties": {
     "headers": {

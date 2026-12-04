@@ -1,7 +1,7 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { MetricHeadline } from "@dapplelight/signet-ui/components/metric-headline"
-import { MaskToggle, PrivacyMaskProvider } from "@dapplelight/signet-ui/components/privacy-mask"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { MetricHeadline } from "@dobby-ai/kit-ui/components/metric-headline"
+import { MaskToggle, PrivacyMaskProvider } from "@dobby-ai/kit-ui/components/privacy-mask"
 
 export function MetricHeadlineDemo() {
   return (

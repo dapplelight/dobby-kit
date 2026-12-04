@@ -1,7 +1,7 @@
 /**
- * Admin routes for outbound webhooks (signet-db's `createWebhooks`). Requires
+ * Admin routes for outbound webhooks (kit-db's `createWebhooks`). Requires
  * `hono` and `zod` as optional peers. Takes the store structurally, so this
- * package does not depend on signet-db. Put the app's auth in front; `owner`
+ * package does not depend on kit-db. Put the app's auth in front; `owner`
  * is the user or org whose endpoints these are (check the caller may manage
  * that org's webhooks before returning its id).
  *
@@ -16,7 +16,7 @@
  *   GET    /deliveries                    the delivery log (?endpointId, status, limit, before)
  *   POST   /deliveries/:id/redeliver      send one again, same event id
  *
- * Someone else's endpoint or delivery reads as 404. signet-db's BAD_VALUE
+ * Someone else's endpoint or delivery reads as 404. kit-db's BAD_VALUE
  * (a private or non-https url) is a 400 VALIDATION_FAILED on `url`, CONFLICT
  * (redeliver to a disabled endpoint) a 409.
  */
@@ -29,7 +29,7 @@ import { zValidator } from "./validate.js"
 
 export type WebhookDeliveryStatus = "pending" | "retrying" | "delivered" | "failed" | "skipped"
 
-/** What `webhookRoutes` needs from signet-db's `createWebhooks(...)`. */
+/** What `webhookRoutes` needs from kit-db's `createWebhooks(...)`. */
 export type WebhookStore<E, D> = {
   list(owner: string): Promise<E[]>
   register(input: {
@@ -74,7 +74,7 @@ export const WebhookDeliveryQuery = z.object({
 
 const missing = (what: string) => new ApiException(404, `No such ${what}`, "NOT_FOUND")
 
-// By shape: signet-db's SignetDbError, without depending on signet-db.
+// By shape: kit-db's SignetDbError, without depending on kit-db.
 async function mapped<T>(p: Promise<T>): Promise<T> {
   try {
     return await p

@@ -9,7 +9,7 @@ import { LogoStackDemo, LogoStackMoreDemo, LogoStackDarkMarksDemo, LogoStackSize
   <LogoStackDemo />
 
 ```tsx
-import { LogoStack } from "@dapplelight/signet-ui/components/logo-stack"
+import { LogoStack } from "@dobby-ai/kit-ui/components/logo-stack"
 
 export function Demo() {
   return (
@@ -32,28 +32,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add logo-stack
+bun path/to/dobby-kit/packages/cli/src/index.ts add logo-stack
 ```
 
 </Tab>
@@ -62,7 +62,7 @@ bun path/to/signet/packages/cli/src/index.ts add logo-stack
 ## Usage
 
 ```tsx
-import { LogoStack } from "@dapplelight/signet-ui/components/logo-stack"
+import { LogoStack } from "@dobby-ai/kit-ui/components/logo-stack"
 
 <LogoStack marks={[{ src: "/logos/acme-billing.svg", alt: "Acme Billing" }]} />
 ```
@@ -79,7 +79,7 @@ Past `max` (4) the rest collapse into one "+N" mark. Its accessible name is "2 m
   <LogoStackMoreDemo />
 
 ```tsx
-import { LogoStack } from "@dapplelight/signet-ui/components/logo-stack"
+import { LogoStack } from "@dobby-ai/kit-ui/components/logo-stack"
 
 <LogoStack
   marks={[
@@ -97,13 +97,13 @@ import { LogoStack } from "@dapplelight/signet-ui/components/logo-stack"
 
 ### Dark marks on a dark page
 
-A mark that is dark on a dark page disappears. Set `lightTile` on that mark and it gets a light tile behind it in dark mode. Signet never guesses from the image: you know which of your logos are dark. On a light page `lightTile` does nothing. Switch the docs theme to dark to see the first and third mark.
+A mark that is dark on a dark page disappears. Set `lightTile` on that mark and it gets a light tile behind it in dark mode. Dobby Kit never guesses from the image: you know which of your logos are dark. On a light page `lightTile` does nothing. Switch the docs theme to dark to see the first and third mark.
 
 <Preview>
   <LogoStackDarkMarksDemo />
 
 ```tsx
-import { LogoStack } from "@dapplelight/signet-ui/components/logo-stack"
+import { LogoStack } from "@dobby-ai/kit-ui/components/logo-stack"
 
 <LogoStack
   marks={[
@@ -122,7 +122,9 @@ import { LogoStack } from "@dapplelight/signet-ui/components/logo-stack"
   <LogoStackSizesDemo />
 
 ```tsx
-import { LogoStack } from "@dapplelight/signet-ui/components/logo-stack"
+import { LogoStack } from "@dobby-ai/kit-ui/components/logo-stack"
+
+const marks = [{ src: "/logos/acme-billing.svg", alt: "Acme Billing" }]
 
 <LogoStack size="sm" marks={marks} />
 <LogoStack marks={marks} />
@@ -139,14 +141,14 @@ Five levels, use the lowest that does the job.
 2. **Props and text.** `marks` (`{ src, alt, lightTile? }`), `max`, `size` (`sm`, `default`, `lg`) and `moreLabel` for the "+N" mark's accessible name. The only built-in copy is the default "N more".
 3. **className and data-\* hooks.** `className` and any `data-*` or `aria-*` prop go on the root. `classNames={{ mark, more }}` styles every mark or the "+N". Style from CSS with `[data-slot=logo-stack]`, `[data-logo-mark]`, `[data-light-tile=true]` and `[data-slot=logo-stack-more]`.
 4. **Parts.** Build your own row from `LogoStackRoot`, `LogoStackMark` and `LogoStackMore`, for example to link each mark or to show a different cap.
-5. **Copy-in.** `signet add logo-stack` copies the file into your app to edit.
+5. **Copy-in.** `dobby-kit add logo-stack` copies the file into your app to edit.
 
 ```tsx
 import {
   LogoStackMark,
   LogoStackMore,
   LogoStackRoot,
-} from "@dapplelight/signet-ui/components/logo-stack"
+} from "@dobby-ai/kit-ui/components/logo-stack"
 
 <LogoStackRoot data-testid="projects">
   <LogoStackMark src="/logos/acme-billing.svg" alt="Acme Billing" size="lg" />

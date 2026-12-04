@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   MASKED_VALUE,
   MaskToggle,
@@ -8,7 +8,7 @@ import {
   RatioProgress,
   RatioText,
   usePrivacyMask,
-} from "@dapplelight/signet-ui/components/privacy-mask"
+} from "@dobby-ai/kit-ui/components/privacy-mask"
 import { useState } from "react"
 
 function Balance({ amount }: { amount: number }) {

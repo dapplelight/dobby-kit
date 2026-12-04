@@ -12,7 +12,7 @@ import { writeSheets } from "./sheets"
 
 const ROOT = resolve(import.meta.dir, "../..")
 const SHOWCASE = join(ROOT, "apps/showcase")
-const THEMES = ["editorial", "cinematic", "finance"]
+const THEMES = ["dobby", "editorial", "cinematic", "finance"]
 const VIEWPORTS = QA_VIEWPORTS
 const READY_MS = 15_000
 const USAGE = "Usage: bun run qa [--quick] [--filter <id>] [--out <dir>] [--concurrency N]"
@@ -53,7 +53,7 @@ function parseArgs(argv: string[]) {
 }
 
 /** Static file server for the built showcase. Bound to 127.0.0.1 only; paths cannot leave dist. */
-function serve(dist: string) {
+export function serve(dist: string) {
   return Bun.serve({
     hostname: "127.0.0.1",
     port: 0,
@@ -209,4 +209,5 @@ async function main() {
     fail(1, `QA failed: every shot errored (first: ${entries[0]?.error})`)
 }
 
-await main().catch((e) => fail(1, `QA failed: ${e instanceof Error ? e.message : e}`))
+if (import.meta.main)
+  await main().catch((e) => fail(1, `QA failed: ${e instanceof Error ? e.message : e}`))

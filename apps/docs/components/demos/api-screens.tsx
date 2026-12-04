@@ -5,7 +5,7 @@ import {
   type WebhookDeliveryEntry,
   WebhookDeliveryLog,
   type WebhookStatusFilter,
-} from "@dapplelight/signet-ui/screens/api-screens"
+} from "@dobby-ai/kit-ui/screens/api-screens"
 import { useState } from "react"
 import { ClientOnly } from "./client-only"
 
