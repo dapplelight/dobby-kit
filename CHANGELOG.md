@@ -5,6 +5,16 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-server: jobs no longer lose waits or approvals under load
+
+- Runs that started waiting on the same event, or asked for approval, at the
+  same moment could overwrite each other: only one was woken or listed. Those
+  lists are now locked: across processes with a store that has `incr`, within
+  one store object without it.
+- A `concurrency` limit on a store without `incr` now holds among runs sharing
+  one store object. Across processes it is still approximate (see the warning
+  in the Jobs guide).
+
 ### ui: textarea and search input run on UI SDK
 
 - `Textarea` and the field in `SearchInput` now run on UI SDK's textarea and input behaviour. Exports, props and looks are the same, and neither starts taking attributes from a surrounding `Field`: use `FieldControl` for that, as before.
