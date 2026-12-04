@@ -198,3 +198,4 @@ export function defineComponent<Options extends object, State extends object, Ap
     }
   }
 }
+export * from "./motion.js"
