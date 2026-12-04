@@ -3,6 +3,7 @@ import { Skeleton } from "@dapplelight/signet-ui/components/skeleton"
 import {
   NotificationInbox,
   NotificationPreferences,
+  type NotifyChannel,
 } from "@dapplelight/signet-ui/screens/notification-screens"
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
@@ -21,6 +22,23 @@ const CATEGORIES = [
 ]
 
 const SURFACE = "rounded-xl bg-bg-surface p-2 ring-1 ring-foreground/10"
+
+/**
+ * A category gets switches only for the channels the API offers it. A card's
+ * columns are shared by its rows, so categories that differ get their own card.
+ */
+function cards(offered: Record<string, NotifyChannel[]>) {
+  const byChannels = new Map<string, { channels: NotifyChannel[]; rows: typeof CATEGORIES }>()
+  for (const category of CATEGORIES) {
+    const channels = offered[category.id] ?? []
+    if (!channels.length) continue
+    const key = channels.join()
+    const card = byChannels.get(key) ?? { channels, rows: [] }
+    card.rows.push(category)
+    byChannels.set(key, card)
+  }
+  return [...byChannels]
+}
 
 /** Toast the ApiError's message, else the fallback. */
 const fail = (e: unknown, fallback: string) =>
@@ -119,21 +137,31 @@ function Notifications() {
           />
         </div>
       ) : prefs ? (
-        <NotificationPreferences
-          categories={CATEGORIES}
-          channels={["inApp", "email", "sms"]}
-          defaultValue={prefs.channels}
-          onToggle={async ({ category, channel, on }) => {
-            try {
-              await api.notifications.prefs.$put({
-                json: { channels: { [category]: { [channel]: on } } },
-              })
-            } catch (e) {
-              fail(e, "Couldn't save that setting.")
-              throw e // rethrow: the switch flips back
+        cards(prefs.offered ?? {}).map(([key, { channels, rows }], _, all) => (
+          <NotificationPreferences
+            key={key}
+            categories={rows}
+            channels={channels}
+            labels={
+              all.length > 1
+                ? {
+                    preferences: `Notification preferences: ${rows.map((r) => r.label).join(", ")}`,
+                  }
+                : {}
             }
-          }}
-        />
+            defaultValue={prefs.channels}
+            onToggle={async ({ category, channel, on }) => {
+              try {
+                await api.notifications.prefs.$put({
+                  json: { channels: { [category]: { [channel]: on } } },
+                })
+              } catch (e) {
+                fail(e, "Couldn't save that setting.")
+                throw e // rethrow: the switch flips back
+              }
+            }}
+          />
+        ))
       ) : null}
     </div>
   )

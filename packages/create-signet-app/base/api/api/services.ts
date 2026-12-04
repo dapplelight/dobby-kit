@@ -33,9 +33,13 @@ import { kvSessionStore } from "@dapplelight/signet-server/auth/sessions"
 import { expoPushSender } from "@dapplelight/signet-server/notify/channels" // @mobile
 // notifications:begin
 import {
+  CHANNELS,
+  type Channel,
   createNotifier,
   defineTemplates,
   kvNotifyStore,
+  type Senders,
+  type Templates,
 } from "@dapplelight/signet-server/notify/notifier"
 // notifications:end
 import type { LevelSetting } from "@dapplelight/signet-server/observability/logger"
@@ -71,7 +75,11 @@ export const NOTICE_VERSION = "2026-01-01"
 // privacy:end
 // notifications:begin
 
-/** In-app notification templates. Add email, SMS or WhatsApp variants per event as you need them. */
+/**
+ * In-app notification templates. To send an event by email, SMS or WhatsApp too,
+ * give it that variant here and add that sender to `senders` below; the settings
+ * screen then shows the switch.
+ */
 export const templates = defineTemplates({
   "account.welcome": {
     category: "account",
@@ -98,6 +106,27 @@ export const templates = defineTemplates({
   },
   // payments:end
 })
+
+/**
+ * The preference switches each category may offer: a channel needs a sender
+ * (in-app needs none) and a message in one of the category's templates. Any
+ * other switch would promise a message that never arrives.
+ * ponytail: reads the `en` variants; add the user's locale if `recipients` returns one.
+ */
+export function offeredChannels(all: Templates, senders: Senders): Record<string, Channel[]> {
+  const list = Object.values(all)
+  // In app first: the screen's columns follow this order.
+  const order: Channel[] = ["inApp", ...CHANNELS.filter((c) => c !== "inApp")]
+  return Object.fromEntries(
+    list.map(({ category }) => [
+      category,
+      order.filter(
+        (c) =>
+          (c === "inApp" || senders[c]) && list.some((t) => t.category === category && t.en[c]),
+      ),
+    ]),
+  )
+}
 // notifications:end
 
 /**
@@ -223,9 +252,10 @@ export function createServices({ db, kv }: Deps) { // @!auth
   })
   // mobile:end
   // notifications:begin
+  const senders: Senders = { push } // a template with a push variant reaches the phone // @mobile
+  const senders: Senders = {} // @!mobile
   const notifier = createNotifier({
-    channels: { push }, // a template with a push variant reaches the phone // @mobile
-    channels: {}, // @!mobile
+    channels: senders,
     templates,
     store: kvNotifyStore(kv),
     recipients: async (id) => {
@@ -301,6 +331,7 @@ export function createServices({ db, kv }: Deps) { // @!auth
     // mobile:end
     apiKeys: kvApiKeyStore(kv), // @account
     notifier, // @notifications
+    offered: offeredChannels(templates, senders), // @notifications
     // payments:begin
     entitlements,
     payments,

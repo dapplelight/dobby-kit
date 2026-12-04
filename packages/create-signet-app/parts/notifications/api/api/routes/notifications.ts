@@ -18,7 +18,8 @@ const channelPrefs = z.record(
  *   POST /read              { ids }
  *   POST /read-all
  *   POST /:id/archive
- *   GET  /prefs             { channels, required }
+ *   GET  /prefs             { channels, required, offered }   (offered: the channels
+ *                           each category can be sent over; show no other switch)
  *   PUT  /prefs             { channels }   (a required category cannot be turned off)
  */
 export const notificationRoutes = (s: Services) =>
@@ -46,7 +47,7 @@ export const notificationRoutes = (s: Services) =>
     })
     .get("/prefs", async (c) => {
       const { channels } = await s.notifier.getPrefs(c.get("user").id)
-      return c.json({ channels, required: s.notifier.required })
+      return c.json({ channels, required: s.notifier.required, offered: s.offered })
     })
     .put("/prefs", zValidator("json", z.object({ channels: channelPrefs })), async (c) => {
       const { channels } = await s.notifier
