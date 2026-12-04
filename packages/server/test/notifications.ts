@@ -1024,6 +1024,52 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
   ok("job exhausted: payload deleted", !(await kv.get(`signet-notify:pl:${last?.id}`)))
 }
 {
+  // jobs integration: the queue refuses the first hand-off, a repeat with the same key sends it
+  const sent: Sent[] = []
+  const { n } = setup({
+    channels: { email: recorder("email", sent) },
+    defer: (p) => p.catch(() => {}),
+  })
+  const msgs: JobMessage[] = []
+  let refuse = true
+  const job = notifyJob(n, z)
+  const jobs = createJobs({
+    jobs: [job],
+    queue: {
+      send: async (m) => {
+        if (refuse) {
+          refuse = false
+          throw new Error("queue down")
+        }
+        msgs.push(m)
+      },
+    },
+  })
+  const send = () =>
+    n.notify(
+      "u1",
+      "order.shipped",
+      { orderId: "A", url: "u" },
+      { channels: ["email"], idempotencyKey: "k1" },
+    )
+  await send()
+  await flush()
+  ok("job refused: nothing reached the queue", msgs.length === 0)
+  const [again] = await send()
+  await flush()
+  ok("job refused: repeat re-queues", again?.status === "queued" && msgs.length === 1)
+  await send()
+  await flush()
+  ok("job refused: a repeat while it waits adds no second message", msgs.length === 1)
+  await jobs.handle(msgs[0] as JobMessage)
+  const [after] = await send()
+  await flush()
+  ok(
+    "job refused: sent once, later repeat is a duplicate",
+    sent.length === 1 && after?.reason === "DUPLICATE" && msgs.length === 1,
+  )
+}
+{
   // inbox ops
   const { n } = setup()
   for (let i = 0; i < 5; i++)

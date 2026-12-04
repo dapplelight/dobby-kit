@@ -509,7 +509,8 @@ export type NotifierOptions<T extends Templates> = {
   /**
    * Hands a delivery to your job queue instead of `defer`; set by
    * `notifyJob(notifier)` when you register that job. With it, retries use
-   * the job's backoff and survive restarts.
+   * the job's backoff and survive restarts. A repeat `notify` calls it again for
+   * a delivery not yet attempted, so dedupe on the id (`notifyJob` does).
    */
   enqueue?: (deliveryId: string, delaySeconds?: number) => Promise<unknown>
   /** Signs unsubscribe tokens. 32+ characters. Required for email unsubscribe links. */
@@ -542,7 +543,10 @@ export type NotifyOptions = {
   channels?: Channel[]
   /** `urgent` bypasses quiet hours. */
   priority?: Priority
-  /** Same key, same notification: a second call sends nothing. Default random. */
+  /**
+   * Same key, same notification: a second call sends nothing more. With a job
+   * queue it hands over again a delivery not yet attempted. Default random.
+   */
   idempotencyKey?: string
 }
 
@@ -863,15 +867,23 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
         updatedAt: at,
       })
       if (!created) {
-        results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
-        continue
+        // The queue may have refused the first hand-off, so a repeat hands a
+        // never-attempted delivery over again. No payload means the first call
+        // is still writing it, or it expired. In-process sends have no hand-off
+        // to refuse, and repeating one could send twice.
+        const prev = enqueue ? await store.getDelivery(id) : null
+        if (prev?.status !== "queued" || prev.attempts > 0 || !(await store.getPayload(id))) {
+          results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
+          continue
+        }
+      } else {
+        const payload: Payload = { channel, to, rendered }
+        if (channel === "inApp") {
+          const r = rendered as RenderedInApp
+          payload.inbox = { id, event, category: t.category, ...r, createdAt: at }
+        }
+        await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
       }
-      const payload: Payload = { channel, to, rendered }
-      if (channel === "inApp") {
-        const r = rendered as RenderedInApp
-        payload.inbox = { id, event, category: t.category, ...r, createdAt: at }
-      }
-      await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
       emit("notify.queued", { id, event, channel })
       if (enqueue) {
         const q = enqueue

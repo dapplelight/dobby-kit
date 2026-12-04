@@ -1165,7 +1165,8 @@ await sendReceipt.enqueue({ orderId }, { key: orderId }) // once per key
   attempt it goes to the dead-letter list with its input and error:
   `jobs.listDead()`, `jobs.retryDead(id)`. Default 3 attempts, 10 s base.
 - **Idempotency.** `enqueue(input, { key })` sends once per key for
-  `keyTtlSeconds` (exact with a store that has `incr`). To dedupe the *run*
+  `keyTtlSeconds` (exact with a store that has `incr`). If the queue refuses the
+  message the key is freed, so enqueue it again. To dedupe the *run*
   in your database instead, pass
   `idempotency: (key, scope, fn) => withIdempotency(db, key, scope, fn)` from kit-db.
 - **Outbox.** Enqueue in the same write as the data change, then drain into the jobs queue:
@@ -1587,9 +1588,12 @@ retries. Register `notifyJob(notifier, z)` with `createJobs` and every send
 becomes a job instead: the jobs backoff, dead-letter list and restarts apply,
 and quiet hours delay the send instead of skipping it. Each delivery id is a
 hash of user, event, idempotency key and channel, so a repeated `notify` with
-the same key sends nothing, and `deliver` leaves a delivery that is past
-`queued` alone, so a redelivered job does not send twice. Resend also gets the
-id as its `Idempotency-Key`.
+the same key sends nothing more, and `deliver` leaves a delivery that is past
+`queued` alone, so a redelivered job does not send twice. With a job queue, a
+repeat hands over again a delivery that was never attempted, so one the queue
+refused is not stuck; `notifyJob` keys the job on the delivery id, so one already
+waiting is not queued twice (for `keyTtlSeconds`). Resend also gets the id as its
+`Idempotency-Key`.
 
 **Preferences** are per user × category × channel, absent meaning allowed.
 `security`, `otp` and `billing` are required (`required` option): they cannot be
