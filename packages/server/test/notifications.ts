@@ -29,6 +29,7 @@ import {
 import { notifyTools } from "../src/notify/tools"
 import {
   metaWebhook,
+  parseMetaEvent,
   parseResendEvent,
   parseTwilioEvent,
   resendWebhook,
@@ -840,6 +841,90 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
   ok(
     "rate limit: per user per channel; required categories exempt",
     limited[0]?.reason === "RATE_LIMITED" && otpOk[0]?.status === "queued",
+  )
+}
+{
+  // lifting a block: START, blockReason, unblock
+  const { n, store, events } = setup()
+  const phone = "+919876543210"
+  const twilio = (fields: Record<string, string>) =>
+    n.recordEvents(parseTwilioEvent(new URLSearchParams({ From: phone, ...fields })))
+  const meta = (body: string) =>
+    n.recordEvents(
+      parseMetaEvent({
+        entry: [
+          {
+            changes: [
+              { value: { messages: [{ from: "919876543210", type: "text", text: { body } }] } },
+            ],
+          },
+        ],
+      }).events,
+    )
+  const send = async (channel: "sms" | "email") =>
+    (await n.notify("u1", "order.shipped", { orderId: "A", url: "u" }, { channels: [channel] }))[0]
+
+  for (const [name, fields] of [
+    ["START", { Body: " start " }],
+    ["UNSTOP", { Body: "UNSTOP" }],
+    ["YES", { Body: "yes" }],
+    ["OptOutType=START", { Body: "back please", OptOutType: "START" }],
+  ] as const) {
+    await twilio({ Body: "STOP" })
+    ok(
+      `${name}: STOP reason readable`,
+      (await n.blockReason("u1", "sms"))?.reason === "stop" &&
+        (await send("sms"))?.reason === "SUPPRESSED",
+    )
+    await twilio(fields)
+    ok(
+      `${name} after STOP: sends again`,
+      (await send("sms"))?.status === "queued" && (await n.blockReason("u1", "sms")) === null,
+    )
+  }
+
+  await store.suppress("sms", phone, "manual")
+  await twilio({ Body: "START" })
+  ok("START leaves a block STOP did not make", (await send("sms"))?.reason === "SUPPRESSED")
+
+  await meta("STOP")
+  ok("meta STOP blocks whatsapp", (await n.blockReason("u1", "whatsapp"))?.reason === "stop")
+  await meta("start")
+  ok("meta START lifts it", (await n.blockReason("u1", "whatsapp")) === null)
+
+  await n.recordEvents(
+    parseResendEvent({
+      type: "email.bounced",
+      data: { email_id: "x", to: ["u@x.io"], bounce: { type: "Permanent" } },
+    }),
+  )
+  const why = await n.blockReason("u1", "email")
+  ok("bounce: reason and time readable", why?.reason === "hard_bounce" && !!why.at, why)
+  ok(
+    "unblock: lifts a bounce, then email sends",
+    (await n.unblock("u1", "email")) && (await send("email"))?.status === "queued",
+  )
+  ok(
+    "unblock: false when nothing is blocked or there is no address",
+    !(await n.unblock("u1", "email")) &&
+      !(await n.unblock("nobody", "sms")) &&
+      !(await n.unblock("u1", "inApp")),
+  )
+  ok(
+    "unblock is reported without the address",
+    events.some(([e, d]) => e === "notify.unsuppressed" && d.reason === "hard_bounce") &&
+      !JSON.stringify(events).includes(phone),
+  )
+
+  const { getSuppression, unsuppress, ...bare } = kvNotifyStore(memoryKv())
+  const old = setup({ store: bare }).n
+  await old.recordEvents(parseTwilioEvent(new URLSearchParams({ From: phone, Body: "STOP" })))
+  await old.recordEvents(parseTwilioEvent(new URLSearchParams({ From: phone, Body: "START" })))
+  ok(
+    "store without the optional methods: stays blocked, unblock says why",
+    (await bare.isSuppressed("sms", phone)) &&
+      (await throws(() => old.unblock("u1", "sms"), "UNSUPPORTED")) &&
+      (await throws(() => old.blockReason("u1", "sms"), "UNSUPPORTED")),
   )
 }
 {
