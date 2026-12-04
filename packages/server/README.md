@@ -1002,6 +1002,9 @@ carry `Sec-Fetch-Site: same-origin` or an `Origin` the app trusts, or it gets a
 request's own plus the env keys you pass as `originEnvKeys` (the same option
 `corsMiddleware` takes, plus `extraOrigins` and `devOrigins`). A request with an
 `Authorization: Bearer` header is skipped: browsers do not attach one on their own.
+So are `/token`, `/device/code` and `/revoke` of `clientLoginRoutes`, which never
+read a cookie: a CLI or extension can sign in and out with `csrfMiddleware` on
+all of `/api/*`. `/device/approve` stays checked.
 
 `sameSite: "lax"` already keeps the session cookie off cross-site POSTs. A cookie
 with `sameSite: "none"` (frontend and API on different origins, as in the

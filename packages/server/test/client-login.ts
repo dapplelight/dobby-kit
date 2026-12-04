@@ -13,6 +13,7 @@ import {
 } from "../src/auth/client-login"
 import { clientLoginRoutes, requireStoredSession } from "../src/auth/hono"
 import { kvSessionStore, startSession } from "../src/auth/sessions"
+import { csrfMiddleware } from "../src/middleware/csrf"
 import { memoryStore } from "../src/middleware/rate-limit"
 
 let pass = 0,
@@ -465,6 +466,50 @@ ok(
     }
   ).error === "unsupported_grant_type",
 )
+
+// --------------------------------------------------- behind csrfMiddleware
+{
+  const routes = () => clientLoginRoutes({ ...opts, trust: "cloudflare" })
+  const guarded = new Hono().use("/api/*", csrfMiddleware()).route("/api/auth", routes())
+  // a sub-app with its own onError makes Hono wrap the handlers
+  const nested = new Hono().use("/api/*", csrfMiddleware()).route(
+    "/api",
+    new Hono().route("/auth", routes()).onError((e) => {
+      throw e
+    }),
+  )
+  const post = (a: Hono, path: string, body: Record<string, string>, extra = {}) => {
+    const init = form(body)
+    return a.request(path, { ...init, headers: { ...init.headers, ...extra } })
+  }
+  const calls: [string, Record<string, string>, number][] = [
+    ["/api/auth/token", { grant_type: "password", client_id: "example-cli" }, 400],
+    ["/api/auth/device/code", { client_id: "example-cli" }, 200],
+    ["/api/auth/revoke", { token: "nope" }, 200],
+  ]
+  for (const [path, body, status] of calls) {
+    const cli = await post(guarded, path, body)
+    ok(`csrf: ${path} form post with no Origin gets through`, cli.status === status, cli.status)
+    const ext = await post(guarded, path, body, {
+      origin: "chrome-extension://abcdefghijklmnop",
+      "sec-fetch-site": "cross-site",
+    })
+    ok(`csrf: ${path} from an extension origin gets through`, ext.status === status, ext.status)
+    const wrapped = await post(nested, path, body)
+    ok(`csrf: ${path} in a wrapped sub-app gets through`, wrapped.status === status, wrapped.status)
+  }
+  const approve = await post(guarded, "/api/auth/device/approve", { user_code: "x" }, { cookie })
+  ok("csrf: device approve (reads the cookie) stays guarded", approve.status === 403)
+  const own = new Hono()
+    .use("/api/*", csrfMiddleware())
+    .post("/api/auth/revoke", (c) => c.json({ ok: true }))
+    .route("/api/auth", routes())
+  ok(
+    "csrf: an app's own POST on the same path stays guarded",
+    (await post(own, "/api/auth/revoke", { token: "x" }, { cookie })).status === 403,
+  )
+  ok("csrf: an unknown path stays guarded", (await post(guarded, "/api/other", {})).status === 403)
+}
 
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

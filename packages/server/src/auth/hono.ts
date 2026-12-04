@@ -7,6 +7,7 @@
 
 import { type Context, Hono, type MiddlewareHandler } from "hono"
 import { HTTPException } from "hono/http-exception"
+import { cookieFree } from "../middleware/cookie-free.js"
 import { type ClientIpTrust, clientIp } from "../middleware/rate-limit.js"
 import { type ApiKeyStore, verifyApiKey } from "./api-keys.js"
 import { hashIncomingToken, readBearer, verifySharedToken } from "./bearer.js"
@@ -241,7 +242,8 @@ export type ClientLoginRoutesOptions = ClientLoginOptions & {
  * in OAuth's shape (`{ error }`, `Cache-Control: no-store`). `/authorize` and
  * `/device/approve` read the web app's stored-session cookie; the approve
  * route is a cookie-authenticated write, so put `csrfMiddleware` in front
- * when the cookie is `SameSite=None`.
+ * when the cookie is `SameSite=None`. It lets the other three POSTs through,
+ * so mounting it on all of `/api/*` is safe.
  */
 export function clientLoginRoutes(opts: ClientLoginRoutesOptions) {
   if (opts.trust === undefined) {
@@ -299,33 +301,42 @@ export function clientLoginRoutes(opts: ClientLoginRoutesOptions) {
       if (r.ok || r.redirectTo) return c.redirect(r.redirectTo as string, 302)
       return oauth(c, r)
     })
-    .post("/token", async (c) => {
-      const r = await exchangeToken(opts, await params(c), {
-        userAgent: c.req.header("user-agent") ?? null,
-        ip: ipOf(c),
-      })
-      if (!r.ok) return oauth(c, r)
-      c.header("Cache-Control", "no-store")
-      return c.json(r.tokens)
-    })
-    .post("/device/code", async (c) => {
-      const p = await params(c)
-      const r = await startDeviceLogin(opts, { client_id: p.client_id, ip: ipOf(c) })
-      if (!r.ok) return oauth(c, r)
-      const { ok: _ok, ...body } = r
-      c.header("Cache-Control", "no-store")
-      return c.json(body)
-    })
+    .post(
+      "/token",
+      cookieFree(async (c) => {
+        const r = await exchangeToken(opts, await params(c), {
+          userAgent: c.req.header("user-agent") ?? null,
+          ip: ipOf(c),
+        })
+        if (!r.ok) return oauth(c, r)
+        c.header("Cache-Control", "no-store")
+        return c.json(r.tokens)
+      }),
+    )
+    .post(
+      "/device/code",
+      cookieFree(async (c) => {
+        const p = await params(c)
+        const r = await startDeviceLogin(opts, { client_id: p.client_id, ip: ipOf(c) })
+        if (!r.ok) return oauth(c, r)
+        const { ok: _ok, ...body } = r
+        c.header("Cache-Control", "no-store")
+        return c.json(body)
+      }),
+    )
     .post("/device/approve", async (c) => {
       const sub = await webUser(c)
       if (!sub) throw new HTTPException(401, { message: "Unauthorized" })
       const r = await approveDeviceLogin(opts, { user_code: (await params(c)).user_code, sub })
       return r.ok ? c.json(r) : oauth(c, r)
     })
-    .post("/revoke", async (c) => {
-      await revokeClientToken(opts, (await params(c)).token ?? "")
-      return c.body(null, 200)
-    })
+    .post(
+      "/revoke",
+      cookieFree(async (c) => {
+        await revokeClientToken(opts, (await params(c)).token ?? "")
+        return c.body(null, 200)
+      }),
+    )
 }
 
 /** For `hc<ClientLoginRoutes>`: import it with `import type`. */
