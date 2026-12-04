@@ -180,6 +180,8 @@ same-origin. In dev, Vite proxies `/api` to it. What a fresh app has:
   that backs signet-server's stores (stored sessions, phone codes, API keys,
   the notification inbox and prefs, rate limits). drizzle-kit migrations in
   `drizzle/`, applied on start; signet-payments' tables from `paymentsSchema`.
+  The app's CI fails when `drizzle/` is behind the schema, as after a
+  signet-db update that adds a column.
 - **Sign-in.** Phone one-time codes (`requestPhoneOtp`/`verifyPhoneOtp`,
   rate-limited), stored sessions with fixation protection, sign-out. In
   development `devSmsSender` prints the code; it refuses staging and production.
