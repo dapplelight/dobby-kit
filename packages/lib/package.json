@@ -1,6 +1,6 @@
 {
   "name": "@dobby-ai/kit-lib",
-  "version": "0.4.10",
+  "version": "0.4.11",
   "license": "MIT",
   "description": "Dobby Kit client primitives. API client, the wire contract, and search.",
   "keywords": [
