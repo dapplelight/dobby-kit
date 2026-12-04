@@ -461,9 +461,11 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     return job
   }
 
+  const enqueueKey = (name: string, key: string) => `signet-job:key:${name}:${key}`
+
   /** True the first time a key is seen. Exact with `incr`, approximate without. */
   const claimKey = async (name: string, key: string) => {
-    const k = `signet-job:key:${name}:${key}`
+    const k = enqueueKey(name, key)
     if (store.incr) return (await store.incr(k, keyTtlSeconds)) === 1
     if (await store.get(k)) return false
     await store.set(k, "1", { ttlSeconds: keyTtlSeconds })
@@ -481,7 +483,13 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     const message: JobMessage = { id, job: name, input: data, attempt: 1 }
     if (opts.key) message.key = opts.key
     if (opts.actor) message.actor = opts.actor
-    await queue.send(message, opts.delaySeconds ? { delaySeconds: opts.delaySeconds } : undefined)
+    try {
+      await queue.send(message, opts.delaySeconds ? { delaySeconds: opts.delaySeconds } : undefined)
+    } catch (err) {
+      // Nothing was queued: free the key so the caller can try again.
+      if (opts.key) await store.delete(enqueueKey(name, opts.key)).catch(onError)
+      throw err
+    }
     await setStatus(message, { state: "queued" })
     return { id, enqueued: true }
   }
