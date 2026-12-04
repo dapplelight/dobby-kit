@@ -53,6 +53,7 @@ import {
   InputGroupTextarea,
 } from "@dobby-ai/kit-ui/components/input-group"
 import { Fold } from "@dobby-ai/kit-ui/components/fold"
+import { HoldButton } from "@dobby-ai/kit-ui/components/hold-button"
 import {
   InputOTP,
   InputOTPGroup,
@@ -82,6 +83,7 @@ import {
   InboxIcon,
   MailIcon,
   MoreHorizontalIcon,
+  PauseIcon,
   SearchIcon,
   TrashIcon,
 } from "lucide-react"
@@ -746,6 +748,31 @@ export const uiB = {
       <Fold title="Builder notes" detail="12 lines, written by the builder" defaultOpen>
         {FOLD_NOTES}
       </Fold>
+    </div>
+  ),
+
+  "hold-button": () => (
+    <div className="space-y-8">
+      <Block title="Danger, three sizes">
+        <div className="flex flex-wrap items-center gap-3">
+          <HoldButton size="sm" onConfirm={noop}>Hold to delete</HoldButton>
+          <HoldButton onConfirm={noop}>Hold to delete project</HoldButton>
+          <HoldButton size="lg" icon={<PauseIcon />} onConfirm={noop}>
+            Hold to pause everything
+          </HoldButton>
+        </div>
+      </Block>
+      <Block title="Default tone and disabled">
+        <div className="flex flex-wrap items-center gap-3">
+          <HoldButton tone="default" onConfirm={noop}>Hold to publish</HoldButton>
+          <HoldButton disabled onConfirm={noop}>Hold to delete</HoldButton>
+        </div>
+      </Block>
+      <Block title="Long label">
+        <HoldButton className="max-w-72" onConfirm={noop}>
+          Hold to remove {LONG_NAME}
+        </HoldButton>
+      </Block>
     </div>
   ),
 

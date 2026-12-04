@@ -1,0 +1,49 @@
+---
+title: "Hold Button"
+description: "Hold to confirm a destructive action, without a dialog."
+---
+
+import { HoldButtonDemo } from "@/components/demos/hold-button"
+
+<Preview>
+  <HoldButtonDemo />
+
+```tsx
+import { PauseIcon } from "lucide-react"
+import { HoldButton } from "@dobby-ai/kit-ui/components/hold-button"
+
+export function Demo() {
+  return (
+    <>
+      <HoldButton onConfirm={deleteProject}>Hold to delete project</HoldButton>
+      <HoldButton tone="default" icon={<PauseIcon />} onConfirm={pauseAll}>
+        Hold to pause
+      </HoldButton>
+    </>
+  )
+}
+```
+
+</Preview>
+
+## Usage
+
+Press and hold with a mouse, a finger, or Space / Enter. A fill runs across the button over `holdMs`; let go early and it drains back and nothing runs. When it completes, `onConfirm` runs once and the button shows `doneLabel` with a check that pops in. Remount it (change its `key`) to arm it again.
+
+Desktop shows hover and a focus ring; touch shows a press scale. With reduced motion on, the fill still runs (it tells you how long to hold) but the pop and the drain are off. Long labels truncate inside the button.
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | required | The label at rest. |
+| `onConfirm` | `() => void` | none | Runs once, when a press lasts `holdMs`. |
+| `holdMs` | `number` | `1200` (`HOLD_MS`) | How long to hold, in milliseconds. |
+| `tone` | `"danger" \| "default"` | `"danger"` | `danger` for destructive actions. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | |
+| `icon` | `ReactNode` | none | An icon before the label. |
+| `holdingLabel` | `ReactNode` | `"Keep holding…"` | Shown while held. |
+| `doneLabel` | `ReactNode` | `"Done"` | Shown once confirmed. |
+| `disabled` | `boolean` | `false` | |
+
+Built on UI SDK `bindHold`: while pressed the button has `data-holding` (and `data-held` once held) and `--hold-delay`; `data-done` after confirming.
