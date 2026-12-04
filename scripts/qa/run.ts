@@ -12,7 +12,7 @@ import { writeSheets } from "./sheets"
 
 const ROOT = resolve(import.meta.dir, "../..")
 const SHOWCASE = join(ROOT, "apps/showcase")
-const THEMES = ["editorial", "cinematic", "finance"]
+const THEMES = ["dobby", "editorial", "cinematic", "finance"]
 const VIEWPORTS = QA_VIEWPORTS
 const READY_MS = 15_000
 const USAGE = "Usage: bun run qa [--quick] [--filter <id>] [--out <dir>] [--concurrency N]"

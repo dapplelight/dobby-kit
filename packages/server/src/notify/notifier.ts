@@ -199,15 +199,15 @@ export type EmailTheme = {
   fontSans: string
 }
 
-/** kit-tokens' editorial theme, light mode. */
+/** kit-tokens' dobby theme (the default), light mode. */
 export const DEFAULT_EMAIL_THEME: EmailTheme = {
-  background: "#faf9f7",
-  foreground: "#1a1814",
-  card: "#f2f0ec",
-  primary: "#117e3a",
+  background: "#f6f5f1",
+  foreground: "#171612",
+  card: "#ffffff",
+  primary: "#0d7b43",
   primaryFg: "#ffffff",
-  mutedFg: "#6d665e",
-  border: "#d8d4cc",
+  mutedFg: "#66645c",
+  border: "#e2e0d8",
   radius: "8px",
   fontSans: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
 }

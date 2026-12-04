@@ -1027,16 +1027,13 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
 
 // --- theme matches kit-tokens ---------------------------------------------
 {
-  const css = readFileSync(
-    new URL("../../tokens/src/themes/editorial.css", import.meta.url),
-    "utf8",
-  )
+  const css = readFileSync(new URL("../../tokens/src/themes/dobby.css", import.meta.url), "utf8")
   ok(
-    "email theme: primary matches editorial --primary",
+    "email theme: primary matches dobby --primary",
     css.includes(`--primary: ${DEFAULT_EMAIL_THEME.primary};`),
   )
   ok(
-    "email theme: mutedFg matches editorial --muted-fg",
+    "email theme: mutedFg matches dobby --muted-fg",
     css.includes(`--muted-fg: ${DEFAULT_EMAIL_THEME.mutedFg};`),
   )
   ok("htmlToText decodes entities", htmlToText("<p>a &amp; b</p><script>x</script>") === "a & b")

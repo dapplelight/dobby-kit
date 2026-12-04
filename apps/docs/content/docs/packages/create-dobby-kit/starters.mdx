@@ -15,7 +15,7 @@ npx create-dobby-kit@latest
 2. **What are you building?** Web app, API only, mobile app, command-line tool, browser extension or desktop app. Mobile app is the `mobile` starter; it skips the next two steps.
 3. **Start from.** Web and API only. Just the basics, or one of the starters below.
 4. **Features.** Web and API only. The starter's parts come ticked; change any. The API path leaves out the web-only parts (`dashboard`, `pwa`).
-5. **Theme.** Where there is a UI (web or mobile): `editorial`, `cinematic` or `finance`.
+5. **Theme.** Where there is a UI (web or mobile): `dobby` (the default), `editorial`, `cinematic` or `finance`.
 6. **MCP.** Where there is an API: let AI coding agents work with the app. Default yes.
 7. **Summary.** What it will create, plus the one-line command that builds the same app.
 
@@ -62,9 +62,9 @@ npx create-dobby-kit@latest my-app --starter mobile
 | Start from | `--starter` and a name from the table |
 | Features | `--with` to add parts, `--without` to remove them (comma-separated) |
 | API only | `--api` (the web half only is `--ui`) |
-| Theme | `--theme` with `editorial`, `cinematic` or `finance` |
+| Theme | `--theme` with `dobby`, `editorial`, `cinematic` or `finance` |
 | MCP | `--mcp` or `--no-mcp` |
 
-A flag given on a terminal skips its question. `--platform`, `--template`, `--starter`, `--with`, `--without`, `--ui` and `--api` skip the platform, start-from and features steps together; `--theme` and `--mcp` skip only theirs. Off a terminal nothing is asked: a missing name is an error, MCP defaults to on and the theme to `editorial`.
+A flag given on a terminal skips its question. `--platform`, `--template`, `--starter`, `--with`, `--without`, `--ui` and `--api` skip the platform, start-from and features steps together; `--theme` and `--mcp` skip only theirs. Off a terminal nothing is asked: a missing name is an error, MCP defaults to on and the theme to `dobby`.
 
 See [Flags and templates](/docs/packages/create-dobby-kit/flags) for every flag and [MCP](/docs/packages/create-dobby-kit/mcp) for the `/mcp` route.

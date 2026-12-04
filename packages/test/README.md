@@ -191,9 +191,9 @@ test("dashboard", async ({ page }) => {
   session minted with your cookie name and secret, or any `token` you mint
   (stored sessions, Better Auth) with `cookieName`.
 - `seed` posts to demo mode's `/__signet/seed` (or `path`).
-- `expectAcrossThemes(page, name)` screenshots the page in editorial,
+- `expectAcrossThemes(page, name)` screenshots the page in dobby, editorial,
   cinematic and finance, light and dark, and compares each with its baseline
-  `<name>-<theme>-<mode>.png` (Playwright's `toHaveScreenshot`). All six are
+  `<name>-<theme>-<mode>.png` (Playwright's `toHaveScreenshot`). All eight are
   checked before the test fails. The default switch reloads with `?theme=` and
   sets `signet-theme` in localStorage plus the `.dark` class; pass `apply` if
   your app switches differently, and `themes` / `modes` to narrow it.

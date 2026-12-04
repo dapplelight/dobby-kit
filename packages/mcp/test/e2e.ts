@@ -262,8 +262,8 @@ try {
 
   const lt = await call("list_themes")
   ok(
-    "list_themes: editorial, cinematic, finance",
-    ["editorial", "cinematic", "finance"].every((n) =>
+    "list_themes: dobby, editorial, cinematic, finance",
+    ["dobby", "editorial", "cinematic", "finance"].every((n) =>
       lt.json?.themes?.some((t: any) => t.name === n),
     ),
   )
@@ -318,14 +318,13 @@ try {
   const st = await call("scaffold_app", { name: "my-app", starter: "saas" })
   ok(
     "scaffold_app: a starter gives the --starter command",
-    st.json?.command === "bunx create-dobby-kit my-app --starter saas --theme editorial",
+    st.json?.command === "bunx create-dobby-kit my-app --starter saas --theme dobby",
     st.json,
   )
   const billing = await call("scaffold_app", { name: "my-api", starter: "api-billing" })
   ok(
     "scaffold_app: the api-billing starter (formerly api) is indexed",
-    billing.json?.command ===
-      "bunx create-dobby-kit my-api --starter api-billing --theme editorial" &&
+    billing.json?.command === "bunx create-dobby-kit my-api --starter api-billing --theme dobby" &&
       billing.json?.notes?.startsWith("the API half only"),
     billing.json,
   )

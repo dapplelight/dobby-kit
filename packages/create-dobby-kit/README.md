@@ -16,8 +16,8 @@ the same manager. Open `http://localhost:5173`. A composed app needs
 [Bun](https://bun.sh) 1.3+ installed: `run dev` is a Bun script, whichever
 package manager installs the app.
 
-`--theme` takes `editorial`, `cinematic` or `finance` (editorial plus the
-spend-category and money tokens; default `editorial`).
+`--theme` takes `dobby` (the default), `editorial`, `cinematic` or `finance`
+(editorial plus the spend-category and money tokens).
 
 `--pm bun|npm|pnpm|yarn|deno` sets the commands printed after scaffolding, in
 the CI workflow (setup, frozen install, `<pm> run` or `deno task`) and in the
@@ -149,7 +149,7 @@ scaffolds the app, and writes `PLAN.md` (the pages, with blocks, components,
 data and files for each) and `AGENTS.md` (the instructions an agent working in
 the app should follow). It is deterministic and makes no LLM call: the same
 sentence always gives the same files. Keyword lists choose between Dobby Kit's own
-platforms and themes; a sentence that names none gets `web` and `editorial`.
+platforms and themes; a sentence that names none gets `web` and `dobby`.
 
 An explicit `--platform` or `--theme` wins over what the sentence implies.
 `--describe` applies to `web`, `api` and `full` only.

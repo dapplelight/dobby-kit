@@ -18,6 +18,7 @@ Dark mode: the `dark` class on any ancestor. Every theme defines light and dark.
 | Export | What it does |
 | --- | --- |
 | `@dobby-ai/kit-tokens/base.css` | Body defaults, scrollbars, focus outline, overlay animations, reduced-motion rule. Import after a theme. |
+| `@dobby-ai/kit-tokens/dobby.css` | The default. Warm off-white (near-black in dark), neutral chrome, green primary action. |
 | `@dobby-ai/kit-tokens/editorial.css` | Warm neutrals, green accent, dense data-first geometry. |
 | `@dobby-ai/kit-tokens/cinematic.css` | Dark-first, cool neutrals, violet accent, sharp radii, large type scale, slow motion. |
 | `@dobby-ai/kit-tokens/finance.css` | Editorial plus optional money slots: `--money-credit`, `--money-debit`, `--money-transfer`. |
@@ -26,7 +27,12 @@ Dark mode: the `dark` class on any ancestor. Every theme defines light and dark.
 
 Import exactly one theme file. `finance.css` already imports `editorial.css`, so do not import both.
 
-<Tabs items={["Editorial", "Cinematic", "Finance"]}>
+<Tabs items={["Dobby", "Editorial", "Cinematic", "Finance"]}>
+  <Tab value="Dobby">
+```css
+@import "@dobby-ai/kit-tokens/dobby.css";
+```
+  </Tab>
   <Tab value="Editorial">
 ```css
 @import "@dobby-ai/kit-tokens/editorial.css";

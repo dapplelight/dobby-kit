@@ -19,7 +19,7 @@ bun add @dobby-ai/kit-ui @dobby-ai/kit-tokens
 
 ```css
 @import "tailwindcss";
-@import "@dobby-ai/kit-tokens/editorial.css";
+@import "@dobby-ai/kit-tokens/dobby.css";
 @import "@dobby-ai/kit-tokens/base.css";
 /* Tailwind does not scan node_modules; the kit's class names must be seen. */
 @source "../node_modules/@dobby-ai/kit-ui/dist";

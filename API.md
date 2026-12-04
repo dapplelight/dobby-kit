@@ -252,6 +252,7 @@ Dobby Kit design tokens. One theme file per design system; all themes satisfy CO
 | `@dobby-ai/kit-tokens/ansi` | RESET, nearest256, ansiCode, ansi, Depth, AnsiTheme | Theme colours as ANSI escapes for CLIs: truecolor (24-bit) or the nearest xterm 256-colour index |
 | `@dobby-ai/kit-tokens/base.css` | — | stylesheet |
 | `@dobby-ai/kit-tokens/cinematic.css` | — | stylesheet |
+| `@dobby-ai/kit-tokens/dobby.css` | — | stylesheet |
 | `@dobby-ai/kit-tokens/editorial.css` | — | stylesheet |
 | `@dobby-ai/kit-tokens/finance.css` | — | stylesheet |
 | `@dobby-ai/kit-tokens/native` | NATIVE_THEMES, THEME_NAMES, nativeTheme, ThemeName, Mode, NativeColors, … | Every theme's tokens as plain JS for React Native (and anything else that cannot read CSS variables): colours as `#rrggbb` or `rgba(r, g, b, a)` strin |
