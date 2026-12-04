@@ -975,6 +975,176 @@ ok(
   )
 }
 
+// --- a saved answer must still fit the current rules ---
+// The fingerprint does not see inside a list or a number limit, so the key
+// stays the same when they change: the hit itself has to be checked.
+{
+  let answer: unknown
+  let calls = 0
+  const provider = {
+    name: "p",
+    model: "m",
+    async generate() {
+      calls++
+      return { value: answer as never, usage: { inputTokens: 1, outputTokens: 1 } }
+    },
+  }
+  const ask = { instructions: "i", input: "x" }
+  const x = createExtractor({ providers: [provider], cache: memoryCache() })
+
+  const named = z.object({ items: z.array(z.object({ name: z.string() })) })
+  const titled = z.object({ items: z.array(z.object({ title: z.string() })) })
+  answer = { items: [{ name: "a" }] }
+  await x.extract({ ...ask, schema: named })
+  answer = { items: [{ title: "b" }] }
+  const relisted = await x.extract({ ...ask, schema: titled })
+  ok(
+    "changed fields inside a list: the old answer is not served",
+    calls === 2 && !relisted.meta.cacheHit && relisted.value.items[0]?.title === "b",
+    JSON.stringify(relisted),
+  )
+  const again = await x.extract({ ...ask, schema: titled })
+  ok("the fresh answer replaces the stale one", calls === 2 && again.meta.cacheHit)
+
+  calls = 0
+  const loose = z.object({ n: z.number().max(100) })
+  const tight = z.object({ n: z.number().max(10) })
+  answer = { n: 50 }
+  await x.extract({ ...ask, schema: loose })
+  answer = { n: 5 }
+  const limited = await x.extract({ ...ask, schema: tight })
+  ok(
+    "tightened number limit: the old answer is not served",
+    calls === 2 && !limited.meta.cacheHit && limited.value.n === 5,
+    JSON.stringify(limited),
+  )
+
+  // a transform's output does not pass its own input rules; the hit must still count
+  calls = 0
+  const sized = z.object({ word: z.string().transform((s) => s.length) })
+  answer = { word: "four" }
+  const kv = new Map<string, string>()
+  const y = createExtractor({
+    providers: [provider],
+    cache: kvCache({
+      get: async (k) => kv.get(k) ?? null,
+      set: async (k, v) => void kv.set(k, v),
+    }),
+  })
+  await y.extract({ ...ask, schema: sized })
+  const resized = await y.extract({ ...ask, schema: sized })
+  ok(
+    "a transforming schema is still served from cache",
+    calls === 1 && resized.meta.cacheHit && resized.value.word === 4,
+    JSON.stringify(resized),
+  )
+  const [one, two] = await Promise.all([
+    y.extract({ ...ask, input: "z", schema: sized }),
+    y.extract({ ...ask, input: "z", schema: sized }),
+  ])
+  ok(
+    "overlapping calls with a transforming schema share one run",
+    calls === 2 && one.value.word === 4 && two.value.word === 4 && two.meta.cacheHit,
+    JSON.stringify([one, two]),
+  )
+
+  // entries written before the raw answer was stored are checked the same way
+  calls = 0
+  const old = memoryCache()
+  await old.set(
+    await cacheKey(fingerprintSchema(tight), ask.instructions, ask.input, "p/m"),
+    {
+      value: { n: 50 },
+      meta: { provider: "p", model: "m", costUsd: 0, cacheHit: false, attempts: 1, durationMs: 0 },
+    },
+    60,
+  )
+  answer = { n: 5 }
+  const upgraded = await createExtractor({ providers: [provider], cache: old }).extract({
+    ...ask,
+    schema: tight,
+  })
+  ok("an old-format entry that breaks the rules is a miss", calls === 1 && upgraded.value.n === 5)
+
+  // without `raw`, `value` may already be transformed: serve it only if the
+  // schema leaves it as it is, never a second transform of it
+  const meta = {
+    provider: "p",
+    model: "m",
+    costUsd: 0,
+    cacheHit: false,
+    attempts: 1,
+    durationMs: 0,
+  }
+  const cents = z.object({ price: z.number().transform((n) => n * 100) })
+  const rawless = async (schema: z.ZodType, value: unknown) => {
+    const cache = memoryCache()
+    const key = await cacheKey(fingerprintSchema(schema), ask.instructions, ask.input, "p/m")
+    await cache.set(key, { value, meta }, 60)
+    return createExtractor({ providers: [provider], cache })
+  }
+  calls = 0
+  answer = { price: 7 }
+  const priced = await (await rawless(cents, { price: 500 })).extract({ ...ask, schema: cents })
+  ok(
+    "an entry without raw is never transformed twice: the model is asked again",
+    calls === 1 && !priced.meta.cacheHit && priced.value.price === 700,
+    JSON.stringify(priced),
+  )
+
+  calls = 0
+  const pair = z.object({ a: z.number(), b: z.array(z.object({ c: z.number(), d: z.number() })) })
+  const kept = await (await rawless(pair, { b: [{ d: 3, c: 2 }], a: 1 })).extract({
+    ...ask,
+    schema: pair,
+  })
+  ok(
+    "an entry without raw that the schema leaves unchanged is served, whatever the key order",
+    calls === 0 && kept.meta.cacheHit && kept.value.b[0]?.d === 3,
+    JSON.stringify(kept),
+  )
+
+  // same fingerprint, so the second call joins the first one's raw-less hit
+  calls = 0
+  answer = { price: 7 }
+  const asIs = z.object({ price: z.number().transform((n) => n) })
+  const joined = await rawless(asIs, { price: 500 })
+  const [plain, scaled] = await Promise.all([
+    joined.extract({ ...ask, schema: asIs }),
+    joined.extract({ ...ask, schema: cents }),
+  ])
+  ok(
+    "a call joining a raw-less hit does not transform it again either",
+    calls === 1 && plain.value.price === 500 && scaled.value.price === 700 && !scaled.meta.cacheHit,
+    JSON.stringify([plain, scaled]),
+  )
+
+  // the same rule for a call that joins one already in flight
+  calls = 0
+  const z1 = createExtractor({
+    providers: [
+      {
+        ...provider,
+        async generate() {
+          const n = ++calls === 1 ? 50 : 5
+          await new Promise((r) => setTimeout(r, 10))
+          return { value: { n } as never, usage: { inputTokens: 1, outputTokens: 1 } }
+        },
+      },
+    ],
+    cache: memoryCache(),
+  })
+  const [wide, narrow] = await Promise.all([
+    z1.extract({ ...ask, schema: loose }),
+    z1.extract({ ...ask, schema: tight }),
+  ])
+  ok(
+    "an overlapping call with tighter rules does not take an answer that breaks them",
+    calls === 2 && wide.value.n === 50 && narrow.value.n === 5 && !narrow.meta.cacheHit,
+    JSON.stringify([wide, narrow]),
+  )
+}
+
 const src = await Bun.file(new URL("../src/index.ts", import.meta.url)).text()
 ok("barrel imports no provider adapter", !/providers\//.test(src), src)
 

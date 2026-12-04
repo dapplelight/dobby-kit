@@ -109,6 +109,10 @@ that no longer validates. Switching models should not keep serving the old
 one's answers either, so the key also covers the provider chain (`name/model`
 of each provider, in order).
 
+The key does not see every rule (the fields inside a list, a number limit), so
+**a cached answer is also checked against the current schema** on every hit. One
+that fails is treated as not cached.
+
 ## Persistent caches
 
 `memoryCache()` lives and dies with one isolate. For answers that survive a
