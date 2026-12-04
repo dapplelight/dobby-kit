@@ -1217,6 +1217,15 @@ await sendReceipt.enqueue({ orderId }, { key: orderId }) // once per key
 
 Delivery is at least once. Make `run` safe to repeat, or key it.
 
+> **Warning: a store without `incr` (Workers KV) is only safe within one
+> store object.** Waits, approvals and `concurrency` limits are locked across
+> processes when the store has `incr` (`upstashKv`). Without it, two isolates
+> or servers (or two store objects, such as one built per request) acting at
+> the same instant can still lose a wait or an approval, or run past a limit.
+> Enqueue keys are only approximate without `incr`, and the dead-letter list
+> can drop an id with any store. If that matters, use a store with `incr`, or
+> signet-db workflows.
+
 ### Wiring: Cloudflare (Queues + KV + cron trigger)
 
 ```ts
