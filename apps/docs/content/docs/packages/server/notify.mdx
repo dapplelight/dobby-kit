@@ -83,7 +83,7 @@ export async function onShipped(env: Env, ctx: ExecutionContext, url: string) {
 | `rateLimit` | `{ max, windowSeconds }` | 30 per hour per channel | Off without `rateLimitStore`. |
 | `rateLimitStore` | `RateLimitStore` | none | |
 | `retry` | `Partial<RetryPolicy>` | 3 attempts, 2 s doubling | In-process, when there is no job. |
-| `emailTheme`, `emailFooter` | | editorial theme | |
+| `emailTheme`, `emailFooter` | | dobby theme | |
 | `payloadTtlSeconds` | `number` | 2 days | How long a queued body is kept. |
 | `onEvent` | `(event, data) => void` | none | Ids, channels, statuses, reason codes. Never bodies or codes. |
 

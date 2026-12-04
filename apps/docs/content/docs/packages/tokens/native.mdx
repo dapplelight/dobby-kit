@@ -10,7 +10,7 @@ import { useColorScheme, View, Text } from "react-native"
 import { nativeTheme } from "@dobby-ai/kit-tokens/native"
 
 export function InvoiceCard({ total }: { total: string }) {
-  const t = nativeTheme("editorial", useColorScheme())
+  const t = nativeTheme("dobby", useColorScheme())
   return (
     <View style={{ backgroundColor: t.colors.card, borderRadius: t.radius.lg, padding: t.spacing * 4 }}>
       <Text style={{ color: t.colors.cardForeground, fontSize: t.fontSize.base }}>{total}</Text>

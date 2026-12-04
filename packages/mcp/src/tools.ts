@@ -72,7 +72,7 @@ const scaffoldInput = z.object({
   template,
   theme: z
     .enum(INDEX.scaffold.themes as [string, ...string[]])
-    .default("editorial")
+    .default("dobby")
     .describe("Theme for the web template; ignored for api"),
 })
 
@@ -387,7 +387,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
           .string()
           .regex(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "a hex colour like #e11d48")
           .describe("Brand colour, #rgb or #rrggbb"),
-        base: z.enum(["editorial", "cinematic", "finance"]).default("editorial"),
+        base: z.enum(["dobby", "editorial", "cinematic", "finance"]).default("editorial"),
         mode: z.enum(["light", "dark", "both"]).default("both"),
         density: z
           .record(z.enum(["all", ...DENSITY_SLOTS]), z.enum(["compact", "comfortable", "spacious"]))

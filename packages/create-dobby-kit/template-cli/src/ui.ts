@@ -3,7 +3,7 @@ import { ansi } from "@dobby-ai/kit-tokens/ansi"
 /** Colour only on a terminal, and never when NO_COLOR is set (https://no-color.org). */
 const on = process.stdout.isTTY === true && !process.env.NO_COLOR
 const theme = on
-  ? ansi("editorial", {
+  ? ansi("dobby", {
       mode: "dark",
       depth: /truecolor|24bit/.test(process.env.COLORTERM ?? "") ? "truecolor" : "256",
     })

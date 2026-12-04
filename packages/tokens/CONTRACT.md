@@ -104,8 +104,8 @@ dark block like `--ring` is, and exposed to Tailwind as `--color-X: var(--X)`
 so `bg-chart-1`, `ring-focus-ring` and so on work. A theme that defines a slot
 must do both. The code blocks list the `@theme` names.
 
-Generic — `editorial.css` and `cinematic.css` define these, as aliases of their
-existing tokens, so an app can use them under any Dobby Kit theme:
+Generic — `dobby.css`, `editorial.css` and `cinematic.css` define these, as
+aliases of their existing tokens, so an app can use them under any Dobby Kit theme:
 ```
 --color-chart-1 --color-chart-2 --color-chart-3
 --color-chart-4 --color-chart-5 --color-chart-6
@@ -123,7 +123,7 @@ existing tokens, so an app can use them under any Dobby Kit theme:
 | `--accent-primary` / `-fg` | the brand accent and ink on it | `var(--primary)` / `var(--primary-fg)` |
 | `--accent-primary-subtle` | tinted brand background | `--primary` at 10% (12–14% dark), like the other `-subtle`s |
 | `--accent-red-fg` | ink on a solid `--accent-red` fill | `var(--primary-fg)` |
-| `--leading-display` | line height for `text-display` / `text-hero` | editorial `1.1`, cinematic `1` |
+| `--leading-display` | line height for `text-display` / `text-hero` | dobby `1.05`, editorial `1.1`, cinematic `1` |
 
 Override the slot, not what it aliases: a layer that sets
 `--ring: var(--focus-ring)` must also set `--focus-ring`, or the two form a
@@ -223,7 +223,7 @@ The app declares it, after the imports, because CSS requires `@import` first:
 
 ```css
 @import "tailwindcss";
-@import "@dobby-ai/kit-tokens/editorial.css";
+@import "@dobby-ai/kit-tokens/dobby.css"; /* the default; any theme goes here */
 @import "@dobby-ai/kit-tokens/base.css";
 
 @source "../node_modules/@dobby-ai/kit-ui/dist";

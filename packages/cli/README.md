@@ -184,7 +184,7 @@ registry or app directory.
 
 ## Theme
 
-`dobby-kit theme <hex> [--base editorial|cinematic|finance] [--out <file>]`
+`dobby-kit theme <hex> [--base dobby|editorial|cinematic|finance] [--out <file>]`
 generates a whole theme from one brand colour; `dobby-kit theme --help` lists the
 rest.
 

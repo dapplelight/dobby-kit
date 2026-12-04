@@ -145,7 +145,7 @@ export function command(
     ...(c.starter ? ["--starter", c.starter] : []),
     ...(c.with ? ["--with", c.with.join(",")] : []),
     ...(c.api ? ["--api"] : []),
-    ...(theme && theme !== "editorial" ? ["--theme", theme] : []),
+    ...(theme && theme !== "dobby" ? ["--theme", theme] : []),
     ...(mcp === undefined ? [] : [mcp ? "--mcp" : "--no-mcp"]),
   ].join(" ")
 }
@@ -204,6 +204,7 @@ export function nameError(typed: string | undefined, cwd: string): string | unde
 
 /** The theme rows' explanations; a theme missing here shows its name alone. */
 export const THEME_LABELS: Record<string, string> = {
+  dobby: "Dobby — warm off-white, green primary action",
   editorial: "Editorial — warm paper, ink text, green",
   cinematic: "Cinematic — cool neutrals, violet accent",
   finance: "Finance — editorial plus money colours",

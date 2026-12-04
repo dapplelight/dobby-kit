@@ -209,6 +209,7 @@ function check() {
   const TINTED = tinted()
   const EDITORIAL_DARK = /\.dark,\s*\[data-theme="ui"\]\s*\{/
   for (const [file, darkSel, base] of [
+    ["dobby.css", /\.dark,\s*\[data-theme="dobby"\]\s*\{/],
     ["editorial.css", EDITORIAL_DARK],
     ["cinematic.css", /\[data-theme="cinematic"\]\s*\{/],
     // finance.css is an overlay: it @imports editorial.css, so layer it on top.

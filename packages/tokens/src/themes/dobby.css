@@ -1,0 +1,341 @@
+/*
+ * @dobby-ai/kit-tokens — "Dobby" theme, the kit's default
+ *
+ * Warm off-white (near-black in dark), neutral chrome, green on the primary
+ * action, compact geometry.
+ * Satisfies CONTRACT.md. To use another design system, import its file instead.
+ *
+ * Usage in consuming app:
+ *   @import "tailwindcss";
+ *   @import "@dobby-ai/kit-tokens/dobby.css";
+ *   @import "@dobby-ai/kit-tokens/base.css";
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ═══════════════════════════════════════════════════════════
+   RAW VALUES — semantic vars reference these
+   ═══════════════════════════════════════════════════════════ */
+
+@layer base {
+  /* ── Light mode ──────────────────────────────────────────── */
+  :root {
+    /* ── Surfaces ─────────────────────────────────────── */
+    --bg-base: #f6f5f1; /* warm off-white */
+    --bg-surface: #ffffff;
+    --bg-elevated: #efeee9;
+    --bg-overlay: rgba(23, 22, 18, 0.5);
+
+    /* ── Borders ─────────────────────────────────────── */
+    --border-default: #e2e0d8;
+    --border-subtle: #eae8e2;
+    --border-strong: #cbc8bd;
+
+    /* ── Status ──────────────────────────────────────── */
+    --accent-green: #117e3a;
+    --accent-blue: #2563eb;
+    --accent-amber: #ad5118; /* 4.5:1 on --bg-base */
+    --accent-red: #b91c1c;
+    --accent-green-subtle: rgba(17, 126, 58, 0.1);
+    --accent-red-subtle: rgba(185, 28, 28, 0.1);
+    --accent-amber-subtle: rgba(173, 81, 24, 0.1);
+    --accent-blue-subtle: rgba(37, 99, 235, 0.1);
+
+    /* ── Text ────────────────────────────────────────── */
+    --text-primary: #171612;
+    --text-secondary: #5d5b53;
+    --text-muted: #66645c;
+    --text-hint: #6b6961;
+    --text-disabled: #b3b0a4;
+    --text-inverse: #f6f5f1;
+
+    /* ── ShadCN bridge ───────────────────────────────── */
+    --background: #f6f5f1;
+    --foreground: #171612;
+    --card: #ffffff;
+    --card-fg: #171612;
+    --popover: #ffffff;
+    --popover-fg: #171612;
+    --primary: #0d7b43; /* Dobby green: the primary action */
+    --primary-fg: #ffffff;
+    --secondary: #efeee9;
+    --secondary-fg: #171612;
+    --muted: #efeee9;
+    --muted-fg: #66645c;
+    --accent: #efeee9;
+    --accent-fg: #171612;
+    --destructive: #b91c1c;
+    --border: #e2e0d8;
+    --input: #d3d0c6;
+    --ring: #77756c; /* neutral: focus is not an action */
+
+    /* ── Optional slots (CONTRACT.md) — defaults a brand layer overrides ──
+       Repeated in the dark block so they re-resolve wherever .dark is set. */
+    --chart-1: var(--accent-blue);
+    --chart-2: var(--accent-green);
+    --chart-3: var(--accent-amber);
+    --chart-4: var(--accent-red);
+    --chart-5: var(--text-secondary);
+    --chart-6: var(--text-hint);
+    --focus-ring: var(--ring);
+    --focus-ring-offset: var(--bg-base);
+    --accent-primary: var(--primary);
+    --accent-primary-fg: var(--primary-fg);
+    --accent-primary-subtle: color-mix(in srgb, var(--primary) 10%, transparent);
+    --accent-red-fg: var(--primary-fg);
+
+    /* ── Shadows: only what floats casts one ─────────── */
+    --shadow-xs: 0 0 #0000;
+    --shadow-sm: 0 0 #0000;
+    --shadow-md: 0 2px 8px rgba(23, 22, 18, 0.08), 0 1px 3px rgba(23, 22, 18, 0.05);
+    --shadow-lg: 0 6px 20px rgba(23, 22, 18, 0.1), 0 2px 6px rgba(23, 22, 18, 0.06);
+    --shadow-xl: 0 12px 36px rgba(23, 22, 18, 0.14), 0 4px 12px rgba(23, 22, 18, 0.08);
+  }
+
+  /* ── Dark mode ───────────────────────────────────────────── */
+  /* Applied via .dark class OR [data-theme="dobby"] for scoped use */
+  .dark,
+  [data-theme="dobby"] {
+    /* ── Surfaces ─────────────────────────────────────── */
+    --bg-base: #0a0a09;
+    --bg-surface: #161614;
+    --bg-elevated: #1f1e1b;
+    --bg-overlay: rgba(0, 0, 0, 0.6);
+
+    /* ── Borders ─────────────────────────────────────── */
+    --border-default: #262521;
+    --border-subtle: #1d1c19;
+    --border-strong: #3a3933;
+
+    /* ── Status ──────────────────────────────────────── */
+    --accent-green: #34d399;
+    --accent-blue: #60a5fa;
+    --accent-amber: #f0a35e;
+    --accent-red: #f87171;
+    --accent-green-subtle: rgba(52, 211, 153, 0.12);
+    --accent-red-subtle: rgba(248, 113, 113, 0.12);
+    --accent-amber-subtle: rgba(240, 163, 94, 0.12);
+    --accent-blue-subtle: rgba(96, 165, 250, 0.12);
+
+    /* ── Text ────────────────────────────────────────── */
+    --text-primary: #edece6;
+    --text-secondary: #a19f95;
+    --text-muted: #918f86;
+    --text-hint: #87857c;
+    --text-disabled: #55534c;
+    --text-inverse: #0a0a09;
+
+    /* ── ShadCN bridge ───────────────────────────────── */
+    --background: #0a0a09;
+    --foreground: #edece6;
+    --card: #161614;
+    --card-fg: #edece6;
+    --popover: #161614;
+    --popover-fg: #edece6;
+    /* #0d7b43 is under 4.5:1 as text on near-black, so dark lifts the green. */
+    --primary: #3fe08a;
+    --primary-fg: #04200f;
+    --secondary: #1f1e1b;
+    --secondary-fg: #edece6;
+    --muted: #1f1e1b;
+    --muted-fg: #a19f95;
+    --accent: #1f1e1b;
+    --accent-fg: #edece6;
+    --destructive: #f87171;
+    --border: #262521;
+    --input: #2d2c28;
+    --ring: #87857c;
+
+    /* ── Optional slots (CONTRACT.md) — defaults a brand layer overrides ──
+       Repeated in the dark block so they re-resolve wherever .dark is set. */
+    --chart-1: var(--accent-blue);
+    --chart-2: var(--accent-green);
+    --chart-3: var(--accent-amber);
+    --chart-4: var(--accent-red);
+    --chart-5: var(--text-secondary);
+    --chart-6: var(--text-hint);
+    --focus-ring: var(--ring);
+    --focus-ring-offset: var(--bg-base);
+    --accent-primary: var(--primary);
+    --accent-primary-fg: var(--primary-fg);
+    --accent-primary-subtle: color-mix(in srgb, var(--primary) 12%, transparent);
+    --accent-red-fg: var(--primary-fg);
+
+    /* ── Shadows: only what floats casts one ─────────── */
+    --shadow-xs: 0 0 #0000;
+    --shadow-sm: 0 0 #0000;
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+    --shadow-xl: 0 12px 36px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TAILWIND THEME — maps CSS vars → utility classes
+   ═══════════════════════════════════════════════════════════ */
+
+@theme inline {
+  /* ── Semantic colors ─────────────────────────────────── */
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+
+  --color-border-default: var(--border-default);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent-green: var(--accent-green);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-red: var(--accent-red);
+  --color-accent-green-subtle: var(--accent-green-subtle);
+  --color-accent-red-subtle: var(--accent-red-subtle);
+  --color-accent-amber-subtle: var(--accent-amber-subtle);
+  --color-accent-blue-subtle: var(--accent-blue-subtle);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-hint: var(--text-hint);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-inverse: var(--text-inverse);
+
+  /* ShadCN */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-fg);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-fg);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-fg);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-fg);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* ── Optional slots (CONTRACT.md) ────────────────────── */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-focus-ring: var(--focus-ring);
+  --color-focus-ring-offset: var(--focus-ring-offset);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-primary-fg: var(--accent-primary-fg);
+  --color-accent-primary-subtle: var(--accent-primary-subtle);
+  --color-accent-red-fg: var(--accent-red-fg);
+
+  /* ── Typography ──────────────────────────────────────
+     The fonts are the app's to load; system fonts otherwise. */
+  --font-sans: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+  --font-display: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+
+  /* Tailwind's size scale, which the components use */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px — body */
+  --text-base: 0.875rem; /* 14px */
+  --text-lg: 0.9375rem; /* 15px */
+  --text-xl: 1.0625rem; /* 17px */
+
+  /* Semantic sizes, for apps */
+  --text-label: 0.6875rem; /* 11px */
+  --text-caption: 0.75rem; /* 12px */
+  --text-body: 0.8125rem; /* 13px */
+  --text-callout: 0.875rem; /* 14px */
+  --text-subhead: 0.9375rem; /* 15px */
+  --text-title: 1.0625rem; /* 17px */
+  --text-headline: 1.375rem; /* 22px */
+  --text-stat: 1.6875rem; /* 27px */
+  --text-display: 2.5rem; /* 40px */
+  --text-hero: 3rem; /* 48px */
+
+  /* Weights */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line heights */
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+  --leading-display: 1.05; /* optional slot — text-display / text-hero */
+
+  /* Letter spacing */
+  --tracking-tighter: -0.03em;
+  --tracking-tight: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+
+  /* Base spacing unit; the density multipliers default to 1 (CONTRACT.md). */
+  --spacing: calc(0.25rem * var(--density, 1) * var(--density-component, 1));
+
+  /* ── Layout ──────────────────────────────────────── */
+  --space-sidebar: 240px;
+  --space-sidebar-sm: 56px;
+  --space-header: 52px;
+  --space-panel: 320px;
+  --space-content-max: 1280px;
+  --space-gutter: 1.5rem;
+  --space-section: 2rem;
+  --space-card-gap: 1rem;
+  --space-card-padding: 1.25rem;
+
+  /* ── Radius ──────────────────────────────────────── */
+  --radius: 0.5rem; /* 8px */
+  --radius-sm: 0.25rem; /* 4px  — keys */
+  --radius-md: 0.5rem; /* 8px  — buttons, rows */
+  --radius-lg: 0.625rem; /* 10px — cards, popovers */
+  --radius-xl: 0.75rem; /* 12px — dialogs */
+  --radius-2xl: 1rem;
+  --radius-4xl: 1.75rem; /* badge */
+  --radius-full: 9999px;
+
+  /* ── Shadows ─────────────────────────────────────── */
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+
+  /* ── Z-index ─────────────────────────────────────── */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* ── Motion ──────────────────────────────────────── */
+  --duration-instant: 0ms;
+  --duration-fast: 100ms;
+  --duration-base: 150ms;
+  --duration-slow: 250ms;
+  --duration-slower: 400ms;
+  --motion-distance: 8px;
+  --motion-stagger: 40ms;
+
+  --ease-default: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --transition-fast: var(--duration-fast) var(--ease-default);
+  --transition-base: var(--duration-base) var(--ease-default);
+  --transition-slow: var(--duration-slow) var(--ease-default);
+}

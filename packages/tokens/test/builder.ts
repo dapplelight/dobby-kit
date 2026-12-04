@@ -39,7 +39,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 }
 
 const ROOT = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "")
-const BASES: Base[] = ["editorial", "cinematic", "finance"]
+const BASES: Base[] = ["dobby", "editorial", "cinematic", "finance"]
 
 // --- colour math -------------------------------------------------------------
 ok("#abc expands", normalizeHex("#ABC") === "#aabbcc")
@@ -168,7 +168,7 @@ ok(
 
 // --- shape -------------------------------------------------------------------
 // Every colour variable a shipped theme sets (not overlay, shadow or --cat-*) is built.
-for (const base of ["editorial", "cinematic"] as const) {
+for (const base of ["dobby", "editorial", "cinematic"] as const) {
   const css = readFileSync(`${ROOT}/packages/tokens/src/themes/${base}.css`, "utf8")
   const want = Object.keys(block(css, /:root\s*\{/)).filter(
     (k) => !/^--(color-|shadow-|bg-overlay|cat-)/.test(k),
@@ -202,7 +202,11 @@ for (const base of BASES) {
   ok(`${base}: CSS imports its base`, css.includes(`@import "@dobby-ai/kit-tokens/${base}.css";`))
   const light = block(css, /:root\s*\{/)
   const darkSel =
-    base === "cinematic" ? /\[data-theme="cinematic"\]\s*\{/ : /\.dark,\s*\[data-theme="ui"\]\s*\{/
+    base === "cinematic"
+      ? /\[data-theme="cinematic"\]\s*\{/
+      : base === "dobby"
+        ? /\.dark,\s*\[data-theme="dobby"\]\s*\{/
+        : /\.dark,\s*\[data-theme="ui"\]\s*\{/
   const dark = block(css, darkSel)
   ok(
     `${base}: CSS carries both modes in the base's own selectors`,
@@ -289,7 +293,12 @@ for (const base of BASES) {
 // --- density -----------------------------------------------------------------
 // Default look unchanged: every spacing utility in each shipped theme is the
 // theme's exact old unit times n, with both multipliers defaulting to 1.
-const UNIT = { editorial: "0.25rem", cinematic: "0.3rem", finance: "0.25rem" } as const
+const UNIT = {
+  dobby: "0.25rem",
+  editorial: "0.25rem",
+  cinematic: "0.3rem",
+  finance: "0.25rem",
+} as const
 for (const t of BASES) {
   const out = await compile(t, `@import "../packages/tokens/src/themes/${t}.css";`)
   const uses = [

@@ -64,7 +64,7 @@ The ui package's tests check the comparison itself and need a Chromium. If none 
 
 ## Add a theme
 
-1. Copy `packages/tokens/src/themes/editorial.css` to
+1. Copy `packages/tokens/src/themes/dobby.css` to
    `packages/tokens/src/themes/<name>.css` and change the values.
 2. Define every required variable in [CONTRACT.md](packages/tokens/CONTRACT.md)
    (inside `@theme inline { ... }`). Do not add product vocabulary such as

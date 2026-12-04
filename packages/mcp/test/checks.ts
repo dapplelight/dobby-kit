@@ -119,7 +119,7 @@ ok(
 // --- check_app --------------------------------------------------------------
 const files = (list: { path: string; content: string }[]) =>
   Object.fromEntries(list.map((f) => [f.path, f.content]))
-const api = files(scaffoldFiles("my-api", "api", "editorial"))
+const api = files(scaffoldFiles("my-api", "api", "dobby"))
 const web = files(scaffoldFiles("my-app", "web", "cinematic"))
 const clean = checkApp(api)
 ok("check_app: the api template is clean", clean.ok && clean.warnings === 0, clean.findings)
@@ -269,7 +269,7 @@ const tmp = mkdtempSync(join(tmpdir(), "kit-mcp-"))
 try {
   for (const [name, template, theme] of [
     ["web-app", "web", "cinematic"],
-    ["api-app", "api", "editorial"],
+    ["api-app", "api", "dobby"],
   ] as const) {
     execFileSync(
       process.execPath,

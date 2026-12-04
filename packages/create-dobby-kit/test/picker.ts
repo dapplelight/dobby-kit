@@ -156,8 +156,10 @@ ok(
     "finance",
     true,
   ) === "bunx create-dobby-kit demo --starter saas --theme finance --mcp" &&
-    command("bunx create-dobby-kit", "demo", { template: "web" }, "editorial") ===
+    command("bunx create-dobby-kit", "demo", { template: "web" }, "dobby") ===
       "bunx create-dobby-kit demo" &&
+    command("bunx create-dobby-kit", "demo", { template: "web" }, "editorial") ===
+      "bunx create-dobby-kit demo --theme editorial" &&
     command("bunx create-dobby-kit", "demo", { template: "api" }, undefined, false) ===
       "bunx create-dobby-kit demo --platform api --no-mcp" &&
     command(
@@ -280,7 +282,7 @@ try {
     "no flags, no TTY: the web platform's output, unchanged",
     web.out ===
       `
-  Created my-web with the editorial theme.
+  Created my-web with the dobby theme.
 
   cd my-web
   bun install

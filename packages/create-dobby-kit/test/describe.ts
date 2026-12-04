@@ -26,7 +26,7 @@ const FIXTURES: [string, string, string, string[]][] = [
   [
     "a team inbox with settings and pricing",
     "web",
-    "editorial",
+    "dobby",
     ["list-detail", "settings", "pricing"],
   ],
   [
@@ -44,10 +44,10 @@ const FIXTURES: [string, string, string, string[]][] = [
   [
     "a backend api with webhooks and rate limiting",
     "api",
-    "editorial",
+    "dobby",
     ["add-backend-module", "payments", "add-rate-limit"],
   ],
-  ["a spaceship to mars", "web", "editorial", []],
+  ["a spaceship to mars", "web", "dobby", []],
 ]
 const runner = { run: "bun run", x: "bunx" }
 
@@ -97,7 +97,7 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
   const plan = renderPlan("my-app", s, describeApp(s, {}), { run: "npm run", x: "npx" })
   ok(
     "header: name, sentence, template and theme",
-    plan.startsWith(`# Plan: my-app\n\n> ${s}\n\nTemplate: web · Theme: editorial\n`),
+    plan.startsWith(`# Plan: my-app\n\n> ${s}\n\nTemplate: web · Theme: dobby\n`),
     plan.slice(0, 120),
   )
   ok(
