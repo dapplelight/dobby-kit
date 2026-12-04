@@ -50,14 +50,14 @@ import {
   RemotePaywall,
 } from "@dobby-ai/kit-ui/screens/monetisation-screens"
 import { type ReactNode, useState } from "react"
-import { type Fixtures, minutesAgo, QA_NOW_ISO } from "./shared"
+import { answer, type Fixtures, minutesAgo, QA_NOW_ISO, QA_VARIANT } from "./shared"
 
 /** Padding and a readable width for the screens that bring neither. */
 const Pad = ({ children, wide = false }: { children: ReactNode; wide?: boolean }) => (
   <div className={`mx-auto w-full p-6 ${wide ? "max-w-5xl" : "max-w-2xl"}`}>{children}</div>
 )
 
-const done = async () => {}
+const done = () => answer()
 
 // ------------------------------------------------------------------- collab
 
@@ -197,6 +197,14 @@ function MentionDemo() {
   return (
     <Pad>
       <MentionTextarea value={value} onValueChange={setValue} onSearch={searchPeople} rows={4} />
+      <MentionTextarea
+        className="mt-4"
+        aria-label="Comment, disabled"
+        value="Comments are closed for this record."
+        onValueChange={() => {}}
+        onSearch={searchPeople}
+        disabled
+      />
     </Pad>
   )
 }
@@ -482,7 +490,10 @@ const stubStripe = async (..._key: StripeStub) => {
         on: () => {},
         destroy: () => {},
       }),
-      submit: async () => ({}),
+      submit: async () =>
+        window.__qaOutcome === "fail"
+          ? { error: { message: "Your card was declined." } }
+          : answer({}),
     }),
     confirmPayment: async () => ({}),
   }
@@ -536,28 +547,56 @@ export const screensB = {
         onEdit={done}
         onDelete={done}
       />
+      <div className="mt-8">
+        <CommentThreads
+          threads={[]}
+          currentUserId="u1"
+          onSearchPeople={searchPeople}
+          onAdd={done}
+          onEdit={done}
+          onDelete={done}
+        />
+      </div>
     </Pad>
   ),
   "collab-screens/activity-feed": () => (
     <Pad>
-      <ActivityFeed items={TIMELINE} hasMore onLoadMore={done} />
+      <div className="flex flex-col gap-8">
+        <ActivityFeed items={TIMELINE} hasMore onLoadMore={done} />
+        <ActivityFeed items={[]} />
+      </div>
     </Pad>
   ),
   "collab-screens/version-diff": () => (
     <Pad>
-      <VersionDiff changes={CHANGES} />
+      <div className="flex flex-col gap-8">
+        <VersionDiff changes={CHANGES} />
+        <VersionDiff changes={[]} />
+      </div>
     </Pad>
   ),
   "collab-screens/version-history": () => (
     <Pad>
-      <VersionHistory versions={VERSIONS} onRestore={async () => ({ version: 4 })} onUndo={done} />
+      <div className="flex flex-col gap-8">
+        <VersionHistory
+          versions={VERSIONS}
+          onRestore={() => answer({ version: 4 })}
+          onUndo={done}
+        />
+        <VersionHistory versions={[]} onRestore={() => answer({ version: 1 })} />
+      </div>
     </Pad>
   ),
 
   // cost-dashboard
   "cost-dashboard/cost-dashboard": () => (
     <Pad wide>
-      <CostDashboard data={COST} days={7} onDaysChange={() => {}} />
+      <div className="flex flex-col gap-8">
+        <CostDashboard data={COST} days={7} onDaysChange={() => {}} />
+        <CostDashboard loading days={7} onDaysChange={() => {}} />
+        <CostDashboard error days={7} onDaysChange={() => {}} onRetry={() => {}} />
+        <CostDashboard data={{ series: [], models: [], top: [] }} days={7} />
+      </div>
     </Pad>
   ),
 
@@ -574,18 +613,39 @@ export const screensB = {
   ),
   "experiment-screens/experiment-list": () => (
     <Pad>
-      <ExperimentList experiments={EXPERIMENTS} selected="paywall-annual-default" />
+      <div className="flex flex-col gap-8">
+        <ExperimentList experiments={EXPERIMENTS} selected="paywall-annual-default" />
+        <ExperimentList experiments={[]} />
+      </div>
     </Pad>
   ),
   "experiment-screens/experiment-results": () => (
     <Pad wide>
-      <ExperimentResults
-        experiment={RUNNING}
-        results={RESULTS}
-        onStart={done}
-        onStop={done}
-        onRollout={done}
-      />
+      <div className="flex flex-col gap-8">
+        <ExperimentResults
+          experiment={RUNNING}
+          results={RESULTS}
+          onStart={done}
+          onStop={done}
+          onRollout={done}
+        />
+        <ExperimentResults experiment={DRAFT} results={null} onStart={done} />
+        <ExperimentResults
+          experiment={{ ...RUNNING, key: "paywall-stopped", status: "stopped" }}
+          results={RESULTS}
+          onStart={done}
+          onRollout={done}
+        />
+        <ExperimentResults
+          experiment={{
+            ...RUNNING,
+            key: "paywall-rolled-out",
+            status: "rolled_out",
+            winner: "annual",
+          }}
+          results={RESULTS}
+        />
+      </div>
     </Pad>
   ),
   "experiment-screens/experiment-form": () => (
@@ -604,16 +664,34 @@ export const screensB = {
         onSubmit={done}
         onStart={done}
       />
+      <ExperimentForm className="mt-8" experiment={RUNNING} onSubmit={done} onStop={done} />
+      <ExperimentForm className="mt-8" onSubmit={done} />
     </Pad>
   ),
   "experiment-screens/pricing-experiment-results": () => (
     <Pad wide>
-      <PricingExperimentResults
-        experiment={PRICING_EXPERIMENT}
-        readout={PRICING}
-        onRollout={done}
-        onStop={done}
-      />
+      <div className="flex flex-col gap-8">
+        <PricingExperimentResults
+          experiment={PRICING_EXPERIMENT}
+          readout={PRICING}
+          onRollout={done}
+          onStop={done}
+        />
+        <PricingExperimentResults
+          experiment={{ ...PRICING_EXPERIMENT, key: "pro-price-draft", status: "draft" }}
+          readout={{ placements: [], alpha: 0.05, control: "control", variants: [] }}
+          onStart={done}
+        />
+        <PricingExperimentResults
+          experiment={{
+            ...PRICING_EXPERIMENT,
+            key: "pro-price-rolled-out",
+            status: "rolled_out",
+            winner: "higher",
+          }}
+          readout={PRICING}
+        />
+      </div>
     </Pad>
   ),
 
@@ -634,10 +712,45 @@ export const screensB = {
         value={["invoices"]}
         onAnswer={() => {}}
       />
+      <div className="mt-8">
+        <FunnelQuestion
+          question={{
+            id: "size",
+            title: "How big is your team?",
+            options: [
+              { value: "solo", label: "Just me" },
+              { value: "team", label: "Two or more" },
+            ],
+          }}
+          onAnswer={() => {}}
+        />
+      </div>
     </Pad>
   ),
   "funnel-screens/web-funnel": () => (
     <Pad>
+      {/* The question step; the funnel below has none, so it opens on the plans. */}
+      <WebFunnel
+        className="mb-10"
+        page={{
+          funnel: {
+            key: "quiz",
+            title: "A few questions first",
+            questions: [
+              {
+                id: "goal",
+                title: "What do you want to sort out first?",
+                options: [
+                  { value: "invoices", label: "Send invoices" },
+                  { value: "budget", label: "Keep a budget" },
+                ],
+              },
+            ],
+          },
+          offering: FUNNEL_OFFERING,
+        }}
+        onCheckout={() => answer({})}
+      />
       <WebFunnel
         page={{
           funnel: {
@@ -659,7 +772,7 @@ export const screensB = {
         }}
         code="WELCOME20"
         display={PLAN_DISPLAY}
-        onCheckout={async () => ({ clientSecret: "pi_qa_secret" })}
+        onCheckout={() => answer({ clientSecret: "pi_qa_secret" })}
       />
     </Pad>
   ),
@@ -673,6 +786,25 @@ export const screensB = {
         amount={99900}
         currency="INR"
         loadStripe={stubStripe}
+      />
+      {/* Stripe.js still loading, then failing to load. */}
+      <ExpressCheckout
+        className="mt-10"
+        publishableKey="pk_test_loading"
+        clientSecret="pi_qa_loading"
+        returnUrl="https://app.example.com/start"
+        amount={99900}
+        currency="INR"
+        loadStripe={() => new Promise<never>(() => {})}
+      />
+      <ExpressCheckout
+        className="mt-10"
+        publishableKey="pk_test_broken"
+        clientSecret="pi_qa_broken"
+        returnUrl="https://app.example.com/start"
+        amount={99900}
+        currency="INR"
+        loadStripe={() => Promise.reject(new Error("Stripe.js did not load"))}
       />
     </Pad>
   ),
@@ -689,6 +821,14 @@ export const screensB = {
           },
         }}
       />
+      <FunnelRedemption className="mt-6" data={null} />
+      {(["paid", "redeemed", "failed"] as const).map((status) => (
+        <FunnelRedemption
+          key={status}
+          className="mt-6"
+          data={{ session: { id: `sess_${status}`, status } }}
+        />
+      ))}
     </Pad>
   ),
 
@@ -696,10 +836,14 @@ export const screensB = {
   "growth-screens/waitlist-join": () => (
     <Pad>
       <div className="flex flex-col gap-6">
-        <WaitlistJoin onJoin={async (email) => ({ email, position: 1284, joined: true })} />
+        <WaitlistJoin onJoin={(email) => answer({ email, position: 1284, joined: true })} />
         <WaitlistJoin
           defaultResult={{ position: 1284, joined: true }}
           onJoin={() => ({ position: 1284, joined: true })}
+        />
+        <WaitlistJoin
+          defaultResult={{ position: 77, joined: false }}
+          onJoin={() => ({ position: 77, joined: false })}
         />
       </div>
     </Pad>
@@ -714,9 +858,18 @@ export const screensB = {
           email: "dev@northwind.example",
           expiresAt: "2026-01-30",
         }}
-        onAccept={async () => ({ ok: true })}
+        onAccept={() => answer({ ok: true as const })}
         onDecline={() => {}}
       />
+      {(["expired", "not_found", "used", "revoked", "email_mismatch"] as const).map((reason) => (
+        <div key={reason} className="mt-8">
+          <InviteAccept
+            invite={{ inviterName: "Meera Iyer", scopeName: "Northwind Studio", role: "editor" }}
+            error={reason}
+            onAccept={async () => ({ ok: true })}
+          />
+        </div>
+      ))}
     </Pad>
   ),
   "growth-screens/referral-card": () => (
@@ -726,6 +879,17 @@ export const screensB = {
         url="https://app.example.com/signup?ref=MEERA42&utm_source=referral&utm_campaign=northwind-annual"
         stats={{ referred: 12, converted: 5, rewarded: 3 }}
         onShare={() => {}}
+      />
+      <ReferralCard
+        className="mt-8"
+        code="NEWBIE1"
+        url="https://app.example.com/signup?ref=NEWBIE1"
+        stats={{ referred: 0, converted: 0, rewarded: 0 }}
+      />
+      <ReferralCard
+        className="mt-8"
+        code="NOSTATS"
+        url="https://app.example.com/signup?ref=NOSTATS"
       />
     </Pad>
   ),
@@ -749,6 +913,15 @@ export const screensB = {
         defaultDone={["profile"]}
         onDismiss={() => {}}
       />
+      <OnboardingChecklist
+        className="mt-8"
+        steps={[
+          { key: "profile", title: "Add your photo" },
+          { key: "billing", title: "Pick a plan" },
+        ]}
+        defaultDone={["profile", "billing"]}
+        onDismiss={() => {}}
+      />
     </Pad>
   ),
   "growth-screens/feedback-form": () => (
@@ -763,14 +936,22 @@ export const screensB = {
   ),
   "growth-screens/whats-new": () => (
     <div className="flex min-h-[32rem] justify-end p-6">
-      <WhatsNew entries={CHANGELOG} unseen={2} defaultOpen />
+      {QA_VARIANT === "empty" ? (
+        <WhatsNew entries={[]} defaultOpen />
+      ) : (
+        <WhatsNew entries={CHANGELOG} unseen={2} defaultOpen />
+      )}
     </div>
   ),
 
   // monetisation-screens
   "monetisation-screens/remote-paywall": () => (
     <Pad wide>
-      <RemotePaywall offering={FUNNEL_OFFERING} display={PLAN_DISPLAY} onPurchase={() => {}} />
+      <RemotePaywall offering={FUNNEL_OFFERING} display={PLAN_DISPLAY} onPurchase={() => answer()} />
+      <RemotePaywall
+        className="mt-12"
+        offering={{ key: "web-empty", version: 1, products: [], paywall: { title: "Plans" } }}
+      />
     </Pad>
   ),
   "monetisation-screens/customer-center": () => (
@@ -792,6 +973,36 @@ export const screensB = {
         onAcceptRetention={done}
         onRequestRefund={done}
         onContactSupport={done}
+      />
+      <CustomerCenter
+        className="mt-12"
+        overview={{
+          plan: "pro",
+          status: "active",
+          currentPeriodEnd: "2026-02-14T00:00:00.000Z",
+          renews: true,
+          source: { gateway: "appstore", subscriptionId: "sub_qa_2" },
+          store: true,
+          manageUrl: "https://apps.example.com/subscriptions",
+          canCancel: false,
+          retention: null,
+        }}
+        plans={CENTER_PLANS}
+        onRestore={() => answer(true)}
+      />
+      <CustomerCenter
+        className="mt-12"
+        overview={{
+          plan: "free",
+          status: null,
+          currentPeriodEnd: null,
+          renews: false,
+          source: null,
+          store: false,
+          manageUrl: null,
+          canCancel: false,
+          retention: null,
+        }}
       />
     </Pad>
   ),
@@ -850,6 +1061,9 @@ export const screensB = {
           },
         ]}
       />
+      <div className="mt-8">
+        <CustomerTimeline totals={[]} entries={[]} />
+      </div>
     </Pad>
   ),
   "monetisation-screens/promotional-grant-form": () => (

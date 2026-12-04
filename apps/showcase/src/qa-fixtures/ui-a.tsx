@@ -15,7 +15,7 @@ import {
   AnswerHeadline,
   type AnswerHeadlineData,
 } from "@dobby-ai/kit-ui/components/answer-headline"
-import { Avatar, AvatarFallback, initials } from "@dobby-ai/kit-ui/components/avatar"
+import { Avatar, AvatarFallback, AvatarImage, initials } from "@dobby-ai/kit-ui/components/avatar"
 import { Badge } from "@dobby-ai/kit-ui/components/badge"
 import {
   Breadcrumb,
@@ -44,6 +44,7 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
+  PaceChart,
 } from "@dobby-ai/kit-ui/components/chart"
 import { Checkbox } from "@dobby-ai/kit-ui/components/checkbox"
 import {
@@ -98,7 +99,7 @@ import {
 } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis } from "recharts"
-import { type Fixtures, QA_NOW } from "./shared"
+import { type Fixtures, QA_NOW, QA_VARIANT } from "./shared"
 
 const LONG_NAME =
   "Northwind Ltd Pan-Regional Logistics, Warehousing and Fulfilment Services (Asia Pacific) Pvt Ltd"
@@ -133,7 +134,7 @@ function AlertDialogFixture() {
   return (
     <Stack>
       <Block title="Destructive confirmation (open)">
-        <AlertDialog open>
+        <AlertDialog defaultOpen>
           <AlertDialogTrigger render={<Button variant="destructive" className="w-fit" />}>
             <Trash2Icon data-icon="inline-start" />
             Delete vendor
@@ -321,6 +322,29 @@ function AvatarFixture() {
           </Avatar>
         </Wrap>
       </Block>
+      <Block title="Image, and a broken image falling back to initials">
+        <Wrap>
+          <Avatar size="lg">
+            <AvatarImage
+              src={`data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#2563eb"/><circle cx="20" cy="16" r="8" fill="#fff"/></svg>')}`}
+              alt="Asha Verma"
+            />
+            <AvatarFallback>{initials("Asha Verma")}</AvatarFallback>
+          </Avatar>
+          <Avatar size="lg">
+            <AvatarImage src="data:," alt="Kabir Nair" />
+            <AvatarFallback>{initials("Kabir Nair")}</AvatarFallback>
+          </Avatar>
+        </Wrap>
+      </Block>
+      {QA_VARIANT === "loading" && (
+        <Block title="Image still loading">
+          <Avatar size="lg">
+            <AvatarImage src="/qa-slow.png" alt="Meera Iyer" />
+            <AvatarFallback>{initials("Meera Iyer")}</AvatarFallback>
+          </Avatar>
+        </Block>
+      )}
       <Block title="Stack with ring, and a long name beside">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex shrink-0 -space-x-2">
@@ -750,6 +774,37 @@ function ChartFixture() {
           </AreaChart>
         </ChartContainer>
       </Block>
+      <Block title="Bars, no data">
+        <ChartContainer config={chartConfig} className="aspect-[3/1] w-full">
+          <BarChart data={[]}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="month" tickLine={false} axisLine={false} />
+            <Bar dataKey="income" fill="var(--color-income)" isAnimationActive={false} />
+          </BarChart>
+        </ChartContainer>
+      </Block>
+      <Block title="PaceChart: ready">
+        <PaceChart
+          title="Credits this week"
+          limit={500}
+          data={[
+            { label: "Mon", used: 90 },
+            { label: "Tue", used: 180 },
+            { label: "Wed", used: 310 },
+            { label: "Thu" },
+            { label: "Fri" },
+          ]}
+        />
+      </Block>
+      <Block title="PaceChart: empty">
+        <PaceChart title="Credits this week" data={[]} />
+      </Block>
+      <Block title="PaceChart: loading">
+        <PaceChart title="Credits this week" state="loading" />
+      </Block>
+      <Block title="PaceChart: error">
+        <PaceChart title="Credits this week" state="error" onRetry={() => undefined} />
+      </Block>
     </Stack>
   )
 }
@@ -1044,7 +1099,12 @@ const STATUS_OPTIONS = [
 
 const gridColumns: DataGridColumn<LedgerRow>[] = [
   { id: "ref", header: "Reference", width: 110, editable: false },
-  { id: "vendor", header: "Vendor", width: 240 },
+  {
+    id: "vendor",
+    header: "Vendor",
+    width: 240,
+    validate: (value) => (String(value ?? "").trim() ? undefined : "Vendor is required"),
+  },
   {
     id: "amount",
     header: "Amount",
@@ -1216,6 +1276,19 @@ function ActionRowFixture() {
           <>
             <Button variant="outline">Reject</Button>
             <Button>Approve</Button>
+          </>
+        }
+      />
+      <ActionRow
+        icon={<RocketIcon />}
+        title={`Approve the payout batch for ${LONG_NAME}`}
+        description="Both actions are disabled until the bank feed for 14 Jan 2026 has been reconciled against every open invoice in the batch."
+        actions={
+          <>
+            <Button variant="outline" disabled>
+              Reject
+            </Button>
+            <Button disabled>Approve</Button>
           </>
         }
       />

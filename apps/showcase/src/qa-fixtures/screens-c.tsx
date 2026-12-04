@@ -53,11 +53,11 @@ import {
   type WorkflowStepView,
 } from "@dobby-ai/kit-ui/screens/workflow-screens"
 import { type ReactNode, useEffect, useRef } from "react"
-import { type Fixtures, minutesAgo } from "./shared"
+import { answer, type Fixtures, minutesAgo, QA_VARIANT } from "./shared"
 
 const DAY = 24 * 60
 const noop = () => {}
-const resolved = async () => {}
+const resolved = () => answer()
 
 /** Screens that bring no padding of their own sit in a padded, centred column. */
 function Column({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -483,6 +483,13 @@ export const screensC = {
         hasMore
         onLoadMore={resolved}
       />
+      <NotificationInbox
+        items={[]}
+        onMarkRead={resolved}
+        onMarkAllRead={resolved}
+        onArchive={resolved}
+        onOpen={noop}
+      />
     </Column>
   ),
   "notification-screens/notification-preferences": () => (
@@ -510,7 +517,12 @@ export const screensC = {
     <div className="min-h-96 p-4">
       <div className="w-64 rounded-xl bg-bg-surface p-2 ring-1 ring-border-default">
         <OpenOnMount>
-          <OrgSwitcher orgs={ORGS} currentId="o1" onSwitch={resolved} onCreate={noop} />
+          <OrgSwitcher
+            orgs={QA_VARIANT === "empty" ? [] : ORGS}
+            currentId="o1"
+            onSwitch={resolved}
+            onCreate={noop}
+          />
         </OpenOnMount>
       </div>
     </div>
@@ -528,6 +540,14 @@ export const screensC = {
         onRevokeInvite={resolved}
         onInvite={noop}
       />
+      {/* Nobody yet, then the read-only list of someone without `members:manage`. */}
+      <MembersList members={[]} roles={["owner", "member"]} canManage onInvite={noop} />
+      <MembersList
+        members={MEMBERS.slice(0, 2)}
+        roles={["owner", "admin", "member"]}
+        currentUserId="u2"
+        title="Members you can only look at"
+      />
     </Column>
   ),
   "org-screens/invite-dialog": () => (
@@ -535,7 +555,8 @@ export const screensC = {
       open
       onOpenChange={noop}
       roles={["member", "admin", "viewer"]}
-      onInvite={async () => ({ link: "https://app.northwind.example/invite/0f3c9a7e41" })}
+      askEmail={QA_VARIANT !== "no-email"}
+      onInvite={() => answer({ link: "https://app.northwind.example/invite/0f3c9a7e41" })}
     />
   ),
   "org-screens/accept-invite-page": () => (
@@ -546,7 +567,8 @@ export const screensC = {
         role: "member",
         expiresAt: "2026-01-22T10:00:00Z",
       }}
-      onAccept={async () => ({ ok: true })}
+      error={QA_VARIANT === "expired" ? "expired" : undefined}
+      onAccept={() => answer({ ok: true as const })}
       onDecline={noop}
     />
   ),
@@ -555,6 +577,11 @@ export const screensC = {
       <OrgSettings
         org={{ name: ORG_LONG, theme: "editorial", brandColor: "#12833c" }}
         onSave={resolved}
+      />
+      <OrgSettings
+        org={{ name: "Kestrel Studio", theme: "finance", brandColor: null }}
+        onSave={resolved}
+        readOnly
       />
     </Column>
   ),
@@ -568,6 +595,7 @@ export const screensC = {
         onGive={resolved}
         onWithdraw={resolved}
       />
+      <ConsentList purposes={[]} consents={[]} onGive={resolved} onWithdraw={resolved} />
     </Column>
   ),
   "privacy-screens/data-requests": () => (
@@ -578,6 +606,7 @@ export const screensC = {
         onRequestErasure={resolved}
         onDownload={noop}
       />
+      <DataRequests requests={[]} onRequestExport={resolved} onRequestErasure={resolved} />
     </Column>
   ),
   "privacy-screens/privacy-section": () => (
@@ -673,19 +702,43 @@ export const screensC = {
 
   // --- status-screens
   "status-screens/status-page": () => (
-    <div className="p-4 sm:p-8">
+    <div className="flex flex-col gap-10 p-4 sm:p-8">
       <StatusPage summary={STATUS_SUMMARY} />
+      <StatusPage
+        summary={{
+          status: "operational",
+          components: STATUS_COMPONENTS.map((c) => ({ ...c, status: "operational" })),
+          incidents: [],
+          maintenance: { on: false, message: null, until: null },
+        }}
+      />
+      <StatusPage
+        summary={{
+          status: "major_outage",
+          components: [{ key: "api", name: "API", status: "major_outage" }],
+          incidents: [{ ...OPEN_INCIDENT, status: "investigating", impact: "critical" }],
+          maintenance: { on: false, message: null, until: null },
+        }}
+      />
     </div>
   ),
   "status-screens/status-admin": () => (
     <div className="p-4 sm:p-8">
       <StatusAdmin
         className="mx-auto"
-        summary={{
-          components: STATUS_COMPONENTS,
-          incidents: STATUS_INCIDENTS,
-          maintenance: STATUS_SUMMARY.maintenance,
-        }}
+        summary={
+          QA_VARIANT === "empty"
+            ? {
+                components: [],
+                incidents: [],
+                maintenance: { on: false, message: null, until: null },
+              }
+            : {
+                components: STATUS_COMPONENTS,
+                incidents: STATUS_INCIDENTS,
+                maintenance: STATUS_SUMMARY.maintenance,
+              }
+        }
         onMaintenance={resolved}
         onComponentStatus={resolved}
         onOpenIncident={resolved}
@@ -696,6 +749,7 @@ export const screensC = {
   "status-screens/component-status-list": () => (
     <Column>
       <ComponentStatusList components={STATUS_COMPONENTS} onStatus={resolved} />
+      <ComponentStatusList components={[]} onStatus={resolved} />
     </Column>
   ),
   "status-screens/incident-form": () => (
@@ -722,6 +776,7 @@ export const screensC = {
         }}
         onSave={resolved}
       />
+      <MaintenanceForm maintenance={{ on: false, message: null, until: null }} onSave={resolved} />
     </Column>
   ),
 
@@ -743,6 +798,23 @@ export const screensC = {
         labels={{
           title: "Subscriptions, renewals, refunds and paywall conversion across every store",
         }}
+      />
+      {/* A filter set (it can be saved as an audience), then no data yet and no rows. */}
+      <SubscriptionCharts
+        className="mt-12"
+        data={{ ...CHART_DATA, days: [] }}
+        filter={{ from: CHART_DATA.from, to: CHART_DATA.to, store: "web" }}
+        onFilterChange={noop}
+        options={{ stores: ["web", "appstore"] }}
+        onSaveAudience={noop}
+        labels={{ title: "No days in this range" }}
+      />
+      <SubscriptionCharts
+        className="mt-12"
+        data={null}
+        filter={{ from: CHART_DATA.from, to: CHART_DATA.to }}
+        onFilterChange={noop}
+        labels={{ title: "Before any data arrives" }}
       />
     </div>
   ),
@@ -766,6 +838,146 @@ export const screensC = {
         steps={RUN_STEPS}
         onCancel={resolved}
       />
+      <WorkflowRunTimeline
+        run={{ id: "run_q", workflow: "queued-export", status: "queued", createdAt: minutesAgo(1) }}
+        steps={[]}
+        onCancel={resolved}
+      />
+      <WorkflowRunTimeline
+        run={{
+          id: "run_r",
+          workflow: "running-sync",
+          status: "running",
+          createdAt: minutesAgo(12),
+          waitingOn: { step: "push-ledger", kind: "retry", until: minutesAgo(-3) },
+        }}
+        steps={[
+          {
+            stepId: "pull-orders",
+            kind: "run",
+            status: "running",
+            startedAt: minutesAgo(11),
+          },
+          {
+            stepId: "push-ledger",
+            kind: "run",
+            status: "retrying",
+            attempts: 2,
+            error: "The ledger answered 503.",
+            wakeAt: minutesAgo(-3),
+            startedAt: minutesAgo(6),
+          },
+        ]}
+      />
+      <WorkflowRunTimeline
+        run={{
+          id: "run_s",
+          workflow: "sleeping-reminder",
+          status: "sleeping",
+          createdAt: minutesAgo(90),
+          waitingOn: { step: "wait-a-day", kind: "sleep", until: minutesAgo(-1350) },
+        }}
+        steps={[
+          {
+            stepId: "wait-a-day",
+            kind: "sleep",
+            status: "sleeping",
+            wakeAt: minutesAgo(-1350),
+            startedAt: minutesAgo(90),
+          },
+        ]}
+      />
+      <WorkflowRunTimeline
+        run={{
+          id: "run_e",
+          workflow: "awaiting-payment",
+          status: "waiting",
+          createdAt: minutesAgo(40),
+          waitingOn: {
+            step: "payment-received",
+            kind: "event",
+            event: "payment.received",
+            until: minutesAgo(-60),
+          },
+        }}
+        steps={[
+          {
+            stepId: "payment-received",
+            kind: "event",
+            status: "waiting",
+            event: "payment.received",
+            startedAt: minutesAgo(39),
+          },
+        ]}
+      />
+      <WorkflowRunTimeline
+        run={{
+          id: "run_f",
+          workflow: "failed-payout",
+          status: "failed",
+          error: "The payout was refused by the bank.",
+          createdAt: minutesAgo(DAY),
+          finishedAt: minutesAgo(DAY - 5),
+        }}
+        steps={[
+          {
+            stepId: "send-payout",
+            kind: "run",
+            status: "failed",
+            attempts: 5,
+            error: "Account number does not match the name.",
+            startedAt: minutesAgo(DAY - 1),
+            finishedAt: minutesAgo(DAY - 5),
+          },
+        ]}
+        onCancel={resolved}
+      />
+      <WorkflowRunTimeline
+        run={{
+          id: "run_c",
+          workflow: "completed-refund",
+          status: "completed",
+          createdAt: minutesAgo(2 * DAY),
+          finishedAt: minutesAgo(DAY),
+        }}
+        steps={[
+          {
+            stepId: "second-review",
+            kind: "approval",
+            status: "completed",
+            output: { approved: false, by: "Kabir Rao" },
+            startedAt: minutesAgo(2 * DAY - 2),
+            finishedAt: minutesAgo(DAY + 60),
+          },
+          {
+            stepId: "customer-reply",
+            kind: "event",
+            status: "completed",
+            output: null,
+            startedAt: minutesAgo(DAY + 59),
+            finishedAt: minutesAgo(DAY),
+          },
+          {
+            stepId: "escalation",
+            kind: "approval",
+            status: "completed",
+            output: { timedOut: true },
+            startedAt: minutesAgo(DAY + 30),
+            finishedAt: minutesAgo(DAY),
+          },
+        ]}
+      />
+      <WorkflowRunTimeline
+        run={{
+          id: "run_x",
+          workflow: "cancelled-import",
+          status: "cancelled",
+          createdAt: minutesAgo(3 * DAY),
+          finishedAt: minutesAgo(3 * DAY - 8),
+        }}
+        steps={RUN_STEPS.slice(0, 2)}
+        onCancel={resolved}
+      />
     </Column>
   ),
   "workflow-screens/approval-inbox-card": () => (
@@ -776,6 +988,7 @@ export const screensC = {
         onReject={resolved}
         href={(a) => `#${a.runId}`}
       />
+      <ApprovalInboxCard approvals={[]} onApprove={resolved} onReject={resolved} />
     </Column>
   ),
 } satisfies Fixtures

@@ -54,7 +54,7 @@ import { TrendChip } from "@dobby-ai/kit-ui/domain/trend-chip"
 import { Upload, type UploadTransport } from "@dobby-ai/kit-ui/domain/upload"
 import { CheckIcon, InfoIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
-import { type Fixtures, minutesAgo } from "./shared"
+import { answer, type Fixtures, minutesAgo } from "./shared"
 
 const LONG_NAME =
   "Tailspin Toys International Holdings (Asia Pacific) Private Limited, Mumbai Branch"
@@ -610,15 +610,23 @@ function ToastFixture() {
       id: "qa-info",
       duration: Number.POSITIVE_INFINITY,
     })
+    toast.loading("Importing the bank statement", {
+      id: "qa-loading",
+      duration: Number.POSITIVE_INFINITY,
+    })
+    toast.warning("Two invoices are overdue", {
+      id: "qa-warning",
+      duration: Number.POSITIVE_INFINITY,
+    })
     return () => toast.dismiss()
   }, [])
   return (
     <>
       <p className="text-sm text-text-secondary">
-        Three toasts (success with an action, error with a long description, info) show in the
-        bottom-right stack.
+        Five toasts (success with an action, error with a long description, info, loading, warning)
+        show in the bottom-right stack.
       </p>
-      <Toaster expand closeButton />
+      <Toaster expand closeButton visibleToasts={5} />
     </>
   )
 }
@@ -627,6 +635,14 @@ function TooltipItem() {
   return (
     <TooltipProvider>
       <div className="flex flex-col gap-20 pt-14 pb-28">
+        <Block title="Closed">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="outline">Archive</Button>
+            </TooltipTrigger>
+            <TooltipContent>Archive INV-1042</TooltipContent>
+          </Tooltip>
+        </Block>
         <Block title="Top, short text">
           <Tooltip open>
             <TooltipTrigger asChild>
@@ -665,6 +681,7 @@ function AmountItem() {
     ["Minor units (paise)", <Amount key="a" value={1248000} minorUnits />],
     ["Bigint minor units", <Amount key="a" value={123456789012345678n} minorUnits />],
     ["String value", <Amount key="a" value="9999.5" />],
+    ["Not a number", <Amount key="a" value="n/a" />],
     ["Whole", <Amount key="a" value={12480.75} notation="whole" />],
     ["Compact lakh", <Amount key="a" value={1250000} notation="compact" />],
     ["Compact crore", <Amount key="a" value={12000000} notation="compact" />],
@@ -780,7 +797,7 @@ function CsvImportItem() {
         <CsvImport
           fields={CSV_FIELDS}
           schema={CSV_SCHEMA}
-          onImport={(rows) => ({ inserted: rows.length })}
+          onImport={(rows) => answer({ inserted: rows.length })}
         />
       </Block>
       <Block title="Step 2: match columns to fields">

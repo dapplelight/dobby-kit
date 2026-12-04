@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { QA_ITEMS, QA_MODES, QA_SKIP } from "../src/qa-items"
+import { QA_ITEMS, QA_MODES, QA_SKIP, QA_UNPICTURED } from "../src/qa-items"
 
 const ROOT = new URL("../../..", import.meta.url).pathname
 const DIR = "packages/ui/src/components"
@@ -26,13 +26,21 @@ const ids = QA_ITEMS.map((i) => i.id)
 assert.equal(new Set(ids).size, ids.length, "duplicate QA item id")
 for (const item of QA_ITEMS) {
   assert.ok(existsSync(ROOT + item.source), `${item.id}: ${item.source} does not exist`)
-  const stem = item.source
-    .split("/")
-    .pop()
-    ?.replace(/\.tsx$/, "")
+  const parts = item.source.replace(/\.tsx$/, "").split("/")
+  const stem = item.kind === "block" ? parts.at(-2) : parts.at(-1)
   const base = item.id.replace(/--open$/, "")
-  assert.equal(base, item.kind === "screen" ? `${stem}/${base.split("/")[1]}` : stem)
+  const expected =
+    item.kind === "screen"
+      ? `${stem}/${base.split("/")[1]}`
+      : item.kind === "block"
+        ? `blocks/${stem}`
+        : stem
+  assert.equal(base, expected)
   assert.ok(ids.includes(base as (typeof ids)[number]), `${item.id} has no item ${base}`)
+}
+for (const { item, states } of QA_UNPICTURED) {
+  assert.ok(item === "every item" || ids.includes(item), `QA_UNPICTURED: no item ${item}`)
+  assert.ok(states.includes(": "), `QA_UNPICTURED ${item}: say why after a colon`)
 }
 for (const skip of QA_SKIP) {
   assert.ok(skip.reason.trim().length > 10, `${skip.source}: skip needs a reason`)
@@ -60,6 +68,15 @@ for (const [kind, dir] of [
       `${source} is not in QA_ITEMS or QA_SKIP (src/qa-items.ts)`,
     )
   }
+}
+
+// blocks: every folder under src/blocks is its own item `blocks/<name>`.
+for (const entry of readdirSync(`${ROOT}packages/ui/src/blocks`, { withFileTypes: true })) {
+  if (!existsSync(`${ROOT}packages/ui/src/blocks/${entry.name}/index.tsx`)) continue
+  assert.ok(
+    ids.includes(`blocks/${entry.name}` as (typeof ids)[number]),
+    `block ${entry.name}: add it to BLOCKS (src/qa-items.ts)`,
+  )
 }
 
 // screens: every component export is its own item `<stem>/<kebab>` or is skipped.
