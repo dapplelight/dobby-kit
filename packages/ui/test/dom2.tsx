@@ -45,11 +45,11 @@ async function t(name: string, fn: () => void | Promise<void>) {
 }
 
 // --- Select ---
-// The interactive popup (open, pick an item) is not exercised here: base-ui's
-// Select positions its Popup with layout math happy-dom does not implement,
-// which throws during that render in this environment (works in real
-// browsers and in Playwright — app-a's e2e suite covers the open/pick flow).
-// This checks the static, closed render: value, accessible name, disabled.
+// The interactive popup (open, pick an item) is not exercised here: it positions
+// with layout math happy-dom does not implement (works in real browsers and in
+// Playwright). This checks the static, closed render: value, accessible name,
+// disabled. UI SDK's trigger shows the item's label ("Food") before the list has
+// opened; Base UI's showed the raw value ("food") unless `items` was passed.
 await t("Select (static)", async () => {
   const { unmount } = render(
     <Select defaultValue="food" disabled={false}>
@@ -63,7 +63,7 @@ await t("Select (static)", async () => {
     </Select>,
   )
   const trigger = screen.getByRole("combobox", { name: "Category" })
-  ok("Select: shows the default value", trigger.textContent.includes("food"), trigger.textContent)
+  ok("Select: shows the default value", trigger.textContent === "Food", trigger.textContent)
   ok("Select: closed at first", trigger.getAttribute("aria-expanded") === "false")
   ok("Select: not disabled by default", trigger.getAttribute("data-disabled") === null)
   unmount()

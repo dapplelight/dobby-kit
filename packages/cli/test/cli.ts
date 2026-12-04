@@ -59,7 +59,7 @@ try {
   ok(
     "registry: dialog depends on button and utils, with npm peers",
     JSON.stringify(reg.items.dialog?.deps) === JSON.stringify(["button", "utils"]) &&
-      !!reg.items.dialog?.peers["@base-ui/react"],
+      !!reg.items.dialog?.peers["@ui-sdk/react"],
     reg.items.dialog,
   )
   ok(

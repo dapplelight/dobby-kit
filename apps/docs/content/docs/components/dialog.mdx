@@ -167,7 +167,7 @@ export function Demo() {
 
 ## API Reference
 
-Built on Base UI's Dialog. `Dialog`, `DialogTrigger`, `DialogClose`, `DialogPortal`, `DialogOverlay`, `DialogTitle` and `DialogDescription` take that primitive's props. Use `render` to change the element a part renders.
+Built on UI SDK's dialog. `Dialog`, `DialogTrigger`, `DialogClose`, `DialogOverlay`, `DialogTitle` and `DialogDescription` take that part's props. Use `render` to change the element a part renders. `DialogPortal` renders its children in place.
 
 ### Dialog
 
@@ -177,6 +177,7 @@ Built on Base UI's Dialog. `Dialog`, `DialogTrigger`, `DialogClose`, `DialogPort
 | `defaultOpen` | `boolean` | `false` | Starting state when uncontrolled. |
 | `onOpenChange` | `(open: boolean) => void` | none | Called when the dialog opens or closes. |
 | `modal` | `boolean` | `true` | Trap focus and block the page behind. |
+| `presentation` | `"dialog" \| "sheet" \| "auto"` | `"dialog"` | `"auto"` is a bottom sheet on a phone (640px wide or narrower, touch) and the centred dialog elsewhere, decided each time it opens. `"sheet"` is always the sheet. |
 
 ### DialogContent
 

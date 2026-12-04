@@ -14,7 +14,6 @@ import {
 } from "@dobby-ai/kit-ui/components/privacy-mask"
 import { Progress, ProgressLabel, ProgressValue } from "@dobby-ai/kit-ui/components/progress"
 import { RadioGroup, RadioGroupItem } from "@dobby-ai/kit-ui/components/radio-group"
-import { ResponsiveSheet } from "@dobby-ai/kit-ui/components/responsive-sheet"
 import { RichTextContent, RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
 import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
 import { SearchInput } from "@dobby-ai/kit-ui/components/search-input"
@@ -133,7 +132,7 @@ function PillGroupFixture() {
 function PopoverFixture() {
   return (
     <div className="min-h-96">
-      <Popover defaultOpen>
+      <Popover defaultOpen presentation="auto">
         <PopoverTrigger asChild>
           <Button variant="outline">Filters</Button>
         </PopoverTrigger>
@@ -333,37 +332,6 @@ function RadioGroupFixture() {
         </RadioGroup>
       </Section>
     </div>
-  )
-}
-
-// --- responsive-sheet -------------------------------------------------------
-
-function ResponsiveSheetFixture() {
-  return (
-    <ResponsiveSheet
-      title="Add expense"
-      description="Record a spend against a vendor. You can attach the receipt later."
-      onClose={noop}
-    >
-      <div className="space-y-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="qa-sheet-vendor">Vendor</Label>
-          <Input id="qa-sheet-vendor" defaultValue="Northwind Ltd" />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="qa-sheet-amount">Amount</Label>
-          <Input id="qa-sheet-amount" defaultValue="₹12,480.00" inputMode="decimal" />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="qa-sheet-note">Note</Label>
-          <Input id="qa-sheet-note" defaultValue={`Freight charges, ${LONG_NAME}`} />
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="outline">Cancel</Button>
-          <Button>Save expense</Button>
-        </div>
-      </div>
-    </ResponsiveSheet>
   )
 }
 
@@ -578,7 +546,7 @@ function SelectFixture() {
         </Section>
         <Section title="Open list">
           <div className="min-h-96">
-            <Select open defaultValue="gst-18" items={taxItems}>
+            <Select open defaultValue="gst-18" items={taxItems} presentation="auto">
               <SelectTrigger className="w-full" aria-label="Tax rate, open">
                 <SelectValue />
               </SelectTrigger>
@@ -882,7 +850,6 @@ export const uiC = {
   "privacy-mask": () => <PrivacyMaskFixture />,
   progress: () => <ProgressFixture />,
   "radio-group": () => <RadioGroupFixture />,
-  "responsive-sheet": () => <ResponsiveSheetFixture />,
   "rich-text-editor": () => <RichTextEditorFixture />,
   "schema-form": () => <SchemaFormFixture />,
   "search-input": () => <SearchInputFixture />,

@@ -150,6 +150,7 @@ const [open, setOpen] = useState(false)
 | defaultOpen | `boolean` | false | Initial state when uncontrolled. |
 | onOpenChange | `(open: boolean) => void` | - | Called when the popover opens or closes. |
 | modal | `boolean` | false | Trap focus and block outside interaction. |
+| presentation | `"popover" \| "sheet" \| "auto"` | `"popover"` | `"auto"` is a bottom sheet on a phone (640px wide or narrower, touch), a popover elsewhere, decided each time it opens. |
 
 ### PopoverTrigger
 

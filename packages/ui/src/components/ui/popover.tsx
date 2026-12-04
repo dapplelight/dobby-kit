@@ -12,6 +12,7 @@ import {
 import { mergeProps } from "@ui-sdk/react/primitive"
 import * as React from "react"
 import { asChildElement, renderWithState } from "../../lib/sdk-part.js"
+import { SHEET_DIM, SHEET_HANDLE, SHEET_SURFACE, sheetPadding } from "../../lib/sheet.js"
 import { cn } from "../../lib/utils.js"
 
 // The element PopoverAnchor registers; PopoverContent positions against it.
@@ -40,7 +41,8 @@ const FIRST_TABBABLE =
 function focusOnMount(el: HTMLElement | null) {
   if (!el) return
   requestAnimationFrame(() => {
-    if (!el.isConnected) return
+    // A sheet takes focus itself: on touch it must not land in a field and raise the keyboard.
+    if (!el.isConnected || el.dataset.presentation === "sheet") return
     const first = el.querySelector<HTMLElement>(FIRST_TABBABLE)
     if (!first) return
     if (!el.contains(document.activeElement)) first.focus()
@@ -102,16 +104,33 @@ function PopoverContent({
   className?: string
 }) {
   const ctx = React.useContext(AnchorContext)
+  const panel = React.useRef<HTMLElement | null>(null)
+  const ref = React.useCallback((el: HTMLElement | null) => {
+    panel.current = el
+    focusOnMount(el)
+  }, [])
+  // As Radix: the first tabbable thing. A sheet focuses itself instead, so a touch open
+  // does not land in a field and raise the keyboard.
+  const initialFocus = React.useCallback(() => {
+    const el = panel.current
+    return el?.dataset.presentation === "sheet"
+      ? el
+      : el?.querySelector<HTMLElement>(FIRST_TABBABLE)
+  }, [])
   return (
     <PopoverContentPrimitive
       align={align}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       anchor={ctx?.anchor ?? undefined}
-      initialFocus={FIRST_TABBABLE}
-      ref={focusOnMount}
+      initialFocus={initialFocus}
+      ref={ref}
       className={cn(
         "z-50 w-72 rounded-lg border border-border-default bg-bg-surface p-4 text-text-primary shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        SHEET_SURFACE,
+        sheetPadding(1),
+        SHEET_HANDLE,
+        SHEET_DIM,
         className,
       )}
       render={renderWithState("div", openState)}

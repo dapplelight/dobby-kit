@@ -1,7 +1,23 @@
-import { Select as SelectPrimitive } from "@base-ui/react/select"
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+"use client"
+
+// A select on UI SDK's select behaviour: arrow keys, type-ahead, form value. `presentation="auto"`
+// opens the list as a bottom sheet on a phone (narrow screen, touch) and a popover elsewhere.
+// Recipe: popover + listbox
+import {
+  SelectContent as SelectContentPrimitive,
+  SelectGroupLabel,
+  SelectGroup as SelectGroupPrimitive,
+  SelectItemIndicator,
+  SelectItem as SelectItemPrimitive,
+  Select as SelectPrimitive,
+  SelectSeparator as SelectSeparatorPrimitive,
+  SelectTrigger as SelectTriggerPrimitive,
+  SelectValue as SelectValuePrimitive,
+} from "@ui-sdk/react/select"
+import { CheckIcon, ChevronDownIcon } from "lucide-react"
 import type * as React from "react"
 import { useRef, useState } from "react"
+import { SHEET_DIM, SHEET_HANDLE, SHEET_SURFACE, sheetPadding } from "../../lib/sheet.js"
 import { cn } from "../../lib/utils.js"
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js"
 
@@ -16,11 +32,11 @@ function reactChildrenToString(children: React.ReactNode): string {
   return ""
 }
 
-const Select = SelectPrimitive.Root
+const Select = SelectPrimitive
 
-function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
+function SelectGroup({ className, ...props }: React.ComponentProps<typeof SelectGroupPrimitive>) {
   return (
-    <SelectPrimitive.Group
+    <SelectGroupPrimitive
       data-slot="select-group"
       className={cn("scroll-my-1 p-1", className)}
       {...props}
@@ -28,13 +44,23 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   )
 }
 
-function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+function SelectValue({
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof SelectValuePrimitive>, "children"> & {
+  /** Text to show, or a function of the selected value (as Base UI's was). */
+  // biome-ignore lint/suspicious/noExplicitAny: the value's type is the Select's, which this wrapper does not know
+  children?: React.ReactNode | ((value: any) => React.ReactNode)
+}) {
   return (
-    <SelectPrimitive.Value
+    <SelectValuePrimitive
       data-slot="select-value"
       className={cn("flex flex-1 text-left", className)}
       {...props}
-    />
+    >
+      {typeof children === "function" ? (state) => children(state.value) : children}
+    </SelectValuePrimitive>
   )
 }
 
@@ -43,11 +69,12 @@ function SelectTrigger({
   size = "default",
   children,
   ...props
-}: SelectPrimitive.Trigger.Props & {
+}: Omit<React.ComponentProps<typeof SelectTriggerPrimitive>, "children"> & {
   size?: "sm" | "default"
+  children?: React.ReactNode
 }) {
   return (
-    <SelectPrimitive.Trigger
+    <SelectTriggerPrimitive
       data-slot="select-trigger"
       data-size={size}
       className={cn(
@@ -57,10 +84,8 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon
-        render={<ChevronDownIcon className="pointer-events-none size-4 text-text-muted" />}
-      />
-    </SelectPrimitive.Trigger>
+      <ChevronDownIcon className="pointer-events-none size-4 text-text-muted" />
+    </SelectTriggerPrimitive>
   )
 }
 
@@ -69,46 +94,42 @@ function SelectContent({
   children,
   side = "bottom",
   sideOffset = 4,
-  align = "center",
+  // "start", not Base UI's "center": the list is as wide as the trigger, so they look the
+  // same, but UI SDK places the list before `--anchor-width` sizes it, and "center" then
+  // centres a box of the wrong width.
+  align = "start",
   alignOffset = 0,
   alignItemWithTrigger = true,
   ...props
-}: SelectPrimitive.Popup.Props &
-  Pick<
-    SelectPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
-  >) {
+}: React.ComponentProps<typeof SelectContentPrimitive>) {
   return (
-    <SelectPrimitive.Portal>
-      <SelectPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
-      >
-        <SelectPrimitive.Popup
-          data-slot="select-content"
-          data-align-trigger={alignItemWithTrigger}
-          className={cn(
-            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-bg-surface text-text-primary shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-            className,
-          )}
-          {...props}
-        >
-          <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
-          <SelectScrollDownButton />
-        </SelectPrimitive.Popup>
-      </SelectPrimitive.Positioner>
-    </SelectPrimitive.Portal>
+    <SelectContentPrimitive
+      data-slot="select-content"
+      data-align-trigger={alignItemWithTrigger}
+      side={side}
+      sideOffset={sideOffset}
+      align={align}
+      alignOffset={alignOffset}
+      alignItemWithTrigger={alignItemWithTrigger}
+      className={cn(
+        "z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-bg-surface text-text-primary shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95",
+        SHEET_SURFACE,
+        "data-[presentation=sheet]:px-1 data-[presentation=sheet]:pt-1",
+        sheetPadding(0.25),
+        SHEET_HANDLE,
+        SHEET_DIM,
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </SelectContentPrimitive>
   )
 }
 
-function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) {
+function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectGroupLabel>) {
   return (
-    <SelectPrimitive.GroupLabel
+    <SelectGroupLabel
       data-slot="select-label"
       className={cn("px-1.5 py-1 text-xs text-text-muted", className)}
       {...props}
@@ -116,7 +137,14 @@ function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
   )
 }
 
-function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+function SelectItem({
+  className,
+  children,
+  label: labelProp,
+  ...props
+}: Omit<React.ComponentProps<typeof SelectItemPrimitive>, "children"> & {
+  children?: React.ReactNode
+}) {
   const label = reactChildrenToString(children)
   const textRef = useRef<HTMLSpanElement>(null)
   const [tooltipOpen, setTooltipOpen] = useState(false)
@@ -124,10 +152,12 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
   return (
     <Tooltip open={tooltipOpen}>
       <TooltipTrigger asChild>
-        <SelectPrimitive.Item
+        <SelectItemPrimitive
           data-slot="select-item"
+          label={labelProp ?? label}
           className={cn(
-            "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-bg-elevated focus:text-text-primary not-data-[variant=destructive]:focus:**:text-text-primary data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+            // A row is at least 44px in a sheet, and its text wraps there (no hover tooltip).
+            "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none in-data-[presentation=sheet]:min-h-11 data-highlighted:bg-bg-elevated data-highlighted:text-text-primary not-data-[variant=destructive]:data-highlighted:**:text-text-primary data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
             className,
           )}
           onMouseEnter={() => {
@@ -138,28 +168,27 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
           onMouseLeave={() => setTooltipOpen(false)}
           {...props}
         >
-          <SelectPrimitive.ItemText className="flex-1 min-w-0 flex items-center gap-1.5">
-            <span ref={textRef} className="truncate">
+          <span className="flex min-w-0 flex-1 items-center gap-1.5">
+            <span ref={textRef} className="truncate in-data-[presentation=sheet]:whitespace-normal">
               {children}
             </span>
-          </SelectPrimitive.ItemText>
-          <SelectPrimitive.ItemIndicator
-            render={
-              <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
-            }
-          >
+          </span>
+          <SelectItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
             <CheckIcon className="pointer-events-none" />
-          </SelectPrimitive.ItemIndicator>
-        </SelectPrimitive.Item>
+          </SelectItemIndicator>
+        </SelectItemPrimitive>
       </TooltipTrigger>
       <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
   )
 }
 
-function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Props) {
+function SelectSeparator({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectSeparatorPrimitive>) {
   return (
-    <SelectPrimitive.Separator
+    <SelectSeparatorPrimitive
       data-slot="select-separator"
       className={cn("pointer-events-none -mx-1 my-1 h-px bg-border", className)}
       {...props}
@@ -167,40 +196,14 @@ function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Prop
   )
 }
 
-function SelectScrollUpButton({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
-  return (
-    <SelectPrimitive.ScrollUpArrow
-      data-slot="select-scroll-up-button"
-      className={cn(
-        "top-0 z-10 flex w-full cursor-default items-center justify-center bg-bg-surface py-1 [&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
-      {...props}
-    >
-      <ChevronUpIcon />
-    </SelectPrimitive.ScrollUpArrow>
-  )
+/** The list scrolls on its own; kept so imports keep working. Renders nothing. */
+function SelectScrollUpButton(_props: React.ComponentProps<"div">) {
+  return null
 }
 
-function SelectScrollDownButton({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) {
-  return (
-    <SelectPrimitive.ScrollDownArrow
-      data-slot="select-scroll-down-button"
-      className={cn(
-        "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-bg-surface py-1 [&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
-      {...props}
-    >
-      <ChevronDownIcon />
-    </SelectPrimitive.ScrollDownArrow>
-  )
+/** The list scrolls on its own; kept so imports keep working. Renders nothing. */
+function SelectScrollDownButton(_props: React.ComponentProps<"div">) {
+  return null
 }
 
 export {

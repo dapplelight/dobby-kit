@@ -9,11 +9,17 @@ import * as React from "react"
 import { Badge } from "../../components/ui/badge.js"
 import { Button } from "../../components/ui/button.js"
 import { Card, CardContent } from "../../components/ui/card.js"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../../components/ui/dialog.js"
 import { EmptyState } from "../../components/ui/empty-state.js"
 import { ErrorState } from "../../components/ui/error-state.js"
 import { Pagination } from "../../components/ui/pagination.js"
 import { PillGroup } from "../../components/ui/pill-group.js"
-import { ResponsiveSheet } from "../../components/ui/responsive-sheet.js"
 import { SearchInput } from "../../components/ui/search-input.js"
 import { Skeleton } from "../../components/ui/skeleton.js"
 import { DESKTOP_QUERY, useMediaQuery } from "../../hooks/use-media-query.js"
@@ -298,13 +304,16 @@ export function ListDetail({
       )}
 
       {!isDesktop && sheetOpen && selected && (
-        <ResponsiveSheet
-          title={selected.title}
-          description={selected.subtitle}
-          onClose={closeSheet}
-        >
-          {detail(selected)}
-        </ResponsiveSheet>
+        // A bottom sheet on a phone (narrow and touch), a centred dialog on a narrow mouse window.
+        <Dialog open presentation="auto" onOpenChange={(open) => !open && closeSheet()}>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>{selected.title}</DialogTitle>
+              {selected.subtitle && <DialogDescription>{selected.subtitle}</DialogDescription>}
+            </DialogHeader>
+            <div className="min-w-0">{detail(selected)}</div>
+          </DialogContent>
+        </Dialog>
       )}
     </section>
   )

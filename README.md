@@ -14,7 +14,7 @@ Dobby Kit is a set of TypeScript packages, published as
 
 - **UI**: 63 React components on Tailwind v4, in the shadcn style (you read the
   source, it is not a black box), plus hand-built extras such as a virtualised
-  `data-table`, `combobox`, `stat-strip` and `responsive-sheet`.
+  `data-table`, `combobox`, and `stat-strip`.
 - **Tokens and themes**: every visual decision (colour, radius, type, shadow,
   motion) is a CSS variable. A theme is one CSS file that defines the variables
   in the [theme contract](packages/tokens/CONTRACT.md). Swap the file and every

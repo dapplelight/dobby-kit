@@ -214,10 +214,6 @@
       "types": "./dist/components/ui/radio-group.d.ts",
       "import": "./dist/components/ui/radio-group.js"
     },
-    "./components/responsive-sheet": {
-      "types": "./dist/components/ui/responsive-sheet.d.ts",
-      "import": "./dist/components/ui/responsive-sheet.js"
-    },
     "./components/rich-text-editor": {
       "types": "./dist/components/ui/rich-text-editor.d.ts",
       "import": "./dist/components/ui/rich-text-editor.js"
