@@ -602,6 +602,7 @@ await t("SearchInput", async () => {
 
 await t("EmptyState and ErrorState", async () => {
   let retries = 0
+  let cleared = 0
   render(
     <>
       <EmptyState
@@ -610,6 +611,12 @@ await t("EmptyState and ErrorState", async () => {
         action={<button type="button">Add</button>}
       />
       <ErrorState message="Network down" onRetry={() => retries++} />
+      <EmptyState
+        tone="done"
+        size="section"
+        title="Nothing needs you"
+        filtered={{ hidden: "16 tickets", onClear: () => cleared++ }}
+      />
     </>,
   )
   ok(
@@ -618,6 +625,15 @@ await t("EmptyState and ErrorState", async () => {
       !!screen.getByText("Add one") &&
       !!screen.getByRole("button", { name: "Add" }),
   )
+  const done = screen.getByText("Nothing needs you").closest("[data-slot=empty-state]")
+  ok(
+    "EmptyState: done tone draws its check, section size is marked",
+    done?.getAttribute("data-tone") === "done" &&
+      done?.getAttribute("data-size") === "section" &&
+      !!done?.querySelector("[data-slot=empty-state-icon] svg"),
+  )
+  await userEvent.click(screen.getByRole("button", { name: "Clear filters" }))
+  ok("EmptyState: filter bar shows the hidden count and clears", cleared === 1 && !!screen.getByText("16 tickets"))
   ok(
     "ErrorState: is an alert with the message",
     screen.getByRole("alert").textContent?.includes("Network down") === true,

@@ -111,11 +111,32 @@ export function Demo() {
 
 ### EmptyState
 
-Fills at least 60% of the viewport height, centred.
+`size="page"` (default) fills at least 60% of the viewport height, centred. `size="section"` is a dashed box inside a page, with no icon unless you pass one. `size="inline"` is one quiet row, for a list or table body. `tone="done"` is the good kind of empty ("Nothing needs you"): its check draws itself once. It fades in on mount; reduced motion turns the fade and the draw off. Paused is not an empty state: use an `Alert` strip for it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | required | The headline. |
-| `description` | `string` | none | Supporting text. |
-| `icon` | `ReactNode` | none | Shown above the title. |
-| `action` | `ReactNode` | none | Shown below, usually a Button. |
+| `title` | `ReactNode` | required | The headline. |
+| `description` | `ReactNode` | none | What happens next, or when it fills. |
+| `icon` | `ReactNode` | none | Shown above the title (beside it when inline). `tone="done"` draws a check when omitted. |
+| `action` | `ReactNode` | none | The main action, usually a Button. |
+| `secondaryAction` | `ReactNode` | none | A quieter second action, shown first. |
+| `hint` | `ReactNode` | none | A quiet line under the actions, e.g. a key. |
+| `filtered` | `{ hidden, onClear? }` | none | Filtered-empty: "16 tickets hidden by filters · Clear filters". |
+| `size` | `"page" \| "section" \| "inline"` | `"page"` | Where it sits. |
+| `tone` | `"neutral" \| "done"` | `"neutral"` | `done` for caught-up states. |
+
+Parts for your own layout: `EmptyStateRoot`, `EmptyStateIcon`, `EmptyStateTitle`, `EmptyStateDescription`, `EmptyStateActions`, `EmptyStateHint`, `EmptyStateFilterBar`. Each has a `data-slot`.
+
+```tsx
+import { EmptyState } from "@dobby-ai/kit-ui/components/empty-state"
+
+export function Inbox({ clearFilters }: { clearFilters: () => void }) {
+  return (
+    <>
+      <EmptyState tone="done" title="Nothing needs you" description="5 tickets are building, so take a break." />
+      <EmptyState size="section" title="No steps yet" description="Steps show here live once a builder starts." />
+      <EmptyState title="No tickets match" filtered={{ hidden: "16 tickets", onClear: clearFilters }} />
+    </>
+  )
+}
+```
