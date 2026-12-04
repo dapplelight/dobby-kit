@@ -91,6 +91,21 @@ async function budgetStore<T>(op: () => Promise<T>): Promise<T> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+/**
+ * A saved answer read by this caller's schema, or undefined when it no longer
+ * fits. The cache key cannot see every rule (list items, number limits). Reads
+ * `raw` first: a transform's output does not pass its own input rules.
+ */
+function reread<S extends z.ZodType>(schema: S, saved: { value: unknown; raw?: unknown }) {
+  try {
+    const parsed = schema.safeParse(saved.raw === undefined ? saved.value : saved.raw)
+    return parsed.success ? { value: parsed.data as z.infer<S> } : undefined
+  } catch {
+    // a transform that throws on an older shape is a miss too
+    return undefined
+  }
+}
+
 export function createExtractor(config: ExtractConfig) {
   const timeoutMs = config.timeoutMs ?? 20_000
   const maxRetries = config.maxRetriesPerProvider ?? 1
@@ -126,6 +141,8 @@ export function createExtractor(config: ExtractConfig) {
   // Calls in flight, by cache key. Identical calls that overlap share one run:
   // a cache only helps once the first call has finished and written.
   const inflight = new Map<string, Promise<ExtractResult<unknown>>>()
+  // The provider's answer behind each result, for a waiter to check by its own schema.
+  const raws = new WeakMap<ExtractResult<unknown>, unknown>()
 
   /**
    * One run per cache key at a time; an overlapping identical call waits for it
@@ -135,7 +152,6 @@ export function createExtractor(config: ExtractConfig) {
   async function extract<S extends z.ZodType>(
     args: ExtractArgs<S>,
   ): Promise<ExtractResult<z.infer<S>>> {
-    type T = z.infer<S>
     const started = now()
     try {
       if (args.cache === false || !config.cache || !config.providers.length) return await solo(args)
@@ -148,9 +164,9 @@ export function createExtractor(config: ExtractConfig) {
       // No await between this get and the set below, so two callers cannot both lead.
       const flying = inflight.get(key)
       if (flying) {
-        let shared: ExtractResult<T>
+        let shared: ExtractResult<unknown>
         try {
-          shared = (await flying) as ExtractResult<T>
+          shared = await flying
         } catch (err) {
           // Budget errors belong to the leader's key and cap alone; this caller
           // is judged on its own, with no shared claim.
@@ -162,7 +178,9 @@ export function createExtractor(config: ExtractConfig) {
           }
           throw err
         }
-        const { value, meta } = shared
+        const own = reread(args.schema, { value: shared.value, raw: raws.get(shared) })
+        if (!own) return await solo(args, key)
+        const { meta } = shared
         config.onEvent?.("ai.cache_hit", { key, shared: true })
         reportUsage(config.onUsage, {
           operation: "extract",
@@ -174,7 +192,7 @@ export function createExtractor(config: ExtractConfig) {
           key: args.budget?.key,
           durationMs: now() - started,
         })
-        return { value, meta: { ...meta, cacheHit: true, durationMs: now() - started } }
+        return { value: own.value, meta: { ...meta, cacheHit: true, durationMs: now() - started } }
       }
       const lead = solo(args, key)
       inflight.set(key, lead)
@@ -237,7 +255,8 @@ export function createExtractor(config: ExtractConfig) {
         sharedKey ??
         (await cacheKey(fingerprintSchema(args.schema), args.instructions, args.input, chain))
       const hit = await cacheOp("get", () => config.cache?.get(key as string))
-      if (hit) {
+      const fit = hit && reread(args.schema, hit)
+      if (hit && fit) {
         config.onEvent?.("ai.cache_hit", { key })
         reportUsage(config.onUsage, {
           operation: "extract",
@@ -249,10 +268,12 @@ export function createExtractor(config: ExtractConfig) {
           key: args.budget?.key,
           durationMs: now() - started,
         })
-        return {
-          value: hit.value as T,
+        const result = {
+          value: fit.value as T,
           meta: { ...hit.meta, cacheHit: true, durationMs: now() - started },
         }
+        raws.set(result, hit.raw)
+        return result
       }
     }
 
@@ -345,7 +366,9 @@ export function createExtractor(config: ExtractConfig) {
           // paid for, so the next identical call must not pay again.
           if (parsed.success && useCache && key) {
             const k = key
-            await cacheOp("set", () => config.cache?.set(k, { value: parsed.data, meta }, ttl))
+            await cacheOp("set", () =>
+              config.cache?.set(k, { value: parsed.data, raw: value, meta }, ttl),
+            )
           }
           // Per-call ceiling is checked first: it is the caller's answer and is
           // never retried or failed over, even if the output is also invalid.
@@ -364,7 +387,9 @@ export function createExtractor(config: ExtractConfig) {
             )
           }
           config.onEvent?.("ai.ok", { provider: provider.name, costUsd, attempts })
-          return { value: parsed.data, meta }
+          const result = { value: parsed.data as T, meta }
+          raws.set(result, value)
+          return result
         } catch (err) {
           lastError = err
           // A budget refusal is the caller's answer, not something to retry or

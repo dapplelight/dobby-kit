@@ -45,7 +45,12 @@ export type Provider = {
   generate<T>(args: GenerateArgs<T>): Promise<{ value: T; usage?: Usage }>
 }
 
-export type CacheEntry = { value: unknown; meta: ExtractMeta }
+export type CacheEntry = {
+  value: unknown
+  meta: ExtractMeta
+  /** The answer as the provider returned it; a hit is checked against the schema from this. */
+  raw?: unknown
+}
 
 /**
  * A string key-value store with TTLs, e.g. `upstashKv` or `cloudflareKv` from
