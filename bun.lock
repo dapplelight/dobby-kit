@@ -140,7 +140,7 @@
     },
     "packages/create-signet-app": {
       "name": "create-signet-app",
-      "version": "0.9.6",
+      "version": "0.9.7",
       "bin": {
         "create-signet-app": "./src/index.ts",
       },
@@ -155,7 +155,7 @@
     },
     "packages/db": {
       "name": "@dapplelight/signet-db",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "bin": {
         "signet-db-check": "./dist/migrations/cli.js",
       },
