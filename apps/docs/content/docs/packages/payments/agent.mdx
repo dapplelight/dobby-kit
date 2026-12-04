@@ -6,8 +6,8 @@ description: "Payment tools for AI agents as MCP tools, with refunds always gate
 ## Usage
 
 ```ts
-import { paymentTools } from "@dapplelight/signet-payments/agent"
-import { approvalGate, createMcpServer } from "@dapplelight/signet-server/mcp"
+import { paymentTools } from "@dobby-ai/kit-payments/agent"
+import { approvalGate, createMcpServer } from "@dobby-ai/kit-server/mcp"
 import { payments } from "./payments"
 import { session } from "./session"
 
@@ -20,7 +20,7 @@ const tools = paymentTools(payments, {
 const server = createMcpServer({ name: "billing", version: "1.0.0", tools })
 ```
 
-`paymentTools` needs `createPayments({ db })`, and a `userId` unless `allUsers: true`. It throws `BAD_INPUT` otherwise. The tools are plain MCP tool objects (`name`, `description`, `inputSchema` as JSON Schema, `annotations`, `run(input, ctx)`), so there is no dependency on signet-server.
+`paymentTools` needs `createPayments({ db })`, and a `userId` unless `allUsers: true`. It throws `BAD_INPUT` otherwise. The tools are plain MCP tool objects (`name`, `description`, `inputSchema` as JSON Schema, `annotations`, `run(input, ctx)`), so there is no dependency on kit-server.
 
 ## API
 
@@ -39,8 +39,8 @@ const server = createMcpServer({ name: "billing", version: "1.0.0", tools })
 | `allUsers` | `boolean` | `false` | An operator agent that sees every user's payments |
 | `maxRows` | `number` | `50` | Most rows `list_payments` returns |
 | `actor` | `Actor` | `{ type: "agent", id: "agent" }` | Recorded on refunds |
-| `approve` | `(ctx, request) => unknown` | | `undefined` means approved. Anything else is returned as the tool result. Pass signet-server's `approvalGate` |
-| `entitlements` | `{ applySubscription(sub, { subject }) }` | | signet-db entitlements. Adds `refresh_entitlement` |
+| `approve` | `(ctx, request) => unknown` | | `undefined` means approved. Anything else is returned as the tool result. Pass kit-server's `approvalGate` |
+| `entitlements` | `{ applySubscription(sub, { subject }) }` | | kit-db entitlements. Adds `refresh_entitlement` |
 
 ## Tools
 
@@ -65,8 +65,8 @@ const server = createMcpServer({ name: "billing", version: "1.0.0", tools })
 ### Let an operator agent look across all users
 
 ```ts
-import { paymentTools } from "@dapplelight/signet-payments/agent"
-import { approvalGate } from "@dapplelight/signet-server/mcp"
+import { paymentTools } from "@dobby-ai/kit-payments/agent"
+import { approvalGate } from "@dobby-ai/kit-server/mcp"
 import { payments } from "./payments"
 
 const tools = paymentTools(payments, {

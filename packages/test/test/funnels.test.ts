@@ -1,18 +1,18 @@
 // Web-to-app funnels end to end on the fakes: the hosted page's API and
-// redemption from signet-server, signet-db's funnels, offerings, customers
+// redemption from kit-server, kit-db's funnels, offerings, customers
 // and entitlements over SQLite, and a Stripe checkout through the real
-// adapter and signet-payments' webhook inbox. Nothing is granted before the
+// adapter and kit-payments' webhook inbox. Nothing is granted before the
 // signed webhook; the redemption link works once, for one account.
 import { Database } from "bun:sqlite"
 import { describe, expect, test } from "bun:test"
-import * as sqc from "@dapplelight/signet-db/columns/sqlite"
-import { createCustomers } from "@dapplelight/signet-db/customers"
-import { createEntitlements, definePlans } from "@dapplelight/signet-db/entitlements"
-import { createFunnels, funnelSteps } from "@dapplelight/signet-db/funnels"
-import { createOfferings, plansFromProducts } from "@dapplelight/signet-db/offerings"
-import { createDb } from "@dapplelight/signet-db/sqlite"
-import { createPayments, memoryStore } from "@dapplelight/signet-payments"
-import { funnelRoutes } from "@dapplelight/signet-server/http/funnels"
+import * as sqc from "@dobby-ai/kit-db/columns/sqlite"
+import { createCustomers } from "@dobby-ai/kit-db/customers"
+import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
+import { createFunnels, funnelSteps } from "@dobby-ai/kit-db/funnels"
+import { createOfferings, plansFromProducts } from "@dobby-ai/kit-db/offerings"
+import { createDb } from "@dobby-ai/kit-db/sqlite"
+import { createPayments, memoryStore } from "@dobby-ai/kit-payments"
+import { funnelRoutes } from "@dobby-ai/kit-server/http/funnels"
 import { fakeClock } from "../src/clock"
 import { fakeGateway } from "../src/payments"
 import { ddl } from "./harness"

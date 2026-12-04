@@ -27,6 +27,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run lint
+      # Fails if a package, command or product name from before the rename returns.
+      - run: bun scripts/rename-dobby-kit.ts --check
       - run: bun run changes --check
       - run: bun run scripts/bump.ts --check
       - run: bun run scripts/bump.test.ts
@@ -41,7 +43,7 @@ jobs:
       - run: bun run scripts/check-snippets.ts
       # Packages import each other through dist/ (see release.yml).
       - run: bun run build:all
-      # A PR must not drop a signet-ui option the published package has without
+      # A PR must not drop a kit-ui option the published package has without
       # a breaking .changes fragment naming it.
       - run: bun run scripts/check-props.test.ts
       - run: bun run scripts/check-props.ts
@@ -52,9 +54,9 @@ jobs:
             (cd packages/$p && bun run test && bun run typecheck)
           done
       - run: bun run typecheck
-        working-directory: packages/create-signet-app
+        working-directory: packages/create-dobby-kit
 
-  # signet-db's suites against a real Postgres server, on top of the in-process
+  # kit-db's suites against a real Postgres server, on top of the in-process
   # backends the check job already runs. The harness adds this backend only
   # when SIGNET_TEST_PG_URL is set.
   db-postgres:
@@ -80,7 +82,7 @@ jobs:
       - run: bun test test/floor.test.ts
         working-directory: packages/payments
 
-  # signet-test's Playwright self-test in real Chromium. Screenshot baselines
+  # kit-test's Playwright self-test in real Chromium. Screenshot baselines
   # are stored for Linux in packages/test/test/e2e/__screenshots__/linux; a
   # missing or changed one fails here and the rendered images are uploaded.
   playwright:
@@ -103,7 +105,7 @@ jobs:
             packages/test/test-results
           if-no-files-found: ignore
 
-  # The suites above run under Bun. This loads signet-server's built dist with
+  # The suites above run under Bun. This loads kit-server's built dist with
   # plain node, through the package's own exports map: adapters, sinks, jobs.
   node-smoke:
     runs-on: ubuntu-latest
@@ -145,4 +147,4 @@ jobs:
           node-version: 24
       - run: bun run build:all
       - run: bun run test
-        working-directory: packages/create-signet-app
+        working-directory: packages/create-dobby-kit

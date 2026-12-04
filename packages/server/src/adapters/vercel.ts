@@ -1,5 +1,5 @@
 /**
- * Vercel as Signet adapters. No dependency on `@vercel/functions` or `@vercel/blob`.
+ * Vercel as Dobby Kit adapters. No dependency on `@vercel/functions` or `@vercel/blob`.
  *
  * - Background work: `vercelDefer(waitUntil)`, passing `waitUntil` from
  *   `@vercel/functions` (in Next.js 15.1+, `after` from `next/server` works

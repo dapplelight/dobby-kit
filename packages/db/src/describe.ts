@@ -13,7 +13,7 @@ import { columnsOf, isEncrypted } from "./db.js"
 export type ColumnInfo = {
   /** SQL name. */
   name: string
-  /** JS property name, the one signet-db and Drizzle take. */
+  /** JS property name, the one kit-db and Drizzle take. */
   key: string
   type: string
   notNull: boolean

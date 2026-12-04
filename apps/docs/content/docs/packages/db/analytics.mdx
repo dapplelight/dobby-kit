@@ -5,8 +5,8 @@ description: "Analytics events stored in your own database, with typed questions
 
 ## Usage
 ```ts title="src/analytics.ts"
-import { analyticsEvents } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
-import { createAnalyticsStore } from "@dapplelight/signet-db/analytics"
+import { analyticsEvents } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { createAnalyticsStore } from "@dobby-ai/kit-db/analytics"
 import { db } from "./db"
 import { privacy } from "./privacy"
 
@@ -22,7 +22,7 @@ await store.trend({ event: "signup", period: "week" }) // { current, previous, c
 await store.prune() // from a daily cron
 ```
 
-The store is a signet-server `AnalyticsSink`, so [`registerIngest` and `serverTracker`](/docs/packages/server/analytics) from signet-server can write to it. A person is `userId`, else `anonymousId`; a `$identify` event links a browser's anonymous events to its user.
+The store is a kit-server `AnalyticsSink`, so [`registerIngest` and `serverTracker`](/docs/packages/server/analytics) from kit-server can write to it. A person is `userId`, else `anonymousId`; a `$identify` event links a browser's anonymous events to its user.
 
 ## API
 | Export | What it does |
@@ -72,7 +72,7 @@ const cohorts = await store.retention({ startEvent: "signup", returnEvent: "orde
 
 ### Give an agent the numbers
 ```ts
-import { analyticsTools } from "@dapplelight/signet-db/analytics"
+import { analyticsTools } from "@dobby-ai/kit-db/analytics"
 import { store } from "./analytics"
 
 const tools = analyticsTools({ store }) // aggregates only; mount on a staff server

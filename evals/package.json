@@ -1,9 +1,9 @@
 {
-  "name": "@dapplelight/signet-evals",
+  "name": "@dobby-ai/kit-evals",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Agent build evals for Signet: the same tasks built with and without Signet, then scored. Dev-only, never published.",
+  "description": "Agent build evals for Dobby Kit: the same tasks built with and without Dobby Kit, then scored. Dev-only, never published.",
   "type": "module",
   "scripts": {
     "test": "bun test",

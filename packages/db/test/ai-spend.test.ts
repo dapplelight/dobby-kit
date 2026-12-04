@@ -1,6 +1,6 @@
 // AI spend caps on every backend: user, org and global caps per day and
-// month, admin rows over defaults, signet-ai's real extractor refused through
-// the ledger, onUsage for streams, and signet-server's middleware and admin
+// month, admin rows over defaults, kit-ai's real extractor refused through
+// the ledger, onUsage for streams, and kit-server's middleware and admin
 // routes over the real store.
 import { afterEach, describe, expect, test } from "bun:test"
 import { z } from "zod"
@@ -206,7 +206,7 @@ describe.each(backends)("$name", (backend) => {
     expect((await spend.usage("user", "t")).day.used).toBe(0)
   })
 
-  test("signet-ai's extractor: the ledger records cost and refuses over the cap", async () => {
+  test("kit-ai's extractor: the ledger records cost and refuses over the cap", async () => {
     // $0.01 a call is 10,000 units; the cap allows two calls a day.
     const spend = await make({ user: { day: 20_000 } })
     let paid = 0
@@ -250,12 +250,12 @@ describe.each(backends)("$name", (backend) => {
     expect(paid).toBe(3)
   })
 
-  test("version skew: signet-ai 0.5.x's real extractor lets a call through this ledger at the cap", async () => {
+  test("version skew: kit-ai 0.5.x's real extractor lets a call through this ledger at the cap", async () => {
     // The 0.5.x extractor (fixtures/signet-ai-0.5.1-extract.ts, the published
     // source) gates on `if (!room)` over a boolean `canSpend`. This ledger now
     // answers an object, which is always truthy, so the old gate never refuses.
     // Published 0.5.x cannot be patched; only the peerDependency range (owner's
-    // call) or upgrading signet-ai with signet-db prevents it.
+    // call) or upgrading kit-ai with kit-db prevents it.
     const spend = await make({ user: { day: 10_000 } })
     await spend.record({ userId: "a" }, 10_000)
     const verdict = await spend.ledger.canSpend(0.01, clock.getTime(), "a")
@@ -360,14 +360,14 @@ describe.each(backends)("$name", (backend) => {
     expect((await spend.usage("user", "a")).day.used).toBe(10_000)
   })
 
-  test("signet-server: requireAiSpend and the admin routes over the real store", async () => {
+  test("kit-server: requireAiSpend and the admin routes over the real store", async () => {
     const spend = await make({ user: { day: 100 } })
     const admin = aiSpendAdminRoutes({
       spend,
       authorize: () => true,
       actor: () => ({ type: "user", id: "admin-1" }),
     })
-    // hono is signet-server's dependency, not this package's: reuse its class.
+    // hono is kit-server's dependency, not this package's: reuse its class.
     const app = new (admin.constructor as new () => typeof admin)()
     app.onError(errorHandler({ isProduction: () => false }))
     app.use(

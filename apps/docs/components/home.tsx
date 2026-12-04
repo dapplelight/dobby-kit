@@ -3,8 +3,8 @@ import { CheckIcon, CopyIcon, XIcon } from "lucide-react"
 import { useId, useState } from "react"
 
 const COMMANDS = [
-  { label: "New app", command: "npx create-signet-app@latest my-app" },
-  { label: "MCP server", command: "claude mcp add signet -- bunx @dapplelight/signet-mcp" },
+  { label: "New app", command: "npx create-dobby-kit@latest my-app" },
+  { label: "MCP server", command: "claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp" },
 ] as const
 
 /** Copies `text` and shows a check for two seconds. */

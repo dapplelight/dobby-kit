@@ -9,7 +9,7 @@ import { StepperDemo, StepperVerticalDemo, StepperControlledDemo, StepperIndicat
   <StepperDemo />
 
 ```tsx
-import { Stepper } from "@dapplelight/signet-ui/components/stepper"
+import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
 const steps = [
   { title: "Cart", description: "3 items" },
   { title: "Shipping", description: "Address" },
@@ -32,28 +32,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add stepper
+bun path/to/dobby-kit/packages/cli/src/index.ts add stepper
 ```
 
 </Tab>
@@ -62,7 +62,7 @@ bun path/to/signet/packages/cli/src/index.ts add stepper
 ## Usage
 
 ```tsx
-import { Stepper } from "@dapplelight/signet-ui/components/stepper"
+import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
 
 <Stepper aria-label="Checkout" steps={[{ title: "Cart" }, { title: "Payment" }]} current={0} />
 ```
@@ -75,7 +75,7 @@ import { Stepper } from "@dapplelight/signet-ui/components/stepper"
   <StepperVerticalDemo />
 
 ```tsx
-import { Stepper } from "@dapplelight/signet-ui/components/stepper"
+import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
 const steps = [
   { title: "Cart", description: "3 items" },
   { title: "Shipping", description: "Address" },
@@ -99,8 +99,8 @@ export function Demo() {
 
 ```tsx
 import { useState } from "react"
-import { Stepper } from "@dapplelight/signet-ui/components/stepper"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 const steps = [
   { title: "Cart", description: "3 items" },
   { title: "Shipping", description: "Address" },
@@ -134,7 +134,7 @@ export function Demo() {
   <StepperIndicatorDemo />
 
 ```tsx
-import { Stepper } from "@dapplelight/signet-ui/components/stepper"
+import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
 const steps = [
   { title: "Cart", description: "3 items" },
   { title: "Shipping", description: "Address" },

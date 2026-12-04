@@ -1,5 +1,5 @@
 /**
- * signet-server's workflowRoutes over signet-db's real workflow engine on bun:sqlite: start,
+ * kit-server's workflowRoutes over kit-db's real workflow engine on bun:sqlite: start,
  * visibility, approve/reject, cancel, events, the admin list, and an approval
  * decided in the MCP approval inbox (kvApprovals + approvalRoutes).
  */

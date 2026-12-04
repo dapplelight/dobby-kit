@@ -237,6 +237,6 @@ if (PG_URL) {
   })
 } else {
   console.log(
-    "signet-db: SIGNET_TEST_PG_URL not set; real Postgres server tests skipped (PGlite still runs)",
+    "kit-db: SIGNET_TEST_PG_URL not set; real Postgres server tests skipped (PGlite still runs)",
   )
 }

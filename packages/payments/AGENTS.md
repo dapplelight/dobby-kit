@@ -1,4 +1,4 @@
-# Using @dapplelight/signet-payments as an agent
+# Using @dobby-ai/kit-payments as an agent
 
 Two cases: you are **writing app code** with the package, or you are **an
 agent acting on payments** through the tools it generates.
@@ -69,4 +69,4 @@ Tools come from `paymentTools(payments, { userId, approve, maxRows })`.
 - `gstInvoice` throws `UNSUPPORTED` for reverse charge, exports, cess and
   place of supply 97. Do not work around it; tell the person.
 - Invoice numbers: `invoiceNumber({ prefix, fy: financialYear(date), seq })`
-  with `seq` from signet-db's `nextSequence`, keyed by series and year.
+  with `seq` from kit-db's `nextSequence`, keyed by series and year.

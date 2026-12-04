@@ -5,7 +5,7 @@ description: "A rolling-window spend ledger that fails closed, with per-key caps
 
 ## Usage
 ```ts
-import { createBudgetLedger, kvBudgetStore, createExtractor } from "@dapplelight/signet-ai"
+import { createBudgetLedger, kvBudgetStore, createExtractor } from "@dobby-ai/kit-ai"
 import { env } from "./env"
 import { providers, schema, instructions } from "./ai"
 
@@ -59,7 +59,7 @@ The ledger fails closed: an exhausted window or an unreachable store refuses the
 ## Examples
 ### Pricing a flat-rate provider
 ```ts
-import { costOf } from "@dapplelight/signet-ai"
+import { costOf } from "@dobby-ai/kit-ai"
 
 costOf({ inputTokens: 1200, outputTokens: 300 }, { inputPerMTokens: 0.15, outputPerMTokens: 0.6 })
 costOf(undefined, { perCallUsd: 0.0005 }) // 0.0005

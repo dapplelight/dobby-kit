@@ -6,7 +6,7 @@ description: "Keyboard shortcuts, controllable state and fuzzy matching the comp
 ## Usage
 
 ```tsx
-import { useShortcut, useShortcutLabel, useControllableState } from "@dapplelight/signet-ui/behaviors"
+import { useShortcut, useShortcutLabel, useControllableState } from "@dobby-ai/kit-ui/behaviors"
 
 export function InvoiceSearch({ onOpen }: { onOpen: () => void }) {
   useShortcut("mod+k", onOpen)
@@ -53,7 +53,7 @@ Returns `[value, set]`.
 ### A toggle that works both ways
 
 ```tsx
-import { useControllableState } from "@dapplelight/signet-ui/behaviors"
+import { useControllableState } from "@dobby-ai/kit-ui/behaviors"
 
 type Props = { value?: boolean; defaultValue?: boolean; onChange?: (on: boolean) => void }
 
@@ -70,7 +70,7 @@ export function AutoPayToggle({ value, defaultValue = false, onChange }: Props) 
 ### Rank a list like Command does
 
 ```ts
-import { matchScore } from "@dapplelight/signet-ui/behaviors"
+import { matchScore } from "@dobby-ai/kit-ui/behaviors"
 
 export function rank(customers: { name: string }[], query: string) {
   return customers

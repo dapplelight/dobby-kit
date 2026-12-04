@@ -12,7 +12,7 @@
  *                       `Mcp-Method` / `Mcp-Name`. For servers that reject 2025.
  *
  * It declares no client capabilities, so a server never asks it for input:
- * a Signet `confirm` / `requireApproval` answers "unsupported" /
+ * a Dobby Kit `confirm` / `requireApproval` answers "unsupported" /
  * `APPROVAL_REQUIRED` rather than waiting on an answer that cannot come.
  */
 
@@ -94,7 +94,7 @@ async function readResponse(res: Response, id: number): Promise<RpcMessage> {
   const type = res.headers.get("content-type") ?? ""
   if (!type.includes("text/event-stream")) {
     const body = (await res.json()) as (RpcMessage & { jsonrpc?: string }) | null
-    // Not JSON-RPC: a Signet envelope (`{success:false,error:"...",code:"..."}`
+    // Not JSON-RPC: a Dobby Kit envelope (`{success:false,error:"...",code:"..."}`
     // from token or rate-limit middleware) or some other JSON.
     if (
       !body ||

@@ -1,6 +1,6 @@
 /**
  * adminRoutes: route params reach handle(), the context gate is 401, bad JSON
- * is 400, and a signet-db AdminError (by shape) becomes the error envelope.
+ * is 400, and a kit-db AdminError (by shape) becomes the error envelope.
  */
 import { Hono } from "hono"
 import { type AdminHttpRequest, adminRoutes } from "../src/http/admin"
@@ -12,7 +12,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
   c ? (pass++, console.log("  PASS", n)) : (fail++, console.log("  FAIL", n, d))
 }
 
-/** Stands in for signet-db's AdminError: a SignetDbError with an HTTP status. */
+/** Stands in for kit-db's AdminError: a SignetDbError with an HTTP status. */
 class FakeAdminError extends Error {
   readonly name = "SignetDbError"
   constructor(

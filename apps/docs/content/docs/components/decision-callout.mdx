@@ -9,9 +9,9 @@ import { RunTraceDemo } from "@/components/demos/run-trace"
   <RunTraceDemo />
 
 ```tsx
-import { DecisionCallout, DecisionCalloutReason, DecisionCalloutTitle } from "@dapplelight/signet-ui/components/decision-callout"
-import { StageRail } from "@dapplelight/signet-ui/components/stage-rail"
-import { Timeline, TimelineConnector, TimelineDescription, TimelineItem, TimelineMarker, TimelineTime, TimelineTitle } from "@dapplelight/signet-ui/components/timeline"
+import { DecisionCallout, DecisionCalloutReason, DecisionCalloutTitle } from "@dobby-ai/kit-ui/components/decision-callout"
+import { StageRail } from "@dobby-ai/kit-ui/components/stage-rail"
+import { Timeline, TimelineConnector, TimelineDescription, TimelineItem, TimelineMarker, TimelineTime, TimelineTitle } from "@dobby-ai/kit-ui/components/timeline"
 
 const stages = ["Plan", "Build", "Verify", "Review", "Ship"]
 
@@ -70,28 +70,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add decision-callout
+bun path/to/dobby-kit/packages/cli/src/index.ts add decision-callout
 ```
 
 </Tab>
@@ -100,7 +100,8 @@ bun path/to/signet/packages/cli/src/index.ts add decision-callout
 ## Usage
 
 ```tsx
-import { DecisionCallout, DecisionCalloutReason, DecisionCalloutTitle } from "@dapplelight/signet-ui/components/decision-callout"
+import { DecisionCallout, DecisionCalloutReason, DecisionCalloutTitle } from "@dobby-ai/kit-ui/components/decision-callout"
+import { TimelineItem, TimelineMarker, TimelineTitle } from "@dobby-ai/kit-ui/components/timeline"
 
 <TimelineItem status="complete">
   <TimelineMarker />
@@ -120,7 +121,7 @@ It sits in the text column of a [Timeline](/docs/components/timeline) item, unde
 2. **Props.** Children only: a title line and a reason line. Add an icon from lucide inside the title if you want one.
 3. **`className`.** Every part takes one, merged over the defaults.
 4. **Parts.** `DecisionCallout`, `DecisionCalloutTitle` and `DecisionCalloutReason` each carry a `data-slot` (`decision-callout`, `decision-callout-title`, `decision-callout-reason`) to target from CSS.
-5. **Own the source.** `signet add decision-callout` copies the file into your project.
+5. **Own the source.** `dobby-kit add decision-callout` copies the file into your project.
 
 ## API Reference
 

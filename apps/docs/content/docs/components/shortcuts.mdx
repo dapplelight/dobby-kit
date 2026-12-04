@@ -10,8 +10,8 @@ import { ShortcutsHelpDemo, ListNavigationDemo, ShortcutsHelpKeyDemo } from "@/c
 
 ```tsx
 import { useState } from "react"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { ShortcutsHelp, useListNavigation } from "@dapplelight/signet-ui/components/shortcuts"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ShortcutsHelp, useListNavigation } from "@dobby-ai/kit-ui/components/shortcuts"
 import { openOrder } from "./orders"
 
 const orders = ["ORD-2041", "ORD-2042", "ORD-2043", "ORD-2044"]
@@ -36,28 +36,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add shortcuts
+bun path/to/dobby-kit/packages/cli/src/index.ts add shortcuts
 ```
 
 </Tab>
@@ -71,7 +71,7 @@ import {
   ShortcutsHelp,
   useListNavigation,
   useShortcutList,
-} from "@dapplelight/signet-ui/components/shortcuts"
+} from "@dobby-ai/kit-ui/components/shortcuts"
 import { useHotkey } from "@tanstack/react-hotkeys"
 import { goInbox, openSearch } from "./navigation"
 
@@ -93,7 +93,7 @@ Needs the optional peer `@tanstack/react-hotkeys`. Press `?` to open the overlay
   <ListNavigationDemo />
 
 ```tsx
-import { useListNavigation } from "@dapplelight/signet-ui/components/shortcuts"
+import { useListNavigation } from "@dobby-ai/kit-ui/components/shortcuts"
 import { openOrder } from "./orders"
 
 const orders = ["ORD-2041", "ORD-2042", "ORD-2043", "ORD-2044"]
@@ -119,7 +119,7 @@ const { activeId } = useListNavigation({
   <ShortcutsHelpKeyDemo />
 
 ```tsx
-import { ShortcutsHelp } from "@dapplelight/signet-ui/components/shortcuts"
+import { ShortcutsHelp } from "@dobby-ai/kit-ui/components/shortcuts"
 
 <ShortcutsHelp helpKey="/" title="Shortcuts" />
 ```

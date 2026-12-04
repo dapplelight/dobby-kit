@@ -5,7 +5,7 @@ import {
   InboxItem,
   NotificationInbox,
   NotificationPreferences,
-} from "@dapplelight/signet-ui/screens/notification-screens"
+} from "@dobby-ai/kit-ui/screens/notification-screens"
 import {
   AcceptInvitePage,
   InviteDialog,
@@ -14,7 +14,7 @@ import {
   type OrgMember,
   OrgSettings,
   OrgSwitcher,
-} from "@dapplelight/signet-ui/screens/org-screens"
+} from "@dobby-ai/kit-ui/screens/org-screens"
 import {
   ConsentList,
   type ConsentPurpose,
@@ -22,14 +22,14 @@ import {
   type DataRequestRow,
   DataRequests,
   PrivacySection,
-} from "@dapplelight/signet-ui/screens/privacy-screens"
+} from "@dobby-ai/kit-ui/screens/privacy-screens"
 import {
   AvatarStack,
   EditingBadge,
   type PresenceMemberView,
   RecordChangedBanner,
   TypingIndicator,
-} from "@dapplelight/signet-ui/screens/realtime-screens"
+} from "@dobby-ai/kit-ui/screens/realtime-screens"
 import {
   ComponentStatusList,
   IncidentForm,
@@ -39,19 +39,19 @@ import {
   type StatusIncidentView,
   StatusPage,
   type StatusSummaryView,
-} from "@dapplelight/signet-ui/screens/status-screens"
+} from "@dobby-ai/kit-ui/screens/status-screens"
 import {
   type ChartAudienceView,
   type ChartDayView,
   type ChartResultView,
   SubscriptionCharts,
-} from "@dapplelight/signet-ui/screens/subscription-charts"
+} from "@dobby-ai/kit-ui/screens/subscription-charts"
 import {
   ApprovalInboxCard,
   type WorkflowApprovalView,
   WorkflowRunTimeline,
   type WorkflowStepView,
-} from "@dapplelight/signet-ui/screens/workflow-screens"
+} from "@dobby-ai/kit-ui/screens/workflow-screens"
 import { type ReactNode, useEffect, useRef } from "react"
 import { type Fixtures, minutesAgo } from "./shared"
 

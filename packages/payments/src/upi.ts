@@ -9,7 +9,7 @@
  *   tr   transaction reference         tid  transaction id
  *   mc   merchant category code        url  link with order details
  *
- * Amounts are integer paise in, like everywhere in signet-payments.
+ * Amounts are integer paise in, like everywhere in kit-payments.
  * Not supported: signed intents (`sign`, `orgid`), `mode` and `purpose`
  * codes, and mandates (`upi://mandate`). A plain intent is not proof of
  * payment: confirm through your gateway's webhook or status API.

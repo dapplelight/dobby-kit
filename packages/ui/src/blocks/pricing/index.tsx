@@ -6,7 +6,7 @@
 // popular" badge. When any plan has a yearly price a Monthly / Yearly toggle
 // appears. Prices are minor units (cents, paise) shown by `formatMoney`. No
 // payment logic here: `onSelect` is where you start checkout. Copy it in with
-// `signet add block pricing` and edit it.
+// `dobby-kit add block pricing` and edit it.
 import { CheckIcon } from "lucide-react"
 import * as React from "react"
 import { formatMoney } from "../../components/screens/billing-screens.js"

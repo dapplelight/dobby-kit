@@ -181,7 +181,7 @@ export function defineWorkflow<I = unknown, O = unknown>(
   return { name, run }
 }
 
-/** signet-server's `Approvals` (from `kvApprovals`), structurally. */
+/** kit-server's `Approvals` (from `kvApprovals`), structurally. */
 export type ApprovalStoreLike = {
   request(call: ApprovalCallLike): Promise<{ id: string }>
   find(call: Pick<ApprovalCallLike, "tool" | "principal" | "fp">): Promise<{
@@ -224,7 +224,7 @@ export type WorkflowsOptions = {
   /** Default retry delay in ms. Default 2^attempt seconds, capped at an hour. */
   backoff?: (attempt: number) => number
   /**
-   * The approval primitive (signet-server's `kvApprovals`): each approver gets
+   * The approval primitive (kit-server's `kvApprovals`): each approver gets
    * a pending record in their approval inbox, and a decision made there is
    * picked up by the next tick after `approvalPollMs`.
    */
@@ -701,7 +701,7 @@ export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions
         try {
           await this.tick({ limit: opts.limit })
         } catch (err) {
-          console.error("signet-db workflows: tick failed:", err)
+          console.error("kit-db workflows: tick failed:", err)
         }
         await new Promise<void>((done) => {
           const timer = setTimeout(done, intervalMs)

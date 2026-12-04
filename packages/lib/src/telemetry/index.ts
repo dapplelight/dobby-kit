@@ -1,7 +1,7 @@
 /**
  * Opt-in usage stats for CLIs, desktop and Node and Bun apps (CLIs, desktop).
  * Its own import path so browser bundles never see `node:fs`. For web pages
- * use `@dapplelight/signet-lib/analytics`.
+ * use `@dobby-ai/kit-lib/analytics`.
  *
  * What makes it safe to ship: the app declares every event and every field
  * it may send, up front. An event, field or value that is not declared is
@@ -19,8 +19,8 @@
  *   t.track("command_run", { name: "build", ok: true, ms: 420 })
  *   await t.flush()                          // at exit
  *
- * The POST body is `{ events: [...] }` in the shape of `signet-spec/analytics`,
- * so a Signet `registerIngest` route can receive it.
+ * The POST body is `{ events: [...] }` in the shape of `kit-spec/analytics`,
+ * so a Dobby Kit `registerIngest` route can receive it.
  */
 
 import { randomUUID } from "node:crypto"

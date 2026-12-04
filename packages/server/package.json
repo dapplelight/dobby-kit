@@ -1,10 +1,10 @@
 {
-  "name": "@dapplelight/signet-server",
+  "name": "@dobby-ai/kit-server",
   "version": "0.7.4",
   "license": "MIT",
-  "description": "Signet backend primitives. Auth first.",
+  "description": "Dobby Kit backend primitives. Auth first.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "hono",
     "auth",
     "middleware",
@@ -14,11 +14,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/server"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "sideEffects": false,

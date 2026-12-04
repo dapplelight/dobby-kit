@@ -9,7 +9,7 @@
  * audited as `{ type: "agent", id }` when the db has an audit table, and take
  * `dryRun: true` to return the would-be change without writing.
  *
- * Each tool has `input` (a Zod object) and `handler`, the shape signet-server's
+ * Each tool has `input` (a Zod object) and `handler`, the shape kit-server's
  * `createMcpServer({ tools })` registers directly, and also `inputSchema`
  * (JSON Schema) and `run` for any other runner.
  */
@@ -25,13 +25,13 @@ export type AgentTool = {
   readonly name: string
   readonly description: string
   readonly annotations: { readOnlyHint: boolean; destructiveHint: boolean }
-  /** Zod object schema of the input (what signet-server's MCP registration reads). */
+  /** Zod object schema of the input (what kit-server's MCP registration reads). */
   readonly input: z.ZodType<Record<string, unknown>>
   /** The same input as JSON Schema. */
   readonly inputSchema: Record<string, unknown>
   /** Validates the input, then runs. Throws SignetDbError("BAD_INPUT") on bad input. */
   run(input: unknown): Promise<unknown>
-  /** Same as `run`; the name signet-server's MCP registration calls. */
+  /** Same as `run`; the name kit-server's MCP registration calls. */
   handler(input: unknown): Promise<unknown>
 }
 

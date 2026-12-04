@@ -1,5 +1,5 @@
 /**
- * `signet conformance` against a small reference app on a local Bun.serve:
+ * `dobby-kit conformance` against a small reference app on a local Bun.serve:
  * exit 0 when every case passes, exit 1 when one fails, and the usage errors.
  */
 
@@ -16,7 +16,7 @@ const CLI = join(new URL("..", import.meta.url).pathname, "src/index.ts")
 const envelope = (status: number, code: string, headers?: HeadersInit) =>
   Response.json({ success: false, error: code, code, requestId: "req-1" }, { status, headers })
 
-/** The routes the cases exercise, answered the way the Signet spec says. */
+/** The routes the cases exercise, answered the way the Dobby Kit spec says. */
 async function reference(req: Request): Promise<Response> {
   const { pathname } = new URL(req.url)
   const post = req.method === "POST"
@@ -94,7 +94,7 @@ try {
   const none = await run()
   ok(
     "no URL: usage, exit 1",
-    none.code === 1 && none.out.includes("Usage: signet conformance"),
+    none.code === 1 && none.out.includes("Usage: dobby-kit conformance"),
     none.out,
   )
 

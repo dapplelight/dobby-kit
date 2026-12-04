@@ -7,9 +7,9 @@ description: "One notify call to email, SMS, WhatsApp, push, Telegram and an in-
 
 ```ts
 import { z } from "zod"
-import { createNotifier, defineTemplates, kvNotifyStore } from "@dapplelight/signet-server/notify/notifier"
-import { resendSender } from "@dapplelight/signet-server/notify/channels"
-import { kvRateLimitStore, waitUntilDefer } from "@dapplelight/signet-server/adapters"
+import { createNotifier, defineTemplates, kvNotifyStore } from "@dobby-ai/kit-server/notify/notifier"
+import { resendSender } from "@dobby-ai/kit-server/notify/channels"
+import { kvRateLimitStore, waitUntilDefer } from "@dobby-ai/kit-server/adapters"
 import { db } from "./db"
 import type { Env } from "./env"
 import { kv } from "./kv"
@@ -153,7 +153,7 @@ Plain `fetch` helpers for sending without templates. They return `false` or a co
 ### Verify delivery webhooks
 
 ```ts
-import { resendWebhook, twilioWebhook, unsubscribeRoute } from "@dapplelight/signet-server/notify/webhooks"
+import { resendWebhook, twilioWebhook, unsubscribeRoute } from "@dobby-ai/kit-server/notify/webhooks"
 import { app } from "./app"
 import { notifier } from "./notifier"
 
@@ -165,7 +165,7 @@ app.all("/unsubscribe", (c) => unsubscribeRoute(notifier)(c.req.raw))
 ### Web push on Workers
 
 ```ts
-import { createPusher, webCryptoPushSender } from "@dapplelight/signet-server/notify/push"
+import { createPusher, webCryptoPushSender } from "@dobby-ai/kit-server/notify/push"
 import { db } from "./db"
 import { subscriptions } from "./subscriptions"
 import { privateKey, publicKey } from "./vapid"
@@ -181,7 +181,7 @@ await pusher.sendTo(subscriptions, { title: "Invoice paid", message: "Invoice 10
 
 ```ts
 import { z } from "zod"
-import { defineTemplates } from "@dapplelight/signet-server/notify/notifier"
+import { defineTemplates } from "@dobby-ai/kit-server/notify/notifier"
 
 const templates = defineTemplates({
   "order.shipped": {
@@ -203,7 +203,7 @@ const templates = defineTemplates({
 ### Phone codes through a real provider
 
 ```ts
-import { msg91Sms, smsSenderFor } from "@dapplelight/signet-server/notify/channels"
+import { msg91Sms, smsSenderFor } from "@dobby-ai/kit-server/notify/channels"
 import { env } from "./env"
 
 const sender = smsSenderFor(msg91Sms({ authKey: env.MSG91_KEY }), {
@@ -218,9 +218,9 @@ const sender = smsSenderFor(msg91Sms({ authKey: env.MSG91_KEY }), {
 ### Send every notification as a job
 
 ```ts
-import { notifyJob } from "@dapplelight/signet-server/notify/notifier"
+import { notifyJob } from "@dobby-ai/kit-server/notify/notifier"
 import { z } from "zod"
-import { createJobs } from "@dapplelight/signet-server/jobs"
+import { createJobs } from "@dobby-ai/kit-server/jobs"
 import { notifier } from "./notifier"
 import { queue } from "./queue"
 import { store } from "./store"

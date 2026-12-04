@@ -4,7 +4,7 @@
 // card (switches) and a Danger zone whose delete asks you to type the
 // workspace name. Each form card saves on its own, "Save changes" stays
 // disabled until something changed, and a saved form toasts: mount <Toaster/>
-// once in your app. Copy it in with `signet add block settings` and edit it:
+// once in your app. Copy it in with `dobby-kit add block settings` and edit it:
 // values, save callbacks and labels are props, every part has a data-slot, and
 // the root takes className.
 import * as React from "react"

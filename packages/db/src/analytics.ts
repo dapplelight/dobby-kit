@@ -1,5 +1,5 @@
 /**
- * Analytics events stored in your own database (any signet-db dialect), and
+ * Analytics events stored in your own database (any kit-db dialect), and
  * typed questions over them: counts, unique people, time series, breakdowns,
  * funnels, retention cohorts and period-over-period trends.
  *
@@ -10,7 +10,7 @@
  * await store.prune()                                       // from a daily cron
  * ```
  *
- * `store` is an `AnalyticsSink`, so signet-server's `registerIngest` and
+ * `store` is an `AnalyticsSink`, so kit-server's `registerIngest` and
  * `serverTracker` write to it directly. A person is `userId`, else
  * `anonymousId`; `$identify` links a browser's anonymous events to its user.
  *
@@ -46,7 +46,7 @@ const MONDAY = 4 * DAY
 
 type Scalar = string | number | boolean | null | undefined
 
-/** What `write` accepts: signet-server's `TrackedEvent`. */
+/** What `write` accepts: kit-server's `TrackedEvent`. */
 export type StoredEventInput = {
   name: string
   props?: Record<string, Scalar>
@@ -66,7 +66,7 @@ export type AnalyticsStoreOptions = {
    */
   retentionDays?: number | null
   /**
-   * signet-db's `createPrivacy(...)`, or anything with `has`. When given, a
+   * kit-db's `createPrivacy(...)`, or anything with `has`. When given, a
    * userId is stored, and `$identify` links, only for people who consented
    * to `purpose`; otherwise their events are kept anonymous.
    */

@@ -4,7 +4,7 @@
 // fields (auto-matched by name), validate every row with a schema (zod or
 // anything with `safeParse`), review errors per cell, import the valid rows.
 // The import itself is your callback: send the rows to an endpoint that calls
-// signet-db's `bulkInsert`, and return its report to show server errors per row.
+// kit-db's `bulkInsert`, and return its report to show server errors per row.
 // Recipe: controllable-state + live-region + field-wiring
 import type * as React from "react"
 import { useId, useMemo, useState } from "react"
@@ -50,7 +50,7 @@ export type CsvRowResult<T> = {
   errors: Record<string, string>
 }
 
-/** What an import reports back, the shape of signet-db's `bulkInsert`. `row` indexes the rows passed. */
+/** What an import reports back, the shape of kit-db's `bulkInsert`. `row` indexes the rows passed. */
 export type CsvImportReport = {
   inserted: number
   skipped?: number
@@ -150,7 +150,7 @@ export type CsvImportProps<T> = Omit<React.ComponentProps<"section">, "children"
   fields: readonly CsvField[]
   /** Validates each mapped row; its output is what `onImport` gets. Without it rows are the mapped strings. */
   schema?: CsvSchema<T>
-  /** Gets the valid rows. Return signet-db's `bulkInsert` report to show server errors per row. */
+  /** Gets the valid rows. Return kit-db's `bulkInsert` report to show server errors per row. */
   onImport: (rows: T[]) => Promise<CsvImportReport | undefined> | CsvImportReport | undefined
   /** Separator; detected from the first line when left out. */
   delimiter?: string

@@ -5,8 +5,8 @@ description: "Versioned offerings and remote paywalls, served by placement and a
 
 ## Usage
 ```ts
-import { monetisationTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createOfferings } from "@dapplelight/signet-db/offerings"
+import { monetisationTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createOfferings } from "@dobby-ai/kit-db/offerings"
 import { db } from "./db"
 import { plans } from "./plans"
 import { staffId } from "./session"
@@ -91,7 +91,7 @@ const product = {
 
 ### Map product ids to plans for entitlements
 ```ts
-import { plansFromProducts } from "@dapplelight/signet-db/offerings"
+import { plansFromProducts } from "@dobby-ai/kit-db/offerings"
 import { catalog } from "./catalog"
 
 const plansByProduct = plansFromProducts((await catalog.get("default"))!.products)

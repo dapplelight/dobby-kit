@@ -5,8 +5,8 @@ description: "Fetch client, typed Hono RPC client, error classes, stream readers
 
 ## Usage
 ```ts
-import { createApiClient, qs, errorCopy, ApiError } from "@dapplelight/signet-lib/api"
-import { toast } from "@dapplelight/signet-ui/components/toast"
+import { createApiClient, qs, errorCopy, ApiError } from "@dobby-ai/kit-lib/api"
+import { toast } from "@dobby-ai/kit-ui/components/toast"
 import type { Order } from "./types"
 
 const api = createApiClient({
@@ -65,11 +65,11 @@ Takes the `createApiClient` options (`baseUrl`, `credentials`, `headers`, `onAut
 Each request gets an `x-request-id`, kept across retries.
 
 ## TanStack Query defaults
-`@dapplelight/signet-lib/api/query-client` needs `@tanstack/react-query`.
+`@dobby-ai/kit-lib/api/query-client` needs `@tanstack/react-query`.
 
 ```ts
 import { QueryClient } from "@tanstack/react-query"
-import { onAuthErrorRedirect, queryDefaults } from "@dapplelight/signet-lib/api/query-client"
+import { onAuthErrorRedirect, queryDefaults } from "@dobby-ai/kit-lib/api/query-client"
 
 const queryClient = new QueryClient({ defaultOptions: queryDefaults({ staleTimeMs: 60_000 }) })
 onAuthErrorRedirect(queryClient, () => location.assign("/login"))
@@ -85,7 +85,7 @@ onAuthErrorRedirect(queryClient, () => location.assign("/login"))
 ## Examples
 ### Read a streamed chat reply
 ```ts
-import { readSseJson } from "@dapplelight/signet-lib/api"
+import { readSseJson } from "@dobby-ai/kit-lib/api"
 
 async function chat(messages: unknown[], append: (text: string) => void) {
   const res = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ messages }) })
@@ -97,7 +97,7 @@ async function chat(messages: unknown[], append: (text: string) => void) {
 
 ### Override copy for one code
 ```ts
-import { DEFAULT_ERROR_COPY, errorCopy, type ApiError } from "@dapplelight/signet-lib/api"
+import { DEFAULT_ERROR_COPY, errorCopy, type ApiError } from "@dobby-ai/kit-lib/api"
 
 const copy = { ...DEFAULT_ERROR_COPY, RATE_LIMITED: { title: "Easy there", detail: "Search again shortly.", action: "wait" as const } }
 

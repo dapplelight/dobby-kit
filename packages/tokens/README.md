@@ -1,11 +1,11 @@
-<p align="center"><img src="https://raw.githubusercontent.com/dapplelight/signet/main/docs/brand/mark-color.svg" width="72" height="72" alt="Signet"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dapplelight/dobby-kit/main/docs/brand/mark-color.svg" width="72" height="72" alt="Dobby Kit"></p>
 
-# @dapplelight/signet-tokens
+# @dobby-ai/kit-tokens
 
-Themes for [Signet](https://github.com/dapplelight/signet) as plain CSS
+Themes for [Dobby Kit](https://github.com/dapplelight/dobby-kit) as plain CSS
 variables: colour, radius, type, shadow and motion. A theme is one CSS file
 that defines the variables in the
-[theme contract](https://github.com/dapplelight/signet/blob/main/packages/tokens/CONTRACT.md).
+[theme contract](https://github.com/dapplelight/dobby-kit/blob/main/packages/tokens/CONTRACT.md).
 Docs: https://signet.dapplelight.in/
 
 ## Themes
@@ -23,8 +23,8 @@ and a test checks it.
 
 ```css
 @import "tailwindcss";
-@import "@dapplelight/signet-tokens/editorial.css";
-@import "@dapplelight/signet-tokens/base.css";
+@import "@dobby-ai/kit-tokens/editorial.css";
+@import "@dobby-ai/kit-tokens/base.css";
 ```
 
 `base.css` adds the body defaults, focus outline, the overlay animations
@@ -32,13 +32,13 @@ and a test checks it.
 
 ## React Native and Expo
 
-`@dapplelight/signet-tokens/native` is the same themes as plain JS (hex or
+`@dobby-ai/kit-tokens/native` is the same themes as plain JS (hex or
 `rgba()` strings, numbers for radius, spacing and font size), with no React or
 React Native import. `nativeTheme` takes what `useColorScheme()` returns:
 
 ```tsx
 import { useColorScheme, View, Text } from "react-native"
-import { nativeTheme } from "@dapplelight/signet-tokens/native"
+import { nativeTheme } from "@dobby-ai/kit-tokens/native"
 
 export function Card() {
   const t = nativeTheme("editorial", useColorScheme()) // "light" | "dark" | null | "unspecified"
@@ -61,7 +61,7 @@ the call above in your own if you want one.
 From one brand colour:
 
 ```ts
-import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dapplelight/signet-tokens/theme"
+import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dobby-ai/kit-tokens/theme"
 
 const theme = buildTheme({ brand: "#e11d48", base: "cinematic" }) // mode: "light" | "dark" | "both"
 toCss(theme)            // a theme file: imports the base, overrides its colours in light and dark
@@ -70,13 +70,13 @@ toDesignTokens(theme)   // W3C Design Tokens JSON; fromDesignTokens(json) reads 
 toFigmaVariables(theme) // body for Figma's POST /v1/files/:key/variables
 ```
 
-Or `signet theme "#e11d48" --base cinematic > src/brand.css`, and import that
+Or `dobby-kit theme "#e11d48" --base cinematic > src/brand.css`, and import that
 file in place of the base theme. Every text token is checked against every
 surface it sits on, so a pale brand comes back darker in light mode, with the
 change listed.
 
 By hand: copy a theme file, change the values, and keep every variable the
-contract lists. `@dapplelight/signet-ui` reads only these variables, so the
+contract lists. `@dobby-ai/kit-ui` reads only these variables, so the
 components follow.
 
 ### Check a custom theme
@@ -86,7 +86,7 @@ a hand-made theme shows up as a transparent component. `validateTheme` names
 the holes; `@import`s are not followed, so pass the full text:
 
 ```ts
-import { validateTheme } from "@dapplelight/signet-tokens/theme"
+import { validateTheme } from "@dobby-ai/kit-tokens/theme"
 
 const { ok, missing, extra } = validateTheme(css)
 // missing: required variables the CSS never defines. extra: `--color-*` names

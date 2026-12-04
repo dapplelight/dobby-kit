@@ -8,7 +8,7 @@ description: "House lint and format preset, and the reusable bun CI workflow."
 ```json title="biome.json"
 {
   "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
-  "extends": ["@dapplelight/signet-config/biome"],
+  "extends": ["@dobby-ai/kit-config/biome"],
   "files": { "includes": ["**", "!**/dist"] }
 }
 ```
@@ -19,8 +19,8 @@ Needs Biome 2. Your own settings win over the preset's: keep `files`, `overrides
 
 | Export | What it does |
 | --- | --- |
-| `@dapplelight/signet-config/biome` | The preset. |
-| `@dapplelight/signet-config/biome.json` | Same file, with the extension. |
+| `@dobby-ai/kit-config/biome` | The preset. |
+| `@dobby-ai/kit-config/biome.json` | Same file, with the extension. |
 
 ### What the preset sets
 
@@ -37,7 +37,7 @@ Needs Biome 2. Your own settings win over the preset's: keep `files`, `overrides
 | CSS | Tailwind directives parsed |
 | VCS | `useIgnoreFile` on, so the repo needs a `.gitignore` |
 
-The preset has `"root": false` for Signet's own repo. Biome does not inherit `root` through `extends`, so your config stays a root config.
+The preset has `"root": false` for Dobby Kit's own repo. Biome does not inherit `root` through `extends`, so your config stays a root config.
 
 ## Examples
 
@@ -45,21 +45,21 @@ The preset has `"root": false` for Signet's own repo. Biome does not inherit `ro
 
 ```json title="biome.json"
 {
-  "extends": ["@dapplelight/signet-config/biome"],
+  "extends": ["@dobby-ai/kit-config/biome"],
   "javascript": { "formatter": { "semicolons": "always" } }
 }
 ```
 
 ### ci-bun.yml
 
-A reusable `workflow_call` workflow in the Signet repo: checkout, setup-bun, install, lint, typecheck, test, and an optional build. Signet is public, so any repo can call it. Pin `@main`, a tag, or a commit SHA.
+A reusable `workflow_call` workflow in the Dobby Kit repo: checkout, setup-bun, install, lint, typecheck, test, and an optional build. Dobby Kit is public, so any repo can call it. Pin `@main`, a tag, or a commit SHA.
 
 ```yaml title=".github/workflows/ci.yml"
 name: ci
 on: [pull_request]
 jobs:
   ci:
-    uses: dapplelight/signet/.github/workflows/ci-bun.yml@main
+    uses: dapplelight/dobby-kit/.github/workflows/ci-bun.yml@main
     with:
       bun-version: 1.3.11
       build: true

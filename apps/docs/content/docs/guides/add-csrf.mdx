@@ -7,14 +7,14 @@ description: "Cross-site form posts to your API get a 403 before they reach a co
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server hono
+npm i @dobby-ai/kit-server hono
 ```
 </Step>
 <Step>
 ### Mount it before the routes
 ```ts title="src/app.ts"
-import { corsMiddleware } from "@dapplelight/signet-server/middleware/cors"
-import { csrfMiddleware } from "@dapplelight/signet-server/middleware/csrf"
+import { corsMiddleware } from "@dobby-ai/kit-server/middleware/cors"
+import { csrfMiddleware } from "@dobby-ai/kit-server/middleware/csrf"
 import { Hono } from "hono"
 
 const app = new Hono()

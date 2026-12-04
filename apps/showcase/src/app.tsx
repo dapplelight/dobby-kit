@@ -1,4 +1,4 @@
-import { Alert, AlertDescription, AlertTitle } from "@dapplelight/signet-ui/components/alert"
+import { Alert, AlertDescription, AlertTitle } from "@dobby-ai/kit-ui/components/alert"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,15 +9,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@dapplelight/signet-ui/components/alert-dialog"
-import { AnswerHeadline } from "@dapplelight/signet-ui/components/answer-headline"
+} from "@dobby-ai/kit-ui/components/alert-dialog"
+import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
   initials,
-} from "@dapplelight/signet-ui/components/avatar"
-import { Badge } from "@dapplelight/signet-ui/components/badge"
+} from "@dobby-ai/kit-ui/components/avatar"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,15 +25,15 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@dapplelight/signet-ui/components/breadcrumb"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@dapplelight/signet-ui/components/card"
+} from "@dobby-ai/kit-ui/components/breadcrumb"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@dobby-ai/kit-ui/components/card"
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@dapplelight/signet-ui/components/chart"
+} from "@dobby-ai/kit-ui/components/chart"
 import {
   CommandDialog,
   CommandEmpty,
@@ -42,7 +42,7 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-} from "@dapplelight/signet-ui/components/command"
+} from "@dobby-ai/kit-ui/components/command"
 import {
   Dialog,
   DialogContent,
@@ -51,18 +51,18 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@dapplelight/signet-ui/components/dialog"
+} from "@dobby-ai/kit-ui/components/dialog"
 import {
   Field,
   FieldControl,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@dapplelight/signet-ui/components/field"
-import { Input } from "@dapplelight/signet-ui/components/input"
-import { Kbd } from "@dapplelight/signet-ui/components/kbd"
-import { Progress } from "@dapplelight/signet-ui/components/progress"
-import { RadioGroup, RadioGroupItem } from "@dapplelight/signet-ui/components/radio-group"
+} from "@dobby-ai/kit-ui/components/field"
+import { Input } from "@dobby-ai/kit-ui/components/input"
+import { Kbd } from "@dobby-ai/kit-ui/components/kbd"
+import { Progress } from "@dobby-ai/kit-ui/components/progress"
+import { RadioGroup, RadioGroupItem } from "@dobby-ai/kit-ui/components/radio-group"
 import {
   Sidebar,
   SidebarContent,
@@ -74,11 +74,11 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dapplelight/signet-ui/components/sidebar"
-import { Spinner } from "@dapplelight/signet-ui/components/spinner"
-import { StatStrip } from "@dapplelight/signet-ui/components/stat-strip"
-import { Stepper } from "@dapplelight/signet-ui/components/stepper"
-import { Switch } from "@dapplelight/signet-ui/components/switch"
+} from "@dobby-ai/kit-ui/components/sidebar"
+import { Spinner } from "@dobby-ai/kit-ui/components/spinner"
+import { StatStrip } from "@dobby-ai/kit-ui/components/stat-strip"
+import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
+import { Switch } from "@dobby-ai/kit-ui/components/switch"
 import {
   Table,
   TableBody,
@@ -86,9 +86,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@dapplelight/signet-ui/components/table"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dapplelight/signet-ui/components/tabs"
-import { ThemeToggle } from "@dapplelight/signet-ui/components/theme-toggle"
+} from "@dobby-ai/kit-ui/components/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
+import { ThemeToggle } from "@dobby-ai/kit-ui/components/theme-toggle"
 import {
   Timeline,
   TimelineConnector,
@@ -97,9 +97,9 @@ import {
   TimelineMarker,
   TimelineTime,
   TimelineTitle,
-} from "@dapplelight/signet-ui/components/timeline"
-import { Toaster, toast } from "@dapplelight/signet-ui/components/toast"
-import { Amount } from "@dapplelight/signet-ui/domain/amount"
+} from "@dobby-ai/kit-ui/components/timeline"
+import { Toaster, toast } from "@dobby-ai/kit-ui/components/toast"
+import { Amount } from "@dobby-ai/kit-ui/domain/amount"
 import {
   Kanban,
   KanbanColumn,
@@ -107,7 +107,7 @@ import {
   KanbanColumnTitle,
   KanbanItem,
   KanbanList,
-} from "@dapplelight/signet-ui/domain/kanban"
+} from "@dobby-ai/kit-ui/domain/kanban"
 import { HomeIcon, InboxIcon, SettingsIcon, UsersIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
@@ -174,7 +174,7 @@ export function App({ initial }: { initial: string }) {
     <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-6 py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-2 font-medium">Signet</span>
+          <span className="mr-2 font-medium">Dobby Kit</span>
           {THEMES.map((t) => (
             <Button
               key={t}

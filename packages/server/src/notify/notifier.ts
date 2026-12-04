@@ -199,7 +199,7 @@ export type EmailTheme = {
   fontSans: string
 }
 
-/** signet-tokens' editorial theme, light mode. */
+/** kit-tokens' editorial theme, light mode. */
 export const DEFAULT_EMAIL_THEME: EmailTheme = {
   background: "#faf9f7",
   foreground: "#1a1814",

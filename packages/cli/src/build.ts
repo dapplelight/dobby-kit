@@ -14,5 +14,5 @@ addModules(
 mkdirSync(new URL("../dist", import.meta.url), { recursive: true })
 writeFileSync(new URL("../dist/registry.json", import.meta.url), JSON.stringify(reg))
 console.log(
-  `registry: ${Object.keys(reg.items).length} items, ${Object.keys(reg.files).length} files (signet-ui ${reg.version})`,
+  `registry: ${Object.keys(reg.items).length} items, ${Object.keys(reg.files).length} files (kit-ui ${reg.version})`,
 )

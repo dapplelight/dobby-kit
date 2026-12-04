@@ -5,13 +5,13 @@
 #   # .github/workflows/ci.yml in the app repo
 #   jobs:
 #     ci:
-#       uses: dapplelight/signet/.github/workflows/ci-bun.yml@main
+#       uses: dapplelight/dobby-kit/.github/workflows/ci-bun.yml@main
 #       with:
 #         bun-version: 1.3.11        # default: latest
 #         working-directory: .       # default: repo root
 #         build: true                # default: false
 #
-# Signet is a public repo, so any repo can call this with no access setting.
+# Dobby Kit is a public repo, so any repo can call this with no access setting.
 # Pin @main, a tag, or a commit SHA.
 #
 # Repo-specific jobs (app-a's e2e and type-ramp checks, app-b's Neon

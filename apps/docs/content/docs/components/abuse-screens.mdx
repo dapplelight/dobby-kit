@@ -9,7 +9,7 @@ import { CaptchaWidgetDemo, AiSpendAdminDemo, AiSpendAdminReadOnlyDemo } from "@
   <CaptchaWidgetDemo />
 
 ```tsx
-import { CaptchaWidget } from "@dapplelight/signet-ui/screens/abuse-screens"
+import { CaptchaWidget } from "@dobby-ai/kit-ui/screens/abuse-screens"
 import { useState } from "react"
 
 export function CaptchaWidgetDemo() {
@@ -31,28 +31,28 @@ export function CaptchaWidgetDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add abuse-screens
+bun path/to/dobby-kit/packages/cli/src/index.ts add abuse-screens
 ```
 
 </Tab>
@@ -61,7 +61,7 @@ bun path/to/signet/packages/cli/src/index.ts add abuse-screens
 ## Usage
 
 ```tsx
-import { CaptchaWidget, AiSpendAdmin } from "@dapplelight/signet-ui/screens/abuse-screens"
+import { CaptchaWidget, AiSpendAdmin } from "@dobby-ai/kit-ui/screens/abuse-screens"
 import { useState } from "react"
 
 const [token, setToken] = useState<string | null>(null)
@@ -79,7 +79,7 @@ The demo uses `provider="test"`, so no script is loaded. Switch to `turnstile` o
   <CaptchaWidgetDemo />
 
 ```tsx
-import { CaptchaWidget } from "@dapplelight/signet-ui/screens/abuse-screens"
+import { CaptchaWidget } from "@dobby-ai/kit-ui/screens/abuse-screens"
 import { useState } from "react"
 
 export function CaptchaWidgetDemo() {
@@ -101,7 +101,7 @@ export function CaptchaWidgetDemo() {
   <AiSpendAdminDemo />
 
 ```tsx
-import { type AiSpendCap, AiSpendAdmin, type AiSpendOverview, UNITS_PER_USD } from "@dapplelight/signet-ui/screens/abuse-screens"
+import { type AiSpendCap, AiSpendAdmin, type AiSpendOverview, UNITS_PER_USD } from "@dobby-ai/kit-ui/screens/abuse-screens"
 import { useState } from "react"
 
 const initialCaps: AiSpendCap[] = [
@@ -155,7 +155,7 @@ export function AiSpendAdminDemo() {
   <AiSpendAdminReadOnlyDemo />
 
 ```tsx
-import { type AiSpendCap, AiSpendAdmin, type AiSpendOverview, UNITS_PER_USD } from "@dapplelight/signet-ui/screens/abuse-screens"
+import { type AiSpendCap, AiSpendAdmin, type AiSpendOverview, UNITS_PER_USD } from "@dobby-ai/kit-ui/screens/abuse-screens"
 
 const initialCaps: AiSpendCap[] = [
   { id: "c1", scope: "global", subject: "*", period: "month", units: usd(1000) },

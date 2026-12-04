@@ -1,15 +1,15 @@
-import { Badge } from "@dapplelight/signet-ui/components/badge"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   DecisionCallout,
   DecisionCalloutReason,
   DecisionCalloutTitle,
-} from "@dapplelight/signet-ui/components/decision-callout"
-import { Spinner } from "@dapplelight/signet-ui/components/spinner"
-import { StageRail } from "@dapplelight/signet-ui/components/stage-rail"
-import { StatStrip } from "@dapplelight/signet-ui/components/stat-strip"
-import { Stepper } from "@dapplelight/signet-ui/components/stepper"
-import { Switch } from "@dapplelight/signet-ui/components/switch"
+} from "@dobby-ai/kit-ui/components/decision-callout"
+import { Spinner } from "@dobby-ai/kit-ui/components/spinner"
+import { StageRail } from "@dobby-ai/kit-ui/components/stage-rail"
+import { StatStrip } from "@dobby-ai/kit-ui/components/stat-strip"
+import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
+import { Switch } from "@dobby-ai/kit-ui/components/switch"
 import {
   Table,
   TableBody,
@@ -18,10 +18,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@dapplelight/signet-ui/components/table"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dapplelight/signet-ui/components/tabs"
-import { Textarea } from "@dapplelight/signet-ui/components/textarea"
-import { ThemeToggle, ThemeToggleButton } from "@dapplelight/signet-ui/components/theme-toggle"
+} from "@dobby-ai/kit-ui/components/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
+import { Textarea } from "@dobby-ai/kit-ui/components/textarea"
+import { ThemeToggle, ThemeToggleButton } from "@dobby-ai/kit-ui/components/theme-toggle"
 import {
   Timeline,
   TimelineConnector,
@@ -30,17 +30,17 @@ import {
   TimelineMarker,
   TimelineTime,
   TimelineTitle,
-} from "@dapplelight/signet-ui/components/timeline"
-import { Toaster, toast } from "@dapplelight/signet-ui/components/toast"
+} from "@dobby-ai/kit-ui/components/timeline"
+import { Toaster, toast } from "@dobby-ai/kit-ui/components/toast"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@dapplelight/signet-ui/components/tooltip"
-import { Amount } from "@dapplelight/signet-ui/domain/amount"
-import { type CsvField, CsvImport, type CsvSchema } from "@dapplelight/signet-ui/domain/csv-import"
-import { type JobRun, JobRuns } from "@dapplelight/signet-ui/domain/job-runs"
+} from "@dobby-ai/kit-ui/components/tooltip"
+import { Amount } from "@dobby-ai/kit-ui/domain/amount"
+import { type CsvField, CsvImport, type CsvSchema } from "@dobby-ai/kit-ui/domain/csv-import"
+import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
 import {
   Kanban,
   type KanbanBoard,
@@ -49,9 +49,9 @@ import {
   KanbanColumnTitle,
   KanbanItem,
   KanbanList,
-} from "@dapplelight/signet-ui/domain/kanban"
-import { TrendChip } from "@dapplelight/signet-ui/domain/trend-chip"
-import { Upload, type UploadTransport } from "@dapplelight/signet-ui/domain/upload"
+} from "@dobby-ai/kit-ui/domain/kanban"
+import { TrendChip } from "@dobby-ai/kit-ui/domain/trend-chip"
+import { Upload, type UploadTransport } from "@dobby-ai/kit-ui/domain/upload"
 import { CheckIcon, InfoIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { type Fixtures, minutesAgo } from "./shared"

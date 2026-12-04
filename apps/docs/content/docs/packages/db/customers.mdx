@@ -5,9 +5,9 @@ description: "Customer timeline across stores and web, identity merge and a Cust
 
 ## Usage
 ```ts
-import { entitlementTables, monetisationTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createCustomers } from "@dapplelight/signet-db/customers"
-import { createPayments } from "@dapplelight/signet-payments"
+import { entitlementTables, monetisationTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createCustomers } from "@dobby-ai/kit-db/customers"
+import { createPayments } from "@dobby-ai/kit-payments"
 import { db } from "../db"
 import { ent } from "../entitlements"
 import { gateways, ownerOf, store } from "../payments"
@@ -20,7 +20,7 @@ export const { customerIdentities, customerEvents, customerRequests } = monetisa
 const customers = createCustomers(db, {
   tables: { subjectPlans, entitlementOverrides, customerIdentities, customerEvents, customerRequests },
   entitlements: ent,
-  payments: store, // signet-payments store: payments, ledger, merge
+  payments: store, // kit-payments store: payments, ledger, merge
 })
 
 createPayments({
@@ -106,7 +106,7 @@ app.post("/sign-in", async (c) => {
 
 ### Customer Center
 ```ts
-import { createCustomers } from "@dapplelight/signet-db/customers"
+import { createCustomers } from "@dobby-ai/kit-db/customers"
 import { db, tables } from "../db"
 import { ent } from "../entitlements"
 import { notifier, teamId } from "../notify"
@@ -142,7 +142,7 @@ const r = await customers.redeemOffer(userId, offering, "winback50")
 
 ### Answer Apple's refund request
 ```ts
-import { createPayments } from "@dapplelight/signet-payments"
+import { createPayments } from "@dobby-ai/kit-payments"
 import { customers } from "../customers"
 import { appstoreGateway, gateways, store } from "../payments"
 

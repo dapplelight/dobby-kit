@@ -27,7 +27,7 @@ export type ExtractConfig = {
   cacheTtlSeconds?: number
   /**
    * `createBudgetLedger(...)`, or any ledger with `canSpend`/`record`/`spentUsd`
-   * (signet-db's `createAiSpend().ledger`). Without `reserve` it checks with
+   * (kit-db's `createAiSpend().ledger`). Without `reserve` it checks with
    * `canSpend` before the call and records after, so parallel calls are best-effort.
    */
   ledger?: ExtractLedger

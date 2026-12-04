@@ -158,7 +158,7 @@ export function search(query: string, limit = 10): SearchHit[] {
 
 export const APP_NAME = /^[a-z0-9][a-z0-9._-]{0,213}$/
 
-/** What `create-signet-app <name>` writes: its template, renamed and filled in, plus package.json. */
+/** What `create-dobby-kit <name>` writes: its template, renamed and filled in, plus package.json. */
 export function scaffoldFiles(
   name: string,
   template: "web" | "api",
@@ -183,7 +183,7 @@ export function scaffoldFiles(
 }
 
 export function scaffoldCommand(name: string, template: "web" | "api", theme: string): string {
-  return `bunx create-signet-app ${name}${template === "api" ? " --template api" : ` --theme ${theme}`}`
+  return `bunx create-dobby-kit ${name}${template === "api" ? " --template api" : ` --theme ${theme}`}`
 }
 
 // ------------------------------------------------------------------ migration
@@ -196,11 +196,17 @@ const parse = (v: string): Version => {
 }
 const cmp = (a: Version, b: Version) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 
-/** `server`, `signet-server` and `@dapplelight/signet-server` all name one package. */
+/** `server`, `kit-server` and `@dobby-ai/kit-server` all name one package. */
 export function packageKey(name: string): string {
-  const bare = name.replace(/^@dapplelight\//, "")
-  return bare === "create-signet-app" || bare.startsWith("signet-") ? bare : `signet-${bare}`
+  const bare = name
+    .replace(/^@(?:dapplelight|dobby-ai)\//, "") // legacy-name
+    .replace(/^signet-/, "kit-") // legacy-name
+    .replace(/^create-signet-app$/, "create-dobby-kit") // legacy-name
+  return bare === "create-dobby-kit" || bare.startsWith("kit-") ? bare : `kit-${bare}`
 }
+
+// CHANGELOG headings written before the rename use the old names.
+const NAMED = "create-(?:signet-app|dobby-kit)|(?<![\\w-])(?:signet|kit)-[a-z]+" // legacy-name
 
 type Entry = { heading: string; packages: string[]; versions: Record<string, string>; body: string }
 
@@ -209,10 +215,10 @@ function changelogEntries(): Entry[] {
   for (const s of sections(doc("changelog") as Doc)) {
     if (s.level !== 3) continue
     const versions: Record<string, string> = {}
-    for (const m of s.heading.matchAll(/(signet-[a-z]+|create-signet-app)\s+(\d+\.\d+\.\d+)/g))
-      versions[m[1] as string] ??= m[2] as string
+    for (const m of s.heading.matchAll(new RegExp(`(${NAMED})\\s+(\\d+\\.\\d+\\.\\d+)`, "g")))
+      versions[packageKey(m[1] as string)] ??= m[2] as string
     const packages = [
-      ...new Set([...s.heading.matchAll(/signet-[a-z]+|create-signet-app/g)].map((m) => m[0])),
+      ...new Set([...s.heading.matchAll(new RegExp(NAMED, "g"))].map((m) => packageKey(m[0]))),
     ]
     out.push({
       heading: s.heading,
@@ -246,7 +252,7 @@ export function migration(from: string, to: string, pkg?: string) {
     return v ? inRange(v) : to === "unreleased"
   })
   const notes: { title: string; ref: string; markdown: string }[] = []
-  const readme = key ? doc(key.replace(/^signet-/, "")) : undefined
+  const readme = key ? doc(key.replace(/^kit-/, "")) : undefined
   for (const s of readme ? sections(readme) : []) {
     const m = /^Migrating from (\d+)\.(\d+)/.exec(s.heading)
     // "Migrating from 0.1.x" describes the move to the next minor.

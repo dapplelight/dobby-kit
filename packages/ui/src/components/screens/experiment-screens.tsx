@@ -1,13 +1,13 @@
 "use client"
 
-// Experiment screens for the admin, on signet-db's createExperiments and
-// signet-server's experimentAdminRoutes: a list of experiments with their
+// Experiment screens for the admin, on kit-db's createExperiments and
+// kit-server's experimentAdminRoutes: a list of experiments with their
 // status, one experiment's readout (exposures, conversions, rate, lift
 // and p-value per variant against the control) with start, stop and roll
-// out, the create / edit form, and a pricing experiment's readout (signet-db
+// out, the create / edit form, and a pricing experiment's readout (kit-db
 // createPricing: conversion, trial conversion, revenue per exposed user and
 // an LTV estimate per variant) with one-click rollout of the winning
-// offering. Data comes in as props shaped like signet-db's results (or their
+// offering. Data comes in as props shaped like kit-db's results (or their
 // JSON); actions go out as callbacks, so any client fits.
 // Recipe: selection + live-region + field-wiring
 import { CircleCheck, Play, Plus, Square, Trophy, X } from "lucide-react"
@@ -32,7 +32,7 @@ import { formatMoney } from "./billing-screens.js"
 
 export type ExperimentStatus = "draft" | "running" | "stopped" | "rolled_out"
 
-/** signet-db `Experiment`, or its JSON. */
+/** kit-db `Experiment`, or its JSON. */
 export type ExperimentView = {
   key: string
   description?: string | null
@@ -46,7 +46,7 @@ export type ExperimentView = {
   stoppedAt?: Date | string | null
 }
 
-/** signet-db `VariantResult`. */
+/** kit-db `VariantResult`. */
 export type VariantResultView = {
   key: string
   exposed: number
@@ -57,7 +57,7 @@ export type VariantResultView = {
   significant: boolean
 }
 
-/** signet-db `ExperimentResults`, or its JSON from `GET /:key`. */
+/** kit-db `ExperimentResults`, or its JSON from `GET /:key`. */
 export type ExperimentResultsView = {
   goal: string
   alpha: number
@@ -441,7 +441,7 @@ const selectClass =
 
 // ---------------------------------------------------------------------- form
 
-/** An offering the form can pick, from signet-db `offerings.list()` (latest version). */
+/** An offering the form can pick, from kit-db `offerings.list()` (latest version). */
 export type OfferingChoice = { key: string; version?: number }
 
 /** What `ExperimentForm` submits: the body of `POST /` (with key) or `PATCH /:key`. */
@@ -796,7 +796,7 @@ export function ExperimentForm({
 
 // ---------------------------------------------------------- pricing readout
 
-/** signet-db `PricingVariantReadout`, or its JSON. */
+/** kit-db `PricingVariantReadout`, or its JSON. */
 export type PricingVariantView = VariantResultView & {
   offering?: { offering: string; version?: number } | null
   trials: number
@@ -813,7 +813,7 @@ export type PricingVariantView = VariantResultView & {
   } | null
 }
 
-/** signet-db `PricingReadout`, or its JSON from `GET /pricing/:experiment`. */
+/** kit-db `PricingReadout`, or its JSON from `GET /pricing/:experiment`. */
 export type PricingReadoutView = {
   placements: readonly string[]
   alpha: number

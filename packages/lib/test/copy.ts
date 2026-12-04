@@ -12,7 +12,7 @@ const keys = Object.keys(DEFAULT_ERROR_COPY)
 const missing = ERROR_CODES.filter((c) => !keys.includes(c))
 const extra = keys.filter((k) => !(ERROR_CODES as readonly string[]).includes(k))
 ok("default copy for every ERROR_CODES member", missing.length === 0, missing.join())
-ok("no copy for codes Signet never emits", extra.length === 0, extra.join())
+ok("no copy for codes Dobby Kit never emits", extra.length === 0, extra.join())
 ok(
   "every entry has title, detail, action",
   Object.values(DEFAULT_ERROR_COPY).every((c) => c.title && c.detail && c.action),
@@ -54,7 +54,7 @@ ok("app override wins", errorCopy("RATE_LIMITED", COPY).title === "Easy there")
 ok("app code resolves", errorCopy("PROVIDER_UNAVAILABLE", COPY).title === "Store unavailable")
 ok("untouched default still there", errorCopy("NOT_FOUND", COPY) === DEFAULT_ERROR_COPY.NOT_FOUND)
 
-// An app action beyond Signet's five, e.g. app-b's "new_search".
+// An app action beyond Dobby Kit's five, e.g. app-b's "new_search".
 type AppAction = "new_search"
 const WIDE = {
   ...DEFAULT_ERROR_COPY,

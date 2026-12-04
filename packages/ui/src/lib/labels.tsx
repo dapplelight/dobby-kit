@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo } from "react"
 
 /**
- * The words Signet's components say by themselves (not text you pass in).
+ * The words Dobby Kit's components say by themselves (not text you pass in).
  * English by default; wrap the app once to translate them with any i18n library:
  *
  *   <LabelsProvider labels={{ close: t("close"), search: t("search") }}>

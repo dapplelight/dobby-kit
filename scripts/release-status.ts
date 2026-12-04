@@ -24,7 +24,7 @@ const PKGS = [
   "ai",
   "spec",
   "mcp",
-  "create-signet-app",
+  "create-dobby-kit",
 ] as const
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 const REGISTRY = "https://registry.npmjs.org"
@@ -37,7 +37,7 @@ const status = (url: string, init?: RequestInit) =>
 const rows = await Promise.all(
   PKGS.map(async (p) => {
     const { name, version } = await Bun.file(`${ROOT}/packages/${p}/package.json`).json()
-    const short = name.replace("@dapplelight/", "")
+    const short = name.replace("@dobby-ai/", "")
     const [meta, tarball, latest] = await Promise.all([
       status(`${REGISTRY}/${name}/${version}`),
       status(`${REGISTRY}/${name}/-/${short}-${version}.tgz`, { method: "HEAD" }),

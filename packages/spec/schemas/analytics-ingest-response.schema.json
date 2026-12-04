@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://signet.dapplelight.in/spec/v1/analytics-ingest-response.schema.json",
   "specVersion": "v1",
-  "title": "Signet analytics ingest response (202)",
+  "title": "Dobby Kit analytics ingest response (202)",
   "type": "object",
   "properties": {
     "success": {

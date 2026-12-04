@@ -1,11 +1,11 @@
 {
-  "name": "@dapplelight/signet-cli",
+  "name": "@dobby-ai/kit-cli",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "signet add / upgrade: copy Signet UI components into an app as editable source, and merge upstream changes later.",
+  "description": "dobby-kit add / upgrade: copy Dobby Kit UI components into an app as editable source, and merge upstream changes later.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "cli",
     "components",
     "registry",
@@ -14,15 +14,15 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/cli"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "bin": {
-    "signet": "./src/index.ts"
+    "dobby-kit": "./src/index.ts"
   },
   "publishConfig": {
     "access": "public"
@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@clack/prompts": "1.8.1",
-    "@dapplelight/signet-spec": "^0.1.0"
+    "@dobby-ai/kit-spec": "^0.1.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

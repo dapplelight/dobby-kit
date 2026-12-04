@@ -1,9 +1,9 @@
-# @dapplelight/signet-spec
+# @dobby-ai/kit-spec
 
-The wire contract of [Signet](https://github.com/dapplelight/signet) as Zod: the error envelope and every error code with its HTTP status.
+The wire contract of [Dobby Kit](https://github.com/dapplelight/dobby-kit) as Zod: the error envelope and every error code with its HTTP status.
 
 ```bash
-bun add @dapplelight/signet-spec
+bun add @dobby-ai/kit-spec
 ```
 
 Generated, versioned JSON files in `schemas/`:
@@ -26,6 +26,6 @@ Conformance cases in `conformance/`:
 
 How to run them from any language: signet.dapplelight.in/docs/packages/spec/conformance
 
-Building a Python or Go backend against Signet: signet.dapplelight.in/docs/packages/spec/conformance#python-or-go-backend
+Building a Python or Go backend against Dobby Kit: signet.dapplelight.in/docs/packages/spec/conformance#python-or-go-backend
 
 Docs: signet.dapplelight.in/docs/packages/spec

@@ -71,7 +71,7 @@ type ClientInput<T extends keyof ValidationTargets, S extends z.ZodType> = T ext
 
 /**
  * Hono validator middleware on a Zod schema. Same call shape as
- * `@hono/zod-validator`, without the dependency, and failures are Signet's
+ * `@hono/zod-validator`, without the dependency, and failures are Dobby Kit's
  * 400 `VALIDATION_FAILED` envelope (the same `details` as `parseBody`).
  *
  * Unlike `parseBody`, Hono sees the types: `c.req.valid("json")` is the parsed
@@ -97,7 +97,7 @@ export function zValidator<T extends keyof ValidationTargets, S extends z.ZodTyp
     if (!result.success) fail(result)
     return result.data
   })
-  // Read by signet-server/mcp `appTools`, which turns validated routes into tools.
+  // Read by kit-server/mcp `appTools`, which turns validated routes into tools.
   Object.defineProperty(mw, VALIDATES, { value: { target, schema } })
   return mw as never
 }

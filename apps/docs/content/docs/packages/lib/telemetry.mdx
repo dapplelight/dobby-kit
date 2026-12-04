@@ -9,7 +9,7 @@ For CLIs, desktop apps, and Node and Bun programs. It has its own import path so
 ```ts
 import { homedir } from "node:os"
 import { join } from "node:path"
-import { createTelemetry } from "@dapplelight/signet-lib/telemetry"
+import { createTelemetry } from "@dobby-ai/kit-lib/telemetry"
 
 const t = createTelemetry({
   app: "mycli",
@@ -66,4 +66,4 @@ A field is one of: a list of allowed strings, `"boolean"`, or `"int"` (a whole n
 
 Every event also carries `app`, `v` (your version) and `os` (`darwin`, `linux`, `win32` or `other`).
 
-The request body is `{ events: [...] }` in the shape of `signet-spec/analytics`, so a Signet `registerIngest` route can receive it.
+The request body is `{ events: [...] }` in the shape of `kit-spec/analytics`, so a Dobby Kit `registerIngest` route can receive it.

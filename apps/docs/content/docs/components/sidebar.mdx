@@ -21,7 +21,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dapplelight/signet-ui/components/sidebar"
+} from "@dobby-ai/kit-ui/components/sidebar"
 
 export function Demo() {
   return (
@@ -64,28 +64,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add sidebar
+bun path/to/dobby-kit/packages/cli/src/index.ts add sidebar
 ```
 
 </Tab>
@@ -108,7 +108,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
   useSidebar,
-} from "@dapplelight/signet-ui/components/sidebar"
+} from "@dobby-ai/kit-ui/components/sidebar"
 
 <SidebarProvider>
   <Sidebar>
@@ -130,7 +130,7 @@ Press `Ctrl+B` or `Cmd+B` to toggle. The demos turn the shortcut off so it does 
   <SidebarOffcanvasDemo />
 
 ```tsx
-import { Sidebar } from "@dapplelight/signet-ui/components/sidebar"
+import { Sidebar } from "@dobby-ai/kit-ui/components/sidebar"
 
 <Sidebar collapsible="offcanvas">
   {/* hidden entirely when collapsed */}
@@ -150,7 +150,7 @@ import {
   SidebarContent,
   SidebarInset,
   SidebarProvider,
-} from "@dapplelight/signet-ui/components/sidebar"
+} from "@dobby-ai/kit-ui/components/sidebar"
 
 <SidebarProvider>
   <SidebarInset>{/* page content */}</SidebarInset>

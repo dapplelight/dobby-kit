@@ -25,7 +25,7 @@ import {
   memoryStore,
   type Payments,
   type PaymentsStore,
-} from "@dapplelight/signet-payments"
+} from "@dobby-ai/kit-payments"
 import { type FakeClock, fakeClock } from "./clock.js"
 import {
   createOutbox,

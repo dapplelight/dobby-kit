@@ -7,15 +7,15 @@ description: "Who is viewing a record, who is typing, and a banner when someone 
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server @dapplelight/signet-ui
+npm i @dobby-ai/kit-server @dobby-ai/kit-ui
 ```
 </Step>
 <Step>
 ### Create the hub
 ```ts title="server/realtime.ts"
-import { createRealtime, sessionAuth } from "@dapplelight/signet-server/realtime"
-import { verifySession } from "@dapplelight/signet-server/auth/session"
-import { grants } from "@dapplelight/signet-server/http/orgs"
+import { createRealtime, sessionAuth } from "@dobby-ai/kit-server/realtime"
+import { verifySession } from "@dobby-ai/kit-server/auth/session"
+import { grants } from "@dobby-ai/kit-server/http/orgs"
 import { orgs, sessionOpts } from "./auth"
 
 export const hub = createRealtime({
@@ -34,7 +34,7 @@ export const authenticate = sessionAuth({
 <Step>
 ### Attach it to your runtime
 ```ts title="server/main.ts"
-import { bunRealtime } from "@dapplelight/signet-server/realtime/bun"
+import { bunRealtime } from "@dobby-ai/kit-server/realtime/bun"
 import { serve } from "bun"
 import { app } from "./app"
 import { authenticate, hub } from "./realtime"
@@ -46,14 +46,14 @@ serve({
 })
 ```
 ```ts title="server/main.node.ts"
-import { attachRealtime } from "@dapplelight/signet-server/realtime/node"
+import { attachRealtime } from "@dobby-ai/kit-server/realtime/node"
 import { server } from "./http"
 import { authenticate, hub } from "./realtime"
 
 attachRealtime(server, hub, { path: "/realtime", authenticate })
 ```
 ```ts title="worker/index.ts"
-import { connectRoom, realtimeRoom } from "@dapplelight/signet-server/realtime/cloudflare"
+import { connectRoom, realtimeRoom } from "@dobby-ai/kit-server/realtime/cloudflare"
 import { app } from "../server/app"
 import { authorize } from "../server/authorize"
 import { authenticate } from "../server/realtime"
@@ -88,12 +88,12 @@ import {
   EditingBadge,
   RecordChangedBanner,
   TypingIndicator,
-} from "@dapplelight/signet-ui/screens/realtime-screens"
+} from "@dobby-ai/kit-ui/screens/realtime-screens"
 import {
   createRealtimeClient,
   useChannel,
   useRecordChanges,
-} from "@dapplelight/signet-ui/hooks/use-channel"
+} from "@dobby-ai/kit-ui/hooks/use-channel"
 import { orgId } from "./session"
 import { useDoc } from "./use-doc"
 
@@ -128,7 +128,7 @@ The org comes from `authenticate`, never from the client, so tenants cannot see 
 Give a channel (or a prefix ending in `*`) a reducer and its value changes only through it. A client sends `{ type: "action", channel, action, ref? }`; the hub runs the reducer and broadcasts an `action` event `{ action, by, value, ref }` with the usual `seq`, or answers only the sender with an error. `set` is refused on these channels.
 
 ```ts title="server/realtime.ts"
-import { ActionRejected, createRealtime } from "@dapplelight/signet-server/realtime"
+import { ActionRejected, createRealtime } from "@dobby-ai/kit-server/realtime"
 
 type Turn = { holder: string | null; closed: boolean }
 
@@ -153,8 +153,8 @@ On Cloudflare, `realtimeRoom` keeps deadlines in Durable Object alarms and reduc
 To let users of different orgs meet, set `room` on the identity in `authenticate`. `connectRoom` then routes the socket to that room's object, and `roomScope(key)` stands in for the org id when publishing.
 
 ```ts title="worker/rooms.ts"
-import { connectRoom, roomPublisher } from "@dapplelight/signet-server/realtime/cloudflare"
-import { roomScope } from "@dapplelight/signet-server/realtime"
+import { connectRoom, roomPublisher } from "@dobby-ai/kit-server/realtime/cloudflare"
+import { roomScope } from "@dobby-ai/kit-server/realtime"
 import { app } from "../server/app"
 import { authenticate } from "../server/realtime"
 import { mayEnter } from "../server/rooms"

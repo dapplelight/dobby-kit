@@ -17,8 +17,8 @@
     "next": "16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@dapplelight/signet-ui": "workspace:*",
-    "@dapplelight/signet-tokens": "workspace:*",
+    "@dobby-ai/kit-ui": "workspace:*",
+    "@dobby-ai/kit-tokens": "workspace:*",
     "@autoform/react": "5.0.0",
     "@autoform/zod": "6.0.0",
     "@tanstack/react-hotkeys": "0.27.0",
@@ -46,5 +46,5 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },
-  "description": "Signet docs site: Fumadocs on Next.js, static export."
+  "description": "Dobby Kit docs site: Fumadocs on Next.js, static export."
 }

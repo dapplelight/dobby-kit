@@ -11,7 +11,7 @@ import {
   ComboboxList,
   ComboboxValue,
   useComboboxAnchor,
-} from "@dapplelight/signet-ui/components/combobox"
+} from "@dobby-ai/kit-ui/components/combobox"
 import * as React from "react"
 
 const customers = [

@@ -1,11 +1,11 @@
 "use client"
 
-// Monetisation screens on signet-db's offerings and customers: a remote
+// Monetisation screens on kit-db's offerings and customers: a remote
 // paywall rendered from the server's offering (copy, plans shown, highlighted
 // plan, trial text), the self-serve Customer Center (plan and renewal date,
 // cancel with a retention offer first, store manage links, refund request,
 // contact support) and the admin customer timeline across App Store, Google
-// Play and web. Data comes in as props shaped like signet-db's results (or
+// Play and web. Data comes in as props shaped like kit-db's results (or
 // their JSON); actions go out as callbacks, so any client fits. They reuse the
 // billing screens' parts (Paywall, CurrentPlanCard) and their labels.
 // Recipe: selection + roving-focus + controllable-state + live-region
@@ -51,7 +51,7 @@ import {
 
 // ---------------------------------------------------------------- data model
 
-/** signet-db `ProductOffer`: a free trial, intro or win-back offer. */
+/** kit-db `ProductOffer`: a free trial, intro or win-back offer. */
 export type RemoteOffer = {
   id: string
   type: "free_trial" | "intro" | "win_back"
@@ -59,7 +59,7 @@ export type RemoteOffer = {
   price?: { amount: number; currency: string }
 }
 
-/** signet-db `OfferingProduct`. */
+/** kit-db `OfferingProduct`. */
 export type RemoteProduct = {
   id: string
   store: BillingSource
@@ -70,7 +70,7 @@ export type RemoteProduct = {
   offers?: readonly RemoteOffer[]
 }
 
-/** signet-db `PaywallConfig`. */
+/** kit-db `PaywallConfig`. */
 export type RemotePaywallConfig = {
   title?: string
   subtitle?: string
@@ -81,7 +81,7 @@ export type RemotePaywallConfig = {
   cta?: string
 }
 
-/** signet-db `CurrentOffering`, or its JSON from `GET /offerings/:placement`. */
+/** kit-db `CurrentOffering`, or its JSON from `GET /offerings/:placement`. */
 export type RemoteOffering = {
   key: string
   version: number
@@ -93,7 +93,7 @@ export type RetentionOfferView =
   | { kind: "discount"; percent: number; months: number }
   | { kind: "free_period"; days: number }
 
-/** signet-db `Overview` (`customers.overview`), or its JSON. */
+/** kit-db `Overview` (`customers.overview`), or its JSON. */
 export type CustomerOverview = {
   plan: string
   status: string | null
@@ -107,7 +107,7 @@ export type CustomerOverview = {
   retention: RetentionOfferView | null
 }
 
-/** signet-db `TimelineEntry`. */
+/** kit-db `TimelineEntry`. */
 export type CustomerTimelineEntry = {
   id: string
   kind: string
@@ -244,7 +244,7 @@ export type RemotePaywallProps = Omit<
   /** Names, descriptions and features per plan key; prices come from the offering. */
   display?: Readonly<Record<string, Partial<BillingPlan>>>
   /**
-   * Buy the product through your checkout: signet-payments `checkout` on the
+   * Buy the product through your checkout: kit-payments `checkout` on the
    * web, StoreKit or Play Billing (then `verifyPurchase`) in the app.
    */
   onPurchase?: (

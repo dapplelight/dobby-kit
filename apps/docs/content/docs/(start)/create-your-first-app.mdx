@@ -7,7 +7,7 @@ description: Scaffold the full template, run it and make your first edit.
 <Tab value="npm">
 
 ```bash
-npx create-signet-app@latest my-app --template full
+npx create-dobby-kit@latest my-app --template full
 cd my-app
 npm install
 npm run dev
@@ -17,7 +17,7 @@ npm run dev
 <Tab value="pnpm">
 
 ```bash
-pnpm create signet-app my-app --template full
+pnpm create dobby-kit my-app --template full
 cd my-app
 pnpm install
 pnpm run dev
@@ -27,7 +27,7 @@ pnpm run dev
 <Tab value="bun">
 
 ```bash
-bunx create-signet-app my-app --template full
+bunx create-dobby-kit my-app --template full
 cd my-app
 bun install
 bun run dev
@@ -67,7 +67,7 @@ Open `http://localhost:5173`. Sign in with any phone number; the code prints in 
 Change the `CardTitle` on line 17 (it starts as `Hello`). The page reloads on save.
 
 ```tsx title="src/routes/_app/index.tsx"
-import { CardTitle } from "@dapplelight/signet-ui/components/card"
+import { CardTitle } from "@dobby-ai/kit-ui/components/card"
 
 <CardTitle>Welcome to my app</CardTitle>
 ```
@@ -76,5 +76,5 @@ import { CardTitle } from "@dapplelight/signet-ui/components/card"
 
 <Cards>
   <Card title="Project structure" href="/docs/project-structure" description="What every folder is for." />
-  <Card title="Flags and templates" href="/docs/packages/create-signet-app/flags" description="web, api, cli, extension, desktop and the flags." />
+  <Card title="Flags and templates" href="/docs/packages/create-dobby-kit/flags" description="web, api, cli, extension, desktop and the flags." />
 </Cards>

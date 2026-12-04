@@ -73,17 +73,17 @@ components:
 
 # Design System: Dobby Kit docs
 
-Dobby Kit is the display name; packages, commands, the repo and the domain keep the `signet` identifiers.
+Dobby Kit is the name; packages are `@dobby-ai/kit-*` (scaffolder `create-dobby-kit`), the command is `dobby-kit` and the repo is `dapplelight/dobby-kit`. The domain stays `signet.dapplelight.in`.
 
 ## Overview
 
-The category standard, played straight: the docs and landing page sit beside ui.shadcn.com and Vercel's docs and are held to their craft. Pure white (near-black in dark), neutral greys, 1px hairlines, Geist. The page shows the product itself: live `signet-ui` components, real commands, real code. No thematic worlds, metaphors or ornament; no gradient glow; no uniform bento of boxes; short text.
+The category standard, played straight: the docs and landing page sit beside ui.shadcn.com and Vercel's docs and are held to their craft. Pure white (near-black in dark), neutral greys, 1px hairlines, Geist. The page shows the product itself: live `kit-ui` components, real commands, real code. No thematic worlds, metaphors or ornament; no gradient glow; no uniform bento of boxes; short text.
 
-Two token sets coexist: the site chrome reads Fumadocs' `--color-fd-*` variables (set in `app/global.css`), and live previews read Signet's own editorial theme tokens, so a preview looks like a real Signet app inside the neutral site.
+Two token sets coexist: the site chrome reads Fumadocs' `--color-fd-*` variables (set in `app/global.css`), and live previews read Dobby Kit's own editorial theme tokens, so a preview looks like a real Dobby Kit app inside the neutral site.
 
 ## Colors
 
-Restrained and neutral. The chrome is greyscale apart from the primary action and the mark, which are Dobby green; other colour on the page comes only from the live components (Signet's editorial theme).
+Restrained and neutral. The chrome is greyscale apart from the primary action and the mark, which are Dobby green; other colour on the page comes only from the live components (Dobby Kit's editorial theme).
 
 - **Page / Page dark** (`#ffffff` / `#0a0a0a`): the one surface. Cards, sidebar and top bar share it.
 - **Ink / Ink dark** (`#0a0a0a` / `#fafafa`): headings, body.
@@ -93,7 +93,7 @@ Restrained and neutral. The chrome is greyscale apart from the primary action an
 - **Hairline** (`#e5e5e5` / `#262626`): every border and section rule.
 - **Wash** (`#f5f5f5` / `#171717`): code title bars and hover fills.
 
-Live previews keep Signet's editorial theme, so their card fill is a warm grey (olive in dark) against the cool-neutral chrome. That contrast is deliberate: the previews are a real Signet app, not restyled to match the site.
+Live previews keep Dobby Kit's editorial theme, so their card fill is a warm grey (olive in dark) against the cool-neutral chrome. That contrast is deliberate: the previews are a real Dobby Kit app, not restyled to match the site.
 
 **The One Surface Rule.** Containers separate by a 1px hairline, never by a different background or a shadow.
 
@@ -109,7 +109,7 @@ Content sits in a `max-w-6xl` container with 20px (24px from md) gutters. The la
 
 ## Elevation & Depth
 
-Flat. No shadows in the chrome; depth comes from hairlines only. Live Signet components keep whatever elevation their own theme gives them.
+Flat. No shadows in the chrome; depth comes from hairlines only. Live Dobby Kit components keep whatever elevation their own theme gives them.
 
 ## Shapes
 
@@ -125,7 +125,7 @@ Flat. No shadows in the chrome; depth comes from hairlines only. Live Signet com
 
 ## Do's and Don'ts
 
-- Do render real Signet components and real commands instead of describing them.
+- Do render real Dobby Kit components and real commands instead of describing them.
 - Do keep the action order: scaffolder, MCP server, docs, GitHub star.
 - Do use only claims from PRODUCT.md and the guides.
 - Don't add a kicker or eyebrow above a heading.

@@ -1,7 +1,7 @@
 /**
- * Admin routes for AI cost over time, on signet-db's `createAiSpend` with an
+ * Admin routes for AI cost over time, on kit-db's `createAiSpend` with an
  * `aiSpendLedger` table (typed structurally, so this package does not depend
- * on signet-db). Read-only. Subjects appear only as the hash the ledger
+ * on kit-db). Read-only. Subjects appear only as the hash the ledger
  * stores; a raw user or org id is never echoed back.
  *
  * ```ts
@@ -16,7 +16,7 @@ import { type ApiErrorStatus, ApiException } from "./errors.js"
 
 type Scope = "user" | "org" | "global"
 
-/** What these routes need from signet-db's `createAiSpend({ tables: { aiSpendLedger } })`, as it is. */
+/** What these routes need from kit-db's `createAiSpend({ tables: { aiSpendLedger } })`, as it is. */
 export type AiSpendLedgerStore = {
   series(q: {
     scope?: Scope

@@ -14,7 +14,7 @@ import type { CallToolResult } from "./server.js"
  */
 export type ErrorMeta = { tool: string; kind?: "resource" | "prompt" }
 
-/** What a tool's error becomes: the Signet envelope's `code`, `error` and `details`. */
+/** What a tool's error becomes: the Dobby Kit envelope's `code`, `error` and `details`. */
 export type ToolErrorInfo = {
   code: string
   message: string
@@ -37,7 +37,7 @@ export type ToolErrorOptions = {
    */
   errorResult?: (err: unknown, meta: { tool: string }) => CallToolResult | undefined
   /**
-   * Map an app's own error type before the defaults run — e.g. signet-lib's
+   * Map an app's own error type before the defaults run — e.g. kit-lib's
    * `ApiError` from an upstream API. Return undefined to fall through.
    */
   mapError?: (err: unknown) => ToolErrorInfo | undefined
@@ -70,7 +70,7 @@ type HttpExceptionLike = Error & {
 }
 
 /**
- * Hono's HTTPException, or signet's ApiException (a subclass), by shape: this
+ * Hono's HTTPException, or Dobby Kit's ApiException (a subclass), by shape: this
  * module must load without hono, and shape also matches a second copy of it.
  */
 export function isHttpException(err: unknown): err is HttpExceptionLike {

@@ -19,10 +19,10 @@ import {
 } from "lucide-react"
 import * as React from "react"
 import { useControllableState } from "../../behaviors/index.js"
-// Growth screens on signet-db's growth module: waitlist join with position,
+// Growth screens on kit-db's growth module: waitlist join with position,
 // invite accept, a referral share card, an onboarding checklist, a feedback
 // widget and a changelog "what's new" widget. Data comes in as props shaped
-// like signet-db's results (`joinWaitlist`, `acceptInvite`, `referralStats`,
+// like kit-db's results (`joinWaitlist`, `acceptInvite`, `referralStats`,
 // `onboarding`, `unseenChangelog`); actions go out as callbacks.
 // Recipe: selection + roving-focus + controllable-state + popup + dismiss + live-region + field-wiring
 import { type PartProps, usePart } from "../../lib/part.js"
@@ -130,7 +130,7 @@ function Status({ children, className }: { children: React.ReactNode; className?
 
 // ------------------------------------------------------------------ waitlist
 
-/** signet-db `joinWaitlist` result. */
+/** kit-db `joinWaitlist` result. */
 export type WaitlistResult = { email?: string; position: number; joined: boolean }
 
 export type WaitlistJoinProps = Omit<PartProps<"section">, "onSubmit"> & {
@@ -249,7 +249,7 @@ export type InviteDetails = {
   expiresAt?: Date | string
 }
 
-/** signet-db `acceptInvite` result, as it is. */
+/** kit-db `acceptInvite` result, as it is. */
 export type InviteAcceptResult =
   | { ok: true; already?: boolean }
   | { ok: false; reason: "not_found" | "expired" | "used" | "revoked" | "email_mismatch" }
@@ -640,7 +640,7 @@ const KIND_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
 export type FeedbackFormProps = Omit<PartProps<"form">, "onSubmit"> & {
   /** Send it: `growth.sendFeedback({ subject, page, ...input })`. */
   onSubmit: (input: FeedbackInput) => Promise<unknown> | unknown
-  /** signet-db `feedbackKinds`. Default bug, idea, praise, other. */
+  /** kit-db `feedbackKinds`. Default bug, idea, praise, other. */
   kinds?: readonly string[]
   /** Ask for 1 to 5 stars too. */
   rating?: boolean

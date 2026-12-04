@@ -7,7 +7,7 @@
  *   const api = createApiClient({ baseUrl, credentials: "omit", token: session.token, refresh: session.refresh })
  *   await session.set({ accessToken, refreshToken, expiresAt })   // after sign-in
  *
- * `refresh` is the app's call to its token endpoint; signet-server's
+ * `refresh` is the app's call to its token endpoint; kit-server's
  * `./auth/client-login` answers `grant_type=refresh_token`.
  */
 
@@ -174,7 +174,7 @@ export function fromTokenResponse(
 
 /**
  * A `refresh` for `createSession` that posts `grant_type=refresh_token` to an
- * OAuth token endpoint (signet-server's `clientLoginRoutes` `/token`). A 400 or
+ * OAuth token endpoint (kit-server's `clientLoginRoutes` `/token`). A 400 or
  * 401 (refresh token expired, revoked or reused) is null, which signs out; a
  * network error or 5xx throws, which keeps the session for the next try.
  */

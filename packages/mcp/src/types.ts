@@ -22,7 +22,7 @@ export type SymbolInfo = {
 
 export type ExportPath = {
   package: string
-  /** The exact import path, e.g. `@dapplelight/signet-server/http`. */
+  /** The exact import path, e.g. `@dobby-ai/kit-server/http`. */
   path: string
   source: string | null
   /** First sentence of the file's doc comment. */
@@ -122,7 +122,7 @@ export type SignetIndex = {
   blocks: BlockInfo[]
   scaffold: {
     themes: string[]
-    /** create-signet-app's starters: name to its one-line description. */
+    /** create-dobby-kit's starters: name to its one-line description. */
     starters: Record<string, string>
     web: ScaffoldTemplate
     api: ScaffoldTemplate

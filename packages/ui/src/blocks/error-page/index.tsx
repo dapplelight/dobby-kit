@@ -3,7 +3,7 @@
 // Block: error page for 404 and 500. A large muted code (hidden from screen
 // readers), the title as the page's h1, a description and buttons: "Go home"
 // on both, "Try again" on 500. `onHome` / `onRetry` are callbacks, or pass
-// `homeHref` to make "Go home" a link. Copy it in with `signet add block
+// `homeHref` to make "Go home" a link. Copy it in with `dobby-kit add block
 // error-page` and edit it.
 import { Button, buttonVariants } from "../../components/ui/button.js"
 import { Card, CardContent } from "../../components/ui/card.js"

@@ -1,6 +1,6 @@
 /**
- * Multi-tenant Hono pieces on signet-db's `createOrgs` (typed structurally, so
- * this package does not depend on signet-db): resolve the tenant from the
+ * Multi-tenant Hono pieces on kit-db's `createOrgs` (typed structurally, so
+ * this package does not depend on kit-db): resolve the tenant from the
  * request, guard routes by role or permission, and mount org routes for
  * switching, settings, members and invites.
  *
@@ -22,7 +22,7 @@
 import { type Context, Hono, type MiddlewareHandler } from "hono"
 import { type ApiErrorStatus, ApiException } from "./errors.js"
 
-/** The org fields these pieces read; signet-db's `Org`. */
+/** The org fields these pieces read; kit-db's `Org`. */
 export type TenantOrg = {
   id: string
   name: string
@@ -39,7 +39,7 @@ export type TenantMembership = {
   permissions: string[]
 }
 
-/** What `tenant()` needs: signet-db's `createOrgs(...)` has it. */
+/** What `tenant()` needs: kit-db's `createOrgs(...)` has it. */
 export type TenantLookup<O extends TenantOrg = TenantOrg> = {
   get(id: string): Promise<O | null>
   bySlug(slug: string): Promise<O | null>
@@ -63,7 +63,7 @@ type Invitation = {
   status: string
 }
 
-/** What `orgRoutes` needs: signet-db's `createOrgs(...)`, as it is. */
+/** What `orgRoutes` needs: kit-db's `createOrgs(...)`, as it is. */
 export type OrgStore<O extends TenantOrg = TenantOrg> = TenantLookup<O> &
   MembershipLookup & {
     create(input: { name: string; ownerId: string; slug?: string }): Promise<O>
@@ -108,7 +108,7 @@ export function currentMembership(c: Context): TenantMembership {
   return m
 }
 
-/** Whether a permission set grants `p`: `*`, the exact string, or `prefix:*`. Same rule as signet-db. */
+/** Whether a permission set grants `p`: `*`, the exact string, or `prefix:*`. Same rule as kit-db. */
 export function grants(perms: readonly string[], p: string): boolean {
   if (perms.includes("*") || perms.includes(p)) return true
   const i = p.indexOf(":")
@@ -252,7 +252,7 @@ export function orgCookie(orgId: string, o: OrgCookieOptions = {}): string {
   ].join("; ")
 }
 
-/** Write signet-db's OrgError (by shape) as the error envelope. */
+/** Write kit-db's OrgError (by shape) as the error envelope. */
 const isStatusError = (e: unknown): e is Error & { status: ApiErrorStatus; code: string } =>
   e instanceof Error &&
   e.name === "SignetDbError" &&

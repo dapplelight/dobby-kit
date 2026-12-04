@@ -60,7 +60,7 @@ export function fakeFetch(
     calls.push({ method, url: url.toString(), path: url.pathname, headers, body })
     const key = `${method} ${url.pathname}`
     if (!(key in routes))
-      return Response.json({ error: `signet-test: no route for ${key}` }, { status: 404 })
+      return Response.json({ error: `kit-test: no route for ${key}` }, { status: 404 })
     let json: any
     let form: URLSearchParams | undefined
     if (body) {

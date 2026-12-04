@@ -12,11 +12,11 @@ import {
   MentionTextarea,
   VersionDiff,
   VersionHistory,
-} from "@dapplelight/signet-ui/screens/collab-screens"
+} from "@dobby-ai/kit-ui/screens/collab-screens"
 import {
   CostDashboard,
   type CostDashboardData,
-} from "@dapplelight/signet-ui/screens/cost-dashboard"
+} from "@dobby-ai/kit-ui/screens/cost-dashboard"
 import {
   ExperimentForm,
   ExperimentList,
@@ -26,13 +26,13 @@ import {
   type ExperimentView,
   PricingExperimentResults,
   type PricingReadoutView,
-} from "@dapplelight/signet-ui/screens/experiment-screens"
+} from "@dobby-ai/kit-ui/screens/experiment-screens"
 import {
   ExpressCheckout,
   FunnelQuestion,
   FunnelRedemption,
   WebFunnel,
-} from "@dapplelight/signet-ui/screens/funnel-screens"
+} from "@dobby-ai/kit-ui/screens/funnel-screens"
 import {
   FeedbackForm,
   FeedbackWidget,
@@ -41,14 +41,14 @@ import {
   ReferralCard,
   WaitlistJoin,
   WhatsNew,
-} from "@dapplelight/signet-ui/screens/growth-screens"
+} from "@dobby-ai/kit-ui/screens/growth-screens"
 import {
   CustomerCenter,
   CustomerTimeline,
   PromotionalGrantForm,
   type RemoteOffering,
   RemotePaywall,
-} from "@dapplelight/signet-ui/screens/monetisation-screens"
+} from "@dobby-ai/kit-ui/screens/monetisation-screens"
 import { type ReactNode, useState } from "react"
 import { type Fixtures, minutesAgo, QA_NOW_ISO } from "./shared"
 

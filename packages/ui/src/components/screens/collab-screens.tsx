@@ -2,8 +2,8 @@
 
 import { History, MessageSquare, Pencil, Reply, RotateCcw, Trash2, Undo2 } from "lucide-react"
 import * as React from "react"
-// Record collaboration screens on signet-db's `createCollab` (or the JSON
-// from signet-server's `collabRoutes`): comment threads with replies, edit
+// Record collaboration screens on kit-db's `createCollab` (or the JSON
+// from kit-server's `collabRoutes`): comment threads with replies, edit
 // and delete; a textarea with an @mention picker; the record's activity
 // feed; and a version history panel with a field diff and Restore.
 // Data in as props, actions out as callbacks.
@@ -17,7 +17,7 @@ import { Textarea } from "../ui/textarea.js"
 
 type When = Date | string
 
-/** signet-db's `Person`. */
+/** kit-db's `Person`. */
 export type CollabPerson = {
   id: string
   name: string
@@ -25,7 +25,7 @@ export type CollabPerson = {
   image?: string | null
 }
 
-/** signet-db's `Comment`. */
+/** kit-db's `Comment`. */
 export type CollabComment = {
   id: string
   parentId?: string | null
@@ -39,7 +39,7 @@ export type CollabThread = CollabComment & { replies: CollabComment[] }
 
 export type CollabFieldChange = { field: string; from: unknown; to: unknown; hidden?: boolean }
 
-/** signet-db's `TimelineItem`. */
+/** kit-db's `TimelineItem`. */
 export type CollabTimelineItem = {
   kind: "change" | "comment"
   id: string
@@ -51,7 +51,7 @@ export type CollabTimelineItem = {
   comment?: CollabComment
 }
 
-/** signet-db's `RecordVersion`. */
+/** kit-db's `RecordVersion`. */
 export type CollabVersion = {
   version: number
   action: string
@@ -126,7 +126,7 @@ const CARD = "flex flex-col gap-4 rounded-xl bg-bg-surface p-5 ring-1 ring-borde
 
 // ------------------------------------------------------------------ mentions
 
-// Must match signet-db's MENTION_PATTERN.
+// Must match kit-db's MENTION_PATTERN.
 const MENTION = /@\[([^\]\n]{1,100})\]\(user:([A-Za-z0-9_.:-]{1,80})\)/g
 
 /** A stored body's mentions as `@Name`, and the names picked, for editing. */
@@ -139,7 +139,7 @@ export function mentionsToText(body: string): { text: string; picked: Record<str
   return { text, picked }
 }
 
-/** The text with each picked `@Name` written as signet-db's `@[Name](user:<id>)`. */
+/** The text with each picked `@Name` written as kit-db's `@[Name](user:<id>)`. */
 export function textToMentions(text: string, picked: Record<string, string>): string {
   let out = text
   // Longest first, so "@Asha Rao" is not cut short by "@Asha".
@@ -179,7 +179,7 @@ export type MentionTextareaProps = Omit<
   React.ComponentProps<"textarea">,
   "value" | "onChange" | "defaultValue"
 > & {
-  /** The body with mentions as `@[Name](user:<id>)`, the form signet-db stores. */
+  /** The body with mentions as `@[Name](user:<id>)`, the form kit-db stores. */
   value: string
   onValueChange: (body: string) => void
   /** Org members matching `query`: `GET /mentions?q=`. */

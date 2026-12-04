@@ -89,7 +89,7 @@ export type ToolContext = {
   /** Aborted when the client cancels the call. */
   signal: AbortSignal
   /**
-   * The SDK's own handler context, for what Signet does not wrap: the
+   * The SDK's own handler context, for what Dobby Kit does not wrap: the
    * 2026-07-28 per-request envelope (`mcp.mcpReq.envelope`), multi-round-trip
    * `inputResponses` / `requestState()`, progress via `mcpReq.notify`.
    */
@@ -449,12 +449,12 @@ export function createMcpServer(options: CreateMcpServerOptions): McpServer {
   const gated = tools.find((t) => t.visible)
   if (gated)
     throw new Error(
-      `signet mcp: tool "${gated.name}" has \`visible\`; serve it through resolveMcpServer or mcpHandler, which check it per caller`,
+      `dobby-kit mcp: tool "${gated.name}" has \`visible\`; serve it through resolveMcpServer or mcpHandler, which check it per caller`,
     )
   const tasked = tools.find((t) => t.task && !options.tasks)
   if (tasked)
     throw new Error(
-      `signet mcp: tool "${tasked.name}" has \`task\`; pass \`tasks: { store }\` to createMcpServer so its tasks have somewhere to live`,
+      `dobby-kit mcp: tool "${tasked.name}" has \`task\`; pass \`tasks: { store }\` to createMcpServer so its tasks have somewhere to live`,
     )
   const unlisted = new Set(tools.filter((t) => t.listed === false).map((t) => t.name))
   // A fixed tool list says so: a client then opens no `subscriptions/listen`
@@ -760,7 +760,7 @@ function hideUnlisted(server: McpServer, unlisted: ReadonlySet<string>): () => v
     delete (inner as Partial<typeof inner>).setRequestHandler // back to the prototype's
     if (!caught)
       throw new Error(
-        "signet mcp: could not hide unlisted tools; @modelcontextprotocol/server no longer installs tools/list through setRequestHandler",
+        "dobby-kit mcp: could not hide unlisted tools; @modelcontextprotocol/server no longer installs tools/list through setRequestHandler",
       )
   }
 }

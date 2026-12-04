@@ -1,10 +1,10 @@
 {
-  "name": "@dapplelight/signet-mcp",
+  "name": "@dobby-ai/kit-mcp",
   "version": "0.1.10",
   "license": "MIT",
-  "description": "MCP server that gives AI agents all of Signet: docs, exports, components, themes, scaffolding, convention checks, recipes and migrations.",
+  "description": "MCP server that gives AI agents all of Dobby Kit: docs, exports, components, themes, scaffolding, convention checks, recipes and migrations.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "mcp",
     "model-context-protocol",
     "ai-agents",
@@ -13,11 +13,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/mcp"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "sideEffects": false,
@@ -36,6 +36,7 @@
     }
   },
   "bin": {
+    "kit-mcp": "./dist/bin.js",
     "signet-mcp": "./dist/bin.js"
   },
   "scripts": {
@@ -46,7 +47,7 @@
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
-    "@dapplelight/signet-server": "^0.7.0"
+    "@dobby-ai/kit-server": "^0.7.0"
   },
   "peerDependencies": {
     "@modelcontextprotocol/server": "^2.4.0",

@@ -158,7 +158,7 @@ export type CollabOptions = {
   tables: { comments: Table }
   /** The tables people can comment on and see history of, by name. Each needs an `orgId` column. */
   records: Record<string, Table>
-  /** signet-db's `createOrgs(...)`, or anything with these two. */
+  /** kit-db's `createOrgs(...)`, or anything with these two. */
   orgs: {
     membership(orgId: string, userId: string): Promise<{ permissions: string[] } | null>
     members(orgId: string): Promise<{ userId: string }[]>

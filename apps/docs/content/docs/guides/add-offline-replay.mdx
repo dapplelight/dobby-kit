@@ -5,7 +5,7 @@ description: "A device checks a resource out, works offline, then the server rep
 
 For logic that is **deterministic**: the same inputs and seed always give the same result. The device records its inputs, not its results. The server re-runs them and keeps what it computes itself.
 
-This differs from `signet-lib/sync`, which merges edits to records. Here, one device holds a lock while offline and the server verifies the computation.
+This differs from `kit-lib/sync`, which merges edits to records. Here, one device holds a lock while offline and the server verifies the computation.
 
 <Steps>
 <Step>
@@ -54,8 +54,8 @@ The device gets the seed with its lease and cannot pick its own; the server keep
 The device runs the same logic version with the seed from its lease, and sends a hash of what it got, so the server can tell a matching replay from a mismatch.
 
 ```ts
-import { createOutbox } from "@dapplelight/signet-lib/offline"
-import { indexedDbStorage } from "@dapplelight/signet-lib/storage"
+import { createOutbox } from "@dobby-ai/kit-lib/offline"
+import { indexedDbStorage } from "@dobby-ai/kit-lib/storage"
 
 type CheckIn = { resource: string; version: string; inputs: unknown[]; resultHash: string }
 

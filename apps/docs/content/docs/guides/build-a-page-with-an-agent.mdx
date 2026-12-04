@@ -7,7 +7,7 @@ Describe the page in words and the agent gets a plan: which block to add, which 
 
 ## 1. Install the MCP server
 
-Add the Signet MCP server to your agent. The steps are on the [MCP server page](/docs/packages/mcp).
+Add the Dobby Kit MCP server to your agent. The steps are on the [MCP server page](/docs/packages/mcp).
 
 ## 2. Call plan_page
 
@@ -26,7 +26,7 @@ Ask for the page in plain words.
   "blocks": [
     {
       "name": "analytics-dashboard",
-      "command": "npx @dapplelight/signet-cli add block analytics-dashboard" // not on npm yet: run it from source
+      "command": "npx @dobby-ai/kit-cli add block analytics-dashboard" // not on npm yet: run it from source
     }
   ],
   "data": [
@@ -43,10 +43,10 @@ Use `target: "api"` for the server side and `target: "full"` for both. If nothin
 
 ## 3. Run the block commands
 
-Run each command in `blocks`. The CLI is not on npm yet, so swap `npx @dapplelight/signet-cli` for the source form ([run from source](/docs/packages/cli#run-from-source-today)):
+Run each command in `blocks`. The CLI is not on npm yet, so swap `npx @dobby-ai/kit-cli` for the source form ([run from source](/docs/packages/cli#run-from-source-today)):
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add block analytics-dashboard
+bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard
 ```
 
 This copies the block and the components it uses into your app. The [Page Blocks guide](/docs/guides/blocks) lists what every block takes and how to restyle it.
@@ -72,7 +72,7 @@ Call `recipe` with the id from the plan. It returns the install line, the doc se
 Replace the sample data with your own, shaped like the plan's `data` lines. Here that is `stats` for "Projects" and "Active users", `series` for the chart and `rows` for recent activity.
 
 ```tsx
-import { AnalyticsDashboard } from "@dapplelight/signet-ui/blocks/analytics-dashboard"
+import { AnalyticsDashboard } from "@dobby-ai/kit-ui/blocks/analytics-dashboard"
 import { rows, series } from "./data"
 
 <AnalyticsDashboard
@@ -89,10 +89,10 @@ import { rows, series } from "./data"
 
 ## 5. Run check_app, then the CLI check
 
-Finish with `check_app` on the project and fix every error it reports. Then run the CLI `check` command with the dev server up. It typechecks, lints, checks Signet's conventions and screenshots the page at 390 and 1280 px with axe.
+Finish with `check_app` on the project and fix every error it reports. Then run the CLI `check` command with the dev server up. It typechecks, lints, checks Dobby Kit's conventions and screenshots the page at 390 and 1280 px with axe.
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts check --pages /dashboard
+bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /dashboard
 ```
 
 Fix every finding, rerun until it exits 0. Each finding has a file, a line, a rule and a fix, so an agent can act on it. Add `--json` to hand it the list as one line of JSON. The [CLI page](/docs/packages/cli#check) lists the flags.

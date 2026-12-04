@@ -1,5 +1,5 @@
 /**
- * `signet check --pages`: a screenshot and an axe run for each page at the two
+ * `dobby-kit check --pages`: a screenshot and an axe run for each page at the two
  * Agent QA viewports. Playwright and axe-core are the app's own (resolved from
  * its package.json); the CLI depends on neither.
  */

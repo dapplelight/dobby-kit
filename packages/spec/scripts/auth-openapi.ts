@@ -1,8 +1,8 @@
 /**
  * The OpenAPI 3.1 document for the auth routes in
- * `@dapplelight/signet-server/auth/hono`: `sessionRoutes` and
+ * `@dobby-ai/kit-server/auth/hono`: `sessionRoutes` and
  * `clientLoginRoutes`. Hand-assembled, because `openApiSpec` in the server
- * reads a route's `zValidator`s and answers every error as the Signet envelope,
+ * reads a route's `zValidator`s and answers every error as the Dobby Kit envelope,
  * and these routes read their own form or JSON bodies and answer OAuth errors.
  * Request and response shapes are Zod, converted the same way as the other
  * spec files; every value mirrors `auth/client-login.ts` in the server.
@@ -119,11 +119,11 @@ export function authOpenApi(): Json {
     openapi: "3.1.0",
     "x-specVersion": SPEC_VERSION,
     info: {
-      title: "Signet auth routes",
+      title: "Dobby Kit auth routes",
       version: SPEC_VERSION,
       description:
-        "sessionRoutes (the signed-in user's devices) and clientLoginRoutes (bearer sign-in for extensions, desktop apps and CLIs) from @dapplelight/signet-server/auth/hono. " +
-        "Session routes answer failures in Signet's error envelope. Client-login routes answer in OAuth's shape, `{ error, error_description? }`, with `Cache-Control: no-store`, and `Retry-After` when rate limited.",
+        "sessionRoutes (the signed-in user's devices) and clientLoginRoutes (bearer sign-in for extensions, desktop apps and CLIs) from @dobby-ai/kit-server/auth/hono. " +
+        "Session routes answer failures in Dobby Kit's error envelope. Client-login routes answer in OAuth's shape, `{ error, error_description? }`, with `Cache-Control: no-store`, and `Retry-After` when rate limited.",
     },
     servers: [
       {

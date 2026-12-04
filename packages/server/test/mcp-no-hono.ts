@@ -1,4 +1,4 @@
-// signet-server/mcp must load without hono: signet-mcp's stdio bin installs
+// kit-server/mcp must load without hono: kit-mcp's stdio bin installs
 // it with only its own dependencies, and hono is an optional peer here.
 // Walks every relative import reachable from src/mcp/index.ts and fails on
 // a runtime (non-type) import of hono.
@@ -21,7 +21,7 @@ const walk = (file: string) => {
 }
 walk(fileURLToPath(new URL("../src/mcp/index.ts", import.meta.url)))
 if (bad.length) {
-  console.error(`signet-server/mcp loads hono at runtime:\n  ${bad.join("\n  ")}`)
+  console.error(`kit-server/mcp loads hono at runtime:\n  ${bad.join("\n  ")}`)
   process.exit(1)
 }
 console.log(`mcp-no-hono: ${seen.size} modules, no runtime hono import`)

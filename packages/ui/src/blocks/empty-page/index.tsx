@@ -3,7 +3,7 @@
 // Block: empty page. Wraps EmptyState with an icon, a title, a description and
 // an action. Pass `action` (any node) or `onAction` for the default button.
 // The folder is `empty-page` because `empty-state` is already the component's
-// name in the registry. Copy it in with `signet add block empty-page` and edit it.
+// name in the registry. Copy it in with `dobby-kit add block empty-page` and edit it.
 import { FolderIcon } from "lucide-react"
 import type * as React from "react"
 import { Button } from "../../components/ui/button.js"

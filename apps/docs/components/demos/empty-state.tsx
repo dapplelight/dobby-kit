@@ -1,6 +1,6 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { EmptyState } from "@dapplelight/signet-ui/components/empty-state"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { EmptyState } from "@dobby-ai/kit-ui/components/empty-state"
 import { InboxIcon, ReceiptIcon } from "lucide-react"
 
 export function EmptyStateDemo() {

@@ -11,14 +11,14 @@ import {
   gstInvoice,
   invoiceNumber,
   renderGstInvoiceHtml,
-} from "@dapplelight/signet-payments/gst"
-import { nextSequence } from "@dapplelight/signet-db"
+} from "@dobby-ai/kit-payments/gst"
+import { nextSequence } from "@dobby-ai/kit-db"
 import { db } from "./db"
 import * as schema from "./schema"
 
 const now = new Date()
 const fy = financialYear(now) // "2026-27", 1 April to 31 March IST
-const seq = await nextSequence(db, schema.sequences, `invoice:INV:${fy}`) // signet-db
+const seq = await nextSequence(db, schema.sequences, `invoice:INV:${fy}`) // kit-db
 
 const inv = gstInvoice({
   number: invoiceNumber({ prefix: "INV", fy, seq }), // "INV/26-27/0001"
@@ -82,7 +82,7 @@ A line is `{ description, hsn, quantity, unit, unitPrice, discount?, rate }`. Pr
 ### Validate a customer's GSTIN at sign-up
 
 ```ts
-import { isValidGstin, parseGstin } from "@dapplelight/signet-payments/gst"
+import { isValidGstin, parseGstin } from "@dobby-ai/kit-payments/gst"
 import { app } from "./app"
 
 app.post("/signup", async (c) => {

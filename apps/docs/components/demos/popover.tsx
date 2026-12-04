@@ -1,8 +1,8 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Input } from "@dapplelight/signet-ui/components/input"
-import { Label } from "@dapplelight/signet-ui/components/label"
-import { Popover, PopoverContent, PopoverTrigger } from "@dapplelight/signet-ui/components/popover"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Input } from "@dobby-ai/kit-ui/components/input"
+import { Label } from "@dobby-ai/kit-ui/components/label"
+import { Popover, PopoverContent, PopoverTrigger } from "@dobby-ai/kit-ui/components/popover"
 import { useState } from "react"
 
 export function PopoverDemo() {

@@ -5,7 +5,7 @@ description: "A deterministic provider for tests: no network, no spend."
 
 ## Usage
 ```ts
-import { createExtractor, fakeProvider } from "@dapplelight/signet-ai"
+import { createExtractor, fakeProvider } from "@dobby-ai/kit-ai"
 import { invoiceSchema } from "./schemas"
 
 const ai = createExtractor({
@@ -31,8 +31,8 @@ It is priced at $0, so it passes the ledger's pricing check.
 ## Examples
 ### Test failover
 ```ts
-import { createExtractor } from "@dapplelight/signet-ai/extract"
-import { fakeProvider } from "@dapplelight/signet-ai/fake"
+import { createExtractor } from "@dobby-ai/kit-ai/extract"
+import { fakeProvider } from "@dobby-ai/kit-ai/fake"
 import { invoiceSchema as schema } from "./schemas"
 
 const ai = createExtractor({

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
 
 /**
- * A client for signet-server's realtime hub (`@dapplelight/signet-server/realtime`)
+ * A client for kit-server's realtime hub (`@dobby-ai/kit-server/realtime`)
  * and the React hooks on it. The client is plain TypeScript: it reconnects
  * with backoff, rejoins every channel resuming from the last event it saw,
  * pings on the hub's heartbeat, drops duplicate events and applies shared

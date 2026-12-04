@@ -1,5 +1,5 @@
 /**
- * Fake notification senders: `Sender<C>` from `@dapplelight/signet-server/notify/notifier`,
+ * Fake notification senders: `Sender<C>` from `@dobby-ai/kit-server/notify/notifier`,
  * the interface `createNotifier` takes, writing to an in-memory outbox instead
  * of Resend, Twilio, MSG91, WhatsApp, web push or Telegram.
  *
@@ -19,7 +19,7 @@ import {
   type Rendered,
   type Sender,
   type SendResult,
-} from "@dapplelight/signet-server/notify/notifier"
+} from "@dobby-ai/kit-server/notify/notifier"
 
 export type SendChannel = Exclude<Channel, "inApp">
 export const SEND_CHANNELS: readonly SendChannel[] = [
@@ -91,7 +91,7 @@ export function createOutbox(options: { now?: () => number } = {}): Outbox {
         try {
           l(stored)
         } catch (err) {
-          console.error("signet-test: outbox listener threw", err)
+          console.error("kit-test: outbox listener threw", err)
         }
     },
   }

@@ -6,7 +6,7 @@ description: "Ingest request and reply, and the stored event."
 ## Usage
 
 ```ts
-import { analyticsIngestRequestSchema } from "@dapplelight/signet-spec/analytics"
+import { analyticsIngestRequestSchema } from "@dobby-ai/kit-spec/analytics"
 
 const body = { events: [{ name: "page_view", anonymousId: "a-1", props: { plan: "pro" } }] }
 const parsed = analyticsIngestRequestSchema.safeParse(body)

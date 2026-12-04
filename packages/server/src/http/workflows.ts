@@ -1,10 +1,10 @@
 /**
- * HTTP routes for signet-db's durable workflows (`createWorkflows`): start a
+ * HTTP routes for kit-db's durable workflows (`createWorkflows`): start a
  * run, read its status and step history, send an event, approve or reject an
  * approval step, cancel, and an admin list of every run. Requires `hono`.
  *
  * Takes the engine structurally, so this package does not depend on
- * signet-db. Put the app's auth middleware in front; `subject` is the
+ * kit-db. Put the app's auth middleware in front; `subject` is the
  * signed-in user.
  *
  *   app.use("/api/workflows/*", requireStoredSession(sessionOpts))
@@ -32,12 +32,12 @@ import { ApiException } from "./errors.js"
 type RunLike = { id: string; createdBy: string | null }
 type StepLike = { approvers: string[] | null }
 
-/** What `workflowRoutes` needs from signet-db's `createWorkflows(...)`. */
+/** What `workflowRoutes` needs from kit-db's `createWorkflows(...)`. */
 export type WorkflowEngineLike<Run extends RunLike, Step extends StepLike, Decision, Pending> = {
   start(workflow: string, input: unknown, opts: { createdBy?: string }): Promise<Run>
   get(id: string): Promise<{ run: Run; steps: Step[] } | null>
   list(opts: {
-    /** signet-db's RunStatus; the query string is passed through. */
+    /** kit-db's RunStatus; the query string is passed through. */
     status?: never
     workflow?: string
     createdBy?: string
@@ -63,7 +63,7 @@ export type WorkflowRoutesOptions<E> = {
   canStart?: (c: Context, workflow: string) => boolean | Promise<boolean>
 }
 
-// By shape: signet-db's SignetDbError, so this module does not import it.
+// By shape: kit-db's SignetDbError, so this module does not import it.
 const dbError = (e: unknown, code: string) =>
   e instanceof Error && e.name === "SignetDbError" && (e as { code?: unknown }).code === code
 
@@ -171,7 +171,7 @@ export function workflowRoutes<Run extends RunLike, Step extends StepLike, Decis
     .get("/approvals", async (c) => c.json(await wf.pendingApprovals(await opts.subject(c))))
 }
 
-/** For `hc<WorkflowRoutes<WorkflowRun, WorkflowStep, ApprovalDecision, PendingWorkflowApproval>>` with signet-db's types, imported with `import type`. */
+/** For `hc<WorkflowRoutes<WorkflowRun, WorkflowStep, ApprovalDecision, PendingWorkflowApproval>>` with kit-db's types, imported with `import type`. */
 export type WorkflowRoutes<
   Run extends RunLike,
   Step extends StepLike,

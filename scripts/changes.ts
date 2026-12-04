@@ -11,7 +11,7 @@
  *   bun run changes --check   only validate the fragments (CI on PRs)
  *
  * release.yml also runs it (without committing) before building, so the
- * signet-mcp index it publishes carries the folded changelog even when the
+ * kit-mcp index it publishes carries the folded changelog even when the
  * release commit lands before the post-merge fold. Tested by changes.test.ts.
  */
 

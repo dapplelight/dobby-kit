@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for looking. Signet is a Bun workspace: `packages/*` are the published
+Thanks for looking. Dobby Kit is a Bun workspace: `packages/*` are the published
 libraries, `apps/*` are apps built on them (`apps/showcase` is the demo).
 
 ## Setup
@@ -77,7 +77,7 @@ The ui package's tests check the comparison itself and need a Chromium. If none 
 
 ## Conventions
 
-Read [CONVENTIONS.md](CONVENTIONS.md) first. The short version: where Signet
+Read [CONVENTIONS.md](CONVENTIONS.md) first. The short version: where Dobby Kit
 owns a behaviour it ships a default plus an override point; server modules take
 config and never read env at import time; base packages carry no domain
 vocabulary.

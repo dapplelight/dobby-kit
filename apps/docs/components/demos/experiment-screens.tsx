@@ -7,7 +7,7 @@ import {
   type ExperimentView,
   PricingExperimentResults,
   type PricingReadoutView,
-} from "@dapplelight/signet-ui/screens/experiment-screens"
+} from "@dobby-ai/kit-ui/screens/experiment-screens"
 import { useState } from "react"
 
 const experiments: ExperimentView[] = [

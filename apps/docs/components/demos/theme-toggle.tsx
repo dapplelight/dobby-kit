@@ -1,7 +1,7 @@
 "use client"
 
-import { ThemeProvider } from "@dapplelight/signet-ui/components/theme-provider"
-import { ThemeToggle, ThemeToggleButton } from "@dapplelight/signet-ui/components/theme-toggle"
+import { ThemeProvider } from "@dobby-ai/kit-ui/components/theme-provider"
+import { ThemeToggle, ThemeToggleButton } from "@dobby-ai/kit-ui/components/theme-toggle"
 
 export function ThemeToggleDemo() {
   return (

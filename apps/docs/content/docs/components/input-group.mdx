@@ -10,7 +10,7 @@ import { InputGroupDemo, InputGroupTextDemo, InputGroupButtonDemo, InputGroupTex
 
 ```tsx
 import { SearchIcon } from "lucide-react"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@dapplelight/signet-ui/components/input-group"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@dobby-ai/kit-ui/components/input-group"
 
 export function Demo() {
   return (
@@ -32,28 +32,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add input-group
+bun path/to/dobby-kit/packages/cli/src/index.ts add input-group
 ```
 
 </Tab>
@@ -66,7 +66,7 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@dapplelight/signet-ui/components/input-group"
+} from "@dobby-ai/kit-ui/components/input-group"
 import { SearchIcon } from "lucide-react"
 
 <InputGroup>
@@ -85,7 +85,7 @@ import { SearchIcon } from "lucide-react"
   <InputGroupTextDemo />
 
 ```tsx
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@dapplelight/signet-ui/components/input-group"
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@dobby-ai/kit-ui/components/input-group"
 
 export function Demo() {
   return (
@@ -105,7 +105,7 @@ export function Demo() {
         </InputGroupAddon>
         <InputGroupInput placeholder="acme" aria-label="Subdomain" />
         <InputGroupAddon align="inline-end">
-          <InputGroupText>.signet.app</InputGroupText>
+          <InputGroupText>.example.com</InputGroupText>
         </InputGroupAddon>
       </InputGroup>
     </div>
@@ -123,7 +123,7 @@ export function Demo() {
 ```tsx
 import { useState } from "react"
 import { EyeIcon, EyeOffIcon } from "lucide-react"
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@dapplelight/signet-ui/components/input-group"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@dobby-ai/kit-ui/components/input-group"
 
 export function Demo() {
   const [show, setShow] = useState(false)
@@ -156,7 +156,7 @@ export function Demo() {
   <InputGroupTextareaDemo />
 
 ```tsx
-import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from "@dapplelight/signet-ui/components/input-group"
+import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from "@dobby-ai/kit-ui/components/input-group"
 
 export function Demo() {
   return (

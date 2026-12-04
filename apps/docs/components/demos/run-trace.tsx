@@ -4,8 +4,8 @@ import {
   DecisionCallout,
   DecisionCalloutReason,
   DecisionCalloutTitle,
-} from "@dapplelight/signet-ui/components/decision-callout"
-import { StageRail } from "@dapplelight/signet-ui/components/stage-rail"
+} from "@dobby-ai/kit-ui/components/decision-callout"
+import { StageRail } from "@dobby-ai/kit-ui/components/stage-rail"
 import {
   Timeline,
   TimelineConnector,
@@ -14,7 +14,7 @@ import {
   TimelineMarker,
   TimelineTime,
   TimelineTitle,
-} from "@dapplelight/signet-ui/components/timeline"
+} from "@dobby-ai/kit-ui/components/timeline"
 
 const stages = ["Plan", "Build", "Verify", "Review", "Ship"]
 

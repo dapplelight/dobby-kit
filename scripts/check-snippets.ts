@@ -98,7 +98,7 @@ const MESSAGE = (name: string) =>
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 
 /**
- * tsconfig `paths` that send every `@dapplelight/signet-*` import to the workspace source
+ * tsconfig `paths` that send every `@dobby-ai/kit-*` import to the workspace source
  * (exports point at dist/, which CI has not built yet), so a name or subpath that does not exist fails.
  */
 function workspacePaths(): Record<string, string[]> {
@@ -245,7 +245,7 @@ export function checkSnippets(files: Source[]): Problem[] {
       }
       // Imports from our own packages are resolved: the path and every name must exist.
       const missing = /^Module '"[^"]*"' has no exported member '([^']+)'/.exec(e.text)?.[1]
-      const mod = /^Cannot find module '(@dapplelight\/[^']+)'/.exec(e.text)?.[1]
+      const mod = /^Cannot find module '(@dobby-ai\/[^']+)'/.exec(e.text)?.[1]
       const asValue = /^'([^']+)' only refers to a type, but is being used as a value/.exec(
         e.text,
       )?.[1]
@@ -261,7 +261,7 @@ export function checkSnippets(files: Source[]): Problem[] {
           `${missing} is imported from "${from}" but that module does not export it. Import a name it exports (see API.md) or define it in the block.`,
         )
       } else if (mod) {
-        add(`p ${mod}`, `"${mod}" is not an import path of any Signet package. See API.md.`)
+        add(`p ${mod}`, `"${mod}" is not an import path of any Dobby Kit package. See API.md.`)
       } else if (asValue) {
         add(
           `v ${asValue}`,

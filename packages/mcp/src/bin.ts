@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * signet-mcp: the Signet MCP server over stdio.
+ * kit-mcp: the Dobby Kit MCP server over stdio.
  *
- *   claude mcp add signet -- bunx @dapplelight/signet-mcp
+ *   claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp
  *
  * stdout carries only JSON-RPC; nothing here logs to it.
  */
@@ -11,5 +11,5 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio"
 import { createSignetMcpServer } from "./index.js"
 
 serveStdio(() => createSignetMcpServer({ fs: true }), {
-  onerror: (err) => process.stderr.write(`signet-mcp: ${err.message}\n`),
+  onerror: (err) => process.stderr.write(`kit-mcp: ${err.message}\n`),
 })

@@ -41,7 +41,7 @@ ok(
 )
 ok(
   "web: the add command, the block's own components, no modules",
-  web.blocks[0]?.command === "npx @dapplelight/signet-cli add block pricing" &&
+  web.blocks[0]?.command === "npx @dobby-ai/kit-cli add block pricing" &&
     web.components.some((c) => c.name === "tabs" && c.importPath.endsWith("/components/tabs")) &&
     !web.components.some((c) => c.name === "utils") &&
     web.modules.length === 0,

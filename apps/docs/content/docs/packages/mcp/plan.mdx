@@ -6,15 +6,15 @@ description: "planPage: a page described in words to a file plan, without runnin
 The same function behind the `plan_page` tool. It ranks the blocks, components, server modules and recipes in the built index against your words and returns a plan. No LLM call: the same description always gives the same plan.
 
 ```ts
-import { INDEX } from "@dapplelight/signet-mcp/generated"
-import { planPage } from "@dapplelight/signet-mcp/plan"
+import { INDEX } from "@dobby-ai/kit-mcp/generated"
+import { planPage } from "@dobby-ai/kit-mcp/plan"
 
 const plan = planPage(INDEX, "pricing page with monthly and yearly plans", "web")
-plan.blocks // [{ name: "pricing", why, command: "signet add block pricing" }]
+plan.blocks // [{ name: "pricing", why, command: "dobby-kit add block pricing" }]
 plan.files // [{ path, purpose }, ...]
 ```
 
-`create-signet-app --describe` uses it to write `PLAN.md`.
+`create-dobby-kit --describe` uses it to write `PLAN.md`.
 
 ## API
 
@@ -22,4 +22,4 @@ plan.files // [{ path, purpose }, ...]
 | --- | --- |
 | `planPage(index, description, target)` | Returns a `PagePlan`. `target` is a `PlanTarget`. |
 | `PlanTarget` | `"web"`, `"api"` or `"full"`. `web` plans a page, `api` plans the route behind it, `full` plans both. |
-| `PagePlan` | `{ target, recipe, blocks, components, modules, data, files, next, hint? }`. `blocks` carry the `signet add block` command, `data` says what the page must be given, `hint` appears when nothing matched well. |
+| `PagePlan` | `{ target, recipe, blocks, components, modules, data, files, next, hint? }`. `blocks` carry the `dobby-kit add block` command, `data` says what the page must be given, `hint` appears when nothing matched well. |

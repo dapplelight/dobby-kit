@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { SkipLink } from "@dapplelight/signet-ui/components/skip-link"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { SkipLink } from "@dobby-ai/kit-ui/components/skip-link"
 
 export function SkipLinkDemo() {
   return (

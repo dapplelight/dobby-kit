@@ -1,6 +1,6 @@
 "use client"
 
-// Web-to-app funnel screens on signet-db's funnels and signet-server's funnel
+// Web-to-app funnel screens on kit-db's funnels and kit-server's funnel
 // routes: the funnel itself (questions, then the remote paywall with any URL
 // discount priced in, then email and code), Stripe's Express Checkout
 // (Apple Pay, Google Pay) and Payment Element with Stripe.js loaded at
@@ -20,7 +20,7 @@ import { type RemoteOffering, RemotePaywall, type RemoteProduct } from "./moneti
 
 // ---------------------------------------------------------------- data model
 
-/** signet-db `FunnelQuestion`. */
+/** kit-db `FunnelQuestion`. */
 export type FunnelQuestionView = {
   id: string
   title: string
@@ -28,12 +28,12 @@ export type FunnelQuestionView = {
   multiple?: boolean
 }
 
-/** signet-db `DiscountQuote`. */
+/** kit-db `DiscountQuote`. */
 export type FunnelDiscountView =
   | { valid: true; code: string; off: number; amount: number; currency: string }
   | { valid: false; code: string; reason: string }
 
-/** `GET /:key/config` from signet-server's funnel routes. */
+/** `GET /:key/config` from kit-server's funnel routes. */
 export type FunnelPageView = {
   funnel: {
     key: string
@@ -466,7 +466,7 @@ export function ExpressCheckout({
 
 // ---------------------------------------------------------------- redemption
 
-/** `GET /sessions/:id` from signet-server's funnel routes. */
+/** `GET /sessions/:id` from kit-server's funnel routes. */
 export type FunnelSessionView = {
   session: { id: string; status: string; plan?: string }
   redemption?: { link: string; token: string; expiresAt?: string | Date }

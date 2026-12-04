@@ -1,7 +1,7 @@
 /**
  * One payment model over many gateways: canonical types, `createPayments`
  * (routing, fallback, idempotency, webhook inbox), a double-entry ledger and
- * reconciliation. Adapters are subpath imports: `@dapplelight/signet-payments/razorpay`, ...
+ * reconciliation. Adapters are subpath imports: `@dobby-ai/kit-payments/razorpay`, ...
  */
 
 export * from "./errors.js"

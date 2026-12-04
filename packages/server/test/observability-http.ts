@@ -2,7 +2,7 @@
  * observabilityAdminRoutes(): deny by default, every route's named key and
  * empty state, input errors in the envelope, store errors rethrown, and no raw
  * subject id in any response. The store is an in-memory stand-in shaped like
- * signet-db's createAiSpend with an aiSpendLedger.
+ * kit-db's createAiSpend with an aiSpendLedger.
  */
 import { Hono } from "hono"
 import { errorHandler } from "../src/http/errors"

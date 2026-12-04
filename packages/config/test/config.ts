@@ -44,7 +44,7 @@ const run = async (cmd: string[], cwd: string) => {
   return { code: r.exitCode, out: r.stdout.toString() + r.stderr.toString() }
 }
 
-const TMP = mkdtempSync(join(tmpdir(), "signet-config-"))
+const TMP = mkdtempSync(join(tmpdir(), "kit-config-"))
 try {
   // ── The tarball ships the configs and nothing else ─────────────────────────
   const tgz = (await $`npm pack ${PKG} --silent`.cwd(TMP).quiet().text()).trim()
@@ -63,7 +63,7 @@ try {
   )
 
   // A root config above the consumer. The preset carries `"root": false` so
-  // Signet's own lint accepts packages/config/biome.json as a nested config.
+  // Dobby Kit's own lint accepts packages/config/biome.json as a nested config.
   // Checked below: that must not leak into the consumer's config.
   const OUTER = join(TMP, "outer")
   write(
@@ -77,16 +77,16 @@ try {
       name: "consumer",
       private: true,
       type: "module",
-      devDependencies: { "@dapplelight/signet-config": `file:${join(TMP, tgz)}` },
+      devDependencies: { "@dobby-ai/kit-config": `file:${join(TMP, tgz)}` },
     }),
   )
   await $`npm install --no-audit --no-fund --silent`.cwd(APP).quiet()
-  const installed = readdirSync(join(APP, "node_modules/@dapplelight/signet-config"))
+  const installed = readdirSync(join(APP, "node_modules/@dobby-ai/kit-config"))
   ok("installs via file:", installed.includes("biome.json"), installed.join(","))
 
   // ── Biome ──────────────────────────────────────────────────────────────────
   write(join(APP, ".gitignore"), "node_modules\n") // the preset turns on vcs.useIgnoreFile
-  write(join(APP, "biome.json"), '{ "extends": ["@dapplelight/signet-config/biome"] }\n')
+  write(join(APP, "biome.json"), '{ "extends": ["@dobby-ai/kit-config/biome"] }\n')
   // 90 columns: over Biome's default of 80, under the preset's 100.
   const wide = `export const wide = "${"x".repeat(90 - 'export const wide = ""'.length)}"`
   ok("sample line is 90 columns", wide.length === 90)
@@ -119,7 +119,7 @@ try {
   write(join(APP, "biome.json"), "{}\n")
   r = await run([BIOME, "check", "src/clean.ts"], APP)
   ok("biome: without the preset the clean sample fails", r.code !== 0, r.out)
-  write(join(APP, "biome.json"), '{ "extends": ["@dapplelight/signet-config/biome.json"] }\n')
+  write(join(APP, "biome.json"), '{ "extends": ["@dobby-ai/kit-config/biome.json"] }\n')
   r = await run([BIOME, "check", "biome.json", "src/clean.ts"], APP)
   ok("biome: the ./biome.json export resolves too", r.code === 0, r.out)
 
@@ -129,7 +129,7 @@ try {
   for (const base of ["base", "react", "worker"] as const) {
     const dir = join(APP, `ts-${base}`)
     const tsconfig: Record<string, unknown> = {
-      extends: `@dapplelight/signet-config/tsconfig/${base}.json`,
+      extends: `@dobby-ai/kit-config/tsconfig/${base}.json`,
       include: ["src"],
     }
     if (base === "react") {
@@ -147,7 +147,7 @@ try {
 }
 `,
       )
-      write(join(dir, "src/title.ts"), 'export const title = "Signet"\n')
+      write(join(dir, "src/title.ts"), 'export const title = "Dobby Kit"\n')
       write(
         join(dir, "src/app.tsx"),
         'import { title } from "@/title"\n\ndocument.title = title\nexport const App = () => <h1>{title}</h1>\n',
@@ -202,7 +202,7 @@ try {
     "template-extension",
   ]) {
     const copy = JSON.parse(
-      readFileSync(join(ROOT, `packages/create-signet-app/${t}/biome.json`), "utf8"),
+      readFileSync(join(ROOT, `packages/create-dobby-kit/${t}/biome.json`), "utf8"),
     )
     // Which files a project lints is its own business (the web template skips
     // TanStack Router's generated routeTree.gen.ts); the rules and formatting
@@ -211,18 +211,18 @@ try {
     // $schema only feeds editors, so it is checked on its own: a pinned
     // version URL drifts from the installed Biome and every lint asks to migrate.
     ok(
-      `create-signet-app/${t}/biome.json uses the installed Biome's schema`,
+      `create-dobby-kit/${t}/biome.json uses the installed Biome's schema`,
       copy.$schema === "./node_modules/@biomejs/biome/configuration_schema.json",
       copy.$schema,
     )
     delete copy.$schema
     ok(
-      `preset matches create-signet-app/${t}/biome.json`,
+      `preset matches create-dobby-kit/${t}/biome.json`,
       JSON.stringify(copy) === JSON.stringify(preset),
     )
   }
 
-  // ── One zod across Signet ────────────────────────────────────────────────
+  // ── One zod across Dobby Kit ────────────────────────────────────────────────
   // Every package, the docs app and the scaffolded apps ask for the same zod 4
   // range, and the lockfile resolves exactly one zod.
   {
@@ -244,9 +244,9 @@ try {
         if (pkg[field]?.zod) specs.set(`${m} ${field}`, pkg[field].zod as string)
     }
     const scaffold = /\bzod: "([^"]+)"/.exec(
-      readFileSync(join(ROOT, "packages/create-signet-app/src/index.ts"), "utf8"),
+      readFileSync(join(ROOT, "packages/create-dobby-kit/src/index.ts"), "utf8"),
     )?.[1]
-    if (scaffold) specs.set("create-signet-app scaffolded apps", scaffold)
+    if (scaffold) specs.set("create-dobby-kit scaffolded apps", scaffold)
     const ranges = new Set(specs.values())
     ok(
       "every zod range is the same zod 4 range",

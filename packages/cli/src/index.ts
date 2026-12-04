@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 
 /**
- * signet — copy signet-ui components into an app as editable source
- * (`signet add`), and merge upstream changes into those copies later
- * (`signet upgrade`). Level 6 of customisation: own the code.
+ * dobby-kit — copy kit-ui components into an app as editable source
+ * (`dobby-kit add`), and merge upstream changes into those copies later
+ * (`dobby-kit upgrade`). Level 6 of customisation: own the code.
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
@@ -30,7 +30,7 @@ import type { Registry } from "./registry.js"
 import { theme } from "./theme.js"
 
 const HELP = `
-signet <command> [options]
+dobby-kit <command> [options]
 
 Commands:
   add <name...>        Copy items and their dependencies into the app as source.
@@ -41,12 +41,12 @@ Commands:
                        settings, auth-page, onboarding, pricing, checkout-summary,
                        empty-page, error-page) and the components it uses
   upgrade [name...]    Merge upstream changes into added items (default: all),
-                       then run the codemods your installed Signet versions need
+                       then run the codemods your installed Dobby Kit versions need
   diff <name>          Show what changed upstream since the item was copied
   list                 Every item, with what is added, edited or out of date
-  theme <hex>          A whole theme from one brand colour (signet theme --help)
-  conformance <url>    Check a backend against the Signet wire contract
-  check                Typecheck, lint and check Signet conventions in this app
+  theme <hex>          A whole theme from one brand colour (dobby-kit theme --help)
+  conformance <url>    Check a backend against the Dobby Kit wire contract
+  check                Typecheck, lint and check Dobby Kit conventions in this app
 
 Options:
   --force              add: overwrite files you have edited
@@ -67,8 +67,8 @@ Options:
   -h, --help
 
 Examples:
-  bunx @dapplelight/signet-cli add dialog
-  bunx @dapplelight/signet-cli upgrade --dry-run
+  bunx @dobby-ai/kit-cli add dialog
+  bunx @dobby-ai/kit-cli upgrade --dry-run
 `
 
 function parseArgs(argv: string[]) {
@@ -137,7 +137,7 @@ const wireLines = (w: WireResult) =>
 
 /**
  * Backend modules install their npm packages with the app's package manager.
- * Packages not on npm yet are only named: link them from a Signet checkout.
+ * Packages not on npm yet are only named: link them from a Dobby Kit checkout.
  */
 function install(
   root: string,
@@ -170,14 +170,14 @@ const installLines = (i: ReturnType<typeof install>) =>
       : ""
   }${
     i.unpublished.length
-      ? `\n  ${i.unpublished.join(", ")}: not on npm yet, link it from a Signet checkout.\n`
+      ? `\n  ${i.unpublished.join(", ")}: not on npm yet, link it from a Dobby Kit checkout.\n`
       : ""
   }`
 
 /** On a terminal: intro, the command, then an outro that says how it went. */
 async function framed(name: string, tty: boolean, fn: () => Promise<number> | number) {
   if (!tty) return fn()
-  intro(`signet ${name}`)
+  intro(`dobby-kit ${name}`)
   const code = await fn()
   outro(code ? "Finished with problems." : "Done.")
   return code
@@ -252,15 +252,15 @@ async function main(): Promise<number> {
       if (block) {
         if (!o.names.length)
           throw new SignetCliError(
-            `Usage: signet add block <name...>. Blocks: ${Object.keys(reg.items)
+            `Usage: dobby-kit add block <name...>. Blocks: ${Object.keys(reg.items)
               .filter((n) => reg.items[n]?.block)
               .join(", ")}`,
           )
         for (const n of o.names)
           if (!reg.items[n]?.block)
-            throw new SignetCliError(`"${n}" is not a block. Run signet add block for the list.`)
+            throw new SignetCliError(`"${n}" is not a block. Run dobby-kit add block for the list.`)
       }
-      if (!o.names.length) throw new SignetCliError("Usage: signet add <name...>")
+      if (!o.names.length) throw new SignetCliError("Usage: dobby-kit add <name...>")
       const config = {
         ...(o.dir !== undefined && { dir: o.dir }),
         ...(o.alias !== undefined && { alias: o.alias }),
@@ -269,11 +269,11 @@ async function main(): Promise<number> {
       if (r.refused.length && !o.force) {
         print(
           r,
-          `\n  Not written: you have edited these and signet-ui changed them too.\n${r.refused
+          `\n  Not written: you have edited these and kit-ui changed them too.\n${r.refused
             .map((f) => `    ${f}`)
             .join(
               "\n",
-            )}\n\n  Merge with: signet upgrade ${o.names.join(" ")}\n  Or overwrite with --force.\n`,
+            )}\n\n  Merge with: dobby-kit upgrade ${o.names.join(" ")}\n  Or overwrite with --force.\n`,
         )
         return 1
       }
@@ -281,7 +281,7 @@ async function main(): Promise<number> {
       if (!modules.length) {
         print(
           r,
-          `\n  Added ${r.items.join(", ")} (signet-ui ${reg.version}).\n${r.written
+          `\n  Added ${r.items.join(", ")} (kit-ui ${reg.version}).\n${r.written
             .map((f) => `    wrote ${f}`)
             .join("\n")}\n${peersLine(r.missingPeers)}`,
         )
@@ -291,7 +291,7 @@ async function main(): Promise<number> {
       const inst = install(o.cwd, reg, r.items, r.missingPeers, o.install)
       print(
         { ...r, wired, install: inst },
-        `\n  Added ${r.items.join(", ")} (signet ${reg.version}).\n${r.written
+        `\n  Added ${r.items.join(", ")} (dobby-kit ${reg.version}).\n${r.written
           .map((f) => `    wrote ${f}`)
           .join("\n")}\n${wireLines(wired)}\n${installLines(inst)}`,
       )
@@ -335,15 +335,15 @@ async function main(): Promise<number> {
     const bad = changed.filter((f) => f.status === "conflict" || f.status === "needs-merge")
     print(
       { ...r, wired, codemods: mods },
-      `\n  ${o.dryRun ? "Would upgrade" : "Upgraded"} to signet-ui ${reg.version}.${
+      `\n  ${o.dryRun ? "Would upgrade" : "Upgraded"} to kit-ui ${reg.version}.${
         changed.length ? `\n${lines.join("\n")}` : " Everything is current."
       }${r.added.length ? `\n  New dependencies: ${r.added.join(", ")}` : ""}${
         bad.some((f) => f.status === "conflict")
-          ? "\n\n  Resolve the <<<<<<< app / >>>>>>> signet-ui markers, then run your checks."
+          ? "\n\n  Resolve the <<<<<<< app / >>>>>>> kit-ui markers, then run your checks."
           : ""
       }${
         bad.some((f) => f.status === "needs-merge")
-          ? `\n\n  needs-merge: ${r.git ? "no recorded base" : "git is not installed"}; merge by hand (signet diff shows upstream changes).`
+          ? `\n\n  needs-merge: ${r.git ? "no recorded base" : "git is not installed"}; merge by hand (dobby-kit diff shows upstream changes).`
           : ""
       }${wired.added.length || wired.manual.length ? `\n${wireLines(wired)}` : ""}${modText}${skipText}\n${peersLine(r.missingPeers)}`,
     )
@@ -360,7 +360,7 @@ async function main(): Promise<number> {
               select({ message: "Which item?", options: added.map((value) => ({ value })) }),
             )
           : undefined)
-      if (!name) throw new SignetCliError("Usage: signet diff <name>")
+      if (!name) throw new SignetCliError("Usage: dobby-kit diff <name>")
       const d = diff(o.cwd, reg, name)
       print({ diff: d }, d || `  ${name}: no upstream changes since it was copied.`)
       return 0

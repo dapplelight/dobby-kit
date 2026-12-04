@@ -1,11 +1,11 @@
 {
-  "name": "@dapplelight/signet-test",
+  "name": "@dobby-ai/kit-test",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Testing kit for Signet apps: fake providers with the real interfaces (payments, app stores, notifications, AI, clock), Playwright helpers with visual regression across themes, a dev overlay and demo mode.",
+  "description": "Testing kit for Dobby Kit apps: fake providers with the real interfaces (payments, app stores, notifications, AI, clock), Playwright helpers with visual regression across themes, a dev overlay and demo mode.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "testing",
     "fakes",
     "playwright",
@@ -15,11 +15,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/test"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "sideEffects": false,
@@ -70,21 +70,21 @@
     "test:e2e:update": "playwright test -c test/e2e --update-snapshots=missing"
   },
   "peerDependencies": {
-    "@dapplelight/signet-payments": "^0.1.0",
-    "@dapplelight/signet-server": "^0.5.0 || ^0.6.0 || ^0.7.0",
-    "@dapplelight/signet-ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0",
+    "@dobby-ai/kit-payments": "^0.1.0",
+    "@dobby-ai/kit-server": "^0.5.0 || ^0.6.0 || ^0.7.0",
+    "@dobby-ai/kit-ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0",
     "@playwright/test": ">=1.50.0",
     "ai": ">=7.0.0",
     "react": ">=19.0.0"
   },
   "peerDependenciesMeta": {
-    "@dapplelight/signet-payments": {
+    "@dobby-ai/kit-payments": {
       "optional": true
     },
-    "@dapplelight/signet-server": {
+    "@dobby-ai/kit-server": {
       "optional": true
     },
-    "@dapplelight/signet-ui": {
+    "@dobby-ai/kit-ui": {
       "optional": true
     },
     "@playwright/test": {
@@ -98,10 +98,10 @@
     }
   },
   "devDependencies": {
-    "@dapplelight/signet-db": "^0.3.0",
-    "@dapplelight/signet-payments": "^0.1.0",
-    "@dapplelight/signet-server": "^0.7.0",
-    "@dapplelight/signet-ui": "^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0",
+    "@dobby-ai/kit-db": "^0.3.0",
+    "@dobby-ai/kit-payments": "^0.1.0",
+    "@dobby-ai/kit-server": "^0.7.0",
+    "@dobby-ai/kit-ui": "^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0",
     "@happy-dom/global-registrator": "^21.0.4",
     "@playwright/test": "1.65.1",
     "@testing-library/react": "^16.3.3",

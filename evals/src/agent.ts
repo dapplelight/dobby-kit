@@ -17,7 +17,7 @@ export function agentArgs(arm: Arm, task: Task, o: AgentOpts): string[] {
     "Read",
     "Glob",
     "Grep",
-    ...(arm.mcp ? ["mcp__signet"] : []),
+    ...(arm.mcp ? ["mcp__dobby-kit"] : []),
   ]
   const args = [
     "claude",
@@ -47,13 +47,13 @@ export type AgentOutcome = {
   tokens: number
   usd: number
   text: string
-  /** Signet tools and CLIs called, name to count. Null when the output has no message log. */
+  /** Dobby Kit tools and CLIs called, name to count. Null when the output has no message log. */
   signet: Record<string, number> | null
 }
 
-const MCP_PREFIX = "mcp__signet__"
-const CLI = String.raw`(?:\bsignet|cli/src/index\.ts)\s+`
-/** Bash commands that count as Signet CLI use. `check` and `add` run through the signet bin or the repo's cli entry. */
+const MCP_PREFIX = "mcp__dobby-kit__"
+const CLI = String.raw`(?:(?<![\w-])dobby-kit|cli/src/index\.ts)\s+`
+/** Bash commands that count as Dobby Kit CLI use. `check` and `add` run through the dobby-kit bin or the repo's cli entry. */
 const CLI_CALLS: [string, RegExp][] = [
   ["cli:check", new RegExp(`${CLI}check\\b`)],
   ["cli:add", new RegExp(`${CLI}add\\b`)],
@@ -65,7 +65,7 @@ type Message = {
   message?: { content?: { type?: string; name?: string; input?: { command?: unknown } }[] }
 }
 
-/** Counts the Signet MCP tools (by name) and CLI commands (from Bash) in the assistant messages. */
+/** Counts the Dobby Kit MCP tools (by name) and CLI commands (from Bash) in the assistant messages. */
 export function signetCalls(messages: Message[]): Record<string, number> {
   const counts: Record<string, number> = {}
   const add = (k: string) => {

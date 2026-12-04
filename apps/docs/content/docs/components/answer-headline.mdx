@@ -9,7 +9,7 @@ import { AnswerHeadlineDemo, AnswerHeadlineWarnDemo, AnswerHeadlineNeutralDemo, 
   <AnswerHeadlineDemo />
 
 ```tsx
-import { AnswerHeadline, type AnswerHeadlineData } from "@dapplelight/signet-ui/components/answer-headline"
+import { AnswerHeadline, type AnswerHeadlineData } from "@dobby-ai/kit-ui/components/answer-headline"
 
 const onTrack: AnswerHeadlineData = {
   question: "Are we on track this month?",
@@ -31,28 +31,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add answer-headline
+bun path/to/dobby-kit/packages/cli/src/index.ts add answer-headline
 ```
 
 </Tab>
@@ -61,7 +61,7 @@ bun path/to/signet/packages/cli/src/index.ts add answer-headline
 ## Usage
 
 ```tsx
-import { AnswerHeadline } from "@dapplelight/signet-ui/components/answer-headline"
+import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
 
 <AnswerHeadline
   headline={{
@@ -83,7 +83,7 @@ import { AnswerHeadline } from "@dapplelight/signet-ui/components/answer-headlin
 import {
   AnswerHeadline,
   AnswerHeadlineData,
-} from "@dapplelight/signet-ui/components/answer-headline"
+} from "@dobby-ai/kit-ui/components/answer-headline"
 
 const atRisk: AnswerHeadlineData = {
   question: "Can we cover payroll?",
@@ -103,7 +103,7 @@ const atRisk: AnswerHeadlineData = {
   <AnswerHeadlineNeutralDemo />
 
 ```tsx
-import { AnswerHeadline } from "@dapplelight/signet-ui/components/answer-headline"
+import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
 
 <AnswerHeadline
   headline={{
@@ -122,7 +122,7 @@ import { AnswerHeadline } from "@dapplelight/signet-ui/components/answer-headlin
   <AnswerHeadlineRenderValueDemo />
 
 ```tsx
-import { AnswerHeadline } from "@dapplelight/signet-ui/components/answer-headline"
+import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
 import { onTrack } from "./headlines"
 
 <AnswerHeadline
@@ -139,8 +139,8 @@ import { onTrack } from "./headlines"
   <AnswerHeadlineChildrenDemo />
 
 ```tsx
-import { AnswerHeadline } from "@dapplelight/signet-ui/components/answer-headline"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import { plain } from "./headlines"
 
 <AnswerHeadline headline={plain}>

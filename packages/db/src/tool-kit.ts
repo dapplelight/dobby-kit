@@ -1,7 +1,7 @@
 /**
- * The plain MCP tool shape signet-db's tool factories return (`name`,
+ * The plain MCP tool shape kit-db's tool factories return (`name`,
  * `description`, `inputSchema` as JSON Schema, `annotations`,
- * `run(input, ctx)`), which signet-server's `createMcpServer({ tools })`
+ * `run(input, ctx)`), which kit-server's `createMcpServer({ tools })`
  * takes, plus the approval gate every write tool goes through.
  */
 

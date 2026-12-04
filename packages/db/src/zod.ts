@@ -1,13 +1,13 @@
 /**
  * Zod schemas generated from a table's columns: `toZod(table, { mode })` for
- * validating request bodies (e.g. with signet-server's `parseBody`) and rows.
+ * validating request bodies (e.g. with kit-server's `parseBody`) and rows.
  *
  * - `insert`: what a client may send to create a row. Leaves out the primary
  *   key when it has a default, `createdAt`, `updatedAt`, `deletedAt` and
  *   `userId` (scoped() sets it), so they are stripped if sent. Columns with a
  *   default or that allow null are optional.
  * - `update`: the insert schema with every field optional.
- * - `select`: a full row as read through signet-db (encrypted fields as
+ * - `select`: a full row as read through kit-db (encrypted fields as
  *   plaintext or null).
  *
  * Dates accept ISO strings and epoch milliseconds (JSON has no Date). Money

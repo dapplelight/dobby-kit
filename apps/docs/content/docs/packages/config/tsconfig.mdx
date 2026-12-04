@@ -7,7 +7,7 @@ description: "Strict TypeScript bases for scripts, React apps and Workers."
 
 ```json title="tsconfig.json"
 {
-  "extends": "@dapplelight/signet-config/tsconfig/react.json",
+  "extends": "@dobby-ai/kit-config/tsconfig/react.json",
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client"]
@@ -18,7 +18,7 @@ description: "Strict TypeScript bases for scripts, React apps and Workers."
 
 ## API
 
-The export `@dapplelight/signet-config/tsconfig/*.json` resolves to these files.
+The export `@dobby-ai/kit-config/tsconfig/*.json` resolves to these files.
 
 | File | For | Adds to base |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ The export `@dapplelight/signet-config/tsconfig/*.json` resolves to these files.
 
 ```json title="tsconfig.json"
 {
-  "extends": "@dapplelight/signet-config/tsconfig/worker.json",
+  "extends": "@dobby-ai/kit-config/tsconfig/worker.json",
   "compilerOptions": { "types": ["@cloudflare/workers-types"] },
   "include": ["src"]
 }
@@ -50,7 +50,7 @@ The export `@dapplelight/signet-config/tsconfig/*.json` resolves to these files.
 
 ```json title="tsconfig.json"
 {
-  "extends": "@dapplelight/signet-config/tsconfig/react.json",
+  "extends": "@dobby-ai/kit-config/tsconfig/react.json",
   "compilerOptions": { "jsx": "preserve", "plugins": [{ "name": "next" }] },
   "include": ["src", "next-env.d.ts"]
 }

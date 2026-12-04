@@ -10,7 +10,7 @@ import { AvatarStackDemo, EditingBadgeDemo, TypingIndicatorDemo, RecordChangedBa
   <EditingBadgeDemo />
 
 ```tsx
-import { AvatarStack } from "@dapplelight/signet-ui/screens/realtime-screens"
+import { AvatarStack } from "@dobby-ai/kit-ui/screens/realtime-screens"
 import { members } from "./presence"
 
 function AvatarStackDemo() {
@@ -26,28 +26,28 @@ function AvatarStackDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add realtime-screens
+bun path/to/dobby-kit/packages/cli/src/index.ts add realtime-screens
 ```
 
 </Tab>
@@ -61,13 +61,13 @@ import {
   EditingBadge,
   TypingIndicator,
   RecordChangedBanner,
-} from "@dapplelight/signet-ui/screens/realtime-screens"
+} from "@dobby-ai/kit-ui/screens/realtime-screens"
 ```
 
-Members are shaped like signet-server's presence (`useChannel(...).members`); `selfId` leaves you out.
+Members are shaped like kit-server's presence (`useChannel(...).members`); `selfId` leaves you out.
 
 ```tsx
-import { AvatarStack } from "@dapplelight/signet-ui/screens/realtime-screens"
+import { AvatarStack } from "@dobby-ai/kit-ui/screens/realtime-screens"
 import { members, me } from "./presence"
 
 <AvatarStack members={members} selfId={me.id} />
@@ -81,7 +81,7 @@ import { members, me } from "./presence"
   <AvatarStackDemo />
 
 ```tsx
-import { AvatarStack } from "@dapplelight/signet-ui/screens/realtime-screens"
+import { AvatarStack } from "@dobby-ai/kit-ui/screens/realtime-screens"
 import { members } from "./presence"
 
 function AvatarStackDemo() {
@@ -99,7 +99,7 @@ Renders nothing unless another member is editing.
   <EditingBadgeDemo />
 
 ```tsx
-import { EditingBadge } from "@dapplelight/signet-ui/screens/realtime-screens"
+import { EditingBadge } from "@dobby-ai/kit-ui/screens/realtime-screens"
 import { members } from "./presence"
 
 function EditingBadgeDemo() {
@@ -115,7 +115,7 @@ function EditingBadgeDemo() {
   <TypingIndicatorDemo />
 
 ```tsx
-import { TypingIndicator } from "@dapplelight/signet-ui/screens/realtime-screens"
+import { TypingIndicator } from "@dobby-ai/kit-ui/screens/realtime-screens"
 import { members } from "./presence"
 
 function TypingIndicatorDemo() {
@@ -134,7 +134,7 @@ Pair with `useRecordChanges`. Renders nothing while `changed` is false.
 
 ```tsx
 import { useState } from "react"
-import { RecordChangedBanner } from "@dapplelight/signet-ui/screens/realtime-screens"
+import { RecordChangedBanner } from "@dobby-ai/kit-ui/screens/realtime-screens"
 
 function RecordChangedBannerDemo() {
   const [changed, setChanged] = useState(true)
