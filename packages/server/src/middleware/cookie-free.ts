@@ -6,7 +6,7 @@
 
 import type { Context } from "hono"
 
-const MARK = "__signetCookieFree"
+const MARK = "__kitCookieFree"
 
 export function cookieFree<R>(handler: (c: Context) => R) {
   return Object.assign(handler, { [MARK]: true })
