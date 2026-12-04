@@ -47,7 +47,9 @@ None left: no source file imports Radix and it is not a peer dependency.
 | Emoji picker grid | `components/ui/emoji-picker.tsx` | Buttons marked as a listbox, with no arrow keys | Move | Same as version history. The six-column grid must stay. |
 | Theme toggle | `components/ui/theme-toggle.tsx` | Buttons marked as radios, with no arrow keys | Move | UI SDK has a segmented control. It adds arrow keys, so agree that change first. |
 | Pill group and filter chips | `components/ui/pill-group.tsx`, `api-screens`, `funnel-screens`, `notification-screens` | Buttons with `aria-pressed` | Keep | Plain toggle buttons; the browser already gives the behaviour. |
-| Fold | `components/ui/fold.tsx` | A button with `aria-expanded` | Keep | Already on Signet's Button; one open flag. |
+| Fold | `components/ui/fold.tsx` | A button with `aria-expanded` | Keep | Already on Signet's Button; one open flag. UI SDK's collapsible removes a closed panel from the page and points the button at it (`aria-controls`) only while it is there. Fold keeps the hidden body in place, always points the button at it and sets its own `data-state`. |
+| Pagination | `components/ui/pagination.tsx` | Previous and next buttons around the page number | Keep | UI SDK's pagination adds a navigation and list structure, and an end button stays focusable and is marked `aria-disabled` instead of `disabled`. |
+| Label | `components/ui/label.tsx` | A native `<label>` | Keep | The native label is enough. UI SDK's also writes `aria-labelledby` onto the control and makes a click activate controls that are not native ones. |
 | Sidebar state | `components/ui/sidebar.tsx` | Own collapsed and phone-open state, on Signet's behaviours | Keep | Its phone drawer is Signet's Drawer; see that row. |
 | Responsive sheet switch | `components/ui/responsive-sheet.tsx` | A media query picks drawer or dialog | Keep | Layout choice; the two popups move on their own rows. |
 | List navigation and shortcuts overlay | `components/ui/shortcuts.tsx` | `j`/`k` list keys on TanStack Hotkeys, with a hand-written check for focused controls | Keep | Apps register keys with TanStack's hooks; moving would break them. |
@@ -69,7 +71,7 @@ None left: no source file imports Radix and it is not a peer dependency.
 
 | Part | File | Today | Move/Keep | Reason |
 |---|---|---|---|---|
-| Code input | `components/ui/input-otp.tsx` | `input-otp` | Move | UI SDK has a one-time code input. The exported parts and props must stay. |
+| Code input | `components/ui/input-otp.tsx` | `input-otp` | Keep | Its public props come from `input-otp`. UI SDK's code input has no match for the `render` prop's shape, `pushPasswordManagerStrategy`, `nonce` or `noScriptCSSFallback`. It checks `pattern` against each character where `input-otp` checks the whole code, and takes only digits unless told otherwise. The `input-otp` peer stays. |
 | Calendar | `components/ui/calendar.tsx` | `react-day-picker`, plus focusing the focused day | Keep | Its props are the component's public API; moving would break apps. |
 | Hotkeys | `components/ui/shortcuts.tsx` | `@tanstack/react-hotkeys` (optional peer) | Keep | See list navigation above. |
 | Tables | `components/ui/data-table.tsx`, `data-grid.tsx`, `components/domain/job-runs.tsx` | `@tanstack/react-table` | Keep | Data model, not interaction. |
