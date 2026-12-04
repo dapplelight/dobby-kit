@@ -47,5 +47,8 @@ export function corsMiddleware(opts: CorsOptions = {}) {
     // credentials:true — that defeats the same-origin policy entirely.
     origin: (origin) => (allowedOrigins(opts).includes(origin) ? origin : ""),
     credentials: opts.credentials ?? true,
+    // Not CORS-safelisted: unexposed, a page on another origin cannot read how
+    // long a 429 or 503 asks it to wait.
+    exposeHeaders: ["Retry-After"],
   })
 }

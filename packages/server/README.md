@@ -1013,6 +1013,9 @@ any route that reads the cookie. The create-dobby-kit API template enables it.
 JSON requests are not checked: a cross-site page cannot send one without a CORS
 preflight, which `corsMiddleware` refuses for unknown origins.
 
+`corsMiddleware` also exposes `Retry-After`, so a page on another origin can tell
+its user how long to wait after a 429. Mount it before `rateLimit`.
+
 ### Rate limiting has a pluggable store, on purpose
 
 The audit found two implementations with opposite tradeoffs. app-a used an
