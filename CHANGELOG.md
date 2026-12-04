@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-server: a page on another origin can read the wait time
+
+- `corsMiddleware` now sends `Access-Control-Expose-Headers: Retry-After`. Before,
+  a browser hid the header from a website on a different address than its API, so
+  `ApiError.retryAfter` was undefined on a 429 or 503.
+
 ### kit-server: command-line and extension sign-in behind `csrfMiddleware`
 
 - `csrfMiddleware` no longer refuses form posts to `/token`, `/device/code` and
