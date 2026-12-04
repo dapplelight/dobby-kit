@@ -281,6 +281,21 @@ resetRuntimeEnv()
 initRuntimeEnv({ WEB_URL: "https://app.example.com", APP_ENV: "local" })
 ok("dev origin allowed when APP_ENV=local", (await devOrigin()) === "http://localhost:5173")
 resetRuntimeEnv()
+initRuntimeEnv({ WEB_URL: "https://app.example.com" })
+const limitedApp = new Hono()
+  .use("*", corsMiddleware({ originEnvKeys: ["WEB_URL"] }))
+  .use("*", rateLimit({ max: 1, windowSeconds: 60, trust: "none" }))
+  .get("/", (c) => c.json({}))
+const fromWeb = () => limitedApp.request("/", { headers: { origin: "https://app.example.com" } })
+await fromWeb()
+const over = await fromWeb()
+ok(
+  "429 lets a cross-origin page read Retry-After",
+  over.status === 429 &&
+    !!over.headers.get("Retry-After") &&
+    over.headers.get("Access-Control-Expose-Headers") === "Retry-After",
+)
+resetRuntimeEnv()
 
 // --- csrf ---
 initRuntimeEnv({ WEB_URL: "https://app.example.com" })
