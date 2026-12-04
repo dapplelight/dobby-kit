@@ -1,6 +1,6 @@
 {
   "name": "create-signet-app",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "license": "MIT",
   "description": "Scaffold a Vite + React + Tailwind app wired to Signet.",
   "keywords": [

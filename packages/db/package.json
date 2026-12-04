@@ -1,6 +1,6 @@
 {
   "name": "@dapplelight/signet-db",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "license": "MIT",
   "description": "Drizzle helpers: sortable ids, money, encrypted fields, per-user scoping, audit trail, migration checks.",
   "keywords": [
