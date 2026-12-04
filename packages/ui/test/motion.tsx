@@ -83,7 +83,10 @@ await t("HoldButton: a full hold fires once and shows done", () => {
   advance(1)
   up(button)
   ok("fired once at holdMs", fired === 1, fired)
-  ok("shows the done state", button.hasAttribute("data-done") && /Done/.test(button.textContent ?? ""))
+  ok(
+    "shows the done state",
+    button.hasAttribute("data-done") && /Done/.test(button.textContent ?? ""),
+  )
   down(button)
   advance(2000)
   up(button)
@@ -158,7 +161,6 @@ await t("useReorder: Alt+Down moves a row and reports the order", () => {
           return (
             <li
               key={key}
-              tabIndex={0}
               data-testid={key}
               {...item}
               ref={(el) => {
@@ -219,7 +221,7 @@ await t("useSwipeActions: hidden actions are inert until shown", () => {
     const swipe = useSwipeActions()
     api = swipe
     return (
-      <div {...swipe.rowProps("r1")} tabIndex={0}>
+      <div {...swipe.rowProps("r1")}>
         <div {...swipe.actionsProps("r1", "end")} data-testid="end">
           <button type="button">Archive</button>
         </div>

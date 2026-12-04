@@ -83,6 +83,7 @@ import {
   InboxIcon,
   MailIcon,
   MoreHorizontalIcon,
+  PauseIcon,
   SearchIcon,
   TrashIcon,
 } from "lucide-react"
@@ -756,7 +757,9 @@ export const uiB = {
         <div className="flex flex-wrap items-center gap-3">
           <HoldButton size="sm" onConfirm={noop}>Hold to delete</HoldButton>
           <HoldButton onConfirm={noop}>Hold to delete project</HoldButton>
-          <HoldButton size="lg" onConfirm={noop}>Hold to pause everything</HoldButton>
+          <HoldButton size="lg" icon={<PauseIcon />} onConfirm={noop}>
+            Hold to pause everything
+          </HoldButton>
         </div>
       </Block>
       <Block title="Default tone and disabled">
@@ -766,7 +769,9 @@ export const uiB = {
         </div>
       </Block>
       <Block title="Long label">
-        <HoldButton onConfirm={noop}>Hold to remove {LONG_NAME}</HoldButton>
+        <HoldButton className="max-w-72" onConfirm={noop}>
+          Hold to remove {LONG_NAME}
+        </HoldButton>
       </Block>
     </div>
   ),

@@ -80,3 +80,38 @@ export function rank(customers: { name: string }[], query: string) {
     .map((x) => x.c)
 }
 ```
+
+## Motion
+
+Thin wrappers over UI SDK. Each one reads `usePrefersReducedMotion()` and stops moving when it is on: things still change place, they just do not travel. Live demo: `apps/showcase/motion.html`.
+
+| Export | What it does |
+| --- | --- |
+| `usePrefersReducedMotion()` | Whether the OS asks for reduced motion. |
+| `useRowSlide(keys)` | Rows slide to new places when `keys` reorders (FLIP). Returns `slide(key)`, a ref per row. |
+| `NumberRoll` | `<NumberRoll value={n} format={fmt} />`: digits roll to the new value. |
+| `useReorder({ order, onOrderChange })` | Reorder by a drag handle, Alt+Up/Down, or a long press on touch. Screen readers hear each step. |
+| `useSwipeActions({ onFullSwipe? })` | Touch swipes a row aside to its actions; Left/Right open them from the keyboard. Show the same actions on hover for a mouse. |
+| `usePresence(open)` | Keeps a part mounted while it animates out; style it with `data-starting-style:` / `data-ending-style:`. |
+
+```tsx
+import { useReorder, useRowSlide } from "@dobby-ai/kit-ui/behaviors"
+
+export function Tasks({ tasks, setTasks }: { tasks: string[]; setTasks: (t: string[]) => void }) {
+  const reorder = useReorder({ order: tasks, onOrderChange: setTasks })
+  const slide = useRowSlide(reorder.order)
+  return (
+    <ul>
+      {reorder.order.map((task) => {
+        const { ref, ...item } = reorder.itemProps(task)
+        return (
+          <li key={task} tabIndex={0} {...item} ref={(el) => (slide(task)(el), ref(el))}>
+            <button type="button" aria-label={`Move ${task}`} {...reorder.handleProps(task)}>⋮⋮</button>
+            {task}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+```

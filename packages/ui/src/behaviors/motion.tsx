@@ -56,13 +56,18 @@ function useSdk<S extends object, T>(
     ref.current = { store, api, destroy }
   }
   const { store, api, destroy } = ref.current
-  React.useEffect(() => () => destroy.forEach((fn) => fn()), [destroy])
+  React.useEffect(
+    () => () => {
+      for (const fn of destroy) fn()
+    },
+    [destroy],
+  )
   const state = React.useSyncExternalStore(store.subscribe, store.get, store.get)
   return [state, api, store]
 }
 
 /** A ref callback per key that stays the same between renders. */
-function useKeyedRefs(attach: (key: string, el: HTMLElement) => (() => void) | void) {
+function useKeyedRefs(attach: (key: string, el: HTMLElement) => (() => void) | undefined) {
   const fn = React.useRef(attach)
   fn.current = attach
   const cache = React.useRef(new Map<string, (el: HTMLElement | null) => () => void>())
@@ -115,7 +120,10 @@ export function useRowSlide(
       const dx = was.left - now.left
       const dy = was.top - now.top
       if (!dx && !dy) continue
-      el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { duration, easing: EASE })
+      el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], {
+        duration,
+        easing: EASE,
+      })
     }
     rects.current = next
   }, [signature, reduced, duration])
@@ -324,6 +332,7 @@ export interface SwipeActions {
     ref: React.RefCallback<HTMLElement>
     onPointerDown: React.PointerEventHandler
     onKeyDown: React.KeyboardEventHandler
+    style: React.CSSProperties
   }
   /** Spread on the row's sliding content. */
   contentProps(key: string): {
@@ -376,11 +385,14 @@ export function useSwipeActions({
     rowProps: (key) => ({
       ref: rowRef(key),
       onPointerDown: (e) => {
-        if (e.pointerType !== "mouse") swipe.pointerdown(e.nativeEvent, key, e.currentTarget as HTMLElement)
+        if (e.pointerType !== "mouse")
+          swipe.pointerdown(e.nativeEvent, key, e.currentTarget as HTMLElement)
       },
       onKeyDown: (e) => {
         if (swipe.keydown(e.nativeEvent, key)) e.preventDefault()
       },
+      // The page may scroll up and down; sideways moves are the swipe's.
+      style: { touchAction: "pan-y" },
     }),
     contentProps: (key) => {
       const a = swipe.contentAttrs(state, key)
