@@ -189,6 +189,21 @@ Flags `DROP TABLE`, `DROP COLUMN`, renames, and `NOT NULL` added without a
 not flagged. Accept a finding with `-- signet-allow: drop-column` (or `all`)
 in the statement. `checkMigrationSql(sql, file)` is the same check as a function.
 
+## Migrations after an update
+
+An update to this package can add a column to its tables. Your database gets it
+only from a migration you generate and commit (`drizzle-kit generate`). Your
+tests may not notice, and SQLite may not either: it can read a missing column
+back as its own name, then fail on the next write. Fail CI instead:
+
+```yaml
+- run: bunx drizzle-kit generate 2>&1 | tee db-generate.log && grep "No schema changes" db-generate.log
+```
+
+Match the message, not only the exit code: when drizzle-kit has to ask about a
+rename, it exits 0 in CI and writes nothing. Apps from `create-signet-app` have
+this step; add it to an app scaffolded earlier.
+
 ## Seed data
 
 ```ts

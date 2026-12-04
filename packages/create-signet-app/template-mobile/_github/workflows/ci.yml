@@ -21,6 +21,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run typecheck
+      # A package update can add a column. Fails unless drizzle/ already covers the schema.
+      - name: No migration missing (else run bun run db:generate and commit drizzle/)
+        run: bun run db:generate 2>&1 | tee db-generate.log && grep "No schema changes" db-generate.log
       - run: bun run test
 
   mobile:

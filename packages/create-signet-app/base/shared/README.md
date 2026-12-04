@@ -227,7 +227,8 @@ with Approve and Reject.
    `orgId: text("org_id").notNull()`. <!-- @orgs -->
    Then run `__PM_RUN__ db:generate`. The migration lands in `drizzle/`;
    the API applies it on its next start. `__PM_RUN__ db:check` flags migrations
-   that drop or rename data.
+   that drop or rename data. Do the same after updating a package that adds
+   a column: CI fails until the migration is committed.
 2. **Route.** Add a file in `api/routes/` and mount it in `api/app.ts`.
 <!-- auth:begin -->
    List its path in `SIGNED_IN` if it needs a user;

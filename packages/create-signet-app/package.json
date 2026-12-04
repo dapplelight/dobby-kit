@@ -39,7 +39,7 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
-    "test": "bun run test/scaffold.ts && bun run test/scaffold-api.ts && bun run test/scaffold-full.ts && bun run test/scaffold-cli.ts && bun run test/scaffold-extension.ts && bun run test/scaffold-desktop.ts && bun run test/scaffold-mobile.ts && bun run test/describe.ts && bun run test/picker.ts",
+    "test": "bun run test/scaffold.ts && bun run test/scaffold-api.ts && bun run test/scaffold-full.ts && bun run test/scaffold-cli.ts && bun run test/scaffold-extension.ts && bun run test/scaffold-desktop.ts && bun run test/scaffold-mobile.ts && bun run test/describe.ts && bun run test/picker.ts && bun run test/ci-migrations.ts",
     "test:parts": "bun run test/scaffold-parts.ts",
     "test:mix": "bun run test/scaffold-mix.ts",
     "test:pm": "bun run test/scaffold-pm.ts",
