@@ -18,7 +18,7 @@ test("no theme and an unknown theme exit 2 with what to type", () => {
   const bad = run("neon")
   expect(bad.exitCode).toBe(2)
   expect(bad.stderr.toString()).toContain(
-    'Unknown theme "neon". Themes: cinematic, editorial, finance',
+    'Unknown theme "neon". Themes: cinematic, dobby, editorial, finance',
   )
 })
 
