@@ -205,6 +205,7 @@
       "name": "@dobby-ai/kit-mcp",
       "version": "0.1.10",
       "bin": {
+        "kit-mcp": "./dist/bin.js",
         "signet-mcp": "./dist/bin.js",
       },
       "dependencies": {
@@ -459,6 +460,8 @@
 
     "@clack/prompts": ["@clack/prompts@1.8.1", "", { "dependencies": { "@clack/core": "1.5.1", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "sisteransi": "^1.0.5" } }, "sha512-dlT1m5e/0yUL0kRNcQn7yGLVThkgbB0Ga/1AmfDDC/8ik6AIiSf2QLQO2zPYvefsHP0aFgxO93cVLCCfDp7kzQ=="],
 
+    "@date-fns/tz": ["@date-fns/tz@1.5.0", "", {}, "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="],
+
     "@dobby-ai/kit-ai": ["@dobby-ai/kit-ai@workspace:packages/ai"],
 
     "@dobby-ai/kit-cli": ["@dobby-ai/kit-cli@workspace:packages/cli"],
@@ -484,8 +487,6 @@
     "@dobby-ai/kit-tokens": ["@dobby-ai/kit-tokens@workspace:packages/tokens"],
 
     "@dobby-ai/kit-ui": ["@dobby-ai/kit-ui@workspace:packages/ui"],
-
-    "@date-fns/tz": ["@date-fns/tz@1.5.0", "", {}, "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="],
 
     "@electric-sql/pglite": ["@electric-sql/pglite@0.5.16", "", {}, "sha512-Nj8KcIsJL748W408U2N8q4+9IlONdpRIU8MJypIAAINMJ5nqKyqpX7Mgg/5XKkXiAib3AoZGR6hnJFlrlLBrcg=="],
 

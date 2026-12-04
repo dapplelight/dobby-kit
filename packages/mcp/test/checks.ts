@@ -160,7 +160,8 @@ ok(
     envHits[0]?.line === (api["src/app.ts"] ?? "").split("\n").length + 1,
   envHits,
 )
-for (const scope of ["@dobby-ai/kit-server", "@dapplelight/signet-server"]) {
+const OLD_SERVER = "@dapplelight/signet-server" // legacy-name
+for (const scope of ["@dobby-ai/kit-server", OLD_SERVER]) {
   const r = checkApp({
     ...api,
     "src/extra.ts": `import { x } from "${scope}/http"\nconst K = process.env.K\nexport { x, K }\n`,

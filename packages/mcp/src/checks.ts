@@ -42,6 +42,9 @@ function result(findings: Finding[], ran: string[]): CheckResult {
 const stripCssComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "")
 
 // Tailwind's stock colour scales. A theme must not repaint them (CONTRACT.md).
+/** Apps not yet moved to the new names still import the old package. */
+const LEGACY_SERVER = "@dapplelight/signet-server" // legacy-name
+
 const STOCK =
   "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone"
 
@@ -289,10 +292,9 @@ export function checkApp(files: Record<string, string>): CheckResult {
   ran.push("env-module-scope")
   for (const p of sources) {
     const src = text(p)
-    const server =
-      /from\s+["'](?:hono|(?:@dobby-ai\/kit-server|@dapplelight\/signet-server)[^"']*)["']/.test(
-        src,
-      )
+    const server = new RegExp(
+      `from\\s+["'](?:hono|(?:@dobby-ai\\/kit-server|${LEGACY_SERVER})[^"']*)["']`,
+    ).test(src)
     // A Bun or Node entry runs with its env already loaded; that is where module-scope reads belong.
     const processEntry =
       /Bun\.serve\(|@hono\/node-server|from\s+["']node:http["']|\/\/\/\s*<reference types="bun"\s*\/>/.test(

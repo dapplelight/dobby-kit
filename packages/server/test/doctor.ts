@@ -155,7 +155,8 @@ ok(
   JSON.stringify(tplFindings),
 )
 
-for (const scope of ["@dobby-ai/kit-server", "@dapplelight/signet-server"])
+const OLD_SERVER = "@dapplelight/signet-server" // legacy-name
+for (const scope of ["@dobby-ai/kit-server", OLD_SERVER])
   ok(
     `star re-export from ${scope} counts as exporting the class`,
     errors({

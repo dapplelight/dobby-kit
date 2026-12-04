@@ -26,6 +26,9 @@ export type DoctorInput = {
   appSource: string
 }
 
+/** Apps not yet moved to the new names still import the old package. */
+const LEGACY_SERVER = "@dapplelight/signet-server" // legacy-name
+
 const CLASS = "RateLimitCounter"
 /** hono-rate-limiter's class, the usual thing being replaced. */
 const LEGACY_CLASS = "DurableObjectRateLimiter"
@@ -192,9 +195,9 @@ export function diagnose(input: DoctorInput): Finding[] {
     const exported =
       new RegExp(`export\\s*\\{[^}]*\\b${CLASS}\\b[^}]*\\}`).test(input.entrySource) ||
       new RegExp(`export\\s+class\\s+${CLASS}\\b`).test(input.entrySource) ||
-      /export\s*\*\s*from\s*["'](?:@dobby-ai\/kit-server|@dapplelight\/signet-server)\/middleware\/rate-limit-do["']/.test(
-        input.entrySource,
-      )
+      new RegExp(
+        `export\\s*\\*\\s*from\\s*["'](?:@dobby-ai\\/kit-server|${LEGACY_SERVER})\\/middleware\\/rate-limit-do["']`,
+      ).test(input.entrySource)
     findings.push(
       exported
         ? { level: "ok", message: `The entry exports ${CLASS}.` }
