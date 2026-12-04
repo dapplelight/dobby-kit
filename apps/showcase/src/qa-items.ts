@@ -36,6 +36,7 @@ const UI = [
   "error-state",
   "field",
   "fold",
+  "hold-button",
   "input-group",
   "input-otp",
   "input",
