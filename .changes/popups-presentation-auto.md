@@ -18,3 +18,6 @@
   `className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"` to `DialogContent` for the same
   size. Mount it only while it should show, as before. `list-detail` does this now.
   The block's registry entry lists `dialog` in place of `responsive-sheet`.
+- A `Combobox` or `Drawer` inside `DialogContent` portals into the dialog and opens in the
+  top layer above it. Without this it would paint behind the dialog and take no clicks.
+  Nothing to change in apps; outside a dialog both portal to `<body>` as before.

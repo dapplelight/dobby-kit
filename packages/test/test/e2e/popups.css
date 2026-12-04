@@ -1,0 +1,4 @@
+/* The styles popups-page.tsx needs, compiled by popups.spec.ts. */
+@import "tailwindcss";
+@import "../../../tokens/src/themes/editorial.css";
+@source "../../../ui/src";
