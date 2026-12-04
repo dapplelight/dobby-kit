@@ -1,5 +1,14 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
+// Runs on UI SDK's button. Base UI's button is the behaviour apps know, so what
+// UI SDK does differently is put back here: a Promise from `onClick` does not hold
+// the button, `nativeButton={false}` gives a link or div `role="button"` with Space
+// and Enter presses, `tabindex` is 0, and a disabled `aria-disabled` button keeps its
+// pointer-down from focusing.
+// Not matched: Base UI's composite items (a Base UI Toolbar or tab list around a Button).
+// Recipe: press
+import { Button as SdkButton } from "@ui-sdk/react/button"
+import { renderElement } from "@ui-sdk/react/primitive"
 import { cva, type VariantProps } from "class-variance-authority"
+import type * as React from "react"
 import { cn } from "../../lib/utils.js"
 
 const buttonVariants = cva(
@@ -43,17 +52,92 @@ const buttonVariants = cva(
   },
 )
 
+type ButtonProps = Omit<React.ComponentPropsWithRef<"button">, "className" | "style"> & {
+  className?: string
+  style?: React.CSSProperties
+  /** `false` when `render` is not a `<button>`: it then gets `role="button"` and key presses. */
+  nativeButton?: boolean
+  /** Stays in the tab order, marked `aria-disabled`, while `disabled`. */
+  focusableWhenDisabled?: boolean
+  render?:
+    | React.ReactElement
+    | ((
+        props: React.ComponentPropsWithRef<"button">,
+        state: { disabled: boolean },
+      ) => React.ReactElement)
+}
+
 function Button({
   className,
   variant = "default",
   size = "default",
+  nativeButton = true,
+  disabled = false,
+  focusableWhenDisabled = false,
+  tabIndex,
+  onClick,
+  onKeyDown,
+  onKeyUp,
+  onPointerDown,
+  render,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps & VariantProps<typeof buttonVariants>) {
+  // Space on a link: UI SDK leaves it to the browser (a page scroll); Base UI clicks on keyup.
+  // Other non-native elements, and Enter, UI SDK already presses like Base UI.
+  const spaceOnLink = (e: React.KeyboardEvent) =>
+    !nativeButton &&
+    e.key === " " &&
+    e.target === e.currentTarget &&
+    (e.currentTarget as HTMLElement).matches("a[href]")
   return (
-    <ButtonPrimitive
+    <SdkButton
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
+      disabled={disabled}
+      focusableWhenDisabled={focusableWhenDisabled}
+      role={nativeButton ? undefined : "button"}
+      tabIndex={tabIndex ?? (!nativeButton && disabled && !focusableWhenDisabled ? -1 : 0)}
+      // UI SDK writes its own `data-slot` over ours, marks a button inside a disabled
+      // fieldset `data-disabled`, and hands `render` a state with
+      // `pending` and `error` where Base UI gives just `{ disabled }`.
+      render={(p, state) =>
+        renderElement(
+          "button",
+          {
+            ...p,
+            "data-slot": (props as Record<string, unknown>)["data-slot"] ?? "button",
+            // A disabled <fieldset> disables it through the browser alone, as with Base UI.
+            ...(!disabled && {
+              "data-disabled": (props as Record<string, unknown>)["data-disabled"],
+              "aria-disabled": (props as Record<string, unknown>)["aria-disabled"],
+              disabled: undefined,
+            }),
+          },
+          render as never,
+          { disabled: state.disabled },
+        )
+      }
+      // A returned Promise would make UI SDK hold the button; Base UI never did.
+      onClick={onClick && ((e) => void onClick(e as never))}
+      onPointerDown={(e) => {
+        if (disabled) e.preventDefault()
+        else onPointerDown?.(e as never)
+      }}
+      onKeyDown={(e) => {
+        if (disabled) {
+          // focusable while disabled: every key but Tab is swallowed
+          if (focusableWhenDisabled && e.key !== "Tab") e.preventDefault()
+          return
+        }
+        onKeyDown?.(e as never)
+        if (spaceOnLink(e)) e.preventDefault()
+      }}
+      onKeyUp={(e) => {
+        if (disabled) return
+        onKeyUp?.(e as never)
+        if (spaceOnLink(e) && !e.defaultPrevented) (e.currentTarget as HTMLElement).click()
+      }}
+      {...(props as object)}
     />
   )
 }

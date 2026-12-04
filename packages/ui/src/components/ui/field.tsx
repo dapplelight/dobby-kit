@@ -62,7 +62,11 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof FieldLa
 
 /** Connects a control to the field. Renders Dobby Kit's Input unless `render` says otherwise. */
 function FieldControl({ render, ...props }: React.ComponentProps<typeof FieldControlPrimitive>) {
-  return <FieldControlPrimitive render={render ?? <Input />} {...props} />
+  // UI SDK's input joins the field by itself, so wiring it through the control as well would
+  // list the description twice.
+  if (!render)
+    return <Input data-slot="field-control" {...(props as React.ComponentProps<typeof Input>)} />
+  return <FieldControlPrimitive render={render} {...props} />
 }
 
 function FieldDescription({

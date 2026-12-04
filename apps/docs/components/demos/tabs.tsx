@@ -70,7 +70,7 @@ export function TabsControlledDemo() {
   const [tab, setTab] = useState("overview")
   return (
     <div className="w-full max-w-md space-y-3">
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs value={tab} onValueChange={(value) => value && setTab(value)}>
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>

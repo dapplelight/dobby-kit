@@ -10,16 +10,8 @@ const { act, cleanup, render, screen, waitFor } = await import("@testing-library
 const { default: userEvent } = await import("@testing-library/user-event")
 const { useState } = await import("react")
 const { Calendar } = await import("../src/components/ui/calendar")
-const {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxTrigger,
-  ComboboxValue,
-} = await import("../src/components/ui/combobox")
+const { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } =
+  await import("../src/components/ui/combobox")
 const { InputOTP, InputOTPGroup, InputOTPSlot } = await import("../src/components/ui/input-otp")
 const { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } = await import(
   "../src/components/ui/select"
@@ -84,16 +76,11 @@ await t("Select (static)", async () => {
 })
 
 // --- Combobox ---
-// Same environment limitation as Select: the open/filter/pick flow needs a
-// real browser's layout math. This checks the static render only.
 await t("Combobox (static)", async () => {
   render(
     <Combobox items={["Food", "Rent"]} defaultValue="Food">
-      <ComboboxTrigger aria-label="Merchant">
-        <ComboboxValue />
-      </ComboboxTrigger>
+      <ComboboxInput aria-label="Merchant" />
       <ComboboxContent>
-        <ComboboxInput aria-label="Search merchant" />
         <ComboboxEmpty>No matches</ComboboxEmpty>
         <ComboboxList>
           {(item: string) => (
@@ -105,9 +92,9 @@ await t("Combobox (static)", async () => {
       </ComboboxContent>
     </Combobox>,
   )
-  const trigger = screen.getByRole("combobox", { name: "Merchant" })
-  ok("Combobox: shows the default value", trigger.textContent === "Food")
-  ok("Combobox: closed at first", trigger.getAttribute("aria-expanded") === "false")
+  const input = screen.getByRole("combobox", { name: "Merchant" }) as HTMLInputElement
+  ok("Combobox: shows the default value", input.value === "Food")
+  ok("Combobox: closed at first", input.getAttribute("aria-expanded") === "false")
 })
 
 // --- Calendar ---
@@ -186,13 +173,13 @@ await t("Slider", async () => {
   // happy-dom does not map input[type=range]'s implicit role to "slider";
   // getByLabelText works regardless, and is what a real screen reader keys off.
   const thumb = screen.getByLabelText("Budget") as HTMLInputElement
-  ok("Slider: reports its starting value", thumb.getAttribute("aria-valuenow") === "30")
+  ok("Slider: reports its starting value", thumb.value === "30")
   thumb.focus()
   await userEvent.keyboard("{ArrowRight}")
-  ok("Slider: ArrowRight increases by one step", thumb.getAttribute("aria-valuenow") === "40")
+  ok("Slider: ArrowRight increases by one step", thumb.value === "40")
   ok("Slider: onValueChange fired with the new value", values.at(-1)?.[0] === 40, values)
   await userEvent.keyboard("{ArrowLeft}{ArrowLeft}")
-  ok("Slider: ArrowLeft decreases", thumb.getAttribute("aria-valuenow") === "20")
+  ok("Slider: ArrowLeft decreases", thumb.value === "20")
 })
 
 // --- Tooltip ---

@@ -1,14 +1,35 @@
 "use client"
 
-import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
+// Tabs on UI SDK's tabs. Values are strings, and Tabs asks for Enter or Space to
+// select (`activation="manual"`, as before) unless `activation="automatic"`.
+// `data-active` stays on the selected tab so the class names keep working.
+// Recipe: roving-focus + selection
+import {
+  TabsList as TabsListPrimitive,
+  TabsPanel as TabsPanelPrimitive,
+  Tabs as TabsPrimitive,
+  TabsTab as TabsTabPrimitive,
+} from "@ui-sdk/react/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
-
+import type * as React from "react"
+import { slotRender } from "../../lib/sdk-part.js"
 import { cn } from "../../lib/utils.js"
 
-function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive.Root.Props) {
+/** The slot's props with the class name as a plain string. */
+type Props<T> = Omit<T, "className"> & { className?: string }
+
+function Tabs({
+  className,
+  orientation = "horizontal",
+  activation = "manual",
+  render,
+  ...props
+}: Props<React.ComponentProps<typeof TabsPrimitive>>) {
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
+    <TabsPrimitive
+      orientation={orientation}
+      activation={activation}
+      render={slotRender("div", "tabs", render)}
       data-orientation={orientation}
       className={cn("group/tabs flex gap-2 data-[orientation=horizontal]:flex-col", className)}
       {...props}
@@ -34,11 +55,12 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  render,
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
+}: Props<React.ComponentProps<typeof TabsListPrimitive>> & VariantProps<typeof tabsListVariants>) {
   return (
-    <TabsPrimitive.List
-      data-slot="tabs-list"
+    <TabsListPrimitive
+      render={slotRender("div", "tabs-list", render)}
       data-variant={variant}
       className={cn(tabsListVariants({ variant }), className)}
       {...props}
@@ -46,10 +68,16 @@ function TabsList({
   )
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+function TabsTrigger({
+  className,
+  render,
+  ...props
+}: Props<React.ComponentProps<typeof TabsTabPrimitive>>) {
   return (
-    <TabsPrimitive.Tab
-      data-slot="tabs-trigger"
+    <TabsTabPrimitive
+      render={slotRender("button", "tabs-trigger", render, (s: { selected: boolean }) => ({
+        "data-active": s.selected ? "" : undefined,
+      }))}
       className={cn(
         "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-text-primary/65 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-text-primary focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-text-primary/55 dark:hover:text-text-primary group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
@@ -62,10 +90,14 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   )
 }
 
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+function TabsContent({
+  className,
+  render,
+  ...props
+}: Props<React.ComponentProps<typeof TabsPanelPrimitive>>) {
   return (
-    <TabsPrimitive.Panel
-      data-slot="tabs-content"
+    <TabsPanelPrimitive
+      render={slotRender("div", "tabs-content", render)}
       className={cn("flex-1 text-sm outline-none", className)}
       {...props}
     />

@@ -49,7 +49,6 @@ Required:
 |---|---|
 | `react`, `react-dom` | `>=19.0.0` |
 | `@dobby-ai/kit-tokens` | `^0.3.0 \|\| ^0.4.0` |
-| `@base-ui/react` | `>=1.3.0` |
 | `@tanstack/react-table` | `>=9.0.0` |
 | `class-variance-authority` | `>=0.0.0` |
 | `clsx` | `>=2.0.0` |
@@ -428,6 +427,7 @@ without an app changing. Each component's source starts with its recipe:
 
 | Component | Recipe |
 |---|---|
+| `button` | press (a link or any element renders as a button with Space and Enter; `onClick` never holds the button pending) |
 | `toast` | live-region + timers + swipe + dismiss + shortcut (F6) |
 | `alert-dialog` | popup + focus-trap + dismiss |
 | `field` | field-wiring (label names, description and error describe, aria-invalid) |

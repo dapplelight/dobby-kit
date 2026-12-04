@@ -87,7 +87,6 @@ const YARN = "yarn@4.18.1"
  * this list against kit-ui's package.json).
  */
 const UI_PEERS: Record<string, string> = {
-  "@base-ui/react": ">=1.3.0",
   "@tanstack/react-table": ">=9.0.0",
   "class-variance-authority": ">=0.0.0",
   clsx: ">=2.0.0",
@@ -310,10 +309,10 @@ const DEV_DEPS = {
 
 // Composed apps (--ui, --api, --with, --starter): the base's own deps per
 // surface. Each part adds its own in parts/<name>/part.ts. The web half calls
-// the API through hono/client; the screens need @base-ui/react.
+// the API through hono/client.
 const BASE: BaseDeps = {
   web: {
-    deps: { ...DEPS, "@base-ui/react": "^1.3.0", hono: API_DEPS.hono },
+    deps: { ...DEPS, hono: API_DEPS.hono },
     devDeps: DEV_DEPS,
   },
   api: {

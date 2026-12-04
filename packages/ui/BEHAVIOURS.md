@@ -8,17 +8,21 @@ Paths are under `src/`.
 
 ## Base UI
 
+None left: no source file imports Base UI and it is not a peer dependency. Every difference from
+what these ran on is in `MIGRATION.md`; the parity tests (`test/button-parity.tsx`,
+`test/moved-parity.tsx`, `test/popups-parity.tsx`) pin the behaviour apps get now.
+
 | Part | File | Today | Move/Keep | Reason |
 |---|---|---|---|---|
-| Button | `components/ui/button.tsx` | Base UI `button` | Move | UI SDK has a button. |
-| Input | `components/ui/input.tsx` | Base UI `input` | Move | UI SDK has an input. |
-| Combobox | `components/ui/combobox.tsx` | Base UI `Combobox`, with chips | Keep | UI SDK's combobox (0.1.0-beta.2) cannot match its keyboard. Base UI's arrows pass through the input, with nothing highlighted, between the last item and the first; UI SDK wraps straight across or, with `loop={false}`, stops, and nothing public clears its highlight. Also different: opening with ArrowDown when there is a value highlights the first item, not the selected one (`autoHighlight="always"` fixes that but then highlights while typing too), a second Escape keeps the value instead of clearing it, and Enter with nothing highlighted leaves the list open. It has no `Collection` part and its list takes a different render function, so `ComboboxCollection`, `ComboboxList` and the Base UI props that `Combobox` passes through would change too. `test/popups-parity.tsx` pins today's keyboard. Move it if apps agree to the new one. |
-| Drawer | `components/ui/drawer.tsx` | Base UI `drawer`, swipe to close | Keep | UI SDK's drawer (0.1.0-beta.2) cannot match its looks or pointer behaviour. It moves the sheet and dims the page itself, with a spring set from script, and has no option to leave that to CSS, so the 450ms curve and the exit timed by swipe strength would go. Resting on a first snap point of 0.5 it dims the page behind at full strength, where today it is half. A mouse drag over text in the sheet moves the sheet and drops the selection; its opt-out, `data-drawer-no-drag`, also turns off touch swipe there. Apps that style the sheet would lose `data-swiping`, `--drawer-swipe-*`, `--drawer-height`, `--drawer-frontmost-height` and `--nested-drawers`; for nested sheets it gives a count but not the front sheet's height, which the parent takes today. The phone sidebar sits on this one. Move it if apps agree to the new motion and dimming; swipe then needs a check by hand. |
+| Button | `components/ui/button.tsx` | UI SDK `button`, with Base UI's behaviour put back around it | Moved | `test/button-parity.tsx` checks it against what Base UI's button did. Put back by hand: plain `onClick`, `tabindex="0"`, `role="button"` and Space on a link, `render` state, `data-slot`, no `data-disabled` from a `<fieldset>`. Not matched: Base UI composite items, `preventBaseUIHandler()`, modifier keys on Enter or Space of a non-native element. |
+| Input | `components/ui/input.tsx` | UI SDK `input` | Moved | Joins a Dobby Kit `Field` by itself, so `FieldControl` renders it directly. Adds `data-filled`, `data-readonly`, `data-required`; no made-up `id`. |
+| Combobox | `components/ui/combobox.tsx` | UI SDK `combobox`, with chips | Moved | Keyboard follows UI SDK (arrows wrap, opening highlights the first item, a second Escape keeps the value). `ComboboxList` keeps its function-of-an-item child. |
+| Dialog | `components/ui/dialog.tsx` | UI SDK `dialog` | Moved | The top layer needs no popup host any more (`lib/popup-host.tsx` is gone). |
+| Drawer | `components/ui/drawer.tsx` | UI SDK `drawer` | Moved | UI SDK's spring and dimming replace the CSS-timed swipe; the swipe variables are gone. Swipe needs a check by hand in a browser. |
+| Select | `components/ui/select.tsx` | UI SDK `select` | Moved | Shows the item's label while closed. |
 | Select item tooltip | `components/ui/select.tsx` | Hand-written: a tooltip opens on hover when an item's text is cut off | Keep | Dobby Kit's own rule. It already uses the moved tooltip. |
-| Slider | `components/ui/slider.tsx` | Base UI `slider` | Keep | UI SDK's slider cannot match it. Range thumbs: Base UI pushes the neighbour along when one is dragged into it (`thumbCollisionBehavior`, default `push`, also `swap` and `none`), UI SDK's thumb stops at its neighbour and has no option for the other two. A public prop would go with it, and so would the `onValueCommitted` and `minStepsBetweenValues` names. Also different: a range submits one `start/end` value under `name` instead of one per thumb, and the thumb sits centred on its value, so edge alignment needs inline style overrides. Move it if apps agree to stop-at-neighbour. Separate bug, not copied: a plain number `value` or `defaultValue` (or none) draws two stacked thumbs and submits `name` twice, because the component builds `[min, max]` for anything that is not an array. |
-| Tabs | `components/ui/tabs.tsx` | Base UI `tabs` | Move | UI SDK has tabs. |
-
-The `@base-ui/react` peer can go only after every row above.
+| Slider | `components/ui/slider.tsx` | UI SDK `slider` | Moved | A thumb stops at its neighbour; `thumbAlignment` and `thumbCollisionBehavior` are gone; a number is one thumb. |
+| Tabs | `components/ui/tabs.tsx` | UI SDK `tabs` | Moved | String values; `activation` and `loop` on `Tabs`; `data-active` kept on the selected trigger. |
 
 ## Radix
 

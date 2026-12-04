@@ -51,6 +51,82 @@ app that already ran one does not run it again), the `signet-db-check`,
 Assessed 2026-09-22. **Do app-b first** — it is small, low-risk, and
 proves the packages work in a real product before touching the donor.
 
+## Base UI is gone from kit-ui
+
+`Button`, `Input`, `Tabs`, `Slider`, `Combobox` and `Drawer` now run on UI SDK, as `Dialog`
+and `Select` already do, so kit-ui no longer imports Base UI and `@base-ui/react` is no
+longer a peer dependency. Remove it from your app unless you use it yourself. Exports,
+class names and `data-slot` names are the same; props and behaviour differ where UI SDK
+(0.1.0-beta.2) cannot match Base UI. The owner accepted each difference below.
+
+`Dialog` and `Select` (earlier change, see CHANGELOG): they take UI SDK's props, so
+`handle`, `actionsRef` and `itemToStringValue` are gone; use UI SDK's `controller` and
+`itemToValue`. A closed `Select` shows its item's label, not its value.
+
+`Button`: no change in markup, classes, `data-*`, keyboard or form behaviour. Not matched:
+a Base UI `Toolbar` or tab list around a Button no longer changes when Space presses,
+`event.preventBaseUIHandler()` does nothing, and Shift, Ctrl, Alt or Meta held with Enter or
+Space on a non-native element (`nativeButton={false}`) does not reach the click. Do: use
+`render` with a real `<button>` where you need the modifier.
+
+`Input`:
+- Inside a Dobby Kit `Field` it joins the field by itself (label, description, error,
+  `aria-invalid`), so a bare `<Input />` in a `Field` is now wired where it was not.
+  Do: nothing; remove hand-written `aria-describedby`.
+- It no longer joins a Base UI `Field` or `Form` around it. Do: use kit-ui's `Field`.
+- It also writes `data-filled`, `data-readonly` and `data-required`, and no longer makes up
+  an `id` when you give none. Do: pass `id` if a label points at it without `Field`.
+- `value` and `defaultValue` are strings. Do: pass `String(n)` for a number.
+
+`Tabs`:
+- Values are strings (Base UI took any value, and 0 by default). Do: give each
+  `TabsTrigger` and `TabsContent` a string `value`; with none given the first enabled tab
+  is selected.
+- `TabsList` no longer takes `activateOnFocus` or `loopFocus`; they are on `Tabs` as
+  `activation="automatic"` (default `"manual"`, as before: arrows focus, Enter or Space
+  select) and `loop` (default true). Do: move them to `Tabs`.
+- `onValueChange` gets the value or `null` and UI SDK's details (`reason`, `cancel()`). Tabs also carry
+  `data-selected`; `data-active` stays on the selected trigger.
+
+`Slider`:
+- A number is one thumb and an array one thumb per number; before, anything but an array drew
+  two thumbs and submitted `name` twice. Do: pass `[min, max]` for a range.
+- `thumbAlignment` and `thumbCollisionBehavior` are gone: a thumb stops at its neighbour
+  (before `push`), and sits centred on its value, not kept inside the track at the ends.
+  Do: nothing, or add padding to the track.
+- A range submits one `start/end` value under `name`, not one per thumb.
+- `onValueCommitted` and `minStepsBetweenValues` keep their names. The thumb is a wrapper with
+  a native range input inside; its focus ring shows with `has-focus-visible`.
+  `data-slot="slider-control"` is new.
+
+`Combobox`:
+- Props are UI SDK's: `inputValue` and `onInputValueChange` are `query` and `onQueryChange`,
+  `itemToStringLabel` and `itemToStringValue` are `itemToLabel` and `itemToValue`;
+  `openOnInputClick`, `inputRef` and the other Base UI props are gone. Do: rename.
+- `ComboboxList` still takes a function of one item, called for each visible entry. Groups
+  in `items` are `{ type: "group", label, items }` (before, `{ value, items }`) and
+  `ComboboxCollection` takes the group's `items`. Do: change the group objects.
+- `ComboboxChip` takes the `value` it stands for. `ComboboxTrigger` is a plain button; the input
+  is the `combobox`. Its open state is `data-open` (before `data-pressed`), and
+  `ComboboxClear` only shows while there is a value.
+- Keyboard: the arrows wrap from the last item to the first (before they passed through the
+  input with nothing highlighted); opening highlights the first item, not the selected one; a
+  second Escape keeps the value; Enter with nothing highlighted leaves the list open.
+- A popup holding its own input: moving focus to it and back to the trigger is yours now
+  (`autoFocus`, `onOpenChangeComplete`). Without it focus stays on the trigger.
+- The list opens in the top layer, so it shows above a `Dialog` with nothing extra.
+
+`Drawer`:
+- `swipeDirection` still names the edge (`"down"` is a bottom sheet). UI SDK moves the sheet
+  with its own spring and dims the page itself: the 450ms curve, the exit timed by swipe
+  strength, and `data-swiping`, `data-nested-drawer-open`, `--drawer-swipe-*`,
+  `--drawer-height`, `--drawer-frontmost-height` and `--nested-drawers` are gone. Do: style
+  with `data-open`, `data-side`, `--drawer-progress` and `--drawer-dim`.
+- Resting on a snap point of 0.5 the page behind dims at full strength, where it was half.
+- `DrawerPortal` passes its children through, the sheet portals itself. The swipe handle is a
+  decorative bar; for the pressable one use UI SDK's `DrawerHandle`.
+- Nested sheets stack with UI SDK's `--drawer-stack`, not the parent's `data-nested-drawer-open`.
+
 ## app-b — small, do this first
 
 Local code that Signet now provides: `lib/api.ts`, `auth.ts`. **No local UI
