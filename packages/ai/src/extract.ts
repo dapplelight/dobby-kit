@@ -91,15 +91,34 @@ async function budgetStore<T>(op: () => Promise<T>): Promise<T> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+/** Deep equality of plain data, ignoring key order. Any other object only equals itself. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  const plain = (v: unknown): v is Record<string, unknown> =>
+    Array.isArray(v) ||
+    (!!v && [Object.prototype, null].includes(Object.getPrototypeOf(v) as object | null))
+  if (!plain(a) || !plain(b) || Array.isArray(a) !== Array.isArray(b)) return false
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((k) => Object.hasOwn(b, k) && same(a[k], b[k]))
+  )
+}
+
 /**
  * A saved answer read by this caller's schema, or undefined when it no longer
  * fits. The cache key cannot see every rule (list items, number limits). Reads
- * `raw` first: a transform's output does not pass its own input rules.
+ * `raw` first: a transform's output does not pass its own input rules. Without
+ * `raw`, `value` may already be transformed, so it is served only when the
+ * schema leaves it unchanged: it must never be transformed twice.
  */
 function reread<S extends z.ZodType>(schema: S, saved: { value: unknown; raw?: unknown }) {
   try {
-    const parsed = schema.safeParse(saved.raw === undefined ? saved.value : saved.raw)
-    return parsed.success ? { value: parsed.data as z.infer<S> } : undefined
+    const hasRaw = saved.raw !== undefined
+    const parsed = schema.safeParse(hasRaw ? saved.raw : saved.value)
+    if (!parsed.success) return undefined
+    if (hasRaw) return { value: parsed.data as z.infer<S> }
+    return same(parsed.data, saved.value) ? { value: saved.value as z.infer<S> } : undefined
   } catch {
     // a transform that throws on an older shape is a miss too
     return undefined

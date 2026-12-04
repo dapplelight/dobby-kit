@@ -1066,6 +1066,59 @@ ok(
   })
   ok("an old-format entry that breaks the rules is a miss", calls === 1 && upgraded.value.n === 5)
 
+  // without `raw`, `value` may already be transformed: serve it only if the
+  // schema leaves it as it is, never a second transform of it
+  const meta = {
+    provider: "p",
+    model: "m",
+    costUsd: 0,
+    cacheHit: false,
+    attempts: 1,
+    durationMs: 0,
+  }
+  const cents = z.object({ price: z.number().transform((n) => n * 100) })
+  const rawless = async (schema: z.ZodType, value: unknown) => {
+    const cache = memoryCache()
+    const key = await cacheKey(fingerprintSchema(schema), ask.instructions, ask.input, "p/m")
+    await cache.set(key, { value, meta }, 60)
+    return createExtractor({ providers: [provider], cache })
+  }
+  calls = 0
+  answer = { price: 7 }
+  const priced = await (await rawless(cents, { price: 500 })).extract({ ...ask, schema: cents })
+  ok(
+    "an entry without raw is never transformed twice: the model is asked again",
+    calls === 1 && !priced.meta.cacheHit && priced.value.price === 700,
+    JSON.stringify(priced),
+  )
+
+  calls = 0
+  const pair = z.object({ a: z.number(), b: z.array(z.object({ c: z.number(), d: z.number() })) })
+  const kept = await (await rawless(pair, { b: [{ d: 3, c: 2 }], a: 1 })).extract({
+    ...ask,
+    schema: pair,
+  })
+  ok(
+    "an entry without raw that the schema leaves unchanged is served, whatever the key order",
+    calls === 0 && kept.meta.cacheHit && kept.value.b[0]?.d === 3,
+    JSON.stringify(kept),
+  )
+
+  // same fingerprint, so the second call joins the first one's raw-less hit
+  calls = 0
+  answer = { price: 7 }
+  const asIs = z.object({ price: z.number().transform((n) => n) })
+  const joined = await rawless(asIs, { price: 500 })
+  const [plain, scaled] = await Promise.all([
+    joined.extract({ ...ask, schema: asIs }),
+    joined.extract({ ...ask, schema: cents }),
+  ])
+  ok(
+    "a call joining a raw-less hit does not transform it again either",
+    calls === 1 && plain.value.price === 500 && scaled.value.price === 700 && !scaled.meta.cacheHit,
+    JSON.stringify([plain, scaled]),
+  )
+
   // the same rule for a call that joins one already in flight
   calls = 0
   const z1 = createExtractor({

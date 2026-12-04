@@ -48,7 +48,11 @@ export type Provider = {
 export type CacheEntry = {
   value: unknown
   meta: ExtractMeta
-  /** The answer as the provider returned it; a hit is checked against the schema from this. */
+  /**
+   * The answer as the provider returned it; a hit is checked against the schema
+   * from this. A cache should keep it: without it, a hit counts only when the
+   * schema leaves `value` unchanged.
+   */
   raw?: unknown
 }
 
