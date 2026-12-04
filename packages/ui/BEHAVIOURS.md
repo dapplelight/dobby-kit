@@ -15,11 +15,9 @@ Paths are under `src/`.
 | Combobox | `components/ui/combobox.tsx` | Base UI `Combobox`, with chips | Move | UI SDK has a combobox. |
 | Dialog | `components/ui/dialog.tsx` | Base UI `dialog` | Move | UI SDK has a dialog. `CommandDialog`, `ResponsiveSheet`, the shortcuts overlay and several screens sit on this one. |
 | Drawer | `components/ui/drawer.tsx` | Base UI `drawer`, swipe to close | Move | UI SDK has a drawer. The phone sidebar and `ResponsiveSheet` sit on this one. Swipe needs a check by hand. |
-| Progress | `components/ui/progress.tsx` | Base UI `progress` | Move | UI SDK has a progress bar. |
 | Select | `components/ui/select.tsx` | Base UI `select` | Move | UI SDK has a select. |
 | Select item tooltip | `components/ui/select.tsx` | Hand-written: a tooltip opens on hover when an item's text is cut off | Keep | Signet's own rule. It already uses the moved tooltip. |
-| Slider | `components/ui/slider.tsx` | Base UI `slider` | Move | UI SDK has a slider. |
-| Switch | `components/ui/switch.tsx` | Base UI `switch` | Move | UI SDK has a switch. `SchemaForm` uses it. |
+| Slider | `components/ui/slider.tsx` | Base UI `slider` | Keep | UI SDK's slider cannot match it. Range thumbs: Base UI pushes the neighbour along when one is dragged into it (`thumbCollisionBehavior`, default `push`, also `swap` and `none`), UI SDK's thumb stops at its neighbour and has no option for the other two. A public prop would go with it, and so would the `onValueCommitted` and `minStepsBetweenValues` names. Also different: a range submits one `start/end` value under `name` instead of one per thumb, and the thumb sits centred on its value, so edge alignment needs inline style overrides. Move it if apps agree to stop-at-neighbour. Separate bug, not copied: a plain number `value` or `defaultValue` (or none) draws two stacked thumbs and submits `name` twice, because the component builds `[min, max]` for anything that is not an array. |
 | Tabs | `components/ui/tabs.tsx` | Base UI `tabs` | Move | UI SDK has tabs. |
 
 The `@base-ui/react` peer can go only after every row above.
