@@ -9,7 +9,7 @@ import { JobRunsDemo, JobRunsReadOnlyDemo, JobRunsEmptyDemo } from "@/components
   <JobRunsDemo />
 
 ```tsx
-import { type JobRun, JobRuns } from "@dapplelight/signet-ui/domain/job-runs"
+import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
 import { useState } from "react"
 
 const initial: JobRun[] = [
@@ -59,28 +59,28 @@ export function JobRunsDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add job-runs
+bun path/to/dobby-kit/packages/cli/src/index.ts add job-runs
 ```
 
 </Tab>
@@ -89,7 +89,7 @@ bun path/to/signet/packages/cli/src/index.ts add job-runs
 ## Usage
 
 ```tsx
-import { JobRuns, type JobRun } from "@dapplelight/signet-ui/domain/job-runs"
+import { JobRuns, type JobRun } from "@dobby-ai/kit-ui/domain/job-runs"
 import { cancel, retry, runs } from "./jobs"
 
 <JobRuns runs={runs} onRetry={retry} onCancel={cancel} />
@@ -103,7 +103,7 @@ import { cancel, retry, runs } from "./jobs"
   <JobRunsDemo />
 
 ```tsx
-import { type JobRun, JobRuns } from "@dapplelight/signet-ui/domain/job-runs"
+import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
 import { useState } from "react"
 
 const initial: JobRun[] = [
@@ -153,7 +153,7 @@ export function JobRunsDemo() {
   <JobRunsReadOnlyDemo />
 
 ```tsx
-import { type JobRun, JobRuns } from "@dapplelight/signet-ui/domain/job-runs"
+import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
 
 const initial: JobRun[] = [
   {
@@ -191,7 +191,7 @@ export function JobRunsReadOnlyDemo() {
   <JobRunsEmptyDemo />
 
 ```tsx
-import { JobRuns } from "@dapplelight/signet-ui/domain/job-runs"
+import { JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
 
 export function JobRunsEmptyDemo() {
   return (

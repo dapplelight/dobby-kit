@@ -13,11 +13,11 @@ import {
 } from "lucide-react"
 import * as React from "react"
 import { useControllableState } from "../../behaviors/index.js"
-// Billing screens on signet-db entitlements and signet-payments: a plan
+// Billing screens on kit-db entitlements and kit-payments: a plan
 // picker / paywall (web and store plans), the current plan with its period
 // end and source, restore purchases for App Store and Google Play, usage
 // meters, invoices (each links to its GST HTML invoice) and a wallet balance.
-// Data comes in as props, shaped like signet-db's `Resolved` and `Usage`;
+// Data comes in as props, shaped like kit-db's `Resolved` and `Usage`;
 // actions go out as callbacks, so any client (createRpcClient, fetch) fits.
 // `BillingScreen` and `Paywall` are ready screens; every part is exported.
 // Recipe: selection + roving-focus + controllable-state + live-region
@@ -30,10 +30,10 @@ import { RadioGroup, RadioGroupItem } from "../ui/radio-group.js"
 
 // ---------------------------------------------------------------- data model
 
-/** Where a subscription is bought: signet-payments gateway names ("appstore", "googleplay") or "web". */
+/** Where a subscription is bought: kit-payments gateway names ("appstore", "googleplay") or "web". */
 export type BillingSource = "web" | "appstore" | "googleplay" | (string & {})
 export type BillingInterval = "month" | "year" | "once"
-/** An amount in minor units (paise, cents), as signet-payments stores it. */
+/** An amount in minor units (paise, cents), as kit-payments stores it. */
 export type BillingPrice = { amount: number; currency: string }
 
 export type BillingPlan = {
@@ -53,7 +53,7 @@ export type BillingPlan = {
   sources?: readonly BillingSource[]
 }
 
-/** signet-db `SubscriptionStatus`. */
+/** kit-db `SubscriptionStatus`. */
 export type BillingStatus =
   | "pending"
   | "trialing"
@@ -63,7 +63,7 @@ export type BillingStatus =
   | "cancelled"
   | "expired"
 
-/** The fields of signet-db's `Resolved` the screens read; pass `ent.resolve(subject)` as it is. */
+/** The fields of kit-db's `Resolved` the screens read; pass `ent.resolve(subject)` as it is. */
 export type BillingSubscription = {
   plan: string
   status: BillingStatus | null
@@ -72,7 +72,7 @@ export type BillingSubscription = {
   source: { gateway: string; subscriptionId?: string } | null
 }
 
-/** signet-db `Usage`. */
+/** kit-db `Usage`. */
 export type BillingUsage = {
   key: string
   period: string
@@ -90,7 +90,7 @@ export type BillingInvoice = {
   total: number
   currency: string
   status?: "paid" | "due" | "refunded" | "void"
-  /** Where the invoice's HTML (signet-payments `renderGstInvoiceHtml`) is served. */
+  /** Where the invoice's HTML (kit-payments `renderGstInvoiceHtml`) is served. */
   href: string
 }
 
@@ -100,7 +100,7 @@ type PlanDefLike = {
 }
 
 /**
- * Billing plans from signet-db's `definePlans` object plus what only the app
+ * Billing plans from kit-db's `definePlans` object plus what only the app
  * knows (names, prices, store availability), in declaration order.
  */
 export function plansFromEntitlements(
@@ -459,7 +459,7 @@ export function PlanPicker({
 // ----------------------------------------------------------- restore button
 
 export type RestorePurchasesButtonProps = Omit<React.ComponentProps<typeof Button>, "onClick"> & {
-  /** Ask the store and re-apply its purchases (signet-payments `restorePurchases` + `applySubscription`). Resolve false when nothing was found. */
+  /** Ask the store and re-apply its purchases (kit-payments `restorePurchases` + `applySubscription`). Resolve false when nothing was found. */
   onRestore: () => Promise<unknown> | unknown
   labels?: Partial<BillingLabels>
 }
@@ -752,7 +752,7 @@ export function InvoiceList({ invoices, labels: labelsProp, ...props }: InvoiceL
 // ------------------------------------------------------------------ wallet
 
 export type WalletCardProps = PartProps<"section"> & {
-  /** Minor units, e.g. signet-payments ledger `balance(store, account, currency)`. */
+  /** Minor units, e.g. kit-payments ledger `balance(store, account, currency)`. */
   balance: number
   currency: string
   onTopUp?: () => void

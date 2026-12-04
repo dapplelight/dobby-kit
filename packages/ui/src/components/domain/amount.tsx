@@ -3,7 +3,7 @@
 // credit / debit / transfer colour from the theme's money slots. Compact
 // notation uses lakh and crore in Indian locales ("₹12.5L", "₹1.2Cr"), which
 // Intl does not do the same way in every engine. Self-contained: the formatting
-// mirrors signet-lib/format's currency formatters, so a copied-in file needs
+// mirrors kit-lib/format's currency formatters, so a copied-in file needs
 // nothing else.
 // Recipe: money-format + tone
 import type * as React from "react"
@@ -126,7 +126,7 @@ function formatAmount(
       maximumFractionDigits: decimals ?? 1,
     }).formatToParts(n)
   } else {
-    // Below a lakh, Indian compact is the whole amount, as in signet-lib.
+    // Below a lakh, Indian compact is the whole amount, as in kit-lib.
     const d = notation === "standard" ? (decimals ?? digits) : 0
     // The cast: format takes decimal strings at runtime; the ES2022 lib types do not say so.
     raw = new Intl.NumberFormat(locale, {

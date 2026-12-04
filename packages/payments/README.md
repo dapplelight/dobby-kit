@@ -1,4 +1,4 @@
-# @dapplelight/signet-payments
+# @dobby-ai/kit-payments
 
 One payment model over Razorpay, Stripe, Cashfree, PhonePe, PayU, Paddle,
 Lemon Squeezy, PayPal, Hyperswitch and Dodo Payments, and over the App Store
@@ -20,12 +20,12 @@ user bought, and are they subscribed", in your own backend.
 
 | Import | What |
 |---|---|
-| `@dapplelight/signet-payments` | Types, `createPayments`, stores, ledger, `reconcile`, errors, `applePayDomainAssociation` |
-| `@dapplelight/signet-payments/razorpay` ... `/dodo` | One adapter per subpath |
-| `@dapplelight/signet-payments/appstore`, `/googleplay` | App store billing: purchases made on the device, verified and tracked on the server |
-| `@dapplelight/signet-payments/agent` | `paymentTools`: MCP tools for agents |
-| `@dapplelight/signet-payments/upi` | `upiIntent`: `upi://pay` links and QR payloads |
-| `@dapplelight/signet-payments/gst` | GSTIN validation, `gstInvoice`, `renderGstInvoiceHtml`, invoice numbers, amounts in words |
+| `@dobby-ai/kit-payments` | Types, `createPayments`, stores, ledger, `reconcile`, errors, `applePayDomainAssociation` |
+| `@dobby-ai/kit-payments/razorpay` ... `/dodo` | One adapter per subpath |
+| `@dobby-ai/kit-payments/appstore`, `/googleplay` | App store billing: purchases made on the device, verified and tracked on the server |
+| `@dobby-ai/kit-payments/agent` | `paymentTools`: MCP tools for agents |
+| `@dobby-ai/kit-payments/upi` | `upiIntent`: `upi://pay` links and QR payloads |
+| `@dobby-ai/kit-payments/gst` | GSTIN validation, `gstInvoice`, `renderGstInvoiceHtml`, invoice numbers, amounts in words |
 
 ## Capability matrix
 
@@ -79,8 +79,8 @@ Purchases happen on the device (StoreKit, Play Billing), so `createCheckout`
 is UNSUPPORTED for both. The server verifies and tracks them:
 
 ```ts
-import { appstore } from "@dapplelight/signet-payments/appstore"
-import { googleplay } from "@dapplelight/signet-payments/googleplay"
+import { appstore } from "@dobby-ai/kit-payments/appstore"
+import { googleplay } from "@dobby-ai/kit-payments/googleplay"
 
 const payments = createPayments({
   gateways: [
@@ -124,7 +124,7 @@ app.post("/webhooks/:gateway", (c) => payments.handleWebhook(c.req.param("gatewa
   (`customerConsented`, `deliveryStatus`, `sampleContentProvided`, optional
   `consumptionPercentage` and `refundPreference`) and refuses a body Apple
   would reject, including any without `customerConsented: true`: for a
-  customer who did not consent, send nothing. signet-db's
+  customer who did not consent, send nothing. kit-db's
   `customers.consumptionInfo(event)` builds the body. Google Play
   extras: `getProductPurchase(token)`, `acknowledgeProduct`,
   `acknowledgeSubscription` (unacknowledged purchases are refunded after three
@@ -145,7 +145,7 @@ const { restored, refused } = await payments.restorePurchases({
   ],
 })
 for (const r of restored)
-  if (r.subscription) await ent.applySubscription(r.subscription, { subject: userId }) // signet-db
+  if (r.subscription) await ent.applySubscription(r.subscription, { subject: userId }) // kit-db
 ```
 
 Each purchase is verified (App Store: the JWS chain and signature), read live
@@ -154,7 +154,7 @@ subscriptionsv2 and orders.get, or productsv2) and claimed like
 `verifyPurchase`: one that is already another user's is refused, in
 `refused` with its index and code (`BAD_INPUT`), as is a forged JWS
 (`BAD_SIGNATURE`) or a subscription with no paid order yet (`NOT_FOUND`). An
-outage throws, so retry the call. signet-db turns the subscriptions into one
+outage throws, so retry the call. kit-db turns the subscriptions into one
 entitlement per plan across stores and web gateways; see its "App Store,
 Google Play and restore" section.
 
@@ -164,7 +164,7 @@ A feature is supported only where the official API spec or docs and an official
 SDK (or two official doc pages) agree. What is left out, and why:
 
 - **Store purchases to plans, left out:** one-time (non-subscription)
-  store products do not map to plans (grant a feature with signet-db's
+  store products do not map to plans (grant a feature with kit-db's
   `grant` instead); a Google Play voided purchase without a revoke does not
   change the entitlement (Google sends `SUBSCRIPTION_REVOKED` when access
   ends); App Store offer codes, family sharing as a separate seat, and
@@ -312,9 +312,9 @@ SDK (or two official doc pages) agree. What is left out, and why:
 ## Quick start
 
 ```ts
-import { createPayments, sqlStore } from "@dapplelight/signet-payments"
-import { razorpay } from "@dapplelight/signet-payments/razorpay"
-import { stripe } from "@dapplelight/signet-payments/stripe"
+import { createPayments, sqlStore } from "@dobby-ai/kit-payments"
+import { razorpay } from "@dobby-ai/kit-payments/razorpay"
+import { stripe } from "@dobby-ai/kit-payments/stripe"
 
 const payments = createPayments({
   gateways: [
@@ -405,7 +405,7 @@ stores the event deduped on (gateway, event id), then applies it:
 `memoryStore()` for tests. `sqlStore(client, { dialect })` for SQLite, D1
 or Postgres; create the tables with the statements from
 `paymentsSchema("sqlite" | "pg")`. The client is one structural function, so
-it works with a signet-db database's driver or any other:
+it works with a kit-db database's driver or any other:
 
 ```ts
 sqlStore({ query: (s, p) => sqlite.query(s).all(...p) }, { dialect: "sqlite" }) // bun:sqlite
@@ -413,10 +413,10 @@ sqlStore({ query: (s, p) => sql.unsafe(s, p) }, { dialect: "pg" })              
 ```
 
 `store.reassignUser(from, to)` moves every payment of one user to another
-(an anonymous app user signing in); signet-db's `customers.merge` calls it.
+(an anonymous app user signing in); kit-db's `customers.merge` calls it.
 It is optional on the `PaymentsStore` type, so a custom store still fits.
 
-Idempotency is a structural hook too. With signet-db:
+Idempotency is a structural hook too. With kit-db:
 
 ```ts
 createPayments({ ..., idempotency: (key, scope, fn) => withIdempotency(db, key, scope, fn) })
@@ -429,7 +429,7 @@ Double entry, integer minor units, balanced per currency or rejected
 `receivable:<gateway>`, `revenue`, `refunds`, `fees`, `bank`.
 
 ```ts
-import { balance, post, transfer } from "@dapplelight/signet-payments"
+import { balance, post, transfer } from "@dobby-ai/kit-payments"
 await post(store, { txId: "adj-7", kind: "adjustment", legs: transfer("fees", "receivable:razorpay", 250, "INR") })
 await balance(store, "receivable:razorpay", "INR")
 ```
@@ -452,7 +452,7 @@ transactions for the day, and PayU's settlement details.
 ## UPI intents
 
 ```ts
-import { upiIntent } from "@dapplelight/signet-payments/upi"
+import { upiIntent } from "@dobby-ai/kit-payments/upi"
 
 const link = upiIntent({ pa: "shop@okbank", pn: "Corner Shop", amount: 49_900, tr: orderId, note: "Order 42" })
 // upi://pay?pa=shop%40okbank&pn=Corner%20Shop&tr=...&tn=Order%2042&am=499.00&cu=INR
@@ -461,7 +461,7 @@ const link = upiIntent({ pa: "shop@okbank", pn: "Corner Shop", amount: 49_900, t
 Parameters follow NPCI's UPI Linking Specification: `pa`, `pn`, `am`, `mam`,
 `cu` (always INR), `tn`, `tr`, `tid`, `mc`, `url`. Amounts are paise in and
 rupees with two decimals out; values are percent-encoded. Use it as an `href`
-on mobile, or as the payload of a QR code. **No QR encoder ships**: Signet
+on mobile, or as the payload of a QR code. **No QR encoder ships**: Dobby Kit
 has no QR dependency yet, so render the string with the QR library of your
 choice. Not supported: signed intents (`sign`, `orgid`), `mode`/`purpose`
 codes and mandates. A UPI app opening the link is not a payment: confirm
@@ -470,8 +470,8 @@ through your gateway's webhook or a status call.
 ## GST invoices
 
 ```ts
-import { financialYear, gstInvoice, invoiceNumber, renderGstInvoiceHtml } from "@dapplelight/signet-payments/gst"
-import { nextSequence } from "@dapplelight/signet-db"
+import { financialYear, gstInvoice, invoiceNumber, renderGstInvoiceHtml } from "@dobby-ai/kit-payments/gst"
+import { nextSequence } from "@dobby-ai/kit-db"
 
 const fy = financialYear(now)                                   // "2026-27", 1 April to 31 March IST
 const seq = await nextSequence(db, schema.sequences, `invoice:INV:${fy}`)
@@ -509,10 +509,10 @@ your turnover requires, digital signatures, and PDF output (print the HTML).
 
 `paymentTools(payments, { userId, approve })` returns plain MCP tools
 (`find_payment`, `list_payments`, `payment_timeline`, `find_subscription`,
-`refund_payment`, and `refresh_entitlement` when you pass signet-db's
+`refund_payment`, and `refresh_entitlement` when you pass kit-db's
 `entitlements`) that
-signet-server's `createMcpServer({ tools })` takes. Refunds always go through
-`approve`; pass signet-server's `approvalGate` (the same approval step as
+kit-server's `createMcpServer({ tools })` takes. Refunds always go through
+`approve`; pass kit-server's `approvalGate` (the same approval step as
 every other write tool, pending approvals included). Without it, the tool
 returns `APPROVAL_REQUIRED` and refunds nothing. See `AGENTS.md`.
 

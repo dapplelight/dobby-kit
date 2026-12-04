@@ -2,7 +2,7 @@
 
 // Block: list with filters and a detail pane. Search and a status filter above
 // a paged list; picking a row fills the detail pane on desktop and opens it in
-// a sheet on phones. Copy it in with `signet add block list-detail` and edit
+// a sheet on phones. Copy it in with `dobby-kit add block list-detail` and edit
 // it: items, filters, labels and the detail renderer are props, every part has
 // a data-slot, and the root takes className.
 import * as React from "react"

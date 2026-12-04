@@ -1,9 +1,9 @@
 /**
- * Read routes for signet-db's entitlements and flags, typed for `hc`.
+ * Read routes for kit-db's entitlements and flags, typed for `hc`.
  * Requires `hono` as an optional peer.
  *
  * They take the store structurally, so this package does not depend on
- * signet-db, and the response type is the app's own (its plans, its flags).
+ * kit-db, and the response type is the app's own (its plans, its flags).
  * Put the app's auth middleware in front; `subject` reads who is asking.
  *
  *   app.use("/api/entitlements/*", requireStoredSession(sessionOpts))

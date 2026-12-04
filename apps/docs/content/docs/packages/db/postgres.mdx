@@ -5,7 +5,7 @@ description: "Postgres driver on postgres-js for Supabase, Neon, RDS or a local 
 
 ## Usage
 ```ts
-import { createDb } from "@dapplelight/signet-db/postgres"
+import { createDb } from "@dobby-ai/kit-db/postgres"
 import * as schema from "./schema"
 
 export function makeDb(databaseUrl: string) {
@@ -36,7 +36,7 @@ Atomic groups run as interactive transactions.
 Pass your own client with prepared statements off.
 ```ts
 import postgres from "postgres"
-import { createDb } from "@dapplelight/signet-db/postgres"
+import { createDb } from "@dobby-ai/kit-db/postgres"
 import * as schema from "./schema"
 import { poolerUrl } from "./env"
 

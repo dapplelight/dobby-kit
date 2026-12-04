@@ -7,7 +7,7 @@
  * One difference from tools: a failed resources/read or prompts/get is a
  * JSON-RPC error, not an `isError` result, because the protocol has no error
  * result for them. The message is `CODE: message`, and `data` carries the
- * Signet envelope (`success`, `error`, `code`, `details`). An unexpected error
+ * Dobby Kit envelope (`success`, `error`, `code`, `details`). An unexpected error
  * is "Internal error" with no data, so its message never reaches the client.
  */
 

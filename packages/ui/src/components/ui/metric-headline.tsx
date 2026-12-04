@@ -2,7 +2,7 @@
 
 // "Answers, not dashboards": one metric as a plain sentence, its number and
 // its trend ("Signups up 18% this week"). Feed it `{ current, previous }`,
-// e.g. signet-db analytics' `store.trend(...)`. For a sentence the app builds
+// e.g. kit-db analytics' `store.trend(...)`. For a sentence the app builds
 // itself, use AnswerHeadline.
 import type * as React from "react"
 
@@ -163,7 +163,7 @@ function MetricHeadlineTrend({
 interface MetricHeadlineProps
   extends MetricTrendOptions,
     Omit<React.ComponentProps<"section">, "children"> {
-  /** `{ current, previous }`, e.g. from signet-db analytics' `store.trend()`. */
+  /** `{ current, previous }`, e.g. from kit-db analytics' `store.trend()`. */
   result: MetricTrendInput
   /** The metric's name as the sentence starts it: "Signups". */
   label: string

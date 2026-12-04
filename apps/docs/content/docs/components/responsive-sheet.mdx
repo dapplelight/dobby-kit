@@ -10,8 +10,8 @@ import { ResponsiveSheetDemo, ResponsiveSheetEditDemo, ResponsiveSheetBreakpoint
 
 ```tsx
 import { useState } from "react"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { ResponsiveSheet } from "@dapplelight/signet-ui/components/responsive-sheet"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ResponsiveSheet } from "@dobby-ai/kit-ui/components/responsive-sheet"
 import { ExpenseForm } from "./expense-form"
 
 export function Demo() {
@@ -41,28 +41,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add responsive-sheet
+bun path/to/dobby-kit/packages/cli/src/index.ts add responsive-sheet
 ```
 
 </Tab>
@@ -72,7 +72,7 @@ bun path/to/signet/packages/cli/src/index.ts add responsive-sheet
 
 ```tsx
 import { useState } from "react"
-import { ResponsiveSheet } from "@dapplelight/signet-ui/components/responsive-sheet"
+import { ResponsiveSheet } from "@dobby-ai/kit-ui/components/responsive-sheet"
 import { ExpenseForm } from "./expense-form"
 
 const [open, setOpen] = useState(false)
@@ -95,8 +95,8 @@ It is always open. Mount it only while it should show, so the form inside starts
 
 ```tsx
 import { useState } from "react"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { ResponsiveSheet } from "@dapplelight/signet-ui/components/responsive-sheet"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ResponsiveSheet } from "@dobby-ai/kit-ui/components/responsive-sheet"
 import { OrderForm } from "./order-form"
 
 const [editing, setEditing] = useState<string | null>(null)
@@ -119,7 +119,7 @@ const [editing, setEditing] = useState<string | null>(null)
 
 ```tsx
 import { useState } from "react"
-import { ResponsiveSheet } from "@dapplelight/signet-ui/components/responsive-sheet"
+import { ResponsiveSheet } from "@dobby-ai/kit-ui/components/responsive-sheet"
 import { InviteForm } from "./invite-form"
 
 const [open, setOpen] = useState(true)

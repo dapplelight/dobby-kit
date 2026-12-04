@@ -9,7 +9,7 @@ import { FoldDemo, FoldOpenDemo, FoldCopyDemo } from "@/components/demos/fold"
   <FoldDemo />
 
 ```tsx
-import { Fold } from "@dapplelight/signet-ui/components/fold"
+import { Fold } from "@dobby-ai/kit-ui/components/fold"
 
 const notes = `Changed **packages/ui** only.
 
@@ -33,28 +33,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add fold
+bun path/to/dobby-kit/packages/cli/src/index.ts add fold
 ```
 
 </Tab>
@@ -65,7 +65,7 @@ The body is rendered by [Markdown](/docs/components/markdown), so Fold needs its
 ## Usage
 
 ```tsx
-import { Fold } from "@dapplelight/signet-ui/components/fold"
+import { Fold } from "@dobby-ai/kit-ui/components/fold"
 
 <Fold title="Builder notes" detail="12 lines, written by the builder">
   {markdown}
@@ -114,7 +114,7 @@ The toggle is a real button: Enter and Space work, `aria-expanded` announces ope
 - **Words:** `showMoreLabel` / `showLessLabel`, or `showMore` / `showLess` once for the app through `LabelsProvider`.
 - **Classes and state:** `className`, `classNames` per part (`header`, `title`, `detail`, `toggle`, `body`, `markdown`) and `data-state="open|closed"`.
 - **Parts:** `FoldRoot`, `FoldHeader`, `FoldTitle`, `FoldDetail`, `FoldToggle`, `FoldBody` to build your own row (a badge in the header, plain text in the body).
-- **Own the code:** `signet add fold` copies the file in.
+- **Own the code:** `dobby-kit add fold` copies the file in.
 
 ## API Reference
 

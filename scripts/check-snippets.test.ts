@@ -93,37 +93,34 @@ ok(
   syn.length === 1 && syn[0].message.startsWith("Block does not parse"),
 )
 
-// Imports from Signet packages are resolved against the workspace source.
+// Imports from Dobby Kit packages are resolved against the workspace source.
 const lib = (body: string) => run(fence(body, "ts"))
 ok(
   "a real export passes",
-  lib('import { createApiClient } from "@dapplelight/signet-lib/api"\n\ncreateApiClient').length ===
-    0,
+  lib('import { createApiClient } from "@dobby-ai/kit-lib/api"\n\ncreateApiClient').length === 0,
 )
-const gone = lib('import { nothingHere } from "@dapplelight/signet-lib/api"\n\nnothingHere')
+const gone = lib('import { nothingHere } from "@dobby-ai/kit-lib/api"\n\nnothingHere')
 ok(
   "a name the package does not export is flagged",
   gone.length === 1 &&
-    gone[0].message.startsWith('nothingHere is imported from "@dapplelight/signet-lib/api"'),
+    gone[0].message.startsWith('nothingHere is imported from "@dobby-ai/kit-lib/api"'),
 )
 ok(
   "an import path no package has is flagged",
-  lib('import { a } from "@dapplelight/signet-lib/nope"\n\na').length === 1,
+  lib('import { a } from "@dobby-ai/kit-lib/nope"\n\na').length === 1,
 )
 ok(
   "a type used as a value is flagged",
-  lib('import { Invite } from "@dapplelight/signet-db/growth"\n\nexport const s = Invite')
-    .length === 1,
+  lib('import { Invite } from "@dobby-ai/kit-db/growth"\n\nexport const s = Invite').length === 1,
 )
 ok(
   "a type used as a type passes",
-  lib('import type { Invite } from "@dapplelight/signet-db/growth"\n\nexport type X = Invite[]')
+  lib('import type { Invite } from "@dobby-ai/kit-db/growth"\n\nexport type X = Invite[]')
     .length === 0,
 )
 ok(
   "json subpaths resolve",
-  lib('import s from "@dapplelight/signet-spec/schemas/error-codes.json"\n\nconsole.log(s)')
-    .length === 0,
+  lib('import s from "@dobby-ai/kit-spec/schemas/error-codes.json"\n\nconsole.log(s)').length === 0,
 )
 ok("other packages are not resolved", lib('import { x } from "left-pad"\n\nx').length === 0)
 

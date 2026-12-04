@@ -1,10 +1,10 @@
 {
-  "name": "@dapplelight/signet-ui",
+  "name": "@dobby-ai/kit-ui",
   "version": "0.8.2",
   "license": "MIT",
-  "description": "Signet component kit — token-driven React primitives.",
+  "description": "Dobby Kit component kit — token-driven React primitives.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "react",
     "components",
     "shadcn",
@@ -13,11 +13,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/ui"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "sideEffects": false,
@@ -461,7 +461,7 @@
     "react-dom": ">=19.0.0",
     "recharts": ">=3.8.0 <4",
     "tailwind-merge": ">=3.0.0",
-    "@dapplelight/signet-tokens": "^0.3.0 || ^0.4.0",
+    "@dobby-ai/kit-tokens": "^0.3.0 || ^0.4.0",
     "@tanstack/react-hotkeys": ">=0.27.0 <0.28.0",
     "react-markdown": ">=10.0.0",
     "remark-gfm": ">=4.0.0",

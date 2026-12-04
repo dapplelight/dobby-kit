@@ -1,6 +1,6 @@
 // QA fixtures for the abuse, account, admin, api, auth and billing screens: static data and
 // in-memory stubs, no network. Shapes follow the showcase pages (screens-user, screens-ops).
-import { AiSpendAdmin, CaptchaWidget } from "@dapplelight/signet-ui/screens/abuse-screens"
+import { AiSpendAdmin, CaptchaWidget } from "@dobby-ai/kit-ui/screens/abuse-screens"
 import {
   AccountSection,
   AccountSectionHeader,
@@ -8,7 +8,7 @@ import {
   ApiKeysManager,
   ProfileCard,
   SessionsList,
-} from "@dapplelight/signet-ui/screens/account-screens"
+} from "@dobby-ai/kit-ui/screens/account-screens"
 import {
   type AdminApi,
   AdminHeader,
@@ -22,20 +22,20 @@ import {
   type AdminRow,
   AdminScreen,
   AdminTable,
-} from "@dapplelight/signet-ui/screens/admin-screens"
+} from "@dobby-ai/kit-ui/screens/admin-screens"
 import {
   ApiReference,
   type ApiSpec,
   type WebhookDeliveryEntry,
   WebhookDeliveryLog,
-} from "@dapplelight/signet-ui/screens/api-screens"
+} from "@dobby-ai/kit-ui/screens/api-screens"
 import {
   AuthScreen,
   CodeRequestForm,
   SessionExpiredScreen,
   VerifyCodeForm,
   VerifyCodeScreen,
-} from "@dapplelight/signet-ui/screens/auth-screens"
+} from "@dobby-ai/kit-ui/screens/auth-screens"
 import {
   type BillingInvoice,
   type BillingPlan,
@@ -47,7 +47,7 @@ import {
   RestorePurchasesButton,
   UsageMeters,
   WalletCard,
-} from "@dapplelight/signet-ui/screens/billing-screens"
+} from "@dobby-ai/kit-ui/screens/billing-screens"
 import type { ReactNode } from "react"
 import { type Fixtures, minutesAgo } from "./shared"
 

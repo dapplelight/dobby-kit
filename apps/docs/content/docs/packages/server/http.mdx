@@ -8,11 +8,11 @@ description: "Error envelope, validation, OpenAPI, caching and ready-made route 
 ```ts
 import { Hono } from "hono"
 import { z } from "zod"
-import { ApiException, errorHandler } from "@dapplelight/signet-server/http"
-import { zValidator } from "@dapplelight/signet-server/http/validate"
-import { apiDoc, serveOpenApi } from "@dapplelight/signet-server/http/openapi"
-import { httpCache } from "@dapplelight/signet-server/http/cache"
-import { getRuntimeEnv } from "@dapplelight/signet-server/env"
+import { ApiException, errorHandler } from "@dobby-ai/kit-server/http"
+import { zValidator } from "@dobby-ai/kit-server/http/validate"
+import { apiDoc, serveOpenApi } from "@dobby-ai/kit-server/http/openapi"
+import { httpCache } from "@dobby-ai/kit-server/http/cache"
+import { getRuntimeEnv } from "@dobby-ai/kit-server/env"
 import { inStock, listPlans, placeOrder } from "./orders"
 import { sentry } from "./sentry"
 
@@ -77,7 +77,7 @@ Failures are 400 `VALIDATION_FAILED` with `details.fieldErrors` (dotted paths) a
 A URL cannot tell a one-item list from a single value, and `parseQuery` and `zValidator` do not guess from the schema. Declare each list field:
 
 ```ts
-import { queryList } from "@dapplelight/signet-server/http/query-list"
+import { queryList } from "@dobby-ai/kit-server/http/query-list"
 
 const Filter = z.object({ tag: queryList(z.string()).default([]) })
 ```
@@ -156,10 +156,10 @@ const Filter = z.object({ tag: queryList(z.string()).default([]) })
 
 | Export | What it does |
 | --- | --- |
-| `adminRoutes(admin, { db, ctx })` | Mount signet-db's `defineAdmin(...)`: list, create, read, patch, delete, bulk-delete, actions. |
+| `adminRoutes(admin, { db, ctx })` | Mount kit-db's `defineAdmin(...)`: list, create, read, patch, delete, bulk-delete, actions. |
 | `AdminHttpRequest`, `AdminHandler`, `AdminRoutesOptions` | Types. |
 
-`ctx` returning `undefined` or `null` answers 401. signet-db errors become the envelope.
+`ctx` returning `undefined` or `null` answers 401. kit-db errors become the envelope.
 
 ### `http/orgs` (multi-tenant)
 
@@ -178,7 +178,7 @@ Guards answer 401 signed out, 404 for a non-member (outsiders learn nothing), 40
 
 | `tenant` option | Type | Default | |
 | --- | --- | --- | --- |
-| `orgs` | `TenantLookup` | required | `get`, `bySlug`, `byDomain`; signet-db's `createOrgs`. |
+| `orgs` | `TenantLookup` | required | `get`, `bySlug`, `byDomain`; kit-db's `createOrgs`. |
 | `rootDomain` | `string` | none | e.g. `"app.example"`. |
 | `param` | `string` | none | Route param holding the slug or id. |
 | `header` | `string \| false` | `"x-org"` | |
@@ -204,7 +204,7 @@ Routes: `GET /`, `POST /`, `POST /switch`, `GET|PATCH /current`, `GET /current/m
 | --- | --- |
 | `collabRoutes({ collab, userId })` | Comments, mention picker, timeline, versions, diff, restore, undo. |
 | `mentionTemplates({ url? })` | The `comment.mention` notification template (email and in-app). |
-| `notifyMentions(notifier)` | A `notify` hook for signet-db's collab; sends each mention once. |
+| `notifyMentions(notifier)` | A `notify` hook for kit-db's collab; sends each mention once. |
 | `CollabStore`, `CollabRoutesOptions`, `CollabRoutes`, `MentionData` | Types. |
 
 Routes: `GET /mentions`, `GET|POST /:table/:id/comments`, `PATCH|DELETE /comments/:commentId`, `GET /:table/:id/timeline`, `GET /:table/:id/versions`, `GET /:table/:id/versions/diff`, `POST /:table/:id/versions/:n/restore`, `POST /:table/:id/undo`. Mount after `tenant()`.
@@ -219,8 +219,8 @@ Routes: `GET /mentions`, `GET|POST /:table/:id/comments`, `PATCH|DELETE /comment
 
 | `monetisationRoutes` option | Type | Default | |
 | --- | --- | --- | --- |
-| `customers` | `CustomerStore` | required | signet-db's `createCustomers`. |
-| `offerings` | `OfferingStore` | none | signet-db's `createOfferings`. |
+| `customers` | `CustomerStore` | required | kit-db's `createCustomers`. |
+| `offerings` | `OfferingStore` | none | kit-db's `createOfferings`. |
 | `subject` | `(c) => string \| undefined` | required | Signed-in user or an anonymous id. Undefined is 401. |
 | `userId` | `(c) => string \| undefined` | none | Signed-in user, for merge. |
 | `orgId` | `(c) => string \| undefined` | none | Tenant id. |
@@ -230,7 +230,7 @@ Routes: `GET /mentions`, `GET|POST /:table/:id/comments`, `PATCH|DELETE /comment
 | --- | --- | --- | --- |
 | `authorize` | `(c) => unknown` | required | Deny by default: anything but `true` is 403. |
 | `actor` | `(c) => { type, id }` | required | For the audit log. |
-| `offerings`, `customers`, `charts`, `pricing` | stores | none | signet-db's `createOfferings`, `createCustomers`, `createCharts`, `createPricing`. |
+| `offerings`, `customers`, `charts`, `pricing` | stores | none | kit-db's `createOfferings`, `createCustomers`, `createCharts`, `createPricing`. |
 
 ### `http/experiments`
 
@@ -265,7 +265,7 @@ Routes: `GET /mentions`, `GET|POST /:table/:id/comments`, `PATCH|DELETE /comment
 
 | `funnelRoutes` option | Type | Default | |
 | --- | --- | --- | --- |
-| `funnels` | `FunnelStore` | required | signet-db's `createFunnels`. |
+| `funnels` | `FunnelStore` | required | kit-db's `createFunnels`. |
 | `secret` | `string` | required | 32+ characters, its own secret. |
 | `redeemUrl` | `string` | required | Universal link or `example://redeem`. |
 | `previousSecrets` | `string[]` | none | Keys being rotated out. |
@@ -312,7 +312,7 @@ Routes: `GET|POST /endpoints` (POST answers 201 with the secret once), `PATCH|DE
 
 | `requireAiSpend` option | Type | Default | |
 | --- | --- | --- | --- |
-| `spend` | `AiSpendStore` | required | signet-db's `createAiSpend`. |
+| `spend` | `AiSpendStore` | required | kit-db's `createAiSpend`. |
 | `subject` | `(c) => { userId?, orgId? }` | required | Who is charged. |
 | `estimateUnits` | `number \| (c) => number` | `0` | Refuse only once a cap is reached. |
 | `message` | `({ scope, period }) => string` | names scope and period | |
@@ -322,7 +322,7 @@ Routes: `GET|POST /endpoints` (POST answers 201 with the secret once), `PATCH|DE
 ### Multi-tenant API with roles
 
 ```ts
-import { currentTenant, orgGuards, orgRoutes, tenant } from "@dapplelight/signet-server/http/orgs"
+import { currentTenant, orgGuards, orgRoutes, tenant } from "@dobby-ai/kit-server/http/orgs"
 import { app } from "./app"
 import { orgs } from "./orgs"
 import { listProjects } from "./projects"
@@ -339,8 +339,8 @@ app.route("/api/orgs", orgRoutes({ orgs, userId, email: (c) => c.get("session")?
 ### Admin API, deny by default
 
 ```ts
-import { adminRoutes } from "@dapplelight/signet-server/http/admin"
-import { createDb } from "@dapplelight/signet-db/d1"
+import { adminRoutes } from "@dobby-ai/kit-server/http/admin"
+import { createDb } from "@dobby-ai/kit-db/d1"
 import { admin, app, audit, currentUser } from "./app"
 
 app.route("/admin", adminRoutes(admin, {
@@ -355,8 +355,8 @@ app.route("/admin", adminRoutes(admin, {
 ### Refuse AI calls over budget
 
 ```ts
-import { requireAiSpend } from "@dapplelight/signet-server/http/ai-spend"
-import { currentTenant } from "@dapplelight/signet-server/http/orgs"
+import { requireAiSpend } from "@dobby-ai/kit-server/http/ai-spend"
+import { currentTenant } from "@dobby-ai/kit-server/http/orgs"
 import { app, spend } from "./app"
 
 app.use("/api/ai/*", requireAiSpend({
@@ -368,7 +368,7 @@ app.use("/api/ai/*", requireAiSpend({
 ### Clean user markdown before saving
 
 ```ts
-import { sanitizeMarkdown } from "@dapplelight/signet-server/http/sanitize"
+import { sanitizeMarkdown } from "@dobby-ai/kit-server/http/sanitize"
 import { z } from "zod"
 
 const NoteInput = z.object({ body: z.string().max(20_000).transform(sanitizeMarkdown) })
@@ -377,8 +377,8 @@ const NoteInput = z.object({ body: z.string().max(20_000).transform(sanitizeMark
 ### Maintenance and status page
 
 ```ts
-import { statusAdminRoutes, statusRoutes } from "@dapplelight/signet-server/http/status"
-import { maintenanceMode } from "@dapplelight/signet-server/middleware/maintenance"
+import { statusAdminRoutes, statusRoutes } from "@dobby-ai/kit-server/http/status"
+import { maintenanceMode } from "@dobby-ai/kit-server/middleware/maintenance"
 import { app, status } from "./app"
 
 app.use("*", maintenanceMode({ state: () => status.maintenance(), paths: ["/health", "/api/status", "/api/admin"] }))

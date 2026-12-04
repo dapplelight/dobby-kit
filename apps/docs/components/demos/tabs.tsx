@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dapplelight/signet-ui/components/tabs"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
 import { useState } from "react"
 
 export function TabsDemo() {

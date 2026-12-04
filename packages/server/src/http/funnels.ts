@@ -1,6 +1,6 @@
 /**
- * Web-to-app funnels on signet-db's `createFunnels` (typed structurally, so
- * this package does not depend on signet-db): a public hosted checkout page
+ * Web-to-app funnels on kit-db's `createFunnels` (typed structurally, so
+ * this package does not depend on kit-db): a public hosted checkout page
  * (questions, plan picker, the gateway's checkout with Apple Pay and Google
  * Pay), its JSON API, and the redemption the app calls after install.
  *
@@ -37,7 +37,7 @@ type SessionView = {
   discountCode: string | null
 }
 
-/** What the routes need from signet-db's `createFunnels(...)`, as it is. */
+/** What the routes need from kit-db's `createFunnels(...)`, as it is. */
 export type FunnelStore = {
   page(key: string, opts?: { code?: string; audience?: { country?: string } }): Promise<unknown>
   funnel(key: string): { key: string; title?: string } | null

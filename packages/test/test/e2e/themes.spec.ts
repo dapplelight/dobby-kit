@@ -20,7 +20,7 @@ const PAGE = `<!doctype html><html><head><script>
   .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px }
   .btn { display: inline-block; margin-top: 12px; padding: 8px 16px; background: var(--primary); color: var(--primary-fg); border-radius: var(--radius-md) }
   .cat { display: inline-block; width: 24px; height: 24px; margin-left: 8px; vertical-align: middle; background: var(--money-credit, var(--muted)) }
-</style></head><body><div class="card">Signet <span class="cat"></span><br><span class="btn">Pay</span></div>
+</style></head><body><div class="card">Dobby Kit <span class="cat"></span><br><span class="btn">Pay</span></div>
 <p id="who"></p></body></html>`
 
 let seeded: unknown = null

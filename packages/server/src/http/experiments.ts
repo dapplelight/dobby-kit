@@ -1,6 +1,6 @@
 /**
- * Experiment routes on signet-db's `createExperiments` (typed by shape, so
- * this package does not depend on signet-db): the app reads its variant and
+ * Experiment routes on kit-db's `createExperiments` (typed by shape, so
+ * this package does not depend on kit-db): the app reads its variant and
  * records exposures; admins create, start, stop, read results and roll out
  * a winner.
  *
@@ -24,7 +24,7 @@ type Subject = {
   attributes?: Record<string, string | number | boolean | null | undefined>
 }
 
-/** What the routes need from signet-db's `createExperiments(...)`, as it is. */
+/** What the routes need from kit-db's `createExperiments(...)`, as it is. */
 export type ExperimentStore = {
   get(key: string): Promise<unknown>
   list(): Promise<unknown[]>
@@ -103,7 +103,7 @@ const pick = (b: Record<string, unknown>) =>
  *   POST  /:key/stop        stop; everyone gets the control
  *   POST  /:key/rollout     { variant }: everyone gets it
  *
- * Signet-db errors become the envelope: BAD_VALUE is 400 VALIDATION_FAILED,
+ * Dobby Kit-db errors become the envelope: BAD_VALUE is 400 VALIDATION_FAILED,
  * a wrong move (stop a draft) 409 CONFLICT, an unknown key 404.
  */
 export function experimentAdminRoutes(opts: ExperimentAdminOptions) {

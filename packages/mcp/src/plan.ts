@@ -20,7 +20,7 @@ export type PagePlan = {
   hint?: string
 }
 
-const SERVER = "@dapplelight/signet-server"
+const SERVER = "@dobby-ai/kit-server"
 
 /** Words that say what the page is for, which the block's name and description lack. */
 const HINTS: Record<string, string> = {
@@ -224,7 +224,7 @@ export function planPage(index: SignetIndex, description: string, target: PlanTa
             {
               name: block.name,
               why: block.description,
-              command: `npx @dapplelight/signet-cli add block ${block.name}`,
+              command: `npx @dobby-ai/kit-cli add block ${block.name}`,
             },
           ]
         : [],

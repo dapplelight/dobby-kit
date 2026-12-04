@@ -1,5 +1,5 @@
 /**
- * Checks a Worker's setup for Signet's Durable Object rate limiter.
+ * Checks a Worker's setup for Dobby Kit's Durable Object rate limiter.
  *
  * The setup lives in three places no library can reach — wrangler config (the
  * binding), its migration history (which creates the class), and the Worker
@@ -29,7 +29,7 @@ export type DoctorInput = {
 const CLASS = "RateLimitCounter"
 /** hono-rate-limiter's class, the usual thing being replaced. */
 const LEGACY_CLASS = "DurableObjectRateLimiter"
-const EXPORT_LINE = `export { ${CLASS} } from "@dapplelight/signet-server/middleware/rate-limit-do"`
+const EXPORT_LINE = `export { ${CLASS} } from "@dobby-ai/kit-server/middleware/rate-limit-do"`
 
 type Migration = {
   tag?: string
@@ -192,7 +192,7 @@ export function diagnose(input: DoctorInput): Finding[] {
     const exported =
       new RegExp(`export\\s*\\{[^}]*\\b${CLASS}\\b[^}]*\\}`).test(input.entrySource) ||
       new RegExp(`export\\s+class\\s+${CLASS}\\b`).test(input.entrySource) ||
-      /export\s*\*\s*from\s*["']@dapplelight\/signet-server\/middleware\/rate-limit-do["']/.test(
+      /export\s*\*\s*from\s*["']@dobby-ai\/kit-server\/middleware\/rate-limit-do["']/.test(
         input.entrySource,
       )
     findings.push(

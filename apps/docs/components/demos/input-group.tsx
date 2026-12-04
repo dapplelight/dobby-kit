@@ -6,7 +6,7 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from "@dapplelight/signet-ui/components/input-group"
+} from "@dobby-ai/kit-ui/components/input-group"
 import { EyeIcon, EyeOffIcon, SearchIcon } from "lucide-react"
 import { useState } from "react"
 
@@ -39,7 +39,7 @@ export function InputGroupTextDemo() {
         </InputGroupAddon>
         <InputGroupInput placeholder="acme" aria-label="Subdomain" />
         <InputGroupAddon align="inline-end">
-          <InputGroupText>.signet.app</InputGroupText>
+          <InputGroupText>.example.com</InputGroupText>
         </InputGroupAddon>
       </InputGroup>
     </div>

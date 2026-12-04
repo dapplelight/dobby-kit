@@ -1,4 +1,4 @@
-# @dapplelight/signet-db
+# @dobby-ai/kit-db
 
 Drizzle helpers for the parts every app rewrites: sortable ids, timestamps,
 soft delete, money, encrypted fields, per-user scoping, an audit trail,
@@ -8,40 +8,40 @@ The core never imports a driver. Thin entry points connect it to one:
 
 | Import | What |
 |---|---|
-| `@dapplelight/signet-db` | Core: `scoped`, `audited`, `createCipher`, money, `newId`, `seed`, `exportUser`, `deleteUser`, `nextSequence`, `describeSchema`, `defineQuery`, `fromDrizzle`, `dbCache` |
-| `@dapplelight/signet-db/columns/sqlite` | Column helpers for SQLite and D1 tables |
-| `@dapplelight/signet-db/columns/pg` | The same helpers for Postgres tables |
-| `@dapplelight/signet-db/d1` | `createDb(env.DB)`, Cloudflare D1 |
-| `@dapplelight/signet-db/sqlite` | `createDb("app.db")`, bun:sqlite |
-| `@dapplelight/signet-db/postgres` | `createDb(url \| postgres())`, postgres-js (optional peer) |
-| `@dapplelight/signet-db/migrations` | `checkMigrationSql`; the `signet-db-check` CLI |
-| `@dapplelight/signet-db/zod` | `toZod(table, { mode })` (zod is an optional peer) |
-| `@dapplelight/signet-db/agent` | `agentTools(db, { tables, userId })`, tools for AI agents (needs zod) |
-| `@dapplelight/signet-db/entitlements` | `definePlans`, `createEntitlements`, billing events, usage limits, `entitlementTools` |
-| `@dapplelight/signet-db/flags` | `defineFlags`, `evaluateFlag`, `createFlags` |
-| `@dapplelight/signet-db/admin` | `defineAdmin(schema, { authorize })`, an admin API and admin MCP tools (needs zod) |
-| `@dapplelight/signet-db/webhooks` | `createWebhooks`: outbound webhooks per user or org, signed, retried through the outbox, with a delivery log |
-| `@dapplelight/signet-db/privacy` | `createPrivacy`: DPDP consent records, withdrawal, export and erasure requests; `privacyTools` |
-| `@dapplelight/signet-db/analytics` | `createAnalyticsStore`: events in your database, counts, uniques, series, breakdowns, funnels, retention, trends; `analyticsTools` |
-| `@dapplelight/signet-db/orgs` | `createOrgs`: organisations, memberships, roles and permissions, custom roles, invites, per-org domain and theme |
-| `@dapplelight/signet-db/growth` | `createGrowth`: waitlist, invites, referrals, onboarding, changelog, feedback; `growthTools` |
-| `@dapplelight/signet-db/workflows` | `defineWorkflow`, `createWorkflows`: durable multi-step runs with sleeps, events, human approvals, retries, cancel |
-| `@dapplelight/signet-db/offerings` | `createOfferings`: versioned offerings (store and web products mapped to plans) with a remote paywall, served per placement and audience; `plansFromProducts` |
-| `@dapplelight/signet-db/customers` | `createCustomers`: the customer timeline across stores and web, anonymous-to-account identity merge, and the Customer Center (cancel, refund request, retention offer, support) |
+| `@dobby-ai/kit-db` | Core: `scoped`, `audited`, `createCipher`, money, `newId`, `seed`, `exportUser`, `deleteUser`, `nextSequence`, `describeSchema`, `defineQuery`, `fromDrizzle`, `dbCache` |
+| `@dobby-ai/kit-db/columns/sqlite` | Column helpers for SQLite and D1 tables |
+| `@dobby-ai/kit-db/columns/pg` | The same helpers for Postgres tables |
+| `@dobby-ai/kit-db/d1` | `createDb(env.DB)`, Cloudflare D1 |
+| `@dobby-ai/kit-db/sqlite` | `createDb("app.db")`, bun:sqlite |
+| `@dobby-ai/kit-db/postgres` | `createDb(url \| postgres())`, postgres-js (optional peer) |
+| `@dobby-ai/kit-db/migrations` | `checkMigrationSql`; the `signet-db-check` CLI |
+| `@dobby-ai/kit-db/zod` | `toZod(table, { mode })` (zod is an optional peer) |
+| `@dobby-ai/kit-db/agent` | `agentTools(db, { tables, userId })`, tools for AI agents (needs zod) |
+| `@dobby-ai/kit-db/entitlements` | `definePlans`, `createEntitlements`, billing events, usage limits, `entitlementTools` |
+| `@dobby-ai/kit-db/flags` | `defineFlags`, `evaluateFlag`, `createFlags` |
+| `@dobby-ai/kit-db/admin` | `defineAdmin(schema, { authorize })`, an admin API and admin MCP tools (needs zod) |
+| `@dobby-ai/kit-db/webhooks` | `createWebhooks`: outbound webhooks per user or org, signed, retried through the outbox, with a delivery log |
+| `@dobby-ai/kit-db/privacy` | `createPrivacy`: DPDP consent records, withdrawal, export and erasure requests; `privacyTools` |
+| `@dobby-ai/kit-db/analytics` | `createAnalyticsStore`: events in your database, counts, uniques, series, breakdowns, funnels, retention, trends; `analyticsTools` |
+| `@dobby-ai/kit-db/orgs` | `createOrgs`: organisations, memberships, roles and permissions, custom roles, invites, per-org domain and theme |
+| `@dobby-ai/kit-db/growth` | `createGrowth`: waitlist, invites, referrals, onboarding, changelog, feedback; `growthTools` |
+| `@dobby-ai/kit-db/workflows` | `defineWorkflow`, `createWorkflows`: durable multi-step runs with sleeps, events, human approvals, retries, cancel |
+| `@dobby-ai/kit-db/offerings` | `createOfferings`: versioned offerings (store and web products mapped to plans) with a remote paywall, served per placement and audience; `plansFromProducts` |
+| `@dobby-ai/kit-db/customers` | `createCustomers`: the customer timeline across stores and web, anonymous-to-account identity merge, and the Customer Center (cancel, refund request, retention offer, support) |
 
-Peers: `drizzle-orm` ^0.45, `@dapplelight/signet-lib` ^0.3, `postgres` only
+Peers: `drizzle-orm` ^0.45, `@dobby-ai/kit-lib` ^0.3, `postgres` only
 for `./postgres` and `zod` only for `./zod`. Types flow from your table definitions: rows, inserts
 and updates are `InferSelectModel`/`InferInsertModel` of the table you pass.
 
-Published on npm as `@dapplelight/signet-db`.
+Published on npm as `@dobby-ai/kit-db`.
 
 ## Quick start
 
 ### Cloudflare D1
 
 ```ts
-import { createDb } from "@dapplelight/signet-db/d1"
-import { scoped } from "@dapplelight/signet-db"
+import { createDb } from "@dobby-ai/kit-db/d1"
+import { scoped } from "@dobby-ai/kit-db"
 import * as schema from "./schema"
 
 export default {
@@ -59,7 +59,7 @@ See `examples/d1/worker.ts`.
 ### SQLite on Bun (Docker, VPS)
 
 ```ts
-import { createDb } from "@dapplelight/signet-db/sqlite"
+import { createDb } from "@dobby-ai/kit-db/sqlite"
 const db = createDb("/data/app.db", { schema })
 ```
 
@@ -71,7 +71,7 @@ See `examples/sqlite.ts`.
 
 ```ts
 import postgres from "postgres"
-import { createDb } from "@dapplelight/signet-db/postgres"
+import { createDb } from "@dobby-ai/kit-db/postgres"
 const db = createDb(postgres(url, { prepare: false }), { schema }) // prepare:false for Supabase's pooler
 ```
 
@@ -80,7 +80,7 @@ See `examples/postgres.ts`.
 ### Any other Drizzle driver
 
 ```ts
-import { fromDrizzle } from "@dapplelight/signet-db"
+import { fromDrizzle } from "@dobby-ai/kit-db"
 const db = fromDrizzle(drizzle(client), { dialect: "pg", atomicity: "transaction" })
 ```
 
@@ -88,7 +88,7 @@ const db = fromDrizzle(drizzle(client), { dialect: "pg", atomicity: "transaction
 
 ```ts
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
-import { id, timestamps, softDelete } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
+import { id, timestamps, softDelete } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
 
 export const orders = sqliteTable("orders", {
   id: id(),                     // text primary key, newId() on insert
@@ -106,8 +106,8 @@ Timestamps carry a SQL default, so migrations and raw inserts get them too.
 ## Money
 
 ```ts
-import { money } from "@dapplelight/signet-db/columns/sqlite"
-import { moneyOf, addMoney, formatMoney } from "@dapplelight/signet-db"
+import { money } from "@dobby-ai/kit-db/columns/sqlite"
+import { moneyOf, addMoney, formatMoney } from "@dobby-ai/kit-db"
 
 const items = sqliteTable("items", { id: id(), ...money("price", { currency: "INR" }) })
 // → price (integer minor units: paise), priceCurrency (default 'INR')
@@ -124,8 +124,8 @@ format without rounding. `minorDigits("JPY")` is 0, `"BHD"` is 3. Also
 ## Encrypted fields
 
 ```ts
-import { encrypted } from "@dapplelight/signet-db/columns/sqlite"
-import { createCipher } from "@dapplelight/signet-db"
+import { encrypted } from "@dobby-ai/kit-db/columns/sqlite"
+import { createCipher } from "@dobby-ai/kit-db"
 
 const profiles = sqliteTable("profiles", { id: id(), userId: text("user_id").notNull(), pan: encrypted("pan") })
 const db = createDb(bindings.DB, { cipher: createCipher({ keys: { k1: bindings.FIELD_KEY }, current: "k1" }) })
@@ -135,7 +135,7 @@ await scoped(db, { userId }).insert(profiles, { pan: "ABCDE1234F" }) // stored a
 AES-GCM through Web Crypto. Reads through `scoped`/`audited`/`exportUser`
 decrypt; writes encrypt. A raw Drizzle write of plaintext to an `encrypted()`
 column throws instead of storing it. Reads fail closed (via
-`@dapplelight/signet-lib/crypto`): a value that does not decrypt comes back as
+`@dobby-ai/kit-lib/crypto`): a value that does not decrypt comes back as
 `null`, never as ciphertext, and `onUndecrypted` is called.
 
 Rotation: the key id is stored with each value. Add a new key, make it
@@ -163,7 +163,7 @@ and delete; tables with `deletedAt` hide deleted rows unless a call passes
 ## Audit trail
 
 ```ts
-import { auditLog } from "@dapplelight/signet-db/columns/sqlite"
+import { auditLog } from "@dobby-ai/kit-db/columns/sqlite"
 export const audit = auditLog() // audit_log table; add it to your migrations
 
 const db = createDb(bindings.DB, { schema, audit })
@@ -201,7 +201,7 @@ back as its own name, then fail on the next write. Fail CI instead:
 ```
 
 Match the message, not only the exit code: when drizzle-kit has to ask about a
-rename, it exits 0 in CI and writes nothing. Apps from `create-signet-app` have
+rename, it exits 0 in CI and writes nothing. Apps from `create-dobby-kit` have
 this step; add it to an app scaffolded earlier.
 
 ## Seed data
@@ -245,8 +245,8 @@ whether it is the owner, the soft-delete marker, money or encrypted.
 ## Tools for AI agents
 
 ```ts
-import { agentTools } from "@dapplelight/signet-db/agent"
-import { createMcpServer } from "@dapplelight/signet-server/mcp"
+import { agentTools } from "@dobby-ai/kit-db/agent"
+import { createMcpServer } from "@dobby-ai/kit-server/mcp"
 
 const tools = agentTools(db, { tables: [orders, notes], userId: session.userId, maxRows: 50 })
 createMcpServer({ name: "app", version: "1.0.0", tools }) // or call tool.run(input) yourself
@@ -265,14 +265,14 @@ Guards that hold for every tool:
 - Writes audited as `{ type: "agent", id }` (`actor` to name the agent).
 
 Each tool is `{ name, description, annotations, input, inputSchema, run,
-handler }`: `input` and `handler` are what signet-server's MCP server
+handler }`: `input` and `handler` are what kit-server's MCP server
 registers; `inputSchema` is JSON Schema for other runners. `AGENTS.md` is the
 short guide for agents.
 
 ## Admin API from the schema
 
 ```ts
-import { adminTools, defineAdmin, roles } from "@dapplelight/signet-db/admin"
+import { adminTools, defineAdmin, roles } from "@dobby-ai/kit-db/admin"
 import * as schema from "./schema"
 
 export const admin = defineAdmin(schema, {
@@ -291,7 +291,7 @@ await admin.update(db, ctx, "users", id, { name: "New name" })
 Every table in the schema is included unless set to `false`; config is by SQL
 table name. Operations: `meta`, `list`, `get`, `create`, `update`, `delete`,
 `bulkDelete`, `action`, and `handle(db, ctx, request)` for HTTP (mount it with
-signet-server's `adminRoutes`). Defaults that hold without config:
+kit-server's `adminRoutes`). Defaults that hold without config:
 
 - **Deny by default.** Each op calls `authorize(ctx, { table, op })`, then again
   with the `row` (each listed row, the stored row, or the new one on create).
@@ -328,7 +328,7 @@ is the audited writer.
 ### Admin tools for agents
 
 ```ts
-import { requireApproval } from "@dapplelight/signet-server/mcp"
+import { requireApproval } from "@dobby-ai/kit-server/mcp"
 
 tools: async ({ c }) =>
   adminTools(admin, { db: dbFor(c), ctx: await adminCtx(c), approve: requireApproval })
@@ -344,8 +344,8 @@ audited as `{ type: "agent", id: ctx.actor.id }` unless `actor` is given.
 ## Zod schemas from tables
 
 ```ts
-import { toZod } from "@dapplelight/signet-db/zod"
-import { parseBody } from "@dapplelight/signet-server/http/validate"
+import { toZod } from "@dobby-ai/kit-db/zod"
+import { parseBody } from "@dobby-ai/kit-server/http/validate"
 
 const body = await parseBody(c, toZod(orders, { mode: "insert" }))
 await scoped(db, { userId }).insert(orders, body)
@@ -362,7 +362,7 @@ columns, no drizzle-zod.
 ## Transactional outbox
 
 ```ts
-import { outbox } from "@dapplelight/signet-db/columns/sqlite"
+import { outbox } from "@dobby-ai/kit-db/columns/sqlite"
 const db = createDb(bindings.DB, { schema, outbox: schema.outbox })
 
 await db.batch([
@@ -372,7 +372,7 @@ await db.batch([
 await drainOutbox(db, queue, { batch: 50 })              // cron or waitUntil
 ```
 
-`queue` is anything with `send(message)`, such as signet-server's `Queue`
+`queue` is anything with `send(message)`, such as kit-server's `Queue`
 adapters; messages are `{ id, topic, payload }`. Each row is leased before it
 is sent, so concurrent drainers do not double-send; a failed send retries with
 backoff (`2^attempt` s, capped at 1 h, or your `backoff`) until `maxAttempts`
@@ -382,15 +382,15 @@ once, so dedupe on `id`. In an interactive transaction:
 
 ## Outbound webhooks
 
-`@dapplelight/signet-db/webhooks`: endpoints registered per user or org, each
+`@dobby-ai/kit-db/webhooks`: endpoints registered per user or org, each
 with its own `whsec_` secret; Standard Webhooks signatures; retries with
 backoff through the outbox; a delivery log; manual redelivery; endpoints
 switched off after repeated failures.
 
 ```ts
-import { webhookTables } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
-import { createWebhooks, WEBHOOK_TOPIC } from "@dapplelight/signet-db/webhooks"
-import { drainOutbox } from "@dapplelight/signet-db"
+import { webhookTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { createWebhooks, WEBHOOK_TOPIC } from "@dobby-ai/kit-db/webhooks"
+import { drainOutbox } from "@dobby-ai/kit-db"
 
 export const { webhookEndpoints, webhookDeliveries } = webhookTables()
 
@@ -409,7 +409,7 @@ await drainOutbox(db, { send: (m) => (m.topic === WEBHOOK_TOPIC ? webhooks.send(
 
 - **Signature:** `webhook-id` (the event id), `webhook-timestamp` and
   `webhook-signature: v1,<base64 HMAC-SHA256 of id.timestamp.body>`, made by
-  `signWebhook` from `@dapplelight/signet-lib/webhooks`. Receivers call
+  `signWebhook` from `@dobby-ai/kit-lib/webhooks`. Receivers call
   `verifyWebhook(secret, headers, rawBody)` and dedupe on `webhook-id`, which
   is the same on every retry and redelivery. The body is
   `{ type, timestamp, data }`.
@@ -441,13 +441,13 @@ await drainOutbox(db, { send: (m) => (m.topic === WEBHOOK_TOPIC ? webhooks.send(
   platform's outbound protections apply. Pass `resolveHost: (host) =>
   Promise<string[]>` (DNS over HTTPS, say) to enforce it there too.
 
-Admin routes: `webhookRoutes` in `@dapplelight/signet-server/http/webhooks`.
-Screen: `WebhookDeliveryLog` in `@dapplelight/signet-ui/screens/api-screens`.
+Admin routes: `webhookRoutes` in `@dobby-ai/kit-server/http/webhooks`.
+Screen: `WebhookDeliveryLog` in `@dobby-ai/kit-ui/screens/api-screens`.
 
 ## Idempotency keys
 
 ```ts
-import { idempotencyKeys } from "@dapplelight/signet-db/columns/sqlite"
+import { idempotencyKeys } from "@dobby-ai/kit-db/columns/sqlite"
 const db = createDb(bindings.DB, { schema, idempotency: schema.idempotency })
 
 const order = await withIdempotency(db, c.req.header("idempotency-key") ?? "", userId, () =>
@@ -465,20 +465,20 @@ the function returns are not left as plaintext in the table.
 
 ## AI answer cache
 
-A persistent cache for signet-ai's `createExtractor`, on a table in either
+A persistent cache for kit-ai's `createExtractor`, on a table in either
 dialect, so paid answers survive restarts and are shared by every process.
 
 ```ts
 // schema.ts
-import { aiCache } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
+import { aiCache } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
 export const aiAnswers = aiCache() // table "ai_cache"
 
 // where the extractor is made
-import { dbCache } from "@dapplelight/signet-db"
+import { dbCache } from "@dobby-ai/kit-db"
 const ai = createExtractor({ providers, cache: dbCache(db, schema.aiAnswers) })
 ```
 
-Rows are keyed by signet-ai's hash of model, schema, instructions and input,
+Rows are keyed by kit-ai's hash of model, schema, instructions and input,
 hold the entry as JSON and expire after the extractor's `cacheTtlSeconds`. An
 expired or unreadable row is a miss (an expired one is deleted on read). With a
 cipher on the db the entry is encrypted, since answers often repeat the
@@ -505,8 +505,8 @@ devtools.
 ## Plans and entitlements
 
 ```ts
-import { entitlementTables } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
-import { createEntitlements, definePlans } from "@dapplelight/signet-db/entitlements"
+import { entitlementTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
 
 export const { subjectPlans, entitlementOverrides, usageCounters } = entitlementTables()
 
@@ -604,7 +604,7 @@ const ent = createEntitlements(db, {
       "appstore:pro.monthly": "pro",         // App Store product id
       "googleplay:pro": "pro",               // Google Play subscription product id
     },
-    // First event before the app claimed the purchase: look the owner up in signet-payments.
+    // First event before the app claimed the purchase: look the owner up in kit-payments.
     subjectOf: async (e) =>
       (await store.findLinked(e.gateway, { orderId: (e as { orderId?: string }).orderId }))?.userId,
   },
@@ -628,7 +628,7 @@ store's own state, not the event type:
 | Play `PAUSED` | `paused` | none |
 
 `applySubscription(sub, { subject })` applies a subscription read live (a
-signet-payments `Subscription`), so a restore also fixes a missed webhook. A
+kit-payments `Subscription`), so a restore also fixes a missed webhook. A
 `cancelled` web subscription ends access now, except Lemon Squeezy's, which keeps
 access until its `currentPeriodEnd` (`ends_at`).
 
@@ -642,8 +642,8 @@ database. Tables: `monetisationTables()` from `/columns/sqlite` or `/columns/pg`
 ### Offerings and remote paywalls
 
 ```ts
-import { monetisationTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createOfferings, plansFromProducts } from "@dapplelight/signet-db/offerings"
+import { monetisationTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createOfferings, plansFromProducts } from "@dobby-ai/kit-db/offerings"
 
 export const { offerings, placements, customerIdentities, customerEvents, customerRequests } =
   monetisationTables()
@@ -680,21 +680,21 @@ await off.current("onboarding", { country: "IN", platform: "web", attributes: { 
   first match wins, with the same matcher as feature flags. Changing either
   needs no app release: the app asks for the placement each time.
 - Admin-editable: `publish`, `setPlacement`, `versions`, `list` and
-  `placements`, or signet-server's `monetisationAdminRoutes`. In
+  `placements`, or kit-server's `monetisationAdminRoutes`. In
   `defineAdmin`, list `offerings` as read-only so versions stay immutable.
 - The paywall config is copy, not logic: the purchase still goes through your
   checkout (`payments.checkout` on the web; StoreKit or Play Billing, then
-  `verifyPurchase`, in the app). signet-ui's `RemotePaywall` renders it.
+  `verifyPurchase`, in the app). kit-ui's `RemotePaywall` renders it.
 
 ### Customer timeline
 
 ```ts
-import { createCustomers } from "@dapplelight/signet-db/customers"
+import { createCustomers } from "@dobby-ai/kit-db/customers"
 
 const customers = createCustomers(db, {
   tables: { ...entitlementTables, customerIdentities, customerEvents, customerRequests },
   entitlements: ent,
-  payments: store,                          // signet-payments store: payments, ledger, merge
+  payments: store,                          // kit-payments store: payments, ledger, merge
 })
 createPayments({
   ...,
@@ -765,7 +765,7 @@ await customers.requests({ status: "open" }); await customers.setRequestStatus(i
   one; pass `eligible` to change that (store offers belong to the store).
 - A web cancel is recorded, so `renews` and `canCancel` turn false while the
   gateway still reports the subscription active until its period end.
-- signet-ui's `CustomerCenter` renders it; signet-server's
+- kit-ui's `CustomerCenter` renders it; kit-server's
   `monetisationRoutes` serves it.
 
 ### Offers
@@ -802,8 +802,8 @@ await customers.redeemOffer(userId, offering, "winback50")
   at checkout): one row per customer and offer, so of concurrent claims one
   wins. Store offers are still the store's to grant (App Store intro
   eligibility, Play offer tags); the filter decides what the paywall shows.
-- signet-server's `GET /offerings/:placement` returns the filtered offering;
-  signet-ui's `RemotePaywall` shows the first offer and passes it to
+- kit-server's `GET /offerings/:placement` returns the filtered offering;
+  kit-ui's `RemotePaywall` shows the first offer and passes it to
   `onPurchase`.
 
 ### Promotional entitlements
@@ -853,7 +853,7 @@ Every field has a hook to override. `respond: false` says why
 ### Subscription charts
 
 ```ts
-import { chartsCsv, createCharts } from "@dapplelight/signet-db/charts"
+import { chartsCsv, createCharts } from "@dobby-ai/kit-db/charts"
 
 const charts = createCharts(db, {
   tables: { customerEvents, chartAudiences, offerings },        // products from every offering version
@@ -884,12 +884,12 @@ within it; a start is a paywall conversion when the customer saw an offering
 within `attributionDays` (7) before, and that offering is what the offering
 filter matches. A customer's country is the latest one recorded
 (`record(e, { country })` or the impression's). Ranges are at most 731 days.
-signet-server's `monetisationAdminRoutes({ charts })` serves it and signet-ui's
+kit-server's `monetisationAdminRoutes({ charts })` serves it and kit-ui's
 `SubscriptionCharts` draws it.
 
 ## Web-to-app funnels
 
-`@dapplelight/signet-db/funnels`: a hosted web checkout that sells an
+`@dobby-ai/kit-db/funnels`: a hosted web checkout that sells an
 offering's web products, then unlocks the purchase in the app. Tables:
 `funnelTables()` (in `./columns/sqlite` and `./columns/pg`) plus
 `customerEvents` from `monetisationTables()`.
@@ -897,7 +897,7 @@ offering's web products, then unlocks the purchase in the app. Tables:
 ### Funnels and checkout
 
 ```ts
-import { createFunnels, funnelSteps } from "@dapplelight/signet-db/funnels"
+import { createFunnels, funnelSteps } from "@dobby-ai/kit-db/funnels"
 
 const funnels = createFunnels(db, {
   tables: { ...funnelTables(), customerEvents },
@@ -907,8 +907,8 @@ const funnels = createFunnels(db, {
   }],
   discounts: [{ code: "SPRING25", percentOff: 25, expiresAt: "2027-04-01", maxRedemptions: 500, plans: ["pro"] }],
   offerings, customers, entitlements,          // entitlements' billing.plans from plansFromProducts
-  checkout: (input) => payments.checkout(input), // signet-payments
-  track: (e) => sink.write([e]),               // any signet-server AnalyticsSink
+  checkout: (input) => payments.checkout(input), // kit-payments
+  track: (e) => sink.write([e]),               // any kit-server AnalyticsSink
   onPaid: async (s) => s.email && sendMail(s.email, (await redemptionLink(opts, s.id)).link),
 })
 createPayments({ ..., onEvent: async (e) => {
@@ -961,7 +961,7 @@ merge a crash left half done; another account gets `already_redeemed`; of
 two accounts racing, exactly one wins. A refused merge (`other_org`,
 `not_member`) frees the claim. Before payment it is `not_paid`; after a
 refund, `refunded`. The redemption token (signed, expiring) is
-signet-server's: `funnelRoutes` checks it before calling this.
+kit-server's: `funnelRoutes` checks it before calling this.
 
 ### Funnel analytics
 
@@ -974,8 +974,8 @@ purchase.
 ## Feature flags
 
 ```ts
-import { flagOverrides } from "@dapplelight/signet-db/columns/sqlite"
-import { createFlags, defineFlags } from "@dapplelight/signet-db/flags"
+import { flagOverrides } from "@dobby-ai/kit-db/columns/sqlite"
+import { createFlags, defineFlags } from "@dobby-ai/kit-db/flags"
 
 const flags = defineFlags({
   newEditor: {
@@ -1006,8 +1006,8 @@ looked up. Overrides can expire and are audited. Every result says why.
 ### Tools for agents
 
 ```ts
-import { entitlementTools } from "@dapplelight/signet-db/entitlements"
-import { approvalGate } from "@dapplelight/signet-server/mcp"
+import { entitlementTools } from "@dobby-ai/kit-db/entitlements"
+import { approvalGate } from "@dobby-ai/kit-server/mcp"
 
 const tools = entitlementTools({
   entitlements: ent,
@@ -1022,9 +1022,9 @@ const tools = entitlementTools({
 Read: `get_plan`, `check_entitlement`, `usage`, `list_flags`. Write (with
 `allowWrites`): `grant_feature`, `set_plan`, `set_flag`. Writes always call
 `approve`; without one they change nothing and return `APPROVAL_REQUIRED`.
-`approvalGate` is signet-server's one approval step: it asks in the client,
+`approvalGate` is kit-server's one approval step: it asks in the client,
 or, with `createMcpServer({ approvals })`, opens a pending approval the
-person decides in the app (see signet-server's "Approvals").
+person decides in the app (see kit-server's "Approvals").
 They are audited as `actor`. Give writes only to agents run by staff: on a
 per-user agent the person approving is the user who benefits.
 
@@ -1035,8 +1035,8 @@ A/B/n tests on top of feature flags. Tables: `experimentTables()` from
 conversions are read from `analyticsEvents()`.
 
 ```ts
-import { analyticsEvents, experimentTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createExperiments } from "@dapplelight/signet-db/experiments"
+import { analyticsEvents, experimentTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createExperiments } from "@dobby-ai/kit-db/experiments"
 
 export const { experiments, experimentExposures } = experimentTables()
 const ex = createExperiments(db, { tables: { experiments, experimentExposures }, events: analyticsEvents() })
@@ -1071,8 +1071,8 @@ await ex.rollout("onboarding-copy", "short", { actor }) // everyone gets "short"
 - A variant's `value` is JSON the app reads. Pricing experiments put an
   offering key there (`{ offering: "annual-first" }`) for a placement to
   serve; see [Pricing experiments](#pricing-experiments).
-- signet-server's `experimentRoutes` / `experimentAdminRoutes` serve it;
-  signet-ui's `ExperimentResults` is the admin readout and `ExperimentForm`
+- kit-server's `experimentRoutes` / `experimentAdminRoutes` serve it;
+  kit-ui's `ExperimentResults` is the admin readout and `ExperimentForm`
   creates and edits one.
 
 ### Pricing experiments
@@ -1080,11 +1080,11 @@ await ex.rollout("onboarding-copy", "short", { actor }) // everyone gets "short"
 A placement runs an experiment whose variants serve different offerings (or
 pinned versions). Pass `experiments` to `createOfferings`, link the
 experiment on the placement, and read it out with `createPricing` from
-`@dapplelight/signet-db/pricing`. Placements gain an `experiment` column:
+`@dobby-ai/kit-db/pricing`. Placements gain an `experiment` column:
 on an existing database, `ALTER TABLE placements ADD COLUMN experiment text`.
 
 ```ts
-import { createPricing } from "@dapplelight/signet-db/pricing"
+import { createPricing } from "@dobby-ai/kit-db/pricing"
 
 const ex = createExperiments(db, { tables: { experiments, experimentExposures } })
 const offerings = createOfferings(db, { tables: { offerings: offeringsTable, placements }, plans, experiments: ex })
@@ -1134,16 +1134,16 @@ await pricing.rollout("annual-first", "annual", { actor })
 - `rollout` rolls the experiment out first, then points every placement
   running it at the winner's offering (the placement's own for a variant
   with none) and unlinks it; a retry after a partial failure is safe.
-- signet-server's `monetisationAdminRoutes({ pricing })` serves the readout
-  and rollout; signet-ui's `PricingExperimentResults` shows them.
+- kit-server's `monetisationAdminRoutes({ pricing })` serves the readout
+  and rollout; kit-ui's `PricingExperimentResults` shows them.
 
 ## Status page and maintenance
 
 Tables: `statusTables()` (`statusComponents`, `statusIncidents`, `maintenance`).
 
 ```ts
-import { statusTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createStatus } from "@dapplelight/signet-db/status"
+import { statusTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createStatus } from "@dobby-ai/kit-db/status"
 
 export const { statusComponents, statusIncidents, maintenance } = statusTables()
 const status = createStatus(db, { tables: { statusComponents, statusIncidents, maintenance } })
@@ -1166,19 +1166,19 @@ await status.summary() // { status, components, incidents, maintenance }
 - Incident updates are appended, never edited; `resolved` closes the
   incident, after which it cannot change. `summary` lists open incidents and
   those resolved in the last 7 days (`days` changes it).
-- Every write is audited. `maintenance()` is what signet-server's
+- Every write is audited. `maintenance()` is what kit-server's
   `maintenanceMode` middleware reads.
-- signet-ui's `StatusPage` is the public page and `StatusAdmin` the admin
+- kit-ui's `StatusPage` is the public page and `StatusAdmin` the admin
   screen (maintenance switch, component statuses, incidents and updates).
 
 ## Organisations and tenant scope
 
 ```ts
-import { orgTables } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
+import { orgTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
 export const { organizations, memberships, invitations, orgRoles } = orgTables()
 export const projects = sqliteTable("projects", { id: id(), orgId: text("org_id").notNull(), name: text("name").notNull() })
 
-import { createOrgs } from "@dapplelight/signet-db/orgs"
+import { createOrgs } from "@dobby-ai/kit-db/orgs"
 const orgs = createOrgs(db, { tables: { organizations, memberships, invitations, orgRoles } })
 const org = await orgs.create({ name: "Acme", ownerId: userId })      // creator is the owner
 await orgs.update(org.id, { domain: "app.acme.example", brandColor: "#12833c" }, { by: userId })
@@ -1199,7 +1199,7 @@ const mine = scoped(db, { userId, orgId: org.id })    // both
   permissions they lack. An org always keeps one owner.
 - Invite tokens are 256 random bits shown once; only the SHA-256 is stored.
   They expire (`inviteTtlMs`, default 7 days), work once and can be revoked.
-- `byDomain(host)` and `bySlug(slug)` resolve a tenant; signet-server's
+- `byDomain(host)` and `bySlug(slug)` resolve a tenant; kit-server's
   `tenant()` middleware uses them.
 - An org scope is deny-by-default: a table without `orgId` (and without a
   `userId` the scope also fixes) throws `NOT_TENANT_TABLE`; writes that name
@@ -1217,8 +1217,8 @@ const mine = scoped(db, { userId, orgId: org.id })    // both
 ## Growth: waitlist, invites, referrals, onboarding, changelog, feedback
 
 ```ts
-import { growthTables } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
-import { createGrowth } from "@dapplelight/signet-db/growth"
+import { growthTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { createGrowth } from "@dobby-ai/kit-db/growth"
 
 export const { waitlist, invites, referralCodes, referrals, marks, feedback } = growthTables()
 
@@ -1268,7 +1268,7 @@ change them. These writes are the user's own actions and are not audited.
 ### Tools for agents
 
 ```ts
-import { growthTools } from "@dapplelight/signet-db/growth"
+import { growthTools } from "@dobby-ai/kit-db/growth"
 
 const tools = growthTools({ growth, allowWrites: true, invitedBy: staffId, approve })
 ```
@@ -1281,8 +1281,8 @@ gated on `approve` like the entitlement tools.
 ## DPDP: consent and data requests
 
 ```ts
-import { privacyTables } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
-import { createPrivacy } from "@dapplelight/signet-db/privacy"
+import { privacyTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { createPrivacy } from "@dobby-ai/kit-db/privacy"
 
 export const { consents, dataRequests } = privacyTables()
 
@@ -1317,7 +1317,7 @@ This is record-keeping for the DPDP Act, not legal advice.
 ### Tools for agents
 
 ```ts
-import { privacyTools } from "@dapplelight/signet-db/privacy"
+import { privacyTools } from "@dobby-ai/kit-db/privacy"
 
 const tools = privacyTools({ privacy, subject: userId, approve })
 ```
@@ -1330,25 +1330,25 @@ For an agent acting for one person. Read: `list_consents`,
 ## Analytics events
 
 `createAnalyticsStore(db, { table: analyticsEvents(), retentionDays?, privacy? })`
-stores events (it is a signet-server `AnalyticsSink`), links anonymous events
+stores events (it is a kit-server `AnalyticsSink`), links anonymous events
 on `$identify`, keeps userIds only with consent when given `privacy`, and
 answers typed questions: `count`, `uniques`, `series`, `breakdown`, `funnel`,
 `retention`, `trend`, `events`. `prune()` applies the retention. Read-only
 agent tools: `analyticsTools({ store })`. The full guide is in
-[signet-lib's ANALYTICS.md](../lib/ANALYTICS.md#store-events-in-your-database).
+[kit-lib's ANALYTICS.md](../lib/ANALYTICS.md#store-events-in-your-database).
 
 ## Workflows: durable runs with approval steps
 
-**Jobs or workflows?** Use signet-server `jobs` for quick fire-and-forget
-background tasks; use signet-db workflows for long-running, multi-step,
+**Jobs or workflows?** Use kit-server `jobs` for quick fire-and-forget
+background tasks; use kit-db workflows for long-running, multi-step,
 crash-safe work or work that needs a person's approval.
 
 - Job: `await sendReceipt.enqueue({ orderId })`
 - Workflow: `await wf.start(refund, { orderId })`, where `refund` calls `step.approval({ approvers: [managerId] })`
 
 ```ts
-import { workflowTables } from "@dapplelight/signet-db/columns/sqlite"   // or columns/pg
-import { createWorkflows, defineWorkflow } from "@dapplelight/signet-db/workflows"
+import { workflowTables } from "@dobby-ai/kit-db/columns/sqlite"   // or columns/pg
+import { createWorkflows, defineWorkflow } from "@dobby-ai/kit-db/workflows"
 
 export const { workflowRuns, workflowSteps, workflowEvents } = workflowTables()
 
@@ -1365,7 +1365,7 @@ const payout = defineWorkflow("payout", async (step, input: { requestId: string 
 const wf = createWorkflows(db, {
   tables: { workflowRuns, workflowSteps, workflowEvents },
   workflows: [payout],
-  approvals,                                              // optional: signet-server's kvApprovals
+  approvals,                                              // optional: kit-server's kvApprovals
   notify: (to, r) => notifier.notify(to, "workflow.approval", r), // optional
 })
 const run = await wf.start(payout, { requestId }, { createdBy: userId })
@@ -1391,10 +1391,10 @@ Events go to every run waiting on that name, or one run with
 wait is still delivered; a second wait on the same name takes the next event.
 
 Approval steps: only a listed approver can decide (`FORBIDDEN` otherwise).
-With `approvals`, each approver also gets a pending record in signet-server's
+With `approvals`, each approver also gets a pending record in kit-server's
 approval inbox (`approvalRoutes`), and a decision made there is picked up
 within `approvalPollMs` (default 60 s). `notify` is called once per approver
-when the step opens. signet-server's `workflowRoutes` mounts start, status,
+when the step opens. kit-server's `workflowRoutes` mounts start, status,
 events, approve/reject, cancel and the admin list over HTTP.
 
 **Runners.** Nothing runs until something calls `tick()`. Each call claims up
@@ -1419,8 +1419,8 @@ that notify, an activity timeline per record, and version history with diff,
 restore and undo.
 
 ```ts
-import { collabTables } from "@dapplelight/signet-db/columns/sqlite"   // or columns/pg
-import { createCollab } from "@dapplelight/signet-db/collab"
+import { collabTables } from "@dobby-ai/kit-db/columns/sqlite"   // or columns/pg
+import { createCollab } from "@dobby-ai/kit-db/collab"
 
 export const { comments, recordVersions } = collabTables()
 // Version history is opt-in per table: writes through scoped()/audited() snapshot tracked rows.
@@ -1431,7 +1431,7 @@ const collab = createCollab(db, {
   records: { tasks },                         // what can be commented on, by name; each needs orgId
   orgs,                                       // createOrgs(...)
   people: (ids) => namesById(ids),            // { [id]: { name, email?, image? } }
-  notify: notifyMentions(notifier),           // signet-server; or (to, m) => ...
+  notify: notifyMentions(notifier),           // kit-server; or (to, m) => ...
 })
 const who = { orgId, userId }
 const ref = { table: "tasks", id: taskId }
@@ -1475,18 +1475,18 @@ await collab.undo(who, ref, { expected: 5 })       // 409 if the record moved on
 - Comment writes, restores and undos are audited (`comment.create`,
   `comment.edit`, `comment.delete`, `restore`, `undo`) when the db has an
   audit table.
-- signet-server's `collabRoutes` mounts all of this over HTTP; signet-ui's
+- kit-server's `collabRoutes` mounts all of this over HTTP; kit-ui's
   `screens/collab-screens` renders it.
 
 ## AI spend caps
 
 Per-user, per-org and global caps on AI spend, per UTC day and month, in
 cost units (1 unit = one millionth of a US dollar, so spend stays an
-integer). It plugs into signet-ai's extractor as its `ledger`.
+integer). It plugs into kit-ai's extractor as its `ledger`.
 
 ```ts
-import { aiSpendCaps, entitlementTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createAiSpend, spendKey } from "@dapplelight/signet-db/ai-spend"
+import { aiSpendCaps, entitlementTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createAiSpend, spendKey } from "@dobby-ai/kit-db/ai-spend"
 
 export const { usageCounters } = entitlementTables()
 export const spendCaps = aiSpendCaps()
@@ -1500,19 +1500,19 @@ await extractor.extract({ ...args, budget: { key: spendKey({ userId, orgId }) } 
 ```
 
 - The ledger checks every cap that applies before a call (refused as
-  signet-ai's `AI_BUDGET_EXCEEDED`) and records the call's cost after, on
+  kit-ai's `AI_BUDGET_EXCEEDED`) and records the call's cost after, on
   the user's, org's and global counters. A plain string `key` is a user id.
-- `streamChat`, `chat` and `ground` have no ledger: check first (signet-server's
+- `streamChat`, `chat` and `ground` have no ledger: check first (kit-server's
   `requireAiSpend`, or `spend.check(subject)`) and pass `onUsage: spend.onUsage`.
   Do not give an extractor both, or spend counts twice.
-- Caps an admin sets (`setCap`, or signet-server's `aiSpendAdminRoutes`) win
+- Caps an admin sets (`setCap`, or kit-server's `aiSpendAdminRoutes`) win
   over `caps`: a user's or org's own row, then the `*` row for its scope, then
   the option. `units: null` stores unlimited; `removeCap` goes back.
 - `check(subject, estimateUnits?)` refuses once a cap is reached, and says
   which (`scope`, `period`, `capUnits`, `usedUnits`, `resetsAt`).
   `usage(scope, id)` and `top("user" | "org", period)` feed an admin screen.
 - Fails closed: a database error refuses the call. `spend.reserve` (and
-  `ledger.reserve`, which signet-ai's extractor uses) holds an estimate against
+  `ledger.reserve`, which kit-ai's extractor uses) holds an estimate against
   every cap atomically, so parallel calls cannot all pass: pass
   `budget.maxCostUsd` to `extract`. A call with no estimate holds nothing, so
   concurrent calls can overshoot by their own cost.
@@ -1520,8 +1520,8 @@ await extractor.extract({ ...args, budget: { key: spendKey({ userId, orgId }) } 
 ## Sequences
 
 ```ts
-import { sequences } from "@dapplelight/signet-db/columns/sqlite"
-import { nextSequence } from "@dapplelight/signet-db"
+import { sequences } from "@dobby-ai/kit-db/columns/sqlite"
+import { nextSequence } from "@dobby-ai/kit-db"
 
 await nextSequence(db, schema.sequences, "invoice:INV:2026-27") // 1, 2, 3, ...
 ```
@@ -1536,7 +1536,7 @@ once (a CSV import, another system's export) and reports per row instead of
 failing the whole file.
 
 ```ts
-import { bulkInsert } from "@dapplelight/signet-db/import"
+import { bulkInsert } from "@dobby-ai/kit-db/import"
 
 app.post("/customers/import", async (c) => {
   const { rows } = await c.req.json()
@@ -1558,7 +1558,7 @@ app.post("/customers/import", async (c) => {
 - Chunks fit D1's 100 bound parameters by default (500 rows on Postgres);
   `chunkSize` overrides. A chunk the database refuses is retried row by row,
   and each refused row is reported with the database's message.
-- `row` in the report is the index into `rows`, which is what signet-ui's
+- `row` in the report is the index into `rows`, which is what kit-ui's
   `CsvImport` expects back from `onImport`.
 
 ## Errors

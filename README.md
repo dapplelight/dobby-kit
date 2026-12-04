@@ -10,7 +10,7 @@
 TypeScript kit for web apps and their APIs.
 
 Dobby Kit is a set of TypeScript packages, published as
-`@dapplelight/signet-*`, for building web apps and their APIs:
+`@dobby-ai/kit-*`, for building web apps and their APIs:
 
 - **UI**: 63 React components on Tailwind v4, in the shadcn style (you read the
   source, it is not a black box), plus hand-built extras such as a virtualised
@@ -36,7 +36,7 @@ shadcn/ui directly.
 Needs [Bun](https://bun.sh) 1.3 or later.
 
 ```bash
-bunx create-signet-app@latest my-app --template full
+bunx create-dobby-kit@latest my-app --template full
 cd my-app
 bun install
 bun run dev
@@ -44,31 +44,31 @@ bun run dev
 
 Open `http://localhost:5173`. `--theme` is `editorial` (default) or
 `cinematic`; `--template api` scaffolds a Hono Worker instead. Details in
-[packages/create-signet-app](packages/create-signet-app/README.md).
+[packages/create-dobby-kit](packages/create-dobby-kit/README.md).
 
 To add Dobby Kit to an existing Vite + React + Tailwind v4 app:
 
 ```bash
-bun add @dapplelight/signet-ui @dapplelight/signet-tokens
+bun add @dobby-ai/kit-ui @dobby-ai/kit-tokens
 ```
 
 ```css
 /* src/app.css */
 @import "tailwindcss";
-@import "@dapplelight/signet-tokens/editorial.css";
-@import "@dapplelight/signet-tokens/base.css";
+@import "@dobby-ai/kit-tokens/editorial.css";
+@import "@dobby-ai/kit-tokens/base.css";
 /* Tailwind does not scan node_modules; the kit's class names must be seen. */
-@source "../node_modules/@dapplelight/signet-ui/dist";
+@source "../node_modules/@dobby-ai/kit-ui/dist";
 ```
 
 ```tsx
 // src/components/example.tsx
-import { Button, DataTable, EmptyState } from "@dapplelight/signet-ui"
+import { Button, DataTable, EmptyState } from "@dobby-ai/kit-ui"
 // or one component at a time, to keep the module graph small:
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 ```
 
-`@dapplelight/signet-ui` lists its peer dependencies (React 19, Base UI,
+`@dobby-ai/kit-ui` lists its peer dependencies (React 19, Base UI,
 TanStack Table and a few more); recharts, TanStack Hotkeys and the Markdown
 stack are optional. The full table is in the
 [UI README](packages/ui/README.md#peer-dependencies).
@@ -109,22 +109,22 @@ Every export path and symbol is listed on one page in [API.md](API.md).
 
 | Package | What it is |
 |---|---|
-| `@dapplelight/signet-tokens` | Themes (`editorial`, `cinematic`, `finance`) and base styles |
-| `@dapplelight/signet-ui` | 63 token-driven React components, plus 9 page blocks and 19 screen modules |
-| `@dapplelight/signet-lib` | Client: API client and error envelope, format, form, analytics, crypto |
-| `@dapplelight/signet-server` | Workers/Hono: auth, http, env, middleware, notify, MCP, OAuth resource server, observability |
-| `@dapplelight/signet-ai` | Structured LLM calls: budget, cache, failover, a classifier adapter |
-| `@dapplelight/signet-db` | Drizzle helpers: scoping, money, encrypted fields, audit log, admin, entitlements |
-| `@dapplelight/signet-payments` | Payment gateways (Razorpay, Stripe and more), webhooks, GST |
-| `@dapplelight/signet-spec` | The wire contract as schemas, OpenAPI helpers and the conformance cases |
-| `@dapplelight/signet-config` | Biome preset and tsconfig bases (`react`, `worker`) |
-| `create-signet-app` | Scaffolder for a web app, a Worker API or both in one project |
-| `@dapplelight/signet-mcp` | MCP server: gives AI agents Dobby Kit's docs, exports, components, themes, checks and recipes |
+| `@dobby-ai/kit-tokens` | Themes (`editorial`, `cinematic`, `finance`) and base styles |
+| `@dobby-ai/kit-ui` | 63 token-driven React components, plus 9 page blocks and 19 screen modules |
+| `@dobby-ai/kit-lib` | Client: API client and error envelope, format, form, analytics, crypto |
+| `@dobby-ai/kit-server` | Workers/Hono: auth, http, env, middleware, notify, MCP, OAuth resource server, observability |
+| `@dobby-ai/kit-ai` | Structured LLM calls: budget, cache, failover, a classifier adapter |
+| `@dobby-ai/kit-db` | Drizzle helpers: scoping, money, encrypted fields, audit log, admin, entitlements |
+| `@dobby-ai/kit-payments` | Payment gateways (Razorpay, Stripe and more), webhooks, GST |
+| `@dobby-ai/kit-spec` | The wire contract as schemas, OpenAPI helpers and the conformance cases |
+| `@dobby-ai/kit-config` | Biome preset and tsconfig bases (`react`, `worker`) |
+| `create-dobby-kit` | Scaffolder for a web app, a Worker API or both in one project |
+| `@dobby-ai/kit-mcp` | MCP server: gives AI agents Dobby Kit's docs, exports, components, themes, checks and recipes |
 
-All of these are public on npm (`create-signet-app` unscoped, the rest under
-`@dapplelight`). Two workspace packages are not published: `@dapplelight/signet-cli`
-(`signet add`, `check`, `conformance`; run it from a clone, see its README) and
-`@dapplelight/signet-test` (internal test helpers).
+All of these are public on npm (`create-dobby-kit` unscoped, the rest under
+`@dobby-ai`). Two workspace packages are not published: `@dobby-ai/kit-cli`
+(`dobby-kit add`, `check`, `conformance`; run it from a clone, see its README) and
+`@dobby-ai/kit-test` (internal test helpers).
 
 Each package has its own README with design notes.
 
@@ -145,7 +145,7 @@ package carries no domain vocabulary.
 Pre-1.0 (0.x versions, see [CHANGELOG.md](CHANGELOG.md)); expect minor
 versions to break things. Dobby Kit was extracted from 23 of the author's own
 apps and is used across them. The packages are published to npm under the
-`@dapplelight` scope (`create-signet-app` is unscoped); [PUBLISHING.md](PUBLISHING.md) explains how releases work.
+`@dobby-ai` scope (`create-dobby-kit` is unscoped); [PUBLISHING.md](PUBLISHING.md) explains how releases work.
 
 ## Contributing
 

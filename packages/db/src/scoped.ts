@@ -201,7 +201,7 @@ function make(state: State): Ops<Scope> {
       table,
       action,
       rows,
-      actor ?? { type: userId ? "user" : "system", id: userId ?? "signet-db" },
+      actor ?? { type: userId ? "user" : "system", id: userId ?? "signet-db" }, // legacy-name: stored in versions rows
     )
 
   const update = async (

@@ -9,7 +9,7 @@ import { FieldDemo, FieldErrorDemo, FieldRequiredDemo, FieldDisabledDemo } from 
   <FieldDemo />
 
 ```tsx
-import { Field, FieldControl, FieldDescription, FieldLabel } from "@dapplelight/signet-ui/components/field"
+import { Field, FieldControl, FieldDescription, FieldLabel } from "@dobby-ai/kit-ui/components/field"
 
 export function Demo() {
   return (
@@ -30,28 +30,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add field
+bun path/to/dobby-kit/packages/cli/src/index.ts add field
 ```
 
 </Tab>
@@ -66,7 +66,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@dapplelight/signet-ui/components/field"
+} from "@dobby-ai/kit-ui/components/field"
 
 const errors = [{ message: "Enter a full email address" }]
 
@@ -87,7 +87,7 @@ const errors = [{ message: "Enter a full email address" }]
 
 ```tsx
 import { useState } from "react"
-import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@dapplelight/signet-ui/components/field"
+import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@dobby-ai/kit-ui/components/field"
 
 export function Demo() {
   const [email, setEmail] = useState("billing@acme")
@@ -113,7 +113,7 @@ export function Demo() {
   <FieldRequiredDemo />
 
 ```tsx
-import { Field, FieldControl, FieldError, FieldLabel } from "@dapplelight/signet-ui/components/field"
+import { Field, FieldControl, FieldError, FieldLabel } from "@dobby-ai/kit-ui/components/field"
 
 export function Demo() {
   return (
@@ -134,7 +134,7 @@ export function Demo() {
   <FieldDisabledDemo />
 
 ```tsx
-import { Field, FieldControl, FieldDescription, FieldLabel } from "@dapplelight/signet-ui/components/field"
+import { Field, FieldControl, FieldDescription, FieldLabel } from "@dobby-ai/kit-ui/components/field"
 
 export function Demo() {
   return (
@@ -163,7 +163,7 @@ Built on UI SDK's field. Every part takes that primitive's props plus `className
 
 ### FieldControl
 
-Renders Signet's `Input` unless `render` is given. Takes input props.
+Renders Dobby Kit's `Input` unless `render` is given. Takes input props.
 
 ### FieldError
 

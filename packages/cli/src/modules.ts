@@ -25,7 +25,7 @@ type ModuleSpec = {
 export const MODULES: Record<string, ModuleSpec> = {
   auth: {
     files: ["server/auth.ts"],
-    npm: ["@dapplelight/signet-server", "hono"],
+    npm: ["@dobby-ai/kit-server", "hono"],
     wire: {
       imports: ['import { authRoutes } from "./server/auth.ts"'],
       routes: ['.route("/api/sessions", authRoutes())'],
@@ -35,13 +35,13 @@ export const MODULES: Record<string, ModuleSpec> = {
   },
   db: {
     files: ["server/db.ts", "server/schema.ts"],
-    npm: ["@dapplelight/signet-db", "@dapplelight/signet-lib", "drizzle-orm"],
+    npm: ["@dobby-ai/kit-db", "@dobby-ai/kit-lib", "drizzle-orm"],
     wire: {},
   },
   admin: {
     files: ["server/admin.ts"],
     deps: ["auth", "db"],
-    npm: ["@dapplelight/signet-db", "@dapplelight/signet-server", "hono"],
+    npm: ["@dobby-ai/kit-db", "@dobby-ai/kit-server", "hono"],
     wire: {
       imports: ['import { adminRoutes } from "./server/admin.ts"'],
       routes: ['.route("/api/admin", adminRoutes())'],
@@ -49,7 +49,7 @@ export const MODULES: Record<string, ModuleSpec> = {
   },
   payments: {
     files: ["server/payments.ts"],
-    npm: ["@dapplelight/signet-payments", "hono"],
+    npm: ["@dobby-ai/kit-payments", "hono"],
     wire: {
       imports: ['import { paymentsRoutes } from "./server/payments.ts"'],
       routes: ['.route("/webhooks", paymentsRoutes())'],
@@ -72,7 +72,7 @@ export const MODULES: Record<string, ModuleSpec> = {
   },
   notify: {
     files: ["server/notify.ts"],
-    npm: ["@dapplelight/signet-server", "hono", "zod"],
+    npm: ["@dobby-ai/kit-server", "hono", "zod"],
     wire: {
       imports: ['import { notifyRoutes } from "./server/notify.ts"'],
       routes: ['.route("/notify", notifyRoutes())'],
@@ -119,7 +119,7 @@ export function addModules(reg: Registry, modulesDir: string, packagesDir: strin
     throw new Error(`modules: no workspace package declares "${name}"`)
   }
   for (const [name, spec] of Object.entries(MODULES)) {
-    if (reg.items[name]) throw new Error(`modules: "${name}" is also a signet-ui item`)
+    if (reg.items[name]) throw new Error(`modules: "${name}" is also a kit-ui item`)
     for (const f of spec.files) {
       const content = readFileSync(join(modulesDir, f), "utf8")
       reg.files[f] = { hash: hash(content), content, imports: {}, root: "app" }

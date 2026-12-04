@@ -13,7 +13,7 @@
  * Component statuses are set by hand, like most status pages. The overall
  * status is the worst of the components and the impact of open incidents;
  * maintenance mode shows as `maintenance` unless something is worse.
- * signet-server's `maintenanceMode` middleware reads `maintenance()`.
+ * kit-server's `maintenanceMode` middleware reads `maintenance()`.
  */
 
 import { and, asc, desc, eq, gte, isNull, or, type Table } from "drizzle-orm"

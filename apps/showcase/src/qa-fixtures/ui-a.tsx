@@ -1,5 +1,5 @@
-import { ActionRow } from "@dapplelight/signet-ui/components/action-row"
-import { Alert, AlertDescription, AlertTitle } from "@dapplelight/signet-ui/components/alert"
+import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
+import { Alert, AlertDescription, AlertTitle } from "@dobby-ai/kit-ui/components/alert"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,13 +10,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@dapplelight/signet-ui/components/alert-dialog"
+} from "@dobby-ai/kit-ui/components/alert-dialog"
 import {
   AnswerHeadline,
   type AnswerHeadlineData,
-} from "@dapplelight/signet-ui/components/answer-headline"
-import { Avatar, AvatarFallback, initials } from "@dapplelight/signet-ui/components/avatar"
-import { Badge } from "@dapplelight/signet-ui/components/badge"
+} from "@dobby-ai/kit-ui/components/answer-headline"
+import { Avatar, AvatarFallback, initials } from "@dobby-ai/kit-ui/components/avatar"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -25,9 +25,9 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@dapplelight/signet-ui/components/breadcrumb"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Calendar } from "@dapplelight/signet-ui/components/calendar"
+} from "@dobby-ai/kit-ui/components/breadcrumb"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Calendar } from "@dobby-ai/kit-ui/components/calendar"
 import {
   Card,
   CardAction,
@@ -36,7 +36,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@dapplelight/signet-ui/components/card"
+} from "@dobby-ai/kit-ui/components/card"
 import {
   type ChartConfig,
   ChartContainer,
@@ -44,8 +44,8 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@dapplelight/signet-ui/components/chart"
-import { Checkbox } from "@dapplelight/signet-ui/components/checkbox"
+} from "@dobby-ai/kit-ui/components/chart"
+import { Checkbox } from "@dobby-ai/kit-ui/components/checkbox"
 import {
   Combobox,
   ComboboxChip,
@@ -62,7 +62,7 @@ import {
   ComboboxSeparator,
   ComboboxValue,
   useComboboxAnchor,
-} from "@dapplelight/signet-ui/components/combobox"
+} from "@dobby-ai/kit-ui/components/combobox"
 import {
   Command,
   CommandEmpty,
@@ -72,13 +72,13 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from "@dapplelight/signet-ui/components/command"
-import { DataGrid, type DataGridColumn } from "@dapplelight/signet-ui/components/data-grid"
+} from "@dobby-ai/kit-ui/components/command"
+import { DataGrid, type DataGridColumn } from "@dobby-ai/kit-ui/components/data-grid"
 import {
   DataTable,
   type DataTableProps,
   TruncatedCell,
-} from "@dapplelight/signet-ui/components/data-table"
+} from "@dobby-ai/kit-ui/components/data-table"
 import {
   ArrowRightIcon,
   CircleAlertIcon,

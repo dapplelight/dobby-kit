@@ -1,5 +1,5 @@
 /**
- * Status page routes on signet-db's `createStatus` (typed by shape): a
+ * Status page routes on kit-db's `createStatus` (typed by shape): a
  * public summary for the status page, and admin routes for components,
  * incidents and maintenance mode. Pair with `maintenanceMode` from
  * `../middleware/maintenance`, and keep the status route on its allowlist.
@@ -18,7 +18,7 @@ import type { MaintenanceState } from "../middleware/maintenance.js"
 import { ApiException } from "./errors.js"
 import { type Actor, adminGate, jsonBody, storeError } from "./store-helpers.js"
 
-/** What the routes need from signet-db's `createStatus(...)`, as it is. */
+/** What the routes need from kit-db's `createStatus(...)`, as it is. */
 export type StatusStore = {
   summary(opts?: { days?: number }): Promise<unknown>
   components(): Promise<unknown[]>

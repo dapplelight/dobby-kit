@@ -3,11 +3,11 @@
 // AI cost for the admin: spend over time with what the cache saved, spend by
 // model, the top spenders (subject hashes, as the server gives them), and how
 // much of the global day and month caps is used. Data is what
-// signet-server's `observabilityAdminRoutes` returns (`series`, `models`,
-// `top`) plus the global caps from signet-db's `usage("global")`; hand it in as
+// kit-server's `observabilityAdminRoutes` returns (`series`, `models`,
+// `top`) plus the global caps from kit-db's `usage("global")`; hand it in as
 // `data`, or give a `fetcher(days)` and the screen loads and retries itself.
 // Money is millionths of a USD. recharts is an optional peer, so this screen
-// has its own export path, `@dapplelight/signet-ui/screens/cost-dashboard`,
+// has its own export path, `@dobby-ai/kit-ui/screens/cost-dashboard`,
 // never the barrel.
 import * as React from "react"
 import * as R from "recharts"
@@ -40,7 +40,7 @@ export type CostModelRow = {
 }
 /** One spender of `GET /cost/top`; `subject` is the hash the ledger stores. */
 export type CostSubjectRow = { subject: string; units: number; calls?: number }
-/** One period of signet-db's `usage("global")`: `cap` null is unlimited. */
+/** One period of kit-db's `usage("global")`: `cap` null is unlimited. */
 export type CostCapUsage = { used: number; cap: number | null }
 
 export type CostDashboardData = {

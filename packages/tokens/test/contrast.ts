@@ -175,7 +175,7 @@ type Tinted = {
   tint: boolean
   on: string[]
 }
-// Called from check() only: signet-mcp copies this file and must not read ui/.
+// Called from check() only: kit-mcp copies this file and must not read ui/.
 export const tinted = (): Tinted[] => [
   {
     name: "inactive TabsTrigger",

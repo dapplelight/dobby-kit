@@ -7,14 +7,14 @@ description: "Plans with features and usage limits, billing events applied to th
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-db drizzle-orm
+npm i @dobby-ai/kit-db drizzle-orm
 ```
 </Step>
 <Step>
 ### Declare plans and create the service
 ```ts title="server/entitlements.ts"
-import { entitlementTables } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
-import { createEntitlements, definePlans } from "@dapplelight/signet-db/entitlements"
+import { entitlementTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
 import { db } from "./db"
 
 export const { subjectPlans, entitlementOverrides, usageCounters } = entitlementTables()
@@ -57,7 +57,7 @@ app.post("/api/export", async (c) => {
 <Step>
 ### Apply billing events
 ```ts title="server/payments.ts"
-import { createPayments } from "@dapplelight/signet-payments"
+import { createPayments } from "@dobby-ai/kit-payments"
 import { ent } from "./entitlements"
 import { gateways, store } from "./gateways"
 
@@ -88,7 +88,7 @@ export async function upgrade(orgId: string, adminId: string, trialEnd: Date) {
 <Step>
 ### Add feature flags
 ```ts title="server/flags.ts"
-import { createFlags, defineFlags } from "@dapplelight/signet-db/flags"
+import { createFlags, defineFlags } from "@dobby-ai/kit-db/flags"
 import { ent } from "./entitlements"
 import { flagOverrides } from "./db/schema"
 import { db } from "./db"

@@ -13,7 +13,7 @@ const GOOD_CONFIG = `{
   "durable_objects": { "bindings": [{ "name": "RATE_LIMIT", "class_name": "RateLimitCounter" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimitCounter"] }], /* trailing */
 }`
-const GOOD_ENTRY = `export { RateLimitCounter } from "@dapplelight/signet-server/middleware/rate-limit-do"
+const GOOD_ENTRY = `export { RateLimitCounter } from "@dobby-ai/kit-server/middleware/rate-limit-do"
 export default app`
 const USES = `rateLimit({ store: (c) => durableObjectStore(c.env.RATE_LIMIT) })`
 const errors = (i: Parameters<typeof diagnose>[0]) => diagnose(i).filter((f) => f.level === "error")
@@ -142,7 +142,7 @@ ok(
 
 // The real scaffold template must pass its own doctor.
 // Its Worker files live under the cloudflare target.
-const tpl = new URL("../../create-signet-app/template-api/_targets/cloudflare/", import.meta.url)
+const tpl = new URL("../../create-dobby-kit/template-api/_targets/cloudflare/", import.meta.url)
   .pathname
 const tplFindings = diagnose({
   wranglerConfig: readFileSync(`${tpl}wrangler.jsonc`, "utf8"),
@@ -150,7 +150,7 @@ const tplFindings = diagnose({
   appSource: readFileSync(`${tpl}src/index.ts`, "utf8"),
 })
 ok(
-  "create-signet-app's api template passes",
+  "create-dobby-kit's api template passes",
   tplFindings.every((f) => f.level === "ok"),
   JSON.stringify(tplFindings),
 )

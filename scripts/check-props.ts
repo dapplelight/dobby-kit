@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 /**
- * Fails when the built signet-ui has lost an export path, an export or a
+ * Fails when the built kit-ui has lost an export path, an export or a
  * component prop that the published package has, so an app does not lose an
  * option in a quiet update. A removal passes once a pending .changes fragment
- * names signet-ui with (minor) or (major) and has a line naming both in
+ * names kit-ui with (minor) or (major) and has a line naming both in
  * backticks: "`Checkbox` no longer takes `asChild`: ...". For a path or an
  * export, the line names just that.
  *
@@ -55,8 +55,7 @@ async function published(dir: string): Promise<string> {
   // like a removal here. Peers the repo no longer has come from their range.
   for (const [peer, range] of Object.entries(meta.peerDependencies ?? {})) {
     const local = join(UI, "node_modules", peer, "package.json")
-    deps[peer] =
-      !peer.startsWith("@dapplelight/") && existsSync(local) ? json(local).version : range
+    deps[peer] = !peer.startsWith("@dobby-ai/") && existsSync(local) ? json(local).version : range
   }
   writeFileSync(join(dir, "package.json"), JSON.stringify({ private: true, dependencies: deps }))
   const install = run("bun", ["install", "--ignore-scripts"], dir)
@@ -163,7 +162,7 @@ async function compare(base: string, head: string, work: string): Promise<Remova
   return removed
 }
 
-/** True when a breaking signet-ui fragment has a line naming this removal. */
+/** True when a breaking kit-ui fragment has a line naming this removal. */
 function noted({ path, name, prop }: Removal): boolean {
   const root = process.env.CHANGES_ROOT ?? ROOT
   const known = packages(ROOT)
@@ -198,7 +197,7 @@ try {
     )
   if (missing.length) {
     console.error(
-      `\n${missing.length} removal(s) apps would not be warned about. Put it back, or add .changes/<name>.md headed "### signet-ui (minor): ..." with upgrade steps and a line naming each in backticks.`,
+      `\n${missing.length} removal(s) apps would not be warned about. Put it back, or add .changes/<name>.md headed "### kit-ui (minor): ..." with upgrade steps and a line naming each in backticks.`,
     )
     process.exitCode = 1
   } else console.log(`No unnoted removals (${removed.length} noted).`)

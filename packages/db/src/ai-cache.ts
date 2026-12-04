@@ -1,14 +1,14 @@
 /**
- * A persistent cache for `createExtractor` from `@dapplelight/signet-ai`, on an
+ * A persistent cache for `createExtractor` from `@dobby-ai/kit-ai`, on an
  * `aiCache()` table (SQLite, D1 or Postgres), so answers survive restarts and
  * are shared by every process on the database.
  *
  * ```ts
- * import { dbCache } from "@dapplelight/signet-db"
+ * import { dbCache } from "@dobby-ai/kit-db"
  * const extractor = createExtractor({ providers, cache: dbCache(db, schema.aiCache) })
  * ```
  *
- * Structural: this package does not depend on signet-ai. The entry type is
+ * Structural: this package does not depend on kit-ai. The entry type is
  * inferred when the call sits inside `createExtractor({ cache })`; held in a
  * variable first, write `dbCache<CacheEntry>(db, table)`. Entries are JSON with an expiry,
  * checked on read; an expired or unreadable row is a miss. When the db has a

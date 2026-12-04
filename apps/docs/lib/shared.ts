@@ -6,7 +6,7 @@ export const docsImageRoute = "/og/docs"
 
 export const gitConfig = {
   user: "dapplelight",
-  repo: "signet",
+  repo: "dobby-kit",
   branch: "main",
 }
 

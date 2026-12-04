@@ -1,7 +1,7 @@
 "use client"
 
-// Signet behaviours: the keyboard, state and matching logic the components are
-// built from, with Signet's own names and types. UI SDK implements them today;
+// Dobby Kit behaviours: the keyboard, state and matching logic the components are
+// built from, with Dobby Kit's own names and types. UI SDK implements them today;
 // nothing from it appears in this module's types, so it can be swapped here
 // without touching an app. Build a new component from these plus token classes.
 import { definePrimitive } from "@ui-sdk/core"
@@ -48,7 +48,7 @@ export interface ControllableStateOptions<T> {
 
 /**
  * One state that works controlled (`value` + `onChange`) or uncontrolled
- * (`defaultValue`), the contract every stateful Signet component follows.
+ * (`defaultValue`), the contract every stateful Dobby Kit component follows.
  */
 export function useControllableState<T>({
   value,
@@ -145,7 +145,7 @@ export interface ComponentInstance<State, Api, Options extends object = object> 
 /**
  * Defines a component's behaviour without its markup: state, an api that
  * changes it, and named parts with their attributes and press handlers. Style
- * the result with token classes like any Signet component. Returns a function
+ * the result with token classes like any Dobby Kit component. Returns a function
  * that makes an instance from options plus an `id`.
  *
  * @example
@@ -171,8 +171,8 @@ export interface ComponentInstance<State, Api, Options extends object = object> 
 export function defineComponent<Options extends object, State extends object, Api>(
   definition: ComponentDefinition<Options, State, Api>,
 ): (options: Options & { id: string }) => ComponentInstance<State, Api, Options> {
-  // ponytail: loose Signet types over UI SDK's strict role/aria ones; the SDK checks roles at runtime.
-  // biome-ignore lint/suspicious/noExplicitAny: the SDK's own types stay out of Signet's public API
+  // ponytail: loose Dobby Kit types over UI SDK's strict role/aria ones; the SDK checks roles at runtime.
+  // biome-ignore lint/suspicious/noExplicitAny: the SDK's own types stay out of Dobby Kit's public API
   const primitive = definePrimitive(definition as any) as any
   return (options) => {
     const instance = primitive(options)

@@ -11,7 +11,7 @@
  * ```
  *
  * In an interactive transaction: `await enqueue(db, topic, payload)(tx)`.
- * The queue is anything with `send(message)`, such as signet-server's `Queue`.
+ * The queue is anything with `send(message)`, such as kit-server's `Queue`.
  * Messages carry the outbox row id; consumers should dedupe on it.
  */
 

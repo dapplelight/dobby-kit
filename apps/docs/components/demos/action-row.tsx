@@ -1,6 +1,6 @@
 "use client"
-import { ActionRow } from "@dapplelight/signet-ui/components/action-row"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import { GitMergeIcon, MessageCircleQuestionIcon, RocketIcon } from "lucide-react"
 
 export function ActionRowDemo() {

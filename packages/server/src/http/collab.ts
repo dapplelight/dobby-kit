@@ -1,10 +1,10 @@
 /**
- * HTTP routes for signet-db's record collaboration (`createCollab`):
+ * HTTP routes for kit-db's record collaboration (`createCollab`):
  * comments with @mentions, the mention picker, the activity timeline, and
  * version history with diff, restore and undo. Requires `hono` and `zod`.
  *
  * Takes the store structurally, so this package does not depend on
- * signet-db. Mount after `tenant()`: every route acts in the request's
+ * kit-db. Mount after `tenant()`: every route acts in the request's
  * tenant, and the store checks membership and access itself, so a record of
  * another org, an unknown table or a non-member reads as 404.
  *
@@ -23,7 +23,7 @@
  *   POST   /:table/:id/undo                    { expected? } <table>:write; 409 on conflict
  *
  * Mentions are sent by the store's `notify`; `notifyMentions(notifier)` wires
- * it to signet-server's notifier with the `comment.mention` template from
+ * it to kit-server's notifier with the `comment.mention` template from
  * `mentionTemplates()`, keyed so nobody is told twice.
  */
 
@@ -36,7 +36,7 @@ import { currentTenant } from "./orgs.js"
 type Who = { orgId: string; userId: string }
 type Ref = { table: string; id: string }
 
-/** What `collabRoutes` needs: signet-db's `createCollab(...)`, as it is. */
+/** What `collabRoutes` needs: kit-db's `createCollab(...)`, as it is. */
 export type CollabStore = {
   comments(who: Who, ref: Ref): Promise<unknown>
   addComment(
@@ -60,7 +60,7 @@ export type CollabRoutesOptions = {
   userId: (c: Context) => string | null | undefined | Promise<string | null | undefined>
 }
 
-/** signet-db's OrgError (by shape): a SignetDbError with an HTTP status. */
+/** kit-db's OrgError (by shape): a SignetDbError with an HTTP status. */
 const isStatusError = (e: unknown): e is Error & { status: ApiErrorStatus; code: string } =>
   e instanceof Error &&
   e.name === "SignetDbError" &&
@@ -189,7 +189,7 @@ export type CollabRoutes = ReturnType<typeof collabRoutes>
 
 // ------------------------------------------------------------- notifications
 
-/** signet-db's `Mention`: what the store's `notify` gets per person. */
+/** kit-db's `Mention`: what the store's `notify` gets per person. */
 export type MentionData = {
   to: string
   by: string
@@ -245,7 +245,7 @@ export function mentionTemplates(o: { url?: (m: MentionData) => string } = {}) {
 }
 
 /**
- * The store's `notify` for signet-server's notifier: sends `comment.mention`
+ * The store's `notify` for kit-server's notifier: sends `comment.mention`
  * with the mention's key as the idempotency key. Errors are the caller's to log.
  */
 export function notifyMentions(notifier: {

@@ -9,11 +9,11 @@ Stored sessions with a "your devices" list, behind a guard:
 
 ```ts
 import { Hono } from "hono"
-import { cloudflareKv } from "@dapplelight/signet-server/adapters/cloudflare"
-import { kvSessionStore, startSession } from "@dapplelight/signet-server/auth/sessions"
-import { readSessionCookie, sessionCookie } from "@dapplelight/signet-server/auth/session"
-import { requireStoredSession, sessionRoutes } from "@dapplelight/signet-server/auth/hono"
-import { type ClientIpTrust, clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+import { cloudflareKv } from "@dobby-ai/kit-server/adapters/cloudflare"
+import { kvSessionStore, startSession } from "@dobby-ai/kit-server/auth/sessions"
+import { readSessionCookie, sessionCookie } from "@dobby-ai/kit-server/auth/session"
+import { requireStoredSession, sessionRoutes } from "@dobby-ai/kit-server/auth/hono"
+import { type ClientIpTrust, clientIp } from "@dobby-ai/kit-server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
 const TRUST: ClientIpTrust = "none"
@@ -248,8 +248,8 @@ Revokes go through `requireApproval`. No tool returns a secret, hash or code.
 ### Passcode gate for an invite page
 
 ```ts
-import { verifyPasscode } from "@dapplelight/signet-server/auth/passcode"
-import { issueSession, sessionCookie } from "@dapplelight/signet-server/auth/session"
+import { verifyPasscode } from "@dobby-ai/kit-server/auth/passcode"
+import { issueSession, sessionCookie } from "@dobby-ai/kit-server/auth/session"
 import { app } from "./app"
 import { env } from "./env"
 
@@ -266,8 +266,8 @@ app.post("/api/unlock", async (c) => {
 ### API key for a CI job
 
 ```ts
-import { createApiKey, kvApiKeyStore } from "@dapplelight/signet-server/auth/api-keys"
-import { requireApiKey } from "@dapplelight/signet-server/auth/hono"
+import { createApiKey, kvApiKeyStore } from "@dobby-ai/kit-server/auth/api-keys"
+import { requireApiKey } from "@dobby-ai/kit-server/auth/hono"
 import { app } from "./app"
 import { kv } from "./kv"
 
@@ -284,9 +284,9 @@ app.use("/api/export/*", requireApiKey({ store: keys, prefix: "app", scopes: ["r
 ### Phone sign-in
 
 ```ts
-import { devSmsSender, requestPhoneOtp, verifyPhoneOtp } from "@dapplelight/signet-server/auth/otp"
-import { upstashRateLimitStore } from "@dapplelight/signet-server/adapters/upstash"
-import { type ClientIpTrust, clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+import { devSmsSender, requestPhoneOtp, verifyPhoneOtp } from "@dobby-ai/kit-server/auth/otp"
+import { upstashRateLimitStore } from "@dobby-ai/kit-server/adapters/upstash"
+import { type ClientIpTrust, clientIp } from "@dobby-ai/kit-server/middleware/rate-limit"
 import { app } from "./app"
 import { env } from "./env"
 import { kv } from "./kv"

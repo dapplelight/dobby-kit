@@ -209,7 +209,7 @@ ok(
   drift.findings.some((f) => f.message.includes("API_TOKEN")),
 )
 ok(
-  "check_app: a Signet theme with no @source for the components is an error",
+  "check_app: a Dobby Kit theme with no @source for the components is an error",
   has(
     checkApp(with_(web, "src/app.css", (s) => s.replace(/@source[^;]*;/, ""))),
     "tailwind-source",
@@ -223,7 +223,7 @@ const repo = {
 }
 const repoResult = checkApp(repo)
 ok(
-  "check_app: the Signet repo's base packages carry no domain vocabulary",
+  "check_app: the Dobby Kit repo's base packages carry no domain vocabulary",
   repoResult.ok && repoResult.passed.includes("domain-vocabulary"),
   repoResult.findings,
 )
@@ -248,12 +248,12 @@ ok(
   ),
 )
 
-// --- scaffold_files matches create-signet-app byte for byte -------------------
+// --- scaffold_files matches create-dobby-kit byte for byte -------------------
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((n) =>
     statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)],
   )
-const tmp = mkdtempSync(join(tmpdir(), "signet-mcp-"))
+const tmp = mkdtempSync(join(tmpdir(), "kit-mcp-"))
 try {
   for (const [name, template, theme] of [
     ["web-app", "web", "cinematic"],
@@ -262,7 +262,7 @@ try {
     execFileSync(
       process.execPath,
       [
-        `${ROOT}packages/create-signet-app/src/index.ts`,
+        `${ROOT}packages/create-dobby-kit/src/index.ts`,
         name,
         "--template",
         template,
@@ -282,7 +282,7 @@ try {
     const diff = [...new Set([...Object.keys(real), ...Object.keys(ours)])].filter(
       (p) => real[p] !== ours[p],
     )
-    ok(`scaffold_files: ${template} matches create-signet-app exactly`, diff.length === 0, diff)
+    ok(`scaffold_files: ${template} matches create-dobby-kit exactly`, diff.length === 0, diff)
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true })
@@ -298,7 +298,7 @@ ok(
 ok(
   "search: a symbol name finds its export",
   search("parseBody").some(
-    (h) => h.kind === "export" && h.ref === "@dapplelight/signet-server/http/validate",
+    (h) => h.kind === "export" && h.ref === "@dobby-ai/kit-server/http/validate",
   ),
 )
 const mig = migration("0.3.0", "0.4.0", "server")
@@ -309,7 +309,7 @@ ok(
 )
 ok(
   "migration: 0.1 -> 0.2 includes the README's 'Migrating from 0.1.x'",
-  migration("0.1.0", "0.2.0", "signet-server").migrationNotes.some(
+  migration("0.1.0", "0.2.0", "kit-server").migrationNotes.some(
     (n) => n.title === "Migrating from 0.1.x",
   ),
 )

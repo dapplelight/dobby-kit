@@ -6,7 +6,7 @@ import { headings, named, packages } from "./bump.ts"
  * version and no pending .changes fragment names the package. post-merge bumps
  * every package a fragment names (scripts/bump.ts), so the fragment is the
  * bump; without one a new subpath never reaches npm, and apps scaffolded from
- * create-signet-app then import paths that do not exist.
+ * create-dobby-kit then import paths that do not exist.
  *
  *   bun run scripts/check-bumps.ts
  *

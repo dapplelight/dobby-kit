@@ -1,7 +1,7 @@
-// Verbatim packages/ai/src/extract.ts as published in signet-ai 0.5.1
+// Verbatim packages/ai/src/extract.ts as published in kit-ai 0.5.1
 // (git show aa4ae08^:packages/ai/src/extract.ts), with only the sibling imports
 // repointed at ../../../ai/src. Do not edit: it stands in for the old extractor
-// that an app may still run next to a newer signet-db. See ai-spend.test.ts "version skew".
+// that an app may still run next to a newer kit-db. See ai-spend.test.ts "version skew".
 import type { z } from "zod"
 import { type BudgetLedger, costOf } from "../../../ai/src/budget.js"
 import { cacheKey, fingerprintSchema } from "../../../ai/src/cache.js"

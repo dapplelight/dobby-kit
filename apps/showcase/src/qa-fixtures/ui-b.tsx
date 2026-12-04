@@ -1,4 +1,4 @@
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@dapplelight/signet-ui/components/dialog"
+} from "@dobby-ai/kit-ui/components/dialog"
 import {
   Drawer,
   DrawerContent,
@@ -16,7 +16,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@dapplelight/signet-ui/components/drawer"
+} from "@dobby-ai/kit-ui/components/drawer"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -32,18 +32,18 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@dapplelight/signet-ui/components/dropdown-menu"
-import { DEFAULT_EMOJIS, EmojiPicker } from "@dapplelight/signet-ui/components/emoji-picker"
-import { EmptyState } from "@dapplelight/signet-ui/components/empty-state"
-import { ErrorState } from "@dapplelight/signet-ui/components/error-state"
+} from "@dobby-ai/kit-ui/components/dropdown-menu"
+import { DEFAULT_EMOJIS, EmojiPicker } from "@dobby-ai/kit-ui/components/emoji-picker"
+import { EmptyState } from "@dobby-ai/kit-ui/components/empty-state"
+import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
 import {
   Field,
   FieldControl,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@dapplelight/signet-ui/components/field"
-import { Input } from "@dapplelight/signet-ui/components/input"
+} from "@dobby-ai/kit-ui/components/field"
+import { Input } from "@dobby-ai/kit-ui/components/input"
 import {
   InputGroup,
   InputGroupAddon,
@@ -51,31 +51,31 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from "@dapplelight/signet-ui/components/input-group"
-import { Fold } from "@dapplelight/signet-ui/components/fold"
+} from "@dobby-ai/kit-ui/components/input-group"
+import { Fold } from "@dobby-ai/kit-ui/components/fold"
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot,
-} from "@dapplelight/signet-ui/components/input-otp"
-import { Kbd, KeySequence } from "@dapplelight/signet-ui/components/kbd"
-import { Label } from "@dapplelight/signet-ui/components/label"
-import { LogoStack, type LogoStackMarkData } from "@dapplelight/signet-ui/components/logo-stack"
+} from "@dobby-ai/kit-ui/components/input-otp"
+import { Kbd, KeySequence } from "@dobby-ai/kit-ui/components/kbd"
+import { Label } from "@dobby-ai/kit-ui/components/label"
+import { LogoStack, type LogoStackMarkData } from "@dobby-ai/kit-ui/components/logo-stack"
 import {
   DEFAULT_ID_PREFIX,
   Markdown,
   MarkdownToc,
-} from "@dapplelight/signet-ui/components/markdown"
+} from "@dobby-ai/kit-ui/components/markdown"
 import {
   MetricHeadline,
   MetricHeadlineRoot,
   MetricHeadlineSentence,
   MetricHeadlineTrend,
   MetricHeadlineValue,
-} from "@dapplelight/signet-ui/components/metric-headline"
-import { Pagination } from "@dapplelight/signet-ui/components/pagination"
-import { Popover, PopoverContent, PopoverTrigger } from "@dapplelight/signet-ui/components/popover"
+} from "@dobby-ai/kit-ui/components/metric-headline"
+import { Pagination } from "@dobby-ai/kit-ui/components/pagination"
+import { Popover, PopoverContent, PopoverTrigger } from "@dobby-ai/kit-ui/components/popover"
 import {
   CopyIcon,
   FileTextIcon,

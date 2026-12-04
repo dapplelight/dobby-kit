@@ -1,5 +1,5 @@
 /**
- * Cloudflare bindings as Signet adapters: Workers KV, R2 and a Queues producer. Structural types, so no workers-types dependency.
+ * Cloudflare bindings as Dobby Kit adapters: Workers KV, R2 and a Queues producer. Structural types, so no workers-types dependency.
  *
  * `waitUntilDefer(ctx)` lives in `./adapters`; the Queues consumer is
  * `cloudflareConsumer` in `./jobs`.

@@ -9,8 +9,8 @@ import { ProfileCardDemo, SessionsListDemo, SessionItemDemo, ApiKeysManagerDemo,
   <ProfileCardDemo />
 
 ```tsx
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { ProfileCard } from "@dapplelight/signet-ui/screens/account-screens"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ProfileCard } from "@dobby-ai/kit-ui/screens/account-screens"
 import { useState } from "react"
 
 export function ProfileCardDemo() {
@@ -35,28 +35,28 @@ export function ProfileCardDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add account-screens
+bun path/to/dobby-kit/packages/cli/src/index.ts add account-screens
 ```
 
 </Tab>
@@ -65,7 +65,7 @@ bun path/to/signet/packages/cli/src/index.ts add account-screens
 ## Usage
 
 ```tsx
-import { ProfileCard, SessionsList, SessionItem, ApiKeysManager, ApiKeyReveal, AccountSection, AccountSectionHeader } from "@dapplelight/signet-ui/screens/account-screens"
+import { ProfileCard, SessionsList, SessionItem, ApiKeysManager, ApiKeyReveal, AccountSection, AccountSectionHeader } from "@dobby-ai/kit-ui/screens/account-screens"
 import { sessions, revoke, revokeOthers } from "./sessions"
 
 <SessionsList sessions={sessions} onRevoke={revoke} onRevokeOthers={revokeOthers} />
@@ -79,8 +79,8 @@ import { sessions, revoke, revokeOthers } from "./sessions"
   <ProfileCardDemo />
 
 ```tsx
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { ProfileCard } from "@dapplelight/signet-ui/screens/account-screens"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ProfileCard } from "@dobby-ai/kit-ui/screens/account-screens"
 import { useState } from "react"
 
 export function ProfileCardDemo() {
@@ -105,7 +105,7 @@ export function ProfileCardDemo() {
   <SessionsListDemo />
 
 ```tsx
-import { type SessionRow, SessionsList } from "@dapplelight/signet-ui/screens/account-screens"
+import { type SessionRow, SessionsList } from "@dobby-ai/kit-ui/screens/account-screens"
 import { useState } from "react"
 
 const hoursAgo = (h: number) => Date.now() - h * 3600_000
@@ -138,7 +138,7 @@ export function SessionsListDemo() {
   <SessionItemDemo />
 
 ```tsx
-import { SessionItem, type SessionRow } from "@dapplelight/signet-ui/screens/account-screens"
+import { SessionItem, type SessionRow } from "@dobby-ai/kit-ui/screens/account-screens"
 
 const hoursAgo = (h: number) => Date.now() - h * 3600_000
 
@@ -165,7 +165,7 @@ export function SessionItemDemo() {
   <ApiKeysManagerDemo />
 
 ```tsx
-import { type ApiKeyRow, ApiKeysManager } from "@dapplelight/signet-ui/screens/account-screens"
+import { type ApiKeyRow, ApiKeysManager } from "@dobby-ai/kit-ui/screens/account-screens"
 import { useState } from "react"
 
 const hoursAgo = (h: number) => Date.now() - h * 3600_000
@@ -204,7 +204,7 @@ export function ApiKeysManagerDemo() {
   <ApiKeyRevealDemo />
 
 ```tsx
-import { ApiKeyReveal } from "@dapplelight/signet-ui/screens/account-screens"
+import { ApiKeyReveal } from "@dobby-ai/kit-ui/screens/account-screens"
 
 export function ApiKeyRevealDemo() {
   return (
@@ -223,8 +223,8 @@ export function ApiKeyRevealDemo() {
   <AccountSectionDemo />
 
 ```tsx
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { AccountSection, AccountSectionHeader } from "@dapplelight/signet-ui/screens/account-screens"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { AccountSection, AccountSectionHeader } from "@dobby-ai/kit-ui/screens/account-screens"
 
 export function AccountSectionDemo() {
   return (

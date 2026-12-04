@@ -90,7 +90,7 @@ export type QueryValue = string | number | boolean | null | undefined
  * scalars. A URL cannot tell a one-item array from a scalar: `tag=a` is the same
  * either way, so the server's `parseQuery` reads 2+ items as an array but one
  * item as a string. Declare array-typed query fields there with `queryList` from
- * `@dapplelight/signet-server/http/query-list`.
+ * `@dobby-ai/kit-server/http/query-list`.
  */
 export function qs(params: Record<string, QueryValue | readonly QueryValue[]>): string {
   const search = new URLSearchParams()
@@ -352,7 +352,7 @@ export function createRpcClient<C>(
  *
  *   Retry-After        seconds, or an HTTP date (RFC 9110)
  *   RateLimit-Reset    seconds from now (IETF ratelimit-headers draft)
- *   X-RateLimit-Reset  epoch seconds (what Signet's rateLimit sends, and GitHub)
+ *   X-RateLimit-Reset  epoch seconds (what Dobby Kit's rateLimit sends, and GitHub)
  */
 export function retryAfterSeconds(headers: Headers, now = Date.now()): number | undefined {
   const ra = headers.get("retry-after")

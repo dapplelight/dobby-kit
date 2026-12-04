@@ -8,7 +8,7 @@ import {
   type PresenceMemberView,
   RecordChangedBanner,
   TypingIndicator,
-} from "@dapplelight/signet-ui/screens/realtime-screens"
+} from "@dobby-ai/kit-ui/screens/realtime-screens"
 import { StrictMode, useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme } from "./themes"
@@ -83,7 +83,7 @@ function RecordPage() {
 function Page() {
   return (
     <main className="flex min-h-dvh flex-col items-center gap-10 bg-background p-8 text-foreground">
-      <h1 className="sr-only">Signet screens: real-time</h1>
+      <h1 className="sr-only">Dobby Kit screens: real-time</h1>
       <a href="./" className="self-start text-sm text-text-secondary underline">
         Showcase
       </a>

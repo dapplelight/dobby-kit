@@ -1,5 +1,5 @@
 "use client"
-import { DataGrid, type DataGridColumn } from "@dapplelight/signet-ui/components/data-grid"
+import { DataGrid, type DataGridColumn } from "@dobby-ai/kit-ui/components/data-grid"
 import { useState } from "react"
 
 type Invoice = {

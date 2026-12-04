@@ -268,6 +268,14 @@ describe.each(backends)("collab on $name", (backend) => {
     expect((await collab.versions(alice, ref))[0]?.action).toBe("restore")
   })
 
+  test("a system write keeps the stored actor id from before the rename", async () => {
+    const { db, a, tasks, ct } = await setup()
+    await scoped(db, { orgId: a.id }).insert(tasks, { title: "Nightly import" })
+    const rows = await (db.orm as any).select().from(ct.recordVersions)
+    expect(rows.map((v: { actorId: string }) => v.actorId)).toContain("signet-db") // legacy-name
+    expect(rows.map((v: { actorType: string }) => v.actorType)).toEqual(["user", "system"])
+  })
+
   test("undo: last change, with conflict detection", async () => {
     const { collab, alice, ref, asAlice, tasks, db } = await setup()
     expect((await fails(collab.undo(alice, ref))).status).toBe(409) // first version only

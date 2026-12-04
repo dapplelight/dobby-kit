@@ -1,6 +1,6 @@
 /**
- * AI spend caps over HTTP, on signet-db's `createAiSpend` (typed structurally,
- * so this package does not depend on signet-db): a middleware that refuses AI
+ * AI spend caps over HTTP, on kit-db's `createAiSpend` (typed structurally,
+ * so this package does not depend on kit-db): a middleware that refuses AI
  * routes once the user's, org's or global cap is reached, and admin routes to
  * read spend and set caps.
  *
@@ -22,7 +22,7 @@ type Period = "day" | "month"
 type Subject = { userId?: string | null; orgId?: string | null }
 type Actor = { type: "user" | "agent" | "system"; id: string }
 
-/** What these routes need from signet-db's `createAiSpend(...)`, as it is. */
+/** What these routes need from kit-db's `createAiSpend(...)`, as it is. */
 export type AiSpendStore = {
   check(
     subject: Subject,

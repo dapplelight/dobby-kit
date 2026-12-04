@@ -9,7 +9,7 @@ import { KanbanDemo, KanbanControlledDemo, KanbanMessagesDemo } from "@/componen
   <KanbanDemo />
 
 ```tsx
-import { Kanban, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanItem, KanbanList } from "@dapplelight/signet-ui/domain/kanban"
+import { Kanban, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanItem, KanbanList } from "@dobby-ai/kit-ui/domain/kanban"
 
 const tasks: Record<string, string> = {
   t1: "Draft Q3 pricing page",
@@ -56,28 +56,28 @@ export function KanbanDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add kanban
+bun path/to/dobby-kit/packages/cli/src/index.ts add kanban
 ```
 
 </Tab>
@@ -86,7 +86,7 @@ bun path/to/signet/packages/cli/src/index.ts add kanban
 ## Usage
 
 ```tsx
-import { Kanban, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanList, KanbanItem } from "@dapplelight/signet-ui/domain/kanban"
+import { Kanban, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanList, KanbanItem } from "@dobby-ai/kit-ui/domain/kanban"
 
 <Kanban aria-label="Sprint board" defaultValue={{ todo: ["t1"], done: [] }}>
   <KanbanColumn value="todo">
@@ -110,7 +110,7 @@ Pick up a card with Space or Enter, move it with the arrow keys, drop with Space
   <KanbanDemo />
 
 ```tsx
-import { Kanban, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanItem, KanbanList } from "@dapplelight/signet-ui/domain/kanban"
+import { Kanban, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanItem, KanbanList } from "@dobby-ai/kit-ui/domain/kanban"
 
 const tasks: Record<string, string> = {
   t1: "Draft Q3 pricing page",
@@ -157,7 +157,7 @@ export function KanbanDemo() {
   <KanbanControlledDemo />
 
 ```tsx
-import { Kanban, type KanbanBoard, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanItem, KanbanList, type KanbanMove } from "@dapplelight/signet-ui/domain/kanban"
+import { Kanban, type KanbanBoard, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanItem, KanbanList, type KanbanMove } from "@dobby-ai/kit-ui/domain/kanban"
 import { useState } from "react"
 
 const tasks: Record<string, string> = {
@@ -206,7 +206,7 @@ export function KanbanControlledDemo() {
   <KanbanMessagesDemo />
 
 ```tsx
-import { Kanban, KanbanColumn, KanbanItem, KanbanList } from "@dapplelight/signet-ui/domain/kanban"
+import { Kanban, KanbanColumn, KanbanItem, KanbanList } from "@dobby-ai/kit-ui/domain/kanban"
 
 const tasks: Record<string, string> = {
   t1: "Draft Q3 pricing page",

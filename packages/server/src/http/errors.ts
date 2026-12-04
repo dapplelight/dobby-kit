@@ -1,7 +1,7 @@
 /**
  * Server half of the error envelope. Requires `hono` as an optional peer.
  *
- * Pairs with `@dapplelight/signet-lib/api` on the client: what `errorHandler` writes is
+ * Pairs with `@dobby-ai/kit-lib/api` on the client: what `errorHandler` writes is
  * exactly what `createApiClient` parses.
  */
 
@@ -28,13 +28,13 @@ export type ErrorHandlerOptions = {
     // biome-ignore lint/suspicious/noConfusingVoidType: `void` lets a callback that returns nothing type-check; `undefined` would reject `() => { log() }`
   ) => void | Promise<unknown>
   /**
-   * Where the request id lives. Default: `c.get("reqId")`, set by Signet's
+   * Where the request id lives. Default: `c.get("reqId")`, set by Dobby Kit's
    * requestId middleware. Pass this when the app has its own.
    */
   getRequestId?: (c: Context) => string | undefined
 }
 
-/** The request id Signet's requestId middleware sets. */
+/** The request id Dobby Kit's requestId middleware sets. */
 export const defaultRequestId = (c: Context): string | undefined =>
   c.get("reqId") as string | undefined
 
@@ -88,8 +88,8 @@ export function errorHandler(opts: ErrorHandlerOptions): ErrorHandler {
       return c.json({ success: false as const, error: err.message, code, ...requestId }, err.status)
     }
 
-    // signet-ai's budget refusals (matched by code, so this package does not
-    // depend on signet-ai): a cap reached inside the handler, e.g. concurrent
+    // kit-ai's budget refusals (matched by code, so this package does not
+    // depend on kit-ai): a cap reached inside the handler, e.g. concurrent
     // calls that all passed requireAiSpend, is a 429 the client can act on.
     const aiCode = (err as { code?: unknown }).code
     if (aiCode === "AI_BUDGET_EXCEEDED" || aiCode === "AI_BUDGET_STORE_FAILED") {

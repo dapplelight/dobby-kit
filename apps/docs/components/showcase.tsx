@@ -1,16 +1,16 @@
 "use client"
-import { Avatar, AvatarFallback } from "@dapplelight/signet-ui/components/avatar"
-import { Badge } from "@dapplelight/signet-ui/components/badge"
+import { Avatar, AvatarFallback } from "@dobby-ai/kit-ui/components/avatar"
+import { Badge } from "@dobby-ai/kit-ui/components/badge"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@dapplelight/signet-ui/components/card"
-import { Kbd } from "@dapplelight/signet-ui/components/kbd"
-import { Switch } from "@dapplelight/signet-ui/components/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dapplelight/signet-ui/components/tabs"
+} from "@dobby-ai/kit-ui/components/card"
+import { Kbd } from "@dobby-ai/kit-ui/components/kbd"
+import { Switch } from "@dobby-ai/kit-ui/components/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
 import Link from "next/link"
 import { Fragment, type ReactNode } from "react"
 import { AlertStackDemo } from "./demos/alert"
@@ -51,7 +51,7 @@ function Tile({
   )
 }
 
-/** Live Signet components with realistic content, like the shadcn/ui home page. */
+/** Live Dobby Kit components with realistic content, like the shadcn/ui home page. */
 export function Showcase() {
   return (
     <div className="grid gap-4 text-left text-foreground md:grid-cols-2 lg:grid-cols-3">

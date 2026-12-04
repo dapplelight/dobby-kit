@@ -19,8 +19,8 @@ import {
 } from "lucide-react"
 import * as React from "react"
 import { useControllableState } from "../../behaviors/index.js"
-// An admin panel generated from signet-db's `defineAdmin` metadata, served by
-// signet-server's `adminRoutes`: a table list, a server-driven table (sort,
+// An admin panel generated from kit-db's `defineAdmin` metadata, served by
+// kit-server's `adminRoutes`: a table list, a server-driven table (sort,
 // filters, search, cursor pages, soft-deleted rows), a record panel with a
 // form built from the column types, create, bulk delete, row actions and the
 // audit trail. `AdminScreen` is the whole thing; every part is exported for
@@ -59,8 +59,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs.js"
 import { Textarea } from "../ui/textarea.js"
 
 // ---------------------------------------------------------------- data model
-// Structural copies of signet-db's admin metadata, so signet-ui does not
-// depend on signet-db. `GET <mount>/` returns `AdminMeta` as it is.
+// Structural copies of kit-db's admin metadata, so kit-ui does not
+// depend on kit-db. `GET <mount>/` returns `AdminMeta` as it is.
 
 export type AdminFilterOp =
   | "eq"
@@ -133,7 +133,7 @@ export interface AdminApi {
   action(table: string, id: string, name: string, input?: AdminRow): Promise<unknown>
 }
 
-/** A failed admin call, from the Signet error envelope. `fieldErrors` maps a column key to its messages. */
+/** A failed admin call, from the Dobby Kit error envelope. `fieldErrors` maps a column key to its messages. */
 export class AdminApiError extends Error {
   readonly status: number
   readonly code: string | undefined
@@ -162,7 +162,7 @@ export type AdminApiOptions = {
 }
 
 /**
- * The `AdminApi` for signet-server's `adminRoutes`, over fetch. Cookies are
+ * The `AdminApi` for kit-server's `adminRoutes`, over fetch. Cookies are
  * sent (`credentials: "include"`); errors become `AdminApiError`.
  */
 export function createAdminApi(options: AdminApiOptions = {}): AdminApi {
@@ -356,7 +356,7 @@ function asDate(v: unknown): Date | null {
 
 const idOf = (meta: AdminTableMeta, row: AdminRow) => String(row[meta.primaryKey[0] ?? "id"] ?? "")
 
-/** The audit table, if the metadata has one (signet-db's `auditLog()` shape). */
+/** The audit table, if the metadata has one (kit-db's `auditLog()` shape). */
 const auditTableOf = (meta: AdminMeta | null) =>
   meta?.tables.find((t) =>
     ["actorType", "actorId", "action", "tableName", "rowId"].every((k) =>
@@ -487,7 +487,7 @@ export type AdminPanelProps = Omit<PartProps<"div">, "children"> & {
   record?: AdminRecordTarget
   defaultRecord?: AdminRecordTarget
   onRecordChange?: (record: AdminRecordTarget) => void
-  /** Rows per page. Default 25 (signet-db caps at its `maxRows`, 100 by default). */
+  /** Rows per page. Default 25 (kit-db caps at its `maxRows`, 100 by default). */
   pageSize?: number
   labels?: Partial<AdminLabels>
   children?: React.ReactNode
@@ -1396,7 +1396,7 @@ function toDraft(cols: AdminColumn[], row: AdminRow, kinds: Record<string, Field
 }
 
 /**
- * Draft values back to what signet-db validates: numbers, booleans, ISO dates, parsed JSON, null for
+ * Draft values back to what kit-db validates: numbers, booleans, ISO dates, parsed JSON, null for
  * cleared optional fields. On create a blank field with a default, or an optional one, is left out
  * so the server applies the default.
  */

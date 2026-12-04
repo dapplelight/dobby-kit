@@ -22,10 +22,10 @@
  * PayU has no gateway-run subscriptions, customers or payouts; those reject
  * UNSUPPORTED, as the real adapter does.
  */
-import type { PaymentGateway } from "@dapplelight/signet-payments"
-import { payu } from "@dapplelight/signet-payments/payu"
-import { razorpay } from "@dapplelight/signet-payments/razorpay"
-import { stripe } from "@dapplelight/signet-payments/stripe"
+import type { PaymentGateway } from "@dobby-ai/kit-payments"
+import { payu } from "@dobby-ai/kit-payments/payu"
+import { razorpay } from "@dobby-ai/kit-payments/razorpay"
+import { stripe } from "@dobby-ai/kit-payments/stripe"
 import type { FetchCall } from "./fetch.js"
 
 export type GatewayShape = "razorpay" | "stripe" | "payu"
@@ -810,7 +810,7 @@ export function fakeGateway(
       }
     } else reply = await route()
     if (fault?.fault === "timeout")
-      throw new DOMException("signet-test: response lost (injected timeout)", "TimeoutError")
+      throw new DOMException("kit-test: response lost (injected timeout)", "TimeoutError")
     return Response.json(reply.body, { status: reply.status })
   }) as typeof fetch
 
@@ -840,7 +840,7 @@ export function fakeGateway(
   const needs = (feature: "subscriptions" | "payouts") => {
     if (!real.supports(feature))
       throw new Error(
-        `signet-test: ${shape} has no ${feature} (the real adapter rejects them UNSUPPORTED)`,
+        `kit-test: ${shape} has no ${feature} (the real adapter rejects them UNSUPPORTED)`,
       )
   }
 
@@ -878,7 +878,7 @@ export function fakeGateway(
       const status = o.status ?? "captured"
       if (shape === "razorpay") {
         const order = state.orders.get(checkoutId)
-        if (!order) throw new Error(`signet-test: no order ${checkoutId}`)
+        if (!order) throw new Error(`kit-test: no order ${checkoutId}`)
         const auto = order.capture !== "manual" && status === "captured"
         const p = {
           id: id("pay_"),
@@ -913,7 +913,7 @@ export function fakeGateway(
       }
       if (shape === "stripe") {
         const pi = state.payments.get(checkoutId)
-        if (!pi) throw new Error(`signet-test: no PaymentIntent ${checkoutId}`)
+        if (!pi) throw new Error(`kit-test: no PaymentIntent ${checkoutId}`)
         if (status === "failed") {
           pi.status = "requires_payment_method"
           pi.last_payment_error = {
@@ -934,7 +934,7 @@ export function fakeGateway(
         return stripeHook("payment_intent.succeeded", pi)
       }
       const fields = pending.get(checkoutId)
-      if (!fields) throw new Error(`signet-test: no PayU checkout ${checkoutId}`)
+      if (!fields) throw new Error(`kit-test: no PayU checkout ${checkoutId}`)
       const t = {
         txnid: checkoutId,
         mihpayid: String(403993715000 + ++n),
@@ -1049,10 +1049,10 @@ export function fakeGateway(
     async renew(subId, o = {}) {
       needs("subscriptions")
       const s = state.subscriptions.get(subId)
-      if (!s) throw new Error(`signet-test: no subscription ${subId}`)
+      if (!s) throw new Error(`kit-test: no subscription ${subId}`)
       if (shape === "razorpay") {
         if (s.status === "cancelled" || s.status === "completed")
-          throw new Error(`signet-test: subscription ${subId} is ${s.status}`)
+          throw new Error(`kit-test: subscription ${subId} is ${s.status}`)
         if (s.cancel_at_cycle_end) {
           s.status = "cancelled"
           s.ended_at = s.current_end
@@ -1072,7 +1072,7 @@ export function fakeGateway(
         const p = subscriptionPayment(s)
         return [await razorpayHook("subscription.charged", { subscription: s, payment: p })]
       }
-      if (s.status === "canceled") throw new Error(`signet-test: subscription ${subId} is canceled`)
+      if (s.status === "canceled") throw new Error(`kit-test: subscription ${subId} is canceled`)
       const item = s.items.data[0]
       if (s.cancel_at_period_end) {
         s.status = "canceled"
@@ -1097,14 +1097,14 @@ export function fakeGateway(
     async settlePayout(payoutId, outcome) {
       needs("payouts")
       const p = state.payouts.get(payoutId)
-      if (!p) throw new Error(`signet-test: no payout ${payoutId}`)
+      if (!p) throw new Error(`kit-test: no payout ${payoutId}`)
       if (shape === "razorpay") {
         p.status = outcome
         if (outcome === "processed") p.utr = `FAKEUTR${n}`
         if (outcome === "failed") p.failure_reason = "Beneficiary bank is offline"
         return razorpayHook(`payout.${outcome}`, { payout: p })
       }
-      if (outcome === "reversed") throw new Error("signet-test: Stripe payouts are not reversed")
+      if (outcome === "reversed") throw new Error("kit-test: Stripe payouts are not reversed")
       p.status = outcome === "processed" ? "paid" : "failed"
       if (outcome === "failed") p.failure_code = "account_closed"
       else

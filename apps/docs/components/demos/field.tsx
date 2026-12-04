@@ -5,7 +5,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@dapplelight/signet-ui/components/field"
+} from "@dobby-ai/kit-ui/components/field"
 import { useState } from "react"
 
 export function FieldDemo() {

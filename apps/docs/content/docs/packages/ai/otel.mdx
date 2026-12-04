@@ -5,9 +5,9 @@ description: "Put AI token usage and cost on the active OpenTelemetry span, and 
 
 ## Usage
 ```ts
-import { createExtractor } from "@dapplelight/signet-ai"
-import { onUsageAll, otelUsage, spendUsage } from "@dapplelight/signet-ai/otel"
-import { createAiSpend } from "@dapplelight/signet-db/ai-spend"
+import { createExtractor } from "@dobby-ai/kit-ai"
+import { onUsageAll, otelUsage, spendUsage } from "@dobby-ai/kit-ai/otel"
+import { createAiSpend } from "@dobby-ai/kit-db/ai-spend"
 import { db, usageCounters, aiSpendCaps } from "./db"
 import { providers, schema, instructions } from "./ai"
 
@@ -64,7 +64,7 @@ When usage is missing, the token attributes are left out and the cost is still s
 Cost is converted to units, rounded up. An unpriced call or a cache hit records 0 units, which the ledger ignores.
 
 <Callout type="info">
-`@opentelemetry/api` is an optional peer. Without an SDK registered, `otelUsage` does nothing. Signet ships no exporter.
+`@opentelemetry/api` is an optional peer. Without an SDK registered, `otelUsage` does nothing. Dobby Kit ships no exporter.
 </Callout>
 
 <Callout type="warn">
@@ -82,7 +82,7 @@ Do not pass `spendUsage` to an extractor that also has `ledger`, or spend counts
 ## Examples
 ### Adding your own attributes
 ```ts
-import { otelUsage } from "@dapplelight/signet-ai/otel"
+import { otelUsage } from "@dobby-ai/kit-ai/otel"
 
 const onUsage = otelUsage({
   attributes: (r) => ({ "app.operation": r.operation, "app.duration_ms": r.durationMs }),
@@ -91,7 +91,7 @@ const onUsage = otelUsage({
 
 ### One hook throws, the others still run
 ```ts
-import { onUsageAll } from "@dapplelight/signet-ai/otel"
+import { onUsageAll } from "@dobby-ai/kit-ai/otel"
 
 const onUsage = onUsageAll(
   () => {

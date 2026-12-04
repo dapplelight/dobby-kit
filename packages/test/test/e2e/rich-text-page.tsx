@@ -1,4 +1,4 @@
-// The page rich-text.spec.ts loads: signet-ui's RichTextEditor from source,
+// The page rich-text.spec.ts loads: kit-ui's RichTextEditor from source,
 // bundled by `bun build` in the spec, with its value shown beside it.
 import { useState } from "react"
 import { createRoot } from "react-dom/client"

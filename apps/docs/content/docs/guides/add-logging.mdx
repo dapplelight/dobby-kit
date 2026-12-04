@@ -7,13 +7,13 @@ description: "JSON logs with a request id and secrets redacted by default, plus 
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server
+npm i @dobby-ai/kit-server
 ```
 </Step>
 <Step>
 ### Create the logger
 ```ts title="server/log.ts"
-import { createLogger } from "@dapplelight/signet-server/observability/logger"
+import { createLogger } from "@dobby-ai/kit-server/observability/logger"
 
 export const log = createLogger({ level: "info", base: { service: "api" } })
 ```
@@ -22,8 +22,8 @@ export const log = createLogger({ level: "info", base: { service: "api" } })
 ### Give every request its own child logger
 ```ts title="server/app.ts"
 import { Hono } from "hono"
-import type { Logger } from "@dapplelight/signet-server/observability/logger"
-import { requestId } from "@dapplelight/signet-server/middleware/request-id"
+import type { Logger } from "@dobby-ai/kit-server/observability/logger"
+import { requestId } from "@dobby-ai/kit-server/middleware/request-id"
 import { log } from "./log"
 
 export const app = new Hono<{ Variables: { reqId: string; logger: Logger } }>()
@@ -51,7 +51,7 @@ Passwords, tokens, cookies and API keys are redacted by default. Add more with `
 <Step>
 ### Add Sentry
 ```ts title="server/sentry.ts"
-import { createSentry } from "@dapplelight/signet-server/observability/sentry"
+import { createSentry } from "@dobby-ai/kit-server/observability/sentry"
 import type { Env } from "./env"
 
 export const sentryFor = (env: Env) =>

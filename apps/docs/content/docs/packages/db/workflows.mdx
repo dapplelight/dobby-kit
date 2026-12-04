@@ -5,8 +5,8 @@ description: "Durable multi-step jobs on your own database: sleep, wait, approve
 
 ## Usage
 ```ts
-import { workflowTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createWorkflows, defineWorkflow } from "@dapplelight/signet-db/workflows"
+import { workflowTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createWorkflows, defineWorkflow } from "@dobby-ai/kit-db/workflows"
 import { db } from "../db"
 import { loadOrder } from "../orders"
 import { psp } from "../psp"
@@ -76,7 +76,7 @@ Rules for the function:
 | `leaseMs` | `number` | 5 minutes | Keep it above your longest step. |
 | `attempts` | `number` | `3` | Default tries per `step.run`. |
 | `backoff` | `(attempt) => ms` | 2^attempt seconds, max 1 hour | Retry delay. |
-| `approvals` | `ApprovalStoreLike` | none | signet-server's `kvApprovals`: approvers get an inbox record. |
+| `approvals` | `ApprovalStoreLike` | none | kit-server's `kvApprovals`: approvers get an inbox record. |
 | `approvalPollMs` | `number` | `60000` | How often a run re-checks `approvals`. |
 | `notify` | `(approver, request) => unknown` | none | Tell each approver. A throw is ignored. |
 | `now` | `() => Date` | `new Date()` | Clock, for tests. |

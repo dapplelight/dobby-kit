@@ -2,7 +2,7 @@
 
 // Real-time pieces for a record page: an avatar stack of who is viewing, an
 // "editing" badge, a typing indicator, and a "this record changed, reload?"
-// banner. Members come in as props shaped like signet-server's presence
+// banner. Members come in as props shaped like kit-server's presence
 // (`useChannel(...).members` from hooks/use-channel); actions go out as callbacks.
 // Recipe: live-region + image-loading
 import { RefreshCw, X } from "lucide-react"
@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage, initials } from "../ui/avatar.js"
 import { Badge } from "../ui/badge.js"
 import { Button } from "../ui/button.js"
 
-/** signet-server's `PresenceMember`. */
+/** kit-server's `PresenceMember`. */
 export type PresenceMemberView = {
   userId: string
   name?: string

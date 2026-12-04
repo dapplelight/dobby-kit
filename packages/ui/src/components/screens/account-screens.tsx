@@ -13,7 +13,7 @@ import {
 import * as React from "react"
 // Account screens: a profile card, the "your devices" session list with sign
 // out and sign out everywhere else, and an API-key manager whose new key is
-// shown once. Plain data in, callbacks out: rows match signet-server's
+// shown once. Plain data in, callbacks out: rows match kit-server's
 // `sessionRoutes` GET and `listApiKeys`; wire the callbacks through
 // `createRpcClient`. Destructive actions confirm first.
 // Recipe: popup + focus-trap + dismiss + field-wiring + image-loading + live-region
@@ -47,7 +47,7 @@ import { Spinner } from "../ui/spinner.js"
 /** Epoch ms, an ISO string, or a Date: what JSON and the stores hand back. */
 export type When = number | string | Date
 
-/** One row of signet-server's `sessionRoutes` GET. */
+/** One row of kit-server's `sessionRoutes` GET. */
 export type SessionRow = {
   id: string
   /** "Chrome on macOS". */
@@ -60,7 +60,7 @@ export type SessionRow = {
   current?: boolean
 }
 
-/** signet-server's `ApiKeyInfo`: never the secret. */
+/** kit-server's `ApiKeyInfo`: never the secret. */
 export type ApiKeyRow = {
   id: string
   name: string

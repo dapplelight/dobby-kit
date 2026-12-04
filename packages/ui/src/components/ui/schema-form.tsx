@@ -2,7 +2,7 @@
 
 /**
  * A form drawn from a schema, on AutoForm (`@autoform/react`, TanStack Form
- * adapter) with Signet's own controls. Optional peers: `@autoform/react`,
+ * adapter) with Dobby Kit's own controls. Optional peers: `@autoform/react`,
  * `@autoform/zod`, `@tanstack/react-form`, `zod`.
  *
  *   const Expense = z.object({
@@ -15,8 +15,8 @@
  * Customise a field in the schema with AutoForm's `fieldConfig`
  * (`.check(fieldConfig({ label, description, inputProps, fieldType: "textarea", order }))`),
  * or replace a control type for the whole form with `formComponents`.
- * Server validation errors (signet-server's 422 envelope) go back onto fields with
- * `@dapplelight/signet-lib/form`:
+ * Server validation errors (kit-server's 422 envelope) go back onto fields with
+ * `@dobby-ai/kit-lib/form`:
  *
  *   <SchemaForm schema={Expense} onSubmit={save}
  *     onSubmitError={(error, form) => applyServerErrors(form, error)} />

@@ -1025,7 +1025,7 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
   )
 }
 
-// --- theme matches signet-tokens ---------------------------------------------
+// --- theme matches kit-tokens ---------------------------------------------
 {
   const css = readFileSync(
     new URL("../../tokens/src/themes/editorial.css", import.meta.url),

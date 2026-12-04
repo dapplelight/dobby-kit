@@ -1,9 +1,9 @@
 /**
  * experimentRoutes() and experimentAdminRoutes(): 401 without a subject, 404
  * for an unknown experiment, admin deny by default, input validation, results
- * left out without the events table, and signet-db errors as the envelope.
- * The store is an in-memory stand-in shaped like signet-db's createExperiments;
- * the real one is tested in signet-db.
+ * left out without the events table, and kit-db errors as the envelope.
+ * The store is an in-memory stand-in shaped like kit-db's createExperiments;
+ * the real one is tested in kit-db.
  */
 import { type Context, Hono } from "hono"
 import { errorHandler } from "../src/http/errors"

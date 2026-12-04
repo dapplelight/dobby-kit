@@ -1,7 +1,7 @@
 /**
- * Notifications from signet-server (`./notify/notifier`): templates checked
+ * Notifications from kit-server (`./notify/notifier`): templates checked
  * against a zod schema, preferences, quiet hours, an in-app inbox, delivery
- * tracking and one-click unsubscribe. Added by `signet add notify`.
+ * tracking and one-click unsubscribe. Added by `dobby-kit add notify`.
  *
  * Send with `notifier().notify(userId, "account.welcome", { name })`.
  * Fill in `recipients` from your users table, and point Resend's webhook at
@@ -9,14 +9,14 @@
  * check does not block one-click unsubscribe POSTs from mail clients.
  */
 
-import { memoryKv } from "@dapplelight/signet-server/adapters"
-import { resendSender } from "@dapplelight/signet-server/notify/channels"
+import { memoryKv } from "@dobby-ai/kit-server/adapters"
+import { resendSender } from "@dobby-ai/kit-server/notify/channels"
 import {
   createNotifier,
   defineTemplates,
   kvNotifyStore,
-} from "@dapplelight/signet-server/notify/notifier"
-import { resendWebhook, unsubscribeRoute } from "@dapplelight/signet-server/notify/webhooks"
+} from "@dobby-ai/kit-server/notify/notifier"
+import { resendWebhook, unsubscribeRoute } from "@dobby-ai/kit-server/notify/webhooks"
 import { Hono } from "hono"
 import { z } from "zod"
 import { env } from "../env.ts"
@@ -33,7 +33,7 @@ export const templates = defineTemplates({
 })
 
 // memoryKv keeps the inbox and delivery records in this process only. Use
-// cloudflareKv or upstashKv from @dapplelight/signet-server/adapters in production.
+// cloudflareKv or upstashKv from @dobby-ai/kit-server/adapters in production.
 const store = kvNotifyStore(memoryKv())
 
 const make = () =>

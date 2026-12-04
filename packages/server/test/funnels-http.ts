@@ -1,9 +1,9 @@
 /**
  * funnelRoutes(): the hosted page (escaped config, CSP nonce, gateway keys),
  * the JSON API, redemption tokens (signed, expiring, purpose-bound, rotated
- * keys), 401 / 400 / 409 on redeem, and signet-db errors as the envelope.
- * The store is an in-memory stand-in shaped like signet-db's createFunnels;
- * the real one runs end to end in signet-test.
+ * keys), 401 / 400 / 409 on redeem, and kit-db errors as the envelope.
+ * The store is an in-memory stand-in shaped like kit-db's createFunnels;
+ * the real one runs end to end in kit-test.
  */
 import { Hono } from "hono"
 import { hmacSha256, issueSession } from "../src/auth/session"

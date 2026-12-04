@@ -9,8 +9,8 @@ import { ActionRowDemo, ActionRowAskDemo, ActionRowWarnDemo } from "@/components
   <ActionRowDemo />
 
 ```tsx
-import { ActionRow } from "@dapplelight/signet-ui/components/action-row"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import { GitMergeIcon } from "lucide-react"
 
 export function Demo() {
@@ -38,28 +38,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add action-row
+bun path/to/dobby-kit/packages/cli/src/index.ts add action-row
 ```
 
 </Tab>
@@ -68,12 +68,12 @@ bun path/to/signet/packages/cli/src/index.ts add action-row
 ## Usage
 
 ```tsx
-import { ActionRow } from "@dapplelight/signet-ui/components/action-row"
+import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
 
 <ActionRow title="Approve deploy" description="Build 9f3c2e1 is ready." actions={<Button>Approve</Button>} />
 ```
 
-On a screen narrower than `sm` the buttons move under the text, full width, and every Signet `Button` in the row is at least 44px tall. The row is a `group` named by its title. Keyboard focus is the Button's own ring.
+On a screen narrower than `sm` the buttons move under the text, full width, and every Dobby Kit `Button` in the row is at least 44px tall. The row is a `group` named by its title. Keyboard focus is the Button's own ring.
 
 ## Examples
 
@@ -83,8 +83,8 @@ On a screen narrower than `sm` the buttons move under the text, full width, and 
   <ActionRowAskDemo />
 
 ```tsx
-import { ActionRow } from "@dapplelight/signet-ui/components/action-row"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import { MessageCircleQuestionIcon } from "lucide-react"
 
 <ActionRow
@@ -109,8 +109,8 @@ import { MessageCircleQuestionIcon } from "lucide-react"
   <ActionRowWarnDemo />
 
 ```tsx
-import { ActionRow } from "@dapplelight/signet-ui/components/action-row"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import { RocketIcon } from "lucide-react"
 
 <ActionRow
@@ -137,7 +137,7 @@ Five levels, use the lowest that does the job.
 2. **Props and text.** `tone` (`neutral`, `ask`, `warn`), `icon`, `title`, `description`, `actions`. Every string is yours; there is no built-in copy. `warn` is amber, never red: red means destructive.
 3. **className and data-\* hooks.** `className` and any `data-*` or `aria-*` prop go on the root. `classNames={{ icon, body, title, description, actions }}` styles one part. Style from CSS with `[data-slot=action-row]`, `[data-tone=warn]` and `[data-slot=action-row-title]`.
 4. **Parts.** Build your own layout from `ActionRowRoot`, `ActionRowIcon`, `ActionRowBody`, `ActionRowTitle`, `ActionRowDescription` and `ActionRowActions`.
-5. **Copy-in.** `signet add action-row` copies the file into your app to edit.
+5. **Copy-in.** `dobby-kit add action-row` copies the file into your app to edit.
 
 ```tsx
 import {
@@ -146,7 +146,7 @@ import {
   ActionRowDescription,
   ActionRowRoot,
   ActionRowTitle,
-} from "@dapplelight/signet-ui/components/action-row"
+} from "@dobby-ai/kit-ui/components/action-row"
 
 <ActionRowRoot tone="warn" data-testid="deploy-row">
   <ActionRowBody>

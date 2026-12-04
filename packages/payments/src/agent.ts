@@ -1,7 +1,7 @@
 /**
  * Payment tools for AI agents as plain MCP tool objects (`name`, `description`,
  * `inputSchema` as JSON Schema, `annotations`, `run(input, ctx)`), the shape
- * signet-server's `createMcpServer({ tools })` takes, with no dependency on it:
+ * kit-server's `createMcpServer({ tools })` takes, with no dependency on it:
  *
  *   find_payment      one payment by gateway + id
  *   list_payments     newest first, scoped to `userId`, at most `maxRows`
@@ -11,10 +11,10 @@
  *   refund_payment    ALWAYS gated on approval; UNSUPPORTED up front where the gateway
  *                     cannot refund from the server (the App Store)
  *   refresh_entitlement  with `entitlements`: read a subscription the user owns live and
- *                     re-apply it to their plan (signet-db `applySubscription`)
+ *                     re-apply it to their plan (kit-db `applySubscription`)
  *
  * `refund_payment` calls `approve(ctx, { summary, details, args })` and refunds
- * only when it returns undefined. Pass signet-server's `approvalGate`; with
+ * only when it returns undefined. Pass kit-server's `approvalGate`; with
  * no `approve`, the tool never refunds and returns APPROVAL_REQUIRED with the
  * summary for a person to act on. The refund is recorded with `actor`.
  */
@@ -36,9 +36,9 @@ export type PaymentToolsOptions = {
   maxRows?: number
   /** Recorded on refunds. Default `{ type: "agent", id: "agent" }`. */
   actor?: Actor
-  /** Undefined = approved. Anything else is returned as the tool result. Pass signet-server's `approvalGate`. */
+  /** Undefined = approved. Anything else is returned as the tool result. Pass kit-server's `approvalGate`. */
   approve?: (ctx: unknown, request: ApprovalRequest) => Promise<unknown> | unknown
-  /** signet-db `createEntitlements(...)`, structurally. Adds refresh_entitlement. */
+  /** kit-db `createEntitlements(...)`, structurally. Adds refresh_entitlement. */
   entitlements?: {
     applySubscription(sub: Subscription, o: { subject: string }): Promise<unknown>
   }

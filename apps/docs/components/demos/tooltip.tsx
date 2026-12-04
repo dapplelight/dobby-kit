@@ -1,12 +1,12 @@
 "use client"
 
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@dapplelight/signet-ui/components/tooltip"
+} from "@dobby-ai/kit-ui/components/tooltip"
 import { TrashIcon } from "lucide-react"
 
 export function TooltipDemo() {

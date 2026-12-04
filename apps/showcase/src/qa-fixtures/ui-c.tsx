@@ -1,8 +1,8 @@
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Input } from "@dapplelight/signet-ui/components/input"
-import { Label } from "@dapplelight/signet-ui/components/label"
-import { PillGroup } from "@dapplelight/signet-ui/components/pill-group"
-import { Popover, PopoverContent, PopoverTrigger } from "@dapplelight/signet-ui/components/popover"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Input } from "@dobby-ai/kit-ui/components/input"
+import { Label } from "@dobby-ai/kit-ui/components/label"
+import { PillGroup } from "@dobby-ai/kit-ui/components/pill-group"
+import { Popover, PopoverContent, PopoverTrigger } from "@dobby-ai/kit-ui/components/popover"
 import {
   MASKED_VALUE,
   MaskToggle,
@@ -11,13 +11,13 @@ import {
   RatioProgress,
   RatioText,
   usePrivacyMask,
-} from "@dapplelight/signet-ui/components/privacy-mask"
-import { Progress, ProgressLabel, ProgressValue } from "@dapplelight/signet-ui/components/progress"
-import { RadioGroup, RadioGroupItem } from "@dapplelight/signet-ui/components/radio-group"
-import { ResponsiveSheet } from "@dapplelight/signet-ui/components/responsive-sheet"
-import { RichTextContent, RichTextEditor } from "@dapplelight/signet-ui/components/rich-text-editor"
-import { SchemaForm } from "@dapplelight/signet-ui/components/schema-form"
-import { SearchInput } from "@dapplelight/signet-ui/components/search-input"
+} from "@dobby-ai/kit-ui/components/privacy-mask"
+import { Progress, ProgressLabel, ProgressValue } from "@dobby-ai/kit-ui/components/progress"
+import { RadioGroup, RadioGroupItem } from "@dobby-ai/kit-ui/components/radio-group"
+import { ResponsiveSheet } from "@dobby-ai/kit-ui/components/responsive-sheet"
+import { RichTextContent, RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
+import { SearchInput } from "@dobby-ai/kit-ui/components/search-input"
 import {
   Select,
   SelectContent,
@@ -27,8 +27,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@dapplelight/signet-ui/components/select"
-import { ShortcutsHelp, useListNavigation } from "@dapplelight/signet-ui/components/shortcuts"
+} from "@dobby-ai/kit-ui/components/select"
+import { ShortcutsHelp, useListNavigation } from "@dobby-ai/kit-ui/components/shortcuts"
 import {
   Sidebar,
   SidebarContent,
@@ -42,11 +42,11 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dapplelight/signet-ui/components/sidebar"
-import { Skeleton } from "@dapplelight/signet-ui/components/skeleton"
-import { SkipLink } from "@dapplelight/signet-ui/components/skip-link"
-import { Slider } from "@dapplelight/signet-ui/components/slider"
-import { TooltipProvider } from "@dapplelight/signet-ui/components/tooltip"
+} from "@dobby-ai/kit-ui/components/sidebar"
+import { Skeleton } from "@dobby-ai/kit-ui/components/skeleton"
+import { SkipLink } from "@dobby-ai/kit-ui/components/skip-link"
+import { Slider } from "@dobby-ai/kit-ui/components/slider"
+import { TooltipProvider } from "@dobby-ai/kit-ui/components/tooltip"
 import {
   BuildingIcon,
   FileTextIcon,

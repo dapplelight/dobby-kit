@@ -1,4 +1,4 @@
-// signet-ui's RichTextEditor in real Chromium: every toolbar command and
+// kit-ui's RichTextEditor in real Chromium: every toolbar command and
 // shortcut goes through Tiptap and lands in the markdown value; pasted HTML
 // and unsafe links are cleaned; @mentions are stored as tokens.
 import { spawnSync } from "node:child_process"

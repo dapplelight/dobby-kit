@@ -1,6 +1,6 @@
 ---
 title: "Schema Form"
-description: "A form drawn from a zod schema, with Signet's own controls."
+description: "A form drawn from a zod schema, with Dobby Kit's own controls."
 ---
 
 import { SchemaFormDemo, SchemaFormDefaultsDemo, SchemaFormServerErrorDemo } from "@/components/demos/schema-form"
@@ -10,7 +10,7 @@ import { SchemaFormDemo, SchemaFormDefaultsDemo, SchemaFormServerErrorDemo } fro
 
 ```tsx
 import { z } from "zod"
-import { SchemaForm } from "@dapplelight/signet-ui/components/schema-form"
+import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
 import { save } from "./actions"
 
 const Expense = z.object({
@@ -35,28 +35,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add schema-form
+bun path/to/dobby-kit/packages/cli/src/index.ts add schema-form
 ```
 
 </Tab>
@@ -65,7 +65,7 @@ bun path/to/signet/packages/cli/src/index.ts add schema-form
 ## Usage
 
 ```tsx
-import { SchemaForm } from "@dapplelight/signet-ui/components/schema-form"
+import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
 import { Expense, save } from "./actions"
 
 <SchemaForm schema={Expense} onSubmit={(values) => save(values)} />
@@ -82,7 +82,7 @@ Needs the optional peers `@autoform/react`, `@autoform/zod`, `@tanstack/react-fo
 
 ```tsx
 import { z } from "zod"
-import { SchemaForm } from "@dapplelight/signet-ui/components/schema-form"
+import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
 import { sendInvite } from "./actions"
 
 const Invite = z.object({
@@ -107,8 +107,8 @@ const Invite = z.object({
 
 ```tsx
 import { z } from "zod"
-import { SchemaForm } from "@dapplelight/signet-ui/components/schema-form"
-import { applyServerErrors } from "@dapplelight/signet-lib/form"
+import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
+import { applyServerErrors } from "@dobby-ai/kit-lib/form"
 import { api } from "./api"
 
 const Invite = z.object({

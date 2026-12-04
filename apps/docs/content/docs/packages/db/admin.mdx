@@ -5,7 +5,7 @@ description: "An admin API and admin tools generated from your schema, deny by d
 
 ## Usage
 ```ts
-import { adminTools, defineAdmin, roles } from "@dapplelight/signet-db/admin"
+import { adminTools, defineAdmin, roles } from "@dobby-ai/kit-db/admin"
 import * as schema from "./schema"
 import { db } from "./db"
 import { me } from "./session"
@@ -37,7 +37,7 @@ The db needs an `auditLog()` table: writes go through `audited`.
 | `DEFAULT_ROLES` | `admin`, `staff`, `readonly` presets for `roles()` |
 | `ADMIN_OPS` | `list`, `get`, `create`, `update`, `delete`, `action` |
 | `adminTools(admin, options)` | MCP tools for one caller (`admin_schema`, per-table list, search, get, writes) |
-| `AdminError` | Error with an HTTP status and the Signet envelope code |
+| `AdminError` | Error with an HTTP status and the Dobby Kit envelope code |
 | Types | `AdminOp`, `AdminContext`, `AdminCheck`, `Authorize`, `AdminAction`, `AdminTableConfig`, `AdminOptions`, `FilterOp`, `AdminFilter`, `ListQuery`, `ListResult`, `AdminColumn`, `AdminTableMeta`, `AdminMeta`, `AdminRequest`, `AdminResponse`, `Admin`, `AdminTool`, `Approve`, `AdminToolsOptions` |
 
 ### defineAdmin(schema, options)
@@ -78,7 +78,7 @@ Filter operators: `eq`, `ne`, `in`, `isNull`, `lt`, `lte`, `gt`, `gte`, `contain
 
 ### Refund action with a custom role
 ```ts
-import { DEFAULT_ROLES, defineAdmin, roles } from "@dapplelight/signet-db/admin"
+import { DEFAULT_ROLES, defineAdmin, roles } from "@dobby-ai/kit-db/admin"
 import { eq } from "drizzle-orm"
 import { z } from "zod"
 import * as schema from "./schema"
@@ -105,8 +105,8 @@ export const admin = defineAdmin(schema, {
 
 ### Admin tools for an MCP server
 ```ts
-import { requireApproval } from "@dapplelight/signet-server/mcp"
-import { adminTools } from "@dapplelight/signet-db/admin"
+import { requireApproval } from "@dobby-ai/kit-server/mcp"
+import { adminTools } from "@dobby-ai/kit-db/admin"
 import { app } from "./app"
 import { admin } from "./admin"
 import { adminCtx, dbFor } from "./context"

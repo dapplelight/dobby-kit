@@ -1,9 +1,9 @@
 "use client"
 
 // Public API screens: an endpoint reference rendered from an OpenAPI 3.1
-// document (signet-server's `openApiSpec`, served at /openapi.json), and the
-// webhook delivery log (signet-db's `createWebhooks().deliveries`, through
-// signet-server's `webhookRoutes`) with status filter, response details and
+// document (kit-server's `openApiSpec`, served at /openapi.json), and the
+// webhook delivery log (kit-db's `createWebhooks().deliveries`, through
+// kit-server's `webhookRoutes`) with status filter, response details and
 // redeliver. Data in as props, actions out as callbacks.
 // Recipe: controllable-state + live-region
 import { ChevronRight, RotateCcw } from "lucide-react"
@@ -49,7 +49,7 @@ export type ApiSpec = {
   components?: { securitySchemes?: Record<string, Record<string, unknown>> }
 }
 
-/** One row of signet-db's webhook delivery log. */
+/** One row of kit-db's webhook delivery log. */
 export type WebhookDeliveryEntry = {
   id: string
   endpointId: string

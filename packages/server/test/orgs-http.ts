@@ -2,8 +2,8 @@
  * tenant(), orgGuards() and orgRoutes(): the tenant resolves from domain,
  * subdomain, param, header and cookie; guards answer 401/404/403; and org A's
  * members can never read or change org B through any route (deny by default).
- * The store is an in-memory stand-in shaped like signet-db's createOrgs; the
- * real store's own isolation is tested in signet-db.
+ * The store is an in-memory stand-in shaped like kit-db's createOrgs; the
+ * real store's own isolation is tested in kit-db.
  */
 import { Hono } from "hono"
 import { errorHandler } from "../src/http/errors"
@@ -23,7 +23,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
   c ? (pass++, console.log("  PASS", n)) : (fail++, console.log("  FAIL", n, d))
 }
 
-/** Like signet-db's OrgError: a SignetDbError with an HTTP status. */
+/** Like kit-db's OrgError: a SignetDbError with an HTTP status. */
 class FakeOrgError extends Error {
   readonly name = "SignetDbError"
   constructor(

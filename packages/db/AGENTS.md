@@ -1,4 +1,4 @@
-# Using @dapplelight/signet-db as an agent
+# Using @dobby-ai/kit-db as an agent
 
 Two cases: you are **writing app code** that uses the package, or you are
 **an agent acting on a user's data** through the tools it generates.
@@ -47,7 +47,7 @@ Tools come from `agentTools(db, { tables, userId, allowWrites, maxRows })`.
   subscriptions change the answer.
 - Metered actions call `ent.consume(subject, key, n)` before doing the work
   and stop when `ok` is false.
-- Feed every signet-payments event to `ent.applyBillingEvent(event)`; it
+- Feed every kit-payments event to `ent.applyBillingEvent(event)`; it
   ignores non-subscription, duplicate and out-of-order events.
 - Map every store product id and web plan id to a plan in `billing.plans`
   (`"appstore:<id>"`, `"googleplay:<id>"` when ids clash). Declare plans

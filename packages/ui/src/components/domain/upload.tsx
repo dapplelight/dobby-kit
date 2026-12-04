@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils.js"
 import { Button } from "../ui/button.js"
 import { Progress } from "../ui/progress.js"
 
-/** Where to send one file: a presigned URL from signet-server's `presignUpload`, or your own endpoint. */
+/** Where to send one file: a presigned URL from kit-server's `presignUpload`, or your own endpoint. */
 export type UploadTarget = {
   url: string
   method?: "PUT" | "POST"

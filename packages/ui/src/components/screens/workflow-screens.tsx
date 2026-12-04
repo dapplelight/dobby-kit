@@ -13,11 +13,11 @@ import {
   X,
 } from "lucide-react"
 import * as React from "react"
-// Workflow screens on signet-db's durable workflows: a run timeline (each
+// Workflow screens on kit-db's durable workflows: a run timeline (each
 // step, its status, retries, and who or what the run is waiting on) and an
 // approval inbox card with Approve / Reject. Data comes in as props shaped
-// like signet-db's `wf.get(id)` and `wf.pendingApprovals(user)` (or the
-// JSON from signet-server's `workflowRoutes`); actions go out as callbacks.
+// like kit-db's `wf.get(id)` and `wf.pendingApprovals(user)` (or the
+// JSON from kit-server's `workflowRoutes`); actions go out as callbacks.
 // Recipe: roving-focus (timeline) + live-region + field-wiring
 import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
@@ -44,7 +44,7 @@ export type RunStatus =
   | "failed"
   | "cancelled"
 
-/** signet-db's `WorkflowRun` (dates may be ISO strings over HTTP). */
+/** kit-db's `WorkflowRun` (dates may be ISO strings over HTTP). */
 export type WorkflowRunView = {
   id: string
   workflow: string
@@ -62,7 +62,7 @@ export type WorkflowRunView = {
   } | null
 }
 
-/** signet-db's `WorkflowStep`. */
+/** kit-db's `WorkflowStep`. */
 export type WorkflowStepView = {
   stepId: string
   kind: "run" | "sleep" | "event" | "approval"
@@ -79,7 +79,7 @@ export type WorkflowStepView = {
   finishedAt?: When | null
 }
 
-/** signet-db's `PendingWorkflowApproval`. */
+/** kit-db's `PendingWorkflowApproval`. */
 export type WorkflowApprovalView = {
   runId: string
   stepId: string

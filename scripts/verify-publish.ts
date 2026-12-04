@@ -24,7 +24,7 @@ import { $ } from "bun"
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 const TMP = "/tmp/signet-verify-publish"
-// The @dapplelight/signet-* packages. create-signet-app (unscoped, a CLI) has
+// The @dobby-ai/kit-* packages. create-dobby-kit (unscoped, a CLI) has
 // its own scaffold tests and is not installed here.
 const PKGS = ["config", "lib", "tokens", "db", "payments", "server", "ai", "ui", "spec", "mcp"]
 
@@ -59,18 +59,18 @@ for (const p of PKGS) {
 for (const p of PKGS) await $`npm pack ${ROOT}/packages/${p}`.cwd(TMP).quiet()
 await $`sh -c 'npm install ./*.tgz'`.cwd(TMP).quiet()
 
-// One copy of each Signet package. ai once listed lib as a dependency, and bun
+// One copy of each Dobby Kit package. ai once listed lib as a dependency, and bun
 // kept a nested old lib for it — two ApiError classes, so instanceof failed
 // across them. Cross-package imports must be peer dependencies.
 const nested = (
-  await $`find node_modules/@dapplelight -path "*/node_modules/@dapplelight/*" -maxdepth 6 -name package.json`
+  await $`find node_modules/@dobby-ai -path "*/node_modules/@dobby-ai/*" -maxdepth 6 -name package.json`
     .cwd(TMP)
     .nothrow()
     .text()
 ).trim()
 if (nested) {
   console.error(
-    `\n  nested Signet packages (a duplicate copy):\n    ${nested.split("\n").join("\n    ")}`,
+    `\n  nested Dobby Kit packages (a duplicate copy):\n    ${nested.split("\n").join("\n    ")}`,
   )
   process.exit(1)
 }
@@ -80,11 +80,11 @@ if (nested) {
 // so every oauth-rs import failed for consumers. The probe never touched it.
 const missing: string[] = []
 for (const p of PKGS) {
-  const dir = `${TMP}/node_modules/@dapplelight/signet-${p}`
+  const dir = `${TMP}/node_modules/@dobby-ai/kit-${p}`
   const { exports = {}, bin = {} } = await Bun.file(`${dir}/package.json`).json()
   for (const [cmd, f] of Object.entries(bin as Record<string, string>)) {
     if (!(await Bun.file(`${dir}/${f}`).exists()))
-      missing.push(`@dapplelight/signet-${p} bin ${cmd} -> ${f}`)
+      missing.push(`@dobby-ai/kit-${p} bin ${cmd} -> ${f}`)
   }
   for (const [sub, target] of Object.entries(exports)) {
     const files =
@@ -94,7 +94,7 @@ for (const p of PKGS) {
       const found = f.includes("*")
         ? (await Array.fromAsync(new Bun.Glob(f.replace(/^\.\//, "")).scan(dir))).length > 0
         : await Bun.file(`${dir}/${f}`).exists()
-      if (!found) missing.push(`@dapplelight/signet-${p} ${sub} -> ${f}`)
+      if (!found) missing.push(`@dobby-ai/kit-${p} ${sub} -> ${f}`)
     }
   }
 }
@@ -107,12 +107,12 @@ if (missing.length) {
 
 // Node, not bun — bun is tolerant of extensionless imports and would hide #3.
 const probe = `
-import { createExtractor, fakeProvider } from "@dapplelight/signet-ai"
-import { ApiError, createApiClient } from "@dapplelight/signet-lib/api"
-import { createCompactCurrencyFormatter } from "@dapplelight/signet-lib/format"
-import { issueSession, verifySession } from "@dapplelight/signet-server/auth/session"
-import { createTokenVerifier } from "@dapplelight/signet-server/oauth-rs"
-import { requireToken } from "@dapplelight/signet-server/oauth-rs/hono"
+import { createExtractor, fakeProvider } from "@dobby-ai/kit-ai"
+import { ApiError, createApiClient } from "@dobby-ai/kit-lib/api"
+import { createCompactCurrencyFormatter } from "@dobby-ai/kit-lib/format"
+import { issueSession, verifySession } from "@dobby-ai/kit-server/auth/session"
+import { createTokenVerifier } from "@dobby-ai/kit-server/oauth-rs"
+import { requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
 import { z } from "zod"
 
 const ai = createExtractor({ providers: [fakeProvider({ ok: true })] })

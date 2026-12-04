@@ -10,7 +10,7 @@ import {
   MentionTextarea,
   VersionDiff,
   VersionHistory,
-} from "@dapplelight/signet-ui/screens/collab-screens"
+} from "@dobby-ai/kit-ui/screens/collab-screens"
 import { useState } from "react"
 
 export function CommentThreadsDemo() {

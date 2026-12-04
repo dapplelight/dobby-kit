@@ -10,7 +10,7 @@ import { CommentThreadsDemo, MentionTextareaDemo, ActivityFeedDemo, VersionHisto
 
 ```tsx
 import { useState } from "react"
-import { CommentThreads, type CollabThread, type CollabPerson } from "@dapplelight/signet-ui/screens/collab-screens"
+import { CommentThreads, type CollabThread, type CollabPerson } from "@dobby-ai/kit-ui/screens/collab-screens"
 
 function CommentThreadsDemo() {
   const people: CollabPerson[] = [
@@ -72,28 +72,28 @@ function CommentThreadsDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add collab-screens
+bun path/to/dobby-kit/packages/cli/src/index.ts add collab-screens
 ```
 
 </Tab>
@@ -106,13 +106,13 @@ import {
   CommentThreads,
   ActivityFeed,
   VersionHistory,
-} from "@dapplelight/signet-ui/screens/collab-screens"
+} from "@dobby-ai/kit-ui/screens/collab-screens"
 ```
 
-Data goes in as props shaped like signet-db's `createCollab` results (or the JSON from `collabRoutes`); actions come out as callbacks.
+Data goes in as props shaped like kit-db's `createCollab` results (or the JSON from `collabRoutes`); actions come out as callbacks.
 
 ```tsx
-import { CommentThreads } from "@dapplelight/signet-ui/screens/collab-screens"
+import { CommentThreads } from "@dobby-ai/kit-ui/screens/collab-screens"
 import { addComment, searchPeople, threads } from "./collab"
 
 <CommentThreads threads={threads} onAdd={addComment} onSearchPeople={searchPeople} />
@@ -127,7 +127,7 @@ import { addComment, searchPeople, threads } from "./collab"
 
 ```tsx
 import { useState } from "react"
-import { CommentThreads, type CollabThread, type CollabPerson } from "@dapplelight/signet-ui/screens/collab-screens"
+import { CommentThreads, type CollabThread, type CollabPerson } from "@dobby-ai/kit-ui/screens/collab-screens"
 
 function CommentThreadsDemo() {
   const people: CollabPerson[] = [
@@ -190,7 +190,7 @@ function CommentThreadsDemo() {
 
 ```tsx
 import { useState } from "react"
-import { MentionTextarea, CommentBody, type CollabPerson } from "@dapplelight/signet-ui/screens/collab-screens"
+import { MentionTextarea, CommentBody, type CollabPerson } from "@dobby-ai/kit-ui/screens/collab-screens"
 
 function MentionTextareaDemo() {
   const [value, setValue] = useState("Thanks @[Asha Rao](user:u1), shipping Friday.")
@@ -221,7 +221,7 @@ function MentionTextareaDemo() {
   <ActivityFeedDemo />
 
 ```tsx
-import { ActivityFeed, type CollabTimelineItem } from "@dapplelight/signet-ui/screens/collab-screens"
+import { ActivityFeed, type CollabTimelineItem } from "@dobby-ai/kit-ui/screens/collab-screens"
 
 function ActivityFeedDemo() {
   const items: CollabTimelineItem[] = [
@@ -268,7 +268,7 @@ function ActivityFeedDemo() {
   <VersionHistoryDemo />
 
 ```tsx
-import { VersionHistory } from "@dapplelight/signet-ui/screens/collab-screens"
+import { VersionHistory } from "@dobby-ai/kit-ui/screens/collab-screens"
 import { versions } from "./collab"
 
 function VersionHistoryDemo() {
@@ -291,7 +291,7 @@ function VersionHistoryDemo() {
   <VersionDiffDemo />
 
 ```tsx
-import { VersionDiff } from "@dapplelight/signet-ui/screens/collab-screens"
+import { VersionDiff } from "@dobby-ai/kit-ui/screens/collab-screens"
 import { versions } from "./collab"
 
 function VersionDiffDemo() {

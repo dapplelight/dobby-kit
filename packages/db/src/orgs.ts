@@ -47,7 +47,7 @@ import { newId } from "./id.js"
 export type Permission = string
 export type RoleMap = Readonly<Record<string, readonly Permission[]>>
 
-/** The permissions signet's own routes and screens check. Apps add their own strings. */
+/** The permissions Dobby Kit's own routes and screens check. Apps add their own strings. */
 export const ORG_PERMISSIONS = {
   /** Rename the org, set its domain and theme. */
   update: "org:update",
@@ -161,7 +161,7 @@ export type By = { by?: string }
 
 /**
  * A deliberate failure with an HTTP status, like admin's `AdminError`, so
- * signet-server's routes turn it into the error envelope.
+ * kit-server's routes turn it into the error envelope.
  */
 export class OrgError extends SignetDbError {
   readonly status: 400 | 403 | 404 | 409

@@ -7,8 +7,8 @@ description: "Background jobs with retries, schedules, durable steps and agent t
 
 ```ts
 import { z } from "zod"
-import { cloudflareKv, cloudflareQueue } from "@dapplelight/signet-server/adapters/cloudflare"
-import { cloudflareConsumer, cloudflareScheduled, createJobs, defineJob, defineSchedule } from "@dapplelight/signet-server/jobs"
+import { cloudflareKv, cloudflareQueue } from "@dobby-ai/kit-server/adapters/cloudflare"
+import { cloudflareConsumer, cloudflareScheduled, createJobs, defineJob, defineSchedule } from "@dobby-ai/kit-server/jobs"
 import { app } from "./app"
 import type { Env } from "./env"
 import { mailer } from "./mailer"
@@ -38,7 +38,7 @@ export default {
 await sendReceipt.enqueue({ orderId: "ord_1042" }, { key: "ord_1042" }) // once per key
 ```
 
-Delivery is at least once. Make `run` safe to repeat, or key it. For long, multi-step or approval-gated work use signet-db workflows.
+Delivery is at least once. Make `run` safe to repeat, or key it. For long, multi-step or approval-gated work use kit-db workflows.
 
 ## API
 
@@ -76,13 +76,13 @@ Delivery is at least once. Make `run` safe to repeat, or key it. For long, multi
 | `schedules` | `Schedule[]` | none | For `runDueSchedules`. |
 | `triggers` | `Record<event, Job[]>` | none | Jobs started by `jobs.emit(event)`. |
 | `deadLetter` | `DeadLetterSink` | `kvDeadLetter(store)` | |
-| `idempotency` | `(key, scope, fn) => Promise` | none | e.g. signet-db's `withIdempotency`. |
+| `idempotency` | `(key, scope, fn) => Promise` | none | e.g. kit-db's `withIdempotency`. |
 | `keyTtlSeconds` | `number` | 24 h | How long an enqueue key blocks a repeat. |
 | `pausedDelaySeconds` | `number` | `60` | |
 | `throttleDelaySeconds` | `number` | `5` | |
 | `stepTtlSeconds` | `number` | 30 days | |
 | `rateLimitStore` | `RateLimitStore` | `kvRateLimitStore(store)` | |
-| `budgetStore` | `BudgetStoreLike` | none | e.g. signet-ai's `kvBudgetStore`. |
+| `budgetStore` | `BudgetStoreLike` | none | e.g. kit-ai's `kvBudgetStore`. |
 | `trackStatus` | `boolean` | `true` | One write per state change for `jobs.status`. |
 | `now` | `() => number` | `Date.now` | |
 | `onJobRun` | `(event) => unknown` | none | Name, id, attempt, `durationMs`, `ok`, `code`, `actor`, `costUsd`. |
@@ -151,8 +151,8 @@ Delivery is at least once. Make `run` safe to repeat, or key it. For long, multi
 ### Docker, Node or Bun in one container
 
 ```ts
-import { inProcessJobs, startScheduler } from "@dapplelight/signet-server/jobs"
-import { upstashKv } from "@dapplelight/signet-server/adapters/upstash"
+import { inProcessJobs, startScheduler } from "@dobby-ai/kit-server/jobs"
+import { upstashKv } from "@dobby-ai/kit-server/adapters/upstash"
 import { env } from "./env"
 import { nightly, sendReceipt } from "./jobs"
 
@@ -168,8 +168,8 @@ process.on("SIGTERM", stop)
 ### QStash on any fetch runtime
 
 ```ts
-import { qstashQueue, upstashKv } from "@dapplelight/signet-server/adapters/upstash"
-import { createJobs, qstashReceiver } from "@dapplelight/signet-server/jobs"
+import { qstashQueue, upstashKv } from "@dobby-ai/kit-server/adapters/upstash"
+import { createJobs, qstashReceiver } from "@dobby-ai/kit-server/jobs"
 import { app } from "./app"
 import type { Env } from "./env"
 import { sendReceipt } from "./jobs"
@@ -191,7 +191,7 @@ app.post("/api/jobs", (c) =>
 ### A durable approval step
 
 ```ts
-import { defineJob } from "@dapplelight/signet-server/jobs"
+import { defineJob } from "@dobby-ai/kit-server/jobs"
 import { z } from "zod"
 import { payments } from "./payments"
 
@@ -211,7 +211,7 @@ const refund = defineJob({
 ### Test retries and sleeps
 
 ```ts
-import { createTestJobs } from "@dapplelight/signet-server/jobs"
+import { createTestJobs } from "@dobby-ai/kit-server/jobs"
 import { sendReceipt } from "./jobs"
 
 const jobs = createTestJobs({ jobs: [sendReceipt] })
@@ -222,7 +222,7 @@ const results = await jobs.runAll() // retries and sleeps included, on a virtual
 ### Enqueue in the same write as your data
 
 ```ts
-import { drainOutbox, enqueue } from "@dapplelight/signet-db"
+import { drainOutbox, enqueue } from "@dobby-ai/kit-db"
 import { db } from "./db"
 import { jobs, sendReceipt } from "./jobs"
 import { orders } from "./schema"

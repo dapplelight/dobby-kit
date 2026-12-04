@@ -17,7 +17,7 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@dapplelight/signet-ui/components/command"
+} from "@dobby-ai/kit-ui/components/command"
 import { CreditCardIcon, FileTextIcon, PlusIcon, SettingsIcon, UserIcon } from "lucide-react"
 
 export function Demo() {
@@ -50,28 +50,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add command
+bun path/to/dobby-kit/packages/cli/src/index.ts add command
 ```
 
 </Tab>
@@ -90,7 +90,7 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from "@dapplelight/signet-ui/components/command"
+} from "@dobby-ai/kit-ui/components/command"
 import { run } from "./commands"
 
 <Command onAction={(value) => run(value)}>
@@ -112,7 +112,7 @@ import { run } from "./commands"
   <CommandShortcutsDemo />
 
 ```tsx
-import { CommandItem, CommandShortcut } from "@dapplelight/signet-ui/components/command"
+import { CommandItem, CommandShortcut } from "@dobby-ai/kit-ui/components/command"
 import { UserIcon } from "lucide-react"
 
 <CommandItem value="profile" shortcut="mod+p">
@@ -135,7 +135,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@dapplelight/signet-ui/components/command"
+} from "@dobby-ai/kit-ui/components/command"
 import { FileTextIcon, PlusIcon } from "lucide-react"
 import * as React from "react"
 import { run } from "./commands"

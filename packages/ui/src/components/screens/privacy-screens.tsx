@@ -4,7 +4,7 @@ import { DownloadIcon, FileDownIcon, TrashIcon } from "lucide-react"
 import * as React from "react"
 // Privacy screens for India's DPDP Act: a consent list where withdrawing is
 // one switch, as easy as giving, and data export / erasure requests with
-// their status. Shapes match signet-db's privacy module (`Consent`,
+// their status. Shapes match kit-db's privacy module (`Consent`,
 // `DataRequest`); dates may be Date objects or JSON strings. Wire the
 // callbacks to your routes through `createRpcClient`. Erasure confirms first.
 // Recipe: controllable-state + popup + focus-trap + dismiss + live-region
@@ -28,7 +28,7 @@ import { Switch } from "../ui/switch.js"
 
 type When = Date | string | number
 
-/** signet-db's `Consent`: one record per purpose and notice version. */
+/** kit-db's `Consent`: one record per purpose and notice version. */
 export type ConsentRecord = {
   id?: string
   purpose: string
@@ -37,7 +37,7 @@ export type ConsentRecord = {
   withdrawnAt?: When | null
 }
 
-/** signet-db's `DataRequest`. */
+/** kit-db's `DataRequest`. */
 export type DataRequestRow = {
   id: string
   kind: "export" | "erasure"

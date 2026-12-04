@@ -8,7 +8,7 @@ GlobalRegistrator.register()
 
 const { act, cleanup, fireEvent, render, screen } = await import("@testing-library/react")
 await import("react")
-await import("@dapplelight/signet-ui/components/theme-provider")
+await import("@dobby-ai/kit-ui/components/theme-provider")
 // Load the overlay the way an unbundled browser would: no `process` global.
 const savedProcess = globalThis.process
 delete (globalThis as { process?: unknown }).process
@@ -140,9 +140,12 @@ globalThis.fetch = (async (url: string) => {
 await demo.senders.sms.send("+15550100", { text: "Code 123456" }, { idempotencyKey: "s1" })
 
 render(<DevOverlay />)
-ok("overlay: starts collapsed", !!screen.getByRole("button", { name: "Open Signet dev overlay" }))
+ok(
+  "overlay: starts collapsed",
+  !!screen.getByRole("button", { name: "Open Dobby Kit dev overlay" }),
+)
 await act(async () => {
-  fireEvent.click(screen.getByRole("button", { name: "Open Signet dev overlay" }))
+  fireEvent.click(screen.getByRole("button", { name: "Open Dobby Kit dev overlay" }))
   await new Promise((r) => setTimeout(r, 10))
 })
 const text = document.body.textContent ?? ""
@@ -201,19 +204,22 @@ const bundle = async (conditions: string[], define?: Record<string, string>) => 
     define,
     minify: true,
     target: "browser",
-    external: ["react", "react/jsx-runtime", "@dapplelight/signet-ui/*"],
+    external: ["react", "react/jsx-runtime", "@dobby-ai/kit-ui/*"],
   })
   if (!out.success) throw new AggregateError(out.logs)
   return (await out.outputs[0]?.text()) ?? ""
 }
 const prod = await bundle(["production"])
 const devBundle = await bundle(["development"])
-ok("production strip: a development build has the panel", devBundle.includes("Signet dev overlay"))
+ok(
+  "production strip: a development build has the panel",
+  devBundle.includes("Dobby Kit dev overlay"),
+)
 ok(
   "production strip: a production build has none of it",
-  !prod.includes("Signet dev overlay") &&
+  !prod.includes("Dobby Kit dev overlay") &&
     !prod.includes("__signet/dev") &&
-    !prod.includes("signet-ui"),
+    !prod.includes("kit-ui"),
   prod,
 )
 // A bundler without the export condition but with a NODE_ENV define (the

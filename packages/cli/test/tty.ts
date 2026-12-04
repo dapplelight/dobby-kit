@@ -25,8 +25,8 @@ function run(...args: string[]) {
 
 try {
   const cases: [string, string[], string][] = [
-    ["add", ["add"], "Usage: signet add <name...>"],
-    ["diff", ["diff"], "Usage: signet diff <name>"],
+    ["add", ["add"], "Usage: dobby-kit add <name...>"],
+    ["diff", ["diff"], "Usage: dobby-kit diff <name>"],
   ]
   for (const [label, args, msg] of cases) {
     const r = run(...args)
@@ -40,7 +40,7 @@ try {
   ok(
     "add block with no name, no TTY: lists the blocks, exit 1",
     blk.code === 1 &&
-      blk.err.startsWith("\n  Usage: signet add block <name...>. Blocks: ") &&
+      blk.err.startsWith("\n  Usage: dobby-kit add block <name...>. Blocks: ") &&
       blk.out === "",
     blk,
   )
@@ -49,7 +49,7 @@ try {
     "conformance with no URL, no TTY: usage, exit 1",
     conf.exitCode === 1 &&
       conf.stderr.toString() ===
-        "\n  Usage: signet conformance <baseUrl> [--auth-prefix /api/auth] [--ingest /api/analytics] [--json]\n\n" &&
+        "\n  Usage: dobby-kit conformance <baseUrl> [--auth-prefix /api/auth] [--ingest /api/analytics] [--json]\n\n" &&
       conf.stdout.toString() === "",
     conf.stderr.toString(),
   )

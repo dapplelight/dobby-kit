@@ -3,20 +3,20 @@ title: Introduction
 description: Write your business logic. Dobby Kit handles the rest.
 ---
 
-Dobby Kit is a design system and backend kit for React apps, published as `@dapplelight/signet-*` packages. Your app holds only its own business logic.
+Dobby Kit is a design system and backend kit for React apps, published as `@dobby-ai/kit-*` packages. Your app holds only its own business logic.
 
 Vite + React + Tailwind v4 on the front, Hono on Cloudflare Workers behind.
 
 - Install packages to get updates.
-- Run `signet add` to copy source you own.
+- Run `dobby-kit add` to copy source you own.
 
 ## How it fits
 
 | Layer | Packages | You get |
 | --- | --- | --- |
-| Frontend | `@dapplelight/signet-ui`, `@dapplelight/signet-tokens`, `@dapplelight/signet-lib` | Components, themes, API client, forms |
-| Backend | `@dapplelight/signet-server`, `@dapplelight/signet-db`, `@dapplelight/signet-payments`, `@dapplelight/signet-ai` | Auth, middleware, tables, billing, models |
-| Tooling | `create-signet-app`, `@dapplelight/signet-cli`, `@dapplelight/signet-mcp`, `@dapplelight/signet-config`, `@dapplelight/signet-test` | Scaffold, copy-in, agents, presets, fakes |
+| Frontend | `@dobby-ai/kit-ui`, `@dobby-ai/kit-tokens`, `@dobby-ai/kit-lib` | Components, themes, API client, forms |
+| Backend | `@dobby-ai/kit-server`, `@dobby-ai/kit-db`, `@dobby-ai/kit-payments`, `@dobby-ai/kit-ai` | Auth, middleware, tables, billing, models |
+| Tooling | `create-dobby-kit`, `@dobby-ai/kit-cli`, `@dobby-ai/kit-mcp`, `@dobby-ai/kit-config`, `@dobby-ai/kit-test` | Scaffold, copy-in, agents, presets, fakes |
 
 ## Example
 
@@ -32,8 +32,8 @@ Vite + React + Tailwind v4 on the front, Hono on Cloudflare Workers behind.
 </Files>
 
 ```tsx title="src/routes/index.tsx"
-import { createApiClient } from "@dapplelight/signet-lib/api"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { createApiClient } from "@dobby-ai/kit-lib/api"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import { useState } from "react"
 
 const api = createApiClient({ baseUrl: "/api" })
@@ -46,8 +46,8 @@ export function Home() {
 ```
 
 ```ts title="api/index.ts"
-import { errorHandler } from "@dapplelight/signet-server/http"
-import { requestId, secureHeaders } from "@dapplelight/signet-server/middleware"
+import { errorHandler } from "@dobby-ai/kit-server/http"
+import { requestId, secureHeaders } from "@dobby-ai/kit-server/middleware"
 import { Hono } from "hono"
 
 const app = new Hono()
@@ -78,9 +78,9 @@ export default app
 ### Tooling
 
 <Cards>
-  <Card title="create-signet-app" href="/docs/packages/create-signet-app" description="Scaffold an app wired to every package." />
+  <Card title="create-dobby-kit" href="/docs/packages/create-dobby-kit" description="Scaffold an app wired to every package." />
   <Card title="cli" href="/docs/packages/cli" description="Copy components and backend modules in as source." />
-  <Card title="mcp" href="/docs/packages/mcp" description="Signet for coding agents." />
+  <Card title="mcp" href="/docs/packages/mcp" description="Dobby Kit for coding agents." />
   <Card title="config" href="/docs/packages/config" description="Biome, TypeScript and CI presets." />
   <Card title="test" href="/docs/packages/test" description="Fake providers with the real interfaces." />
 </Cards>
@@ -91,7 +91,7 @@ export default app
 <Tab value="npm">
 
 ```bash
-npx create-signet-app@latest my-app --template full
+npx create-dobby-kit@latest my-app --template full
 cd my-app
 npm install
 npm run dev
@@ -101,7 +101,7 @@ npm run dev
 <Tab value="pnpm">
 
 ```bash
-pnpm create signet-app my-app --template full
+pnpm create dobby-kit my-app --template full
 cd my-app
 pnpm install
 pnpm run dev
@@ -111,7 +111,7 @@ pnpm run dev
 <Tab value="bun">
 
 ```bash
-bunx create-signet-app my-app --template full
+bunx create-dobby-kit my-app --template full
 cd my-app
 bun install
 bun run dev

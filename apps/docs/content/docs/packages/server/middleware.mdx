@@ -7,12 +7,12 @@ description: "Request id, security headers, CORS, CSRF, rate limiting and mainte
 
 ```ts
 import { Hono } from "hono"
-import { requestId } from "@dapplelight/signet-server/middleware/request-id"
-import { secureHeaders } from "@dapplelight/signet-server/middleware/secure-headers"
-import { corsMiddleware } from "@dapplelight/signet-server/middleware/cors"
-import { csrfMiddleware } from "@dapplelight/signet-server/middleware/csrf"
-import { type ClientIpTrust, rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
-import { durableObjectStore } from "@dapplelight/signet-server/middleware/rate-limit-do"
+import { requestId } from "@dobby-ai/kit-server/middleware/request-id"
+import { secureHeaders } from "@dobby-ai/kit-server/middleware/secure-headers"
+import { corsMiddleware } from "@dobby-ai/kit-server/middleware/cors"
+import { csrfMiddleware } from "@dobby-ai/kit-server/middleware/csrf"
+import { type ClientIpTrust, rateLimit } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { durableObjectStore } from "@dobby-ai/kit-server/middleware/rate-limit-do"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
 const TRUST: ClientIpTrust = "none"
@@ -152,7 +152,7 @@ app.use("/api/auth/login", rateLimit({
 ### Maintenance switch with an admin bypass
 
 ```ts
-import { maintenanceMode } from "@dapplelight/signet-server/middleware/maintenance"
+import { maintenanceMode } from "@dobby-ai/kit-server/middleware/maintenance"
 import { app } from "./app"
 import { status } from "./status"
 
@@ -166,7 +166,7 @@ app.use("*", maintenanceMode({
 ### Cookies across origins
 
 ```ts
-import { csrfMiddleware } from "@dapplelight/signet-server/middleware/csrf"
+import { csrfMiddleware } from "@dobby-ai/kit-server/middleware/csrf"
 import { app } from "./app"
 
 // A SameSite=None session cookie loses Lax's protection: add CSRF before routes that read it.
@@ -177,7 +177,7 @@ app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL"] }))
 
 ```ts
 // Export from the worker entry so the binding finds it.
-export { RateLimitCounter } from "@dapplelight/signet-server/middleware/rate-limit-do"
+export { RateLimitCounter } from "@dobby-ai/kit-server/middleware/rate-limit-do"
 ```
 
 ```jsonc

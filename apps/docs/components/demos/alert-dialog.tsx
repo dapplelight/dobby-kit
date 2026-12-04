@@ -9,8 +9,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@dapplelight/signet-ui/components/alert-dialog"
-import { Button } from "@dapplelight/signet-ui/components/button"
+} from "@dobby-ai/kit-ui/components/alert-dialog"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import * as React from "react"
 
 export function AlertDialogDemo() {

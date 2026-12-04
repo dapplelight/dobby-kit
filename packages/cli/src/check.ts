@@ -1,6 +1,6 @@
 /**
- * signet check: the verify loop for agent-written code. Typecheck, Biome,
- * Signet's conventions, then (when asked) the conformance suite against a
+ * dobby-kit check: the verify loop for agent-written code. Typecheck, Biome,
+ * Dobby Kit's conventions, then (when asked) the conformance suite against a
  * running API and screenshots + axe for pages. One finding list, exit 1 on
  * any error. Every tool failure is a finding, never a throw.
  */
@@ -13,7 +13,7 @@ import { FLAGS } from "./conformance.js"
 import { SignetCliError } from "./core.js"
 
 const USAGE =
-  "Usage: signet check [--api <url>] [--pages <path...>] [--web <url>] [--json] [--cwd <path>]"
+  "Usage: dobby-kit check [--api <url>] [--pages <path...>] [--web <url>] [--json] [--cwd <path>]"
 const DEFAULT_WEB = "http://localhost:5173"
 
 type Step = { name: string; status: "pass" | "fail" | "skip"; reason: string; findings: Finding[] }
@@ -160,7 +160,7 @@ async function conformanceStep(
     return unreachable(e)
   }
   try {
-    const { runConformance } = await import("@dapplelight/signet-spec/conformance")
+    const { runConformance } = await import("@dobby-ai/kit-spec/conformance")
     const report = await runConformance({
       baseUrl: api,
       authPrefix: opts.authPrefix ?? "/api/auth",
@@ -254,7 +254,7 @@ export async function check(args: string[]): Promise<number> {
         throw new SignetCliError(`"${u}" is not a URL. Example: http://localhost:3000`)
       }
   if (!existsSync(join(cwd, "package.json")))
-    throw new SignetCliError(`No package.json in ${cwd}. Run signet check from the app root.`)
+    throw new SignetCliError(`No package.json in ${cwd}. Run dobby-kit check from the app root.`)
 
   const steps: Step[] = [await typecheck(cwd), await lint(cwd)]
   try {

@@ -1,7 +1,7 @@
 "use client"
 
-import { Label } from "@dapplelight/signet-ui/components/label"
-import { Switch } from "@dapplelight/signet-ui/components/switch"
+import { Label } from "@dobby-ai/kit-ui/components/label"
+import { Switch } from "@dobby-ai/kit-ui/components/switch"
 import { useState } from "react"
 
 export function SwitchDemo() {

@@ -87,7 +87,7 @@ const LOCK_SECONDS = 10
  *
  * ponytail: without `incr` other processes are not locked out, and a holder
  * slower than LOCK_SECONDS can be overtaken. A store with compare-and-set or a
- * table (signet-db workflows) if that matters.
+ * table (kit-db workflows) if that matters.
  */
 export async function locked<T>(store: KeyValue, key: string, fn: () => Promise<T>): Promise<T> {
   const lock = `signet-job:lock:${key}`

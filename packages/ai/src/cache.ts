@@ -76,7 +76,7 @@ export function memoryCache(maxEntries = 500): Cache {
 /**
  * Cache over a shared key-value store, so every isolate or process sees the
  * same entries. Takes a `KeyValueLike` (`upstashKv`, `cloudflareKv` from
- * signet-server's adapters) or a Workers KV namespace directly (`env.AI_CACHE`).
+ * kit-server's adapters) or a Workers KV namespace directly (`env.AI_CACHE`).
  * Entries are JSON with their own expiry, checked on read, because a store may
  * keep a key past the TTL asked for (Workers KV's minimum is 60s, so a shorter
  * TTL is stored for 60s and still expires on time). An unreadable entry is a miss.

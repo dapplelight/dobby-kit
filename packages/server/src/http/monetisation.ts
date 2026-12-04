@@ -1,6 +1,6 @@
 /**
- * Monetisation routes on signet-db's `createOfferings` and `createCustomers`
- * (typed structurally, so this package does not depend on signet-db):
+ * Monetisation routes on kit-db's `createOfferings` and `createCustomers`
+ * (typed structurally, so this package does not depend on kit-db):
  * offerings and remote paywalls for the app, the Customer Center for the
  * signed-in (or anonymous) customer, and an admin API for offerings,
  * placements, customer timelines and requests.
@@ -14,7 +14,7 @@
  * }))
  * ```
  *
- * Purchases go through the checkout you already have (signet-payments
+ * Purchases go through the checkout you already have (kit-payments
  * `checkout` on the web, StoreKit / Play Billing then `verifyPurchase` in the
  * app): the offering only says which product to buy.
  */
@@ -30,7 +30,7 @@ type Audience = {
   attributes?: Record<string, string | number | boolean | null | undefined>
 }
 
-/** What the routes need from signet-db's `createOfferings(...)`, as it is. */
+/** What the routes need from kit-db's `createOfferings(...)`, as it is. */
 export type OfferingStore = {
   /** With `subject`, a placement running a pricing experiment assigns it and records the exposure. */
   current(placement: string, audience?: Audience, subject?: string | null): Promise<unknown>
@@ -55,13 +55,13 @@ export type OfferingStore = {
   placements(): Promise<unknown[]>
 }
 
-/** What the admin routes need from signet-db's `createPricing(...)`, as it is. */
+/** What the admin routes need from kit-db's `createPricing(...)`, as it is. */
 export type PricingStore = {
   readout(key: string, opts?: { alpha?: number; maxPayments?: number }): Promise<unknown>
   rollout(key: string, variant: string, opts: { actor: Actor }): Promise<unknown>
 }
 
-/** What the routes need from signet-db's `createCustomers(...)`, as it is. */
+/** What the routes need from kit-db's `createCustomers(...)`, as it is. */
 export type CustomerStore = {
   anonymousId(opts?: { orgId?: string }): Promise<string>
   merge(
@@ -117,7 +117,7 @@ type ChartQuery = {
   audience?: string
 }
 
-/** What the admin routes need from signet-db's `createCharts(...)`, as it is. */
+/** What the admin routes need from kit-db's `createCharts(...)`, as it is. */
 export type ChartStore = {
   metrics(q: ChartQuery): Promise<unknown>
   csv(q: ChartQuery): Promise<string>
@@ -143,7 +143,7 @@ export type MonetisationRoutesOptions = {
   audience?: (c: Context) => Audience | Promise<Audience>
 }
 
-/** Write signet-db errors (by shape) as the error envelope. */
+/** Write kit-db errors (by shape) as the error envelope. */
 const STATUS: Record<string, ApiErrorStatus> = {
   BAD_VALUE: 400,
   NOT_FOUND: 404,
@@ -328,9 +328,9 @@ export function monetisationRoutes(opts: MonetisationRoutesOptions) {
 export type MonetisationAdminOptions = {
   offerings?: OfferingStore
   customers?: CustomerStore
-  /** signet-db's `createCharts(...)`: subscription charts, audiences and CSV. */
+  /** kit-db's `createCharts(...)`: subscription charts, audiences and CSV. */
   charts?: ChartStore
-  /** signet-db's `createPricing(...)`: pricing experiment readouts and one-click rollout. */
+  /** kit-db's `createPricing(...)`: pricing experiment readouts and one-click rollout. */
   pricing?: PricingStore
   /** Deny by default: every route calls it, and anything but true is 403. */
   authorize: (c: Context) => unknown

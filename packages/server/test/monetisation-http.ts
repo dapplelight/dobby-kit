@@ -1,9 +1,9 @@
 /**
  * monetisationRoutes() and monetisationAdminRoutes(): who may call what (401
  * signed out, admin deny by default), input validation, merge refusals as
- * 409, and signet-db errors written as the envelope. The stores are in-memory
- * stand-ins shaped like signet-db's createOfferings / createCustomers; the
- * real ones run end to end in signet-test.
+ * 409, and kit-db errors written as the envelope. The stores are in-memory
+ * stand-ins shaped like kit-db's createOfferings / createCustomers; the
+ * real ones run end to end in kit-test.
  */
 import { type Context, Hono } from "hono"
 import { errorHandler } from "../src/http/errors"
@@ -182,7 +182,7 @@ console.log("app routes")
     { user: "u1" },
   )
   ok(
-    "another customer's payment: signet-db NOT_FOUND becomes 404",
+    "another customer's payment: kit-db NOT_FOUND becomes 404",
     notMine.status === 404 && (await notMine.json()).code === "NOT_FOUND",
   )
   const refund = await post(

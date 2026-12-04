@@ -13,7 +13,7 @@
  *   for any other insert. When a chunk fails, its rows are retried one at a
  *   time to find the ones the database refuses.
  *
- * The report's `row` is the index into `rows`, matching signet-ui's
+ * The report's `row` is the index into `rows`, matching kit-ui's
  * `CsvImport` report.
  */
 
