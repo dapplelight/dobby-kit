@@ -160,6 +160,17 @@ ok(
     envHits[0]?.line === (api["src/app.ts"] ?? "").split("\n").length + 1,
   envHits,
 )
+for (const scope of ["@dobby-ai/kit-server", "@dapplelight/signet-server"]) {
+  const r = checkApp({
+    ...api,
+    "src/extra.ts": `import { x } from "${scope}/http"\nconst K = process.env.K\nexport { x, K }\n`,
+  })
+  ok(
+    `check_app: a file importing ${scope} counts as server code for env-module-scope`,
+    r.findings.some((f) => f.check === "env-module-scope" && f.file === "src/extra.ts"),
+    r.findings,
+  )
+}
 const noCsrf = with_(api, "src/app.ts", (s) =>
   s.replace(/\.use\("\/api\/\*", csrfMiddleware\(\)\)/, ""),
 )

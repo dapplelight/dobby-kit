@@ -289,7 +289,10 @@ export function checkApp(files: Record<string, string>): CheckResult {
   ran.push("env-module-scope")
   for (const p of sources) {
     const src = text(p)
-    const server = /from\s+["'](?:hono|@dobby-ai\/kit-server[^"']*)["']/.test(src)
+    const server =
+      /from\s+["'](?:hono|(?:@dobby-ai\/kit-server|@dapplelight\/signet-server)[^"']*)["']/.test(
+        src,
+      )
     // A Bun or Node entry runs with its env already loaded; that is where module-scope reads belong.
     const processEntry =
       /Bun\.serve\(|@hono\/node-server|from\s+["']node:http["']|\/\/\/\s*<reference types="bun"\s*\/>/.test(

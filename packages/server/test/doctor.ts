@@ -155,5 +155,15 @@ ok(
   JSON.stringify(tplFindings),
 )
 
+for (const scope of ["@dobby-ai/kit-server", "@dapplelight/signet-server"])
+  ok(
+    `star re-export from ${scope} counts as exporting the class`,
+    errors({
+      wranglerConfig: GOOD_CONFIG,
+      entrySource: `export * from "${scope}/middleware/rate-limit-do"\nexport default app`,
+      appSource: USES,
+    }).length === 0,
+  )
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

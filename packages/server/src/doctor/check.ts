@@ -192,7 +192,7 @@ export function diagnose(input: DoctorInput): Finding[] {
     const exported =
       new RegExp(`export\\s*\\{[^}]*\\b${CLASS}\\b[^}]*\\}`).test(input.entrySource) ||
       new RegExp(`export\\s+class\\s+${CLASS}\\b`).test(input.entrySource) ||
-      /export\s*\*\s*from\s*["']@dobby-ai\/kit-server\/middleware\/rate-limit-do["']/.test(
+      /export\s*\*\s*from\s*["'](?:@dobby-ai\/kit-server|@dapplelight\/signet-server)\/middleware\/rate-limit-do["']/.test(
         input.entrySource,
       )
     findings.push(
