@@ -50,7 +50,6 @@ const UI = [
   "privacy-mask",
   "progress",
   "radio-group",
-  "responsive-sheet",
   "rich-text-editor",
   "schema-form",
   "search-input",
@@ -280,10 +279,6 @@ export const QA_UNPICTURED: readonly { item: QaId | "every item"; states: string
   {
     item: "funnel-screens/express-checkout",
     states: "Stripe's wallet and card fields: they are Stripe's own frames, so placeholders stand in",
-  },
-  {
-    item: "responsive-sheet",
-    states: "closed: it has no open prop, so a closed one is not rendered at all",
   },
   { item: "upload", states: "disabled: it has no such prop" },
   { item: "schema-form", states: "submitting or disabled: it has no look for either" },

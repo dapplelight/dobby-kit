@@ -186,7 +186,7 @@ Run \`bun run test\` in \`packages/ui\` to check it.`
 
 export const uiB = {
   dialog: () => (
-    <Dialog defaultOpen>
+    <Dialog defaultOpen presentation="auto">
       <DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -238,7 +238,7 @@ export const uiB = {
   ),
 
   "dropdown-menu": () => (
-    <DropdownMenu defaultOpen>
+    <DropdownMenu defaultOpen presentation="auto">
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
           <MoreHorizontalIcon />

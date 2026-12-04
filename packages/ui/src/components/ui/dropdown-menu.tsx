@@ -26,6 +26,7 @@ import { ariaKeyshortcuts, formatShortcut } from "@ui-sdk/react/shortcuts"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 import * as React from "react"
 import { asChildElement, renderWithState } from "../../lib/sdk-part.js"
+import { SHEET_DIM, SHEET_HANDLE, SHEET_SURFACE, sheetPadding } from "../../lib/sheet.js"
 import { cn } from "../../lib/utils.js"
 
 type ClassName = { className?: string }
@@ -80,7 +81,7 @@ function DropdownMenuSubTrigger({
   return (
     <MenuSubTrigger
       className={cn(
-        "flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-bg-elevated data-[state=open]:bg-bg-elevated [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+        "in-data-[presentation=sheet]:min-h-11 flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-bg-elevated data-[state=open]:bg-bg-elevated [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         inset && "pl-8",
         className,
       )}
@@ -107,7 +108,7 @@ function DropdownMenuSubContent({
       alignOffset={alignOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-lg border border-border-default bg-bg-surface p-1 text-text-primary shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "z-50 min-w-[8rem] overflow-hidden rounded-lg border border-border-default bg-bg-surface p-1 text-text-primary shadow-lg data-[presentation=sheet]:static data-[presentation=sheet]:w-full data-[presentation=sheet]:translate-none data-[presentation=sheet]:animate-none data-[presentation=sheet]:rounded-none data-[presentation=sheet]:border-0 data-[presentation=sheet]:p-0 data-[presentation=sheet]:shadow-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
         className,
       )}
       render={renderWithState("div", openState)}
@@ -130,6 +131,10 @@ function DropdownMenuContent({
       collisionPadding={collisionPadding}
       className={cn(
         "z-50 min-w-[8rem] overflow-hidden rounded-lg border border-border-default bg-bg-surface p-1 text-text-primary shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        SHEET_SURFACE,
+        sheetPadding(0.25),
+        SHEET_HANDLE,
+        SHEET_DIM,
         className,
       )}
       render={renderWithState("div", openState)}
@@ -221,7 +226,7 @@ class KeepMenuFocus extends React.Component<{ disabled?: boolean; children: Reac
 }
 
 const ITEM_CLASS =
-  "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-bg-elevated focus:text-text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
+  "in-data-[presentation=sheet]:min-h-11 relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-bg-elevated focus:text-text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
 
 function DropdownMenuItem({
   className,
@@ -273,7 +278,7 @@ function DropdownMenuItem({
 }
 
 const CHECK_ITEM_CLASS =
-  "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-bg-elevated focus:text-text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+  "in-data-[presentation=sheet]:min-h-11 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-bg-elevated focus:text-text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
 
 function DropdownMenuCheckboxItem({
   className,

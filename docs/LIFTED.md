@@ -11,7 +11,6 @@ not lifted, with the reason.
 |---|---|---|
 | Type-ramp-aware `cn()` (`text-stat`, `text-caption`) | `ui/lib/utils.ts` | `ui/test/ui.tsx` |
 | Button sizes `touch` / `icon-touch` (44px) | `ui/components/ui/button.tsx` | `ui/test/ui.tsx` |
-| `ResponsiveSheet` (drawer on phone, dialog on desktop) | `ui/components/ui/responsive-sheet.tsx` | `ui/test/dom.tsx` |
 | `AnswerHeadline`, `StatStrip` (generic, not finance) | `ui/components/ui/answer-headline.tsx`, `stat-strip.tsx` | `ui/test/dom.tsx` |
 | Chart kit on shadcn chart | `ui/components/ui/chart.tsx` | `ui/test/ui.tsx` |
 | `Drawer`, `InputOTP` | `ui/components/ui/drawer.tsx`, `input-otp.tsx` | `ui/test/ui.tsx`, `ui/test/dom2.tsx` |

@@ -1,32 +1,49 @@
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+"use client"
+
+// A dialog on UI SDK's dialog behaviour: focus is trapped and returns to the trigger, Escape or
+// an outside press closes it. `presentation="auto"` is a bottom sheet on a phone (narrow screen,
+// touch) and the centred dialog elsewhere, decided each time it opens.
+// Recipe: popup + focus-trap + dismiss
+import {
+  DialogBackdrop,
+  DialogClose as DialogClosePrimitive,
+  DialogContent as DialogContentPrimitive,
+  DialogDescription as DialogDescriptionPrimitive,
+  Dialog as DialogPrimitive,
+  DialogTitle as DialogTitlePrimitive,
+  DialogTrigger as DialogTriggerPrimitive,
+} from "@ui-sdk/react/dialog"
 import { XIcon } from "lucide-react"
-import type * as React from "react"
+import * as React from "react"
 import { useLabels } from "../../lib/labels.js"
+import { PopupHostContext } from "../../lib/popup-host.js"
+import { SHEET_HANDLE, SHEET_SURFACE, sheetPadding } from "../../lib/sheet.js"
 import { cn } from "../../lib/utils.js"
 import { Button } from "./button.js"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog(props: React.ComponentProps<typeof DialogPrimitive>) {
+  return <DialogPrimitive {...props} />
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
+function DialogTrigger(props: React.ComponentProps<typeof DialogTriggerPrimitive>) {
+  return <DialogTriggerPrimitive {...props} />
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+/** UI SDK renders dialogs in the top layer; this is kept so imports keep working. */
+function DialogPortal({ children }: { children?: React.ReactNode }) {
+  return <>{children}</>
 }
 
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
+function DialogClose(props: React.ComponentProps<typeof DialogClosePrimitive>) {
+  return <DialogClosePrimitive data-slot="dialog-close" {...props} />
 }
 
-function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogBackdrop>) {
   return (
-    <DialogPrimitive.Backdrop
+    <DialogBackdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-ending-style:animate-out data-ending-style:fade-out-0",
         className,
       )}
       {...props}
@@ -39,33 +56,53 @@ function DialogContent({
   children,
   showCloseButton = true,
   ...props
-}: DialogPrimitive.Popup.Props & {
+}: Omit<React.ComponentProps<typeof DialogContentPrimitive>, "children"> & {
   showCloseButton?: boolean
+  children?: React.ReactNode
 }) {
   const l = useLabels()
+  // Where Combobox and Drawer popups opened in this dialog portal to.
+  const [popupHost, setPopupHost] = React.useState<HTMLElement | null>(null)
   return (
-    <DialogPortal>
+    <>
       <DialogOverlay />
-      <DialogPrimitive.Popup
+      <DialogContentPrimitive
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-bg-surface p-4 text-sm text-text-primary ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 m-0 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border-0 bg-bg-surface p-4 text-sm text-text-primary ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95",
+          SHEET_SURFACE,
+          sheetPadding(1),
+          SHEET_HANDLE,
           className,
         )}
         {...props}
       >
-        {children}
+        <PopupHostContext.Provider value={popupHost}>{children}</PopupHostContext.Provider>
+        {/* Out of the grid's flow, so it adds no gap. A drag in a popup must not move a sheet. */}
+        <div
+          ref={setPopupHost}
+          data-slot="dialog-popup-host"
+          data-drawer-no-drag=""
+          className="absolute top-0 left-0"
+        />
         {showCloseButton && (
-          <DialogPrimitive.Close
+          <DialogClosePrimitive
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+            render={
+              <Button
+                variant="ghost"
+                // In a sheet the hit area grows to 48px; the icon stays the same size.
+                className="absolute top-2 right-2 in-data-[presentation=sheet]:after:absolute in-data-[presentation=sheet]:after:-inset-2.5"
+                size="icon-sm"
+              />
+            }
           >
             <XIcon />
             <span className="sr-only">{l.close}</span>
-          </DialogPrimitive.Close>
+          </DialogClosePrimitive>
         )}
-      </DialogPrimitive.Popup>
-    </DialogPortal>
+      </DialogContentPrimitive>
+    </>
   )
 }
 
@@ -95,17 +132,15 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
-          {l.close}
-        </DialogPrimitive.Close>
+        <DialogClosePrimitive render={<Button variant="outline" />}>{l.close}</DialogClosePrimitive>
       )}
     </div>
   )
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogTitlePrimitive>) {
   return (
-    <DialogPrimitive.Title
+    <DialogTitlePrimitive
       data-slot="dialog-title"
       className={cn("text-base leading-none font-medium", className)}
       {...props}
@@ -113,9 +148,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   )
 }
 
-function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
+function DialogDescription({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogDescriptionPrimitive>) {
   return (
-    <DialogPrimitive.Description
+    <DialogDescriptionPrimitive
       data-slot="dialog-description"
       className={cn(
         "text-sm text-text-muted *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-text-primary",

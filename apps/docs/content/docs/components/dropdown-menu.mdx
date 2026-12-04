@@ -208,6 +208,7 @@ Built on UI SDK's menu. Parts take the matching UI SDK part's props; these are t
 | `defaultOpen` | `boolean` | `false` | Initial state when uncontrolled. |
 | `onOpenChange` | `(open: boolean) => void` | - | Runs when it opens or closes. |
 | `loop` | `boolean` | `false` | Wrap arrow keys at the ends. `DropdownMenuSub` takes it too. |
+| `presentation` | `"popover" \| "sheet" \| "auto"` | `"popover"` | `"auto"` is a bottom sheet on a phone (640px wide or narrower, touch), a popover elsewhere, decided each time it opens. A submenu replaces the sheet's list; back returns. |
 
 ### DropdownMenuContent
 

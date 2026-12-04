@@ -73,7 +73,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
 - The shadcn set: `alert`, `badge`, `button`, `calendar`, `card`, `checkbox`,
   `dialog`, `drawer`, `dropdown-menu`, `input`, `input-group`, `input-otp`,
   `label`, `pagination`, `popover`, `progress`, `select`, `skeleton`, `slider`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
-  There is no `sheet` component: use `drawer` or `responsive-sheet` for sheets.
+  There is no `sheet` component: use `drawer`, or `presentation="auto"` on `dialog`, `popover`, `select` and `dropdown-menu` (a bottom sheet on a phone, the usual popup elsewhere).
 - App pieces: `empty-state`, `error-state`, `kbd` (a key cap), `pill-group`
   (pick one of a row of pills), `search-input`, `skip-link` ("Skip to
   content"), `theme-provider` and `theme-toggle` (dark mode).
@@ -85,7 +85,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   `fold` and `logo-stack`, see
   [Run traces and review rows](#run-traces-and-review-rows).
 - Extras: a virtualised `data-table`, `combobox`, `stat-strip`,
-  `responsive-sheet`, `markdown` (safe by default), `emoji-picker`. `markdown`
+  `markdown` (safe by default), `emoji-picker`. `markdown`
   and `emoji-picker` are not in the barrel: import them from
   `@dobby-ai/kit-ui/components/markdown` and
   `@dobby-ai/kit-ui/components/emoji-picker`.

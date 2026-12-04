@@ -3,6 +3,7 @@
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import type * as React from "react"
 import { createContext, useContext, useMemo } from "react"
+import { PopupHostContext, PopupLayer } from "../../lib/popup-host.js"
 import { cn } from "../../lib/utils.js"
 
 type DrawerContextProps = {
@@ -54,8 +55,13 @@ function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
   return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />
 }
 
-function DrawerPortal({ ...props }: DrawerPrimitive.Portal.Props) {
-  return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />
+function DrawerPortal({ children, ...props }: DrawerPrimitive.Portal.Props) {
+  const popupHost = useContext(PopupHostContext)
+  return (
+    <DrawerPrimitive.Portal data-slot="drawer-portal" container={popupHost} {...props}>
+      <PopupLayer>{children}</PopupLayer>
+    </DrawerPrimitive.Portal>
+  )
 }
 
 function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {

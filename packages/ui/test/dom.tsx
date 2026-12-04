@@ -17,9 +17,8 @@ const { AnswerHeadline, answerText } = await import("../src/components/ui/answer
 const { Button } = await import("../src/components/ui/button")
 const { Checkbox } = await import("../src/components/ui/checkbox")
 const { DataTable } = await import("../src/components/ui/data-table")
-const { Dialog, DialogContent, DialogTitle, DialogTrigger } = await import(
-  "../src/components/ui/dialog"
-)
+const { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } =
+  await import("../src/components/ui/dialog")
 const { EmptyState } = await import("../src/components/ui/empty-state")
 const { ErrorState } = await import("../src/components/ui/error-state")
 const { Pagination } = await import("../src/components/ui/pagination")
@@ -35,7 +34,6 @@ const {
   RatioText,
   usePrivacyMask,
 } = await import("../src/components/ui/privacy-mask")
-const { ResponsiveSheet } = await import("../src/components/ui/responsive-sheet")
 const { SearchInput } = await import("../src/components/ui/search-input")
 const { StatStrip } = await import("../src/components/ui/stat-strip")
 const { Switch } = await import("../src/components/ui/switch")
@@ -99,56 +97,52 @@ await t("useMediaQuery", () => {
   ok("useMediaQuery: removes its listener on unmount", media.listeners.size === 0)
 })
 
-// --- ResponsiveSheet ---
-await t("ResponsiveSheet phone", async () => {
-  stubMedia(false)
-  let closed = 0
-  render(
-    <ResponsiveSheet title="Add goal" description="Name it" onClose={() => closed++} testId="s">
-      <input aria-label="Name" />
-    </ResponsiveSheet>,
+// --- Dialog presentation="auto" (a sheet on a phone, a centred dialog elsewhere) ---
+/** An always-open Dialog with the shape the list-detail block gives it. */
+function AutoDialog({ onClose, subtitle }: { onClose: () => void; subtitle?: string }) {
+  return (
+    <Dialog open presentation="auto" onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add goal</DialogTitle>
+          {subtitle && <DialogDescription>{subtitle}</DialogDescription>}
+        </DialogHeader>
+        <input aria-label="Name" />
+      </DialogContent>
+    </Dialog>
   )
-  const body = screen.getByTestId("s")
-  ok("ResponsiveSheet: a Drawer below md", body.dataset.sheet === "drawer")
-  ok("ResponsiveSheet: title and description render", !!screen.getByText("Add goal"))
-  ok("ResponsiveSheet: description renders", !!screen.getByText("Name it"))
-  ok("ResponsiveSheet: children render inside", !!within(body).getByLabelText("Name"))
-  await userEvent.keyboard("{Escape}")
-  ok("ResponsiveSheet: Escape on the Drawer calls onClose", closed === 1)
-})
+}
 
-await t("ResponsiveSheet desktop", async () => {
+await t("Dialog auto: a sheet on phone", async () => {
   stubMedia(true)
   let closed = 0
-  render(
-    <ResponsiveSheet title="Edit goal" onClose={() => closed++} testId="s">
-      <p>form</p>
-    </ResponsiveSheet>,
-  )
-  ok("ResponsiveSheet: a Dialog from md up", screen.getByTestId("s").dataset.sheet === "dialog")
+  render(<AutoDialog onClose={() => closed++} subtitle="Name it" />)
+  await act(() => new Promise((r) => setTimeout(r, 50)))
+  // happy-dom has no layout, so the sheet may still be hidden while it loads.
+  const dialog = screen.getByRole("dialog", { name: "Add goal", hidden: true })
   ok(
-    "ResponsiveSheet: the Dialog is labelled by its title",
-    !!screen.getByRole("dialog", { name: "Edit goal" }),
+    "Dialog auto: data-presentation is sheet on a small touch screen",
+    dialog.dataset.presentation === "sheet",
   )
+  ok("Dialog auto: description renders", !!screen.getByText("Name it"))
+  ok("Dialog auto: children render inside", !!within(dialog).getByLabelText("Name"))
+  await userEvent.keyboard("{Escape}")
+  ok("Dialog auto: Escape on the sheet calls onClose", closed === 1)
+})
+
+await t("Dialog auto: a centred dialog elsewhere", async () => {
+  stubMedia(false)
+  let closed = 0
+  render(<AutoDialog onClose={() => closed++} />)
+  await act(() => new Promise((r) => setTimeout(r, 0)))
+  const dialog = screen.getByRole("dialog", { name: "Add goal" })
+  ok("Dialog auto: data-presentation is dialog otherwise", dialog.dataset.presentation === "dialog")
   ok(
-    "ResponsiveSheet: no description element when none given",
+    "Dialog auto: no description element when none given",
     !document.querySelector("[data-slot=dialog-description]"),
   )
   await userEvent.keyboard("{Escape}")
-  ok("ResponsiveSheet: Escape on the Dialog calls onClose", closed === 1)
-})
-
-await t("ResponsiveSheet custom query", () => {
-  stubMedia(false)
-  render(
-    <ResponsiveSheet title="T" onClose={() => {}} testId="s" desktopQuery="(min-width: 1px)">
-      x
-    </ResponsiveSheet>,
-  )
-  ok(
-    "ResponsiveSheet: desktopQuery is what gets asked",
-    screen.getByTestId("s").dataset.sheet === "drawer",
-  )
+  ok("Dialog auto: Escape on the dialog calls onClose", closed === 1)
 })
 
 // --- privacy mask ---
