@@ -69,6 +69,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add action-row
 
 ```tsx
 import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 
 <ActionRow title="Approve deploy" description="Build 9f3c2e1 is ready." actions={<Button>Approve</Button>} />
 ```
@@ -140,6 +141,7 @@ Five levels, use the lowest that does the job.
 5. **Copy-in.** `dobby-kit add action-row` copies the file into your app to edit.
 
 ```tsx
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   ActionRowActions,
   ActionRowBody,

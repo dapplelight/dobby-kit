@@ -67,6 +67,8 @@ The body is rendered by [Markdown](/docs/components/markdown), so Fold needs its
 ```tsx
 import { Fold } from "@dobby-ai/kit-ui/components/fold"
 
+const markdown = "Built 3 files. Tests pass."
+
 <Fold title="Builder notes" detail="12 lines, written by the builder">
   {markdown}
 </Fold>
@@ -82,6 +84,10 @@ The toggle is a real button: Enter and Space work, `aria-expanded` announces ope
   <FoldOpenDemo />
 
 ```tsx
+import { Fold } from "@dobby-ai/kit-ui/components/fold"
+
+const markdown = "Built 3 files. Tests pass."
+
 <Fold title="Builder notes" detail="12 lines, written by the builder" defaultOpen>
   {markdown}
 </Fold>
@@ -95,6 +101,10 @@ The toggle is a real button: Enter and Space work, `aria-expanded` announces ope
   <FoldCopyDemo />
 
 ```tsx
+import { Fold } from "@dobby-ai/kit-ui/components/fold"
+
+const markdown = "Built 3 files. Tests pass."
+
 <Fold
   title="Release notes"
   detail="written by the team"
