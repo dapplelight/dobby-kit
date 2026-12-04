@@ -19,6 +19,7 @@ import type { RateLimitStore } from "../middleware/rate-limit.js"
 import { runDueSchedules, type Schedule } from "./cron.js"
 import {
   approvalEvent,
+  locked,
   makeSteps,
   type PendingApproval,
   type Steps,
@@ -503,24 +504,27 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     return { status: "dead", code: codeOf(err) }
   }
 
-  /** A concurrency slot: claim one of `limit` keys, release by deleting it. Exact with `incr`. */
+  /** A concurrency slot: claim one of `limit` keys, release by deleting it. Exact across processes with `incr`. */
   const acquire = async (job: AnyJob, input: unknown) => {
     const c = job.concurrency
     if (!c) return async () => {}
     const lease = Math.max(60, Math.ceil(job.timeoutSeconds ?? 900))
     const base = `signet-job:slot:${job.name}:${c.key(input)}`
-    for (let i = 0; i < c.limit; i++) {
-      const k = `${base}:${i}`
-      let mine: boolean
-      if (store.incr) mine = (await store.incr(k, lease)) === 1
-      else {
-        // ponytail: without incr (Workers KV) two runs can take the same slot.
-        mine = !(await store.get(k))
-        if (mine) await store.set(k, "1", { ttlSeconds: lease })
+    const claim = async () => {
+      for (let i = 0; i < c.limit; i++) {
+        const k = `${base}:${i}`
+        let mine: boolean
+        if (store.incr) mine = (await store.incr(k, lease)) === 1
+        else {
+          mine = !(await store.get(k))
+          if (mine) await store.set(k, "1", { ttlSeconds: lease })
+        }
+        if (mine) return () => store.delete(k)
       }
-      if (mine) return () => store.delete(k)
+      return null
     }
-    return null
+    // ponytail: without incr (Workers KV) two processes can still take the same slot.
+    return store.incr ? claim() : locked(store, base, claim)
   }
 
   const handle = async (message: JobMessage): Promise<HandleResult> => {
