@@ -193,7 +193,8 @@ Customise it at any level: token utilities only; every string through `copy`
 parts `MetricHeadlineRoot`, `MetricHeadlineValue`, `MetricHeadlineSentence`,
 `MetricHeadlineTrend`; behaviour through `goodWhen`, `flatWithin` and
 `format`, or `metricTrend` / `metricSentence` to render your own; and
-`dobby-kit add metric-headline` copies the one file in. A bad trend is amber,
+`bun path/to/dobby-kit/packages/cli/src/index.ts add metric-headline` (the CLI
+is not on npm yet; `path/to/dobby-kit` is your clone) copies the one file in. A bad trend is amber,
 never red. Under the privacy mask the value and percentages are hidden. For
 a sentence your app composes itself, use `answer-headline`.
 

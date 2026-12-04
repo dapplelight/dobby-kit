@@ -254,7 +254,8 @@ try {
     "plan_page: a pricing description returns the pricing block, its command and the plans recipe",
     pp.json?.target === "web" &&
       pp.json.recipe === "add-plans" &&
-      pp.json.blocks?.[0]?.command === "npx @dobby-ai/kit-cli add block pricing",
+      pp.json.blocks?.[0]?.command ===
+        "bun path/to/dobby-kit/packages/cli/src/index.ts add block pricing",
     pp.json,
   )
   const ppBad = await call("plan_page", { description: "a pricing page", target: "mobile" })
@@ -395,20 +396,24 @@ try {
     push.json?.id,
   )
   const own = await call("recipe", { task: "copy a component into my app and own the code" })
+  const cli = "bun path/to/dobby-kit/packages/cli/src/index.ts"
+  const bare = /dobby-kit (add|upgrade|list|diff|check|theme|conformance)\b/
   ok(
-    "recipe: add-component-source is cut from the cli README and runs dobby-kit add / upgrade",
+    "recipe: add-component-source is cut from the cli README and runs add / upgrade from source",
     own.json?.id === "add-component-source" &&
-      own.json.steps.some((st: any) => st.markdown.includes("dobby-kit add dialog")) &&
-      own.json.steps.some((st: any) => st.markdown.includes("dobby-kit upgrade")),
-    own.json?.id,
+      own.json.steps.some((st: any) => st.markdown.includes(`${cli} add dialog`)) &&
+      own.json.steps.some((st: any) => st.markdown.includes(`${cli} upgrade`)) &&
+      !bare.test(JSON.stringify([own.json.steps, own.json.verify])),
+    own.json,
   )
   const mod = await call("recipe", { task: "wire a backend module and a codemod" })
   ok(
     "recipe: add-backend-module is cut from the cli README and covers wiring and codemods",
     mod.json?.id === "add-backend-module" &&
-      mod.json.steps.some((st: any) => st.markdown.includes("dobby-kit add auth payments")) &&
-      mod.json.steps.some((st: any) => st.markdown.includes("generateText")),
-    mod.json?.id,
+      mod.json.steps.some((st: any) => st.markdown.includes(`${cli} add auth payments`)) &&
+      mod.json.steps.some((st: any) => st.markdown.includes("generateText")) &&
+      !bare.test(JSON.stringify([mod.json.steps, mod.json.verify])),
+    mod.json,
   )
   const mcpr = await call("recipe", { task: "routes as tools with approval" })
   ok(

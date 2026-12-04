@@ -101,8 +101,15 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
     plan.slice(0, 120),
   )
   ok(
+    "path/to/dobby-kit is explained before the first command",
+    plan.indexOf("replace `path/to/dobby-kit` with your clone") > 0 &&
+      plan.indexOf("replace `path/to/dobby-kit` with your clone") < plan.indexOf("## Pages"),
+  )
+  ok(
     "the block command is in a bash fence",
-    plan.includes("```bash\nnpx @dobby-ai/kit-cli add block pricing\n```"),
+    plan.includes(
+      "```bash\nbun path/to/dobby-kit/packages/cli/src/index.ts add block pricing\n```",
+    ),
   )
   ok(
     "components carry their import path",
@@ -113,7 +120,9 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
   ok("recipes link the recipe tool", plan.includes('Call `recipe({ task: "add-plans" })`.'))
   ok(
     "after each page: dobby-kit check, then the tests",
-    plan.includes("npx @dobby-ai/kit-cli check --pages /<page>\nnpm run test"),
+    plan.includes(
+      "bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /<page>\nnpm run test",
+    ),
   )
 }
 

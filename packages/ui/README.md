@@ -271,8 +271,10 @@ A user removed from the org or whose session expired is not reconnected
 Three pieces for editing data in a product, all on theme tokens, with
 `DEFAULT_*_LABELS` + `labels` for every string, `className` plus
 `classNames` per part, `data-slot` and state attributes on every part, and
-copy-in with `dobby-kit add data-grid`, `dobby-kit add rich-text-editor` or
-`dobby-kit add csv-import`.
+copy-in with
+`bun path/to/dobby-kit/packages/cli/src/index.ts add data-grid` (or
+`rich-text-editor`, `csv-import`; the CLI is not on npm yet, so
+`path/to/dobby-kit` is your clone of the repo).
 
 - `domain/csv-import`: `CsvImport` takes a file or pasted text, parses it
   (RFC 4180: quoted fields, `""`, line breaks inside quotes, CRLF, a BOM; the

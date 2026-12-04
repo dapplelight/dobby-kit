@@ -124,7 +124,7 @@ Every export path and symbol is listed on one page in [API.md](API.md).
 
 All of these are public on npm (`create-dobby-kit` unscoped, the rest under
 `@dobby-ai`). Two workspace packages are not published: `@dobby-ai/kit-cli`
-(`dobby-kit add`, `check`, `conformance`; run it from a clone, see its README) and
+(`add`, `check`, `conformance`; run it from a clone, see its README) and
 `@dobby-ai/kit-test` (internal test helpers).
 
 Each package has its own README with design notes.

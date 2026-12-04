@@ -1,18 +1,22 @@
 # @dobby-ai/kit-cli
 
-`dobby-kit add` copies kit-ui components into your app as source you own and
-edit. `dobby-kit upgrade` brings later kit-ui changes into those copies with a
-3-way merge, so your edits survive. This is the last customisation level:
-when tokens, props, `className` and parts are not enough, own the code.
+The `add` command copies kit-ui components into your app as source you own and
+edit. `upgrade` brings later kit-ui changes into those copies with a 3-way
+merge, so your edits survive. This is the last customisation level: when
+tokens, props, `className` and parts are not enough, own the code.
 
-Not on npm yet. Inside the Dobby Kit repo, run it with
-`bun packages/cli/src/index.ts <command> --cwd <app>` after
-`bun run build` in `packages/cli`.
+Not on npm yet, so run it from a clone of the repo. In the commands below,
+`path/to/dobby-kit` is your clone, after `bun install` and
+`bun run --cwd packages/cli build` in it. Run them from your app's root.
 
 ## Add a component
 
+The CLI is not on npm yet: `path/to/dobby-kit` is your clone of
+https://github.com/dapplelight/dobby-kit, after `bun install` and
+`bun run --cwd packages/cli build` in it.
+
 ```bash
-dobby-kit add dialog
+bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
 ```
 
 This copies `dialog` and what it imports from kit-ui (`button`, `utils`)
@@ -31,19 +35,24 @@ import { Dialog } from "@/components/signet/components/ui/dialog"
 ```
 
 It prints the npm packages the copies need that your `package.json` lacks, as
-a `bun add` line. Run `dobby-kit list` for every item name; any subpath of
+a `bun add` line. For every item name, run
+`bun path/to/dobby-kit/packages/cli/src/index.ts list`; any subpath of
 kit-ui's exports map is an item (`button`, `data-table`, `utils`,
 `behaviors`, `trend-chip`).
 
 `add` never overwrites a file you have edited when kit-ui also changed it:
-it writes nothing, lists the files, and points you to `dobby-kit upgrade`.
+it writes nothing, lists the files, and points you to the `upgrade` command.
 `--force` overwrites them. An edited file that kit-ui did not change is
 left alone.
 
 ## Add a backend module
 
+The CLI is not on npm yet: `path/to/dobby-kit` is your clone of
+https://github.com/dapplelight/dobby-kit, after `bun install` and
+`bun run --cwd packages/cli build` in it.
+
 ```bash
-dobby-kit add auth payments
+bun path/to/dobby-kit/packages/cli/src/index.ts add auth payments
 ```
 
 Five modules wire Dobby Kit's server packages into an app made with
@@ -68,13 +77,13 @@ manager, read from its lockfile (`bun.lock`, `pnpm-lock.yaml`,
 `package-lock.json`; bun without one). `--no-install` prints the command
 instead.
 
-Module files are items like any other: `dobby-kit upgrade` merges upstream
-changes into your edited copies, and `dobby-kit diff auth` shows them.
+Module files are items like any other: the `upgrade` command merges upstream
+changes into your edited copies, and `diff auth` shows them.
 
 ## Codemods
 
-`dobby-kit upgrade` also migrates your own code when a Dobby Kit package you have
-installed needs it, once per app (recorded in `signet.json`):
+The `upgrade` command also migrates your own code when a Dobby Kit package you
+have installed needs it, once per app (recorded in `signet.json`):
 
 - kit-ai 0.4: `generateObject` from `ai` becomes
   `generateText({ output: Output.object({ schema }) })`, reads of
@@ -113,10 +122,15 @@ against them, so commit both `signet.json` and `.signet/`.
 
 ## Upgrade
 
+The CLI is not on npm yet: `path/to/dobby-kit` is your clone of the repo.
+
 ```bash
-dobby-kit diff dialog          # what changed in kit-ui since you copied it
-dobby-kit upgrade --dry-run    # what an upgrade would do, writing nothing
-dobby-kit upgrade dialog       # or no name: every added item
+# what changed in kit-ui since you copied it
+bun path/to/dobby-kit/packages/cli/src/index.ts diff dialog
+# what an upgrade would do, writing nothing
+bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
+# upgrade one item, or with no name every added item
+bun path/to/dobby-kit/packages/cli/src/index.ts upgrade dialog
 ```
 
 Per file: a copy you never edited is replaced; one only you changed is kept; one
@@ -127,14 +141,14 @@ by a seven-`>` line labelled `kit-ui <version>`.
 
 Resolve them and run your checks. The command exits 1 when any file has
 conflicts or could not be merged. Without git on the machine, edited files
-are reported as `needs-merge` and left untouched; `dobby-kit diff` shows the
+are reported as `needs-merge` and left untouched; the `diff` command shows the
 upstream change to apply by hand. A dependency kit-ui added to an item is
 copied in on upgrade.
 
 ## Check: the verify loop
 
 ```bash
-dobby-kit check --api http://localhost:8787 --pages /dashboard
+bun path/to/dobby-kit/packages/cli/src/index.ts check --api http://localhost:8787 --pages /dashboard
 ```
 
 Run it from the app root, after you or an agent changed code. It runs five steps
@@ -168,7 +182,7 @@ or Biome is missing.
 ## Conformance
 
 ```bash
-dobby-kit conformance http://localhost:3000 --json-path /api/json
+bun path/to/dobby-kit/packages/cli/src/index.ts conformance http://localhost:3000 --json-path /api/json
 ```
 
 Runs the cases from kit-spec against a live backend: one line per case,
@@ -184,20 +198,25 @@ registry or app directory.
 
 ## Theme
 
-`dobby-kit theme <hex> [--base dobby|editorial|cinematic|finance] [--out <file>]`
-generates a whole theme from one brand colour; `dobby-kit theme --help` lists the
-rest.
+```bash
+bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic --out src/brand.css
+```
+
+`theme <hex> [--base dobby|editorial|cinematic|finance] [--out <file>]`
+generates a whole theme from one brand colour; `theme --help` lists the rest.
 
 ## Commands
 
+Each line follows `bun path/to/dobby-kit/packages/cli/src/index.ts`:
+
 ```
-dobby-kit add <name...>      [--force] [--dir <path>] [--alias <prefix>] [--no-install]
-dobby-kit upgrade [name...]  [--dry-run]
-dobby-kit diff <name>
-dobby-kit list
-dobby-kit theme <hex>        [--base <theme>] [--out <file>]
-dobby-kit conformance <url>  [--auth-prefix <path>] [--ingest <path>] [--sessions <path>] [--json-path <path>]
-dobby-kit check              [--api <url>] [--pages <path...>] [--web <url>]
+add <name...>      [--force] [--dir <path>] [--alias <prefix>] [--no-install]
+upgrade [name...]  [--dry-run]
+diff <name>
+list
+theme <hex>        [--base <theme>] [--out <file>]
+conformance <url>  [--auth-prefix <path>] [--ingest <path>] [--sessions <path>] [--json-path <path>]
+check              [--api <url>] [--pages <path...>] [--web <url>]
 ```
 
 Every command takes `--cwd <app>` and `--json`.

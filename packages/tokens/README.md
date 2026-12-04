@@ -71,8 +71,9 @@ toDesignTokens(theme)   // W3C Design Tokens JSON; fromDesignTokens(json) reads 
 toFigmaVariables(theme) // body for Figma's POST /v1/files/:key/variables
 ```
 
-Or `dobby-kit theme "#e11d48" --base cinematic > src/brand.css`, and import that
-file in place of the base theme. Every text token is checked against every
+Or run `bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic > src/brand.css`
+(the CLI is not on npm yet, so `path/to/dobby-kit` is your clone of the repo),
+and import that file in place of the base theme. Every text token is checked against every
 surface it sits on, so a pale brand comes back darker in light mode, with the
 change listed.
 

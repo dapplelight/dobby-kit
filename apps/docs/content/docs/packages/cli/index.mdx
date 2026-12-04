@@ -34,7 +34,7 @@ Then import from your copy:
 import { Dialog } from "@/components/signet/components/ui/dialog"
 ```
 
-Elsewhere in these docs `path/to/dobby-kit` stands for your clone, so `bun path/to/dobby-kit/packages/cli/src/index.ts add dialog` is the same command. Below, `dobby-kit` is short for that command.
+Elsewhere in these docs `path/to/dobby-kit` stands for your clone, so `bun path/to/dobby-kit/packages/cli/src/index.ts add dialog` is the same command. Below, a command name such as `add` or `upgrade` is what follows that path.
 
 ## After 1.0
 
@@ -49,13 +49,13 @@ dobby-kit add dialog                        # after installing it; not available
 
 | Command | What it does |
 | --- | --- |
-| `dobby-kit add <name...>` | Copy items and their dependencies into the app as source. `dobby-kit add auth payments` wires backend modules into an api-template app. |
-| `dobby-kit upgrade [name...]` | Merge upstream changes into added items (default: all), then run the codemods your installed Dobby Kit versions need. |
-| `dobby-kit diff <name>` | Show what changed upstream since you copied the item. |
-| `dobby-kit list` | Every item, with what is added, edited or out of date. |
-| `dobby-kit theme <hex>` | A whole theme from one brand colour. |
-| `dobby-kit conformance <url>` | Check a backend against the Dobby Kit wire contract. |
-| `dobby-kit check` | Typecheck, lint and check Dobby Kit conventions in this app. |
+| `add <name...>` | Copy items and their dependencies into the app as source. `add auth payments` wires backend modules into an api-template app. |
+| `upgrade [name...]` | Merge upstream changes into added items (default: all), then run the codemods your installed Dobby Kit versions need. |
+| `diff <name>` | Show what changed upstream since you copied the item. |
+| `list` | Every item, with what is added, edited or out of date. |
+| `theme <hex>` | A whole theme from one brand colour. |
+| `conformance <url>` | Check a backend against the Dobby Kit wire contract. |
+| `check` | Typecheck, lint and check Dobby Kit conventions in this app. |
 
 ## Flags
 
@@ -72,9 +72,9 @@ dobby-kit add dialog                        # after installing it; not available
 
 ## Components
 
-Any subpath of kit-ui's exports map is an item: `button`, `data-table`, `utils`, `behaviors`, `trend-chip`. Run `dobby-kit list` for every name.
+Any subpath of kit-ui's exports map is an item: `button`, `data-table`, `utils`, `behaviors`, `trend-chip`. Run `bun path/to/dobby-kit/packages/cli/src/index.ts list` for every name.
 
-`add` prints the npm packages the copies need that your `package.json` lacks. It never overwrites a file you edited when kit-ui also changed it: it writes nothing, lists the files and points to `dobby-kit upgrade`. `--force` overwrites them.
+`add` prints the npm packages the copies need that your `package.json` lacks. It never overwrites a file you edited when kit-ui also changed it: it writes nothing, lists the files and points to the `upgrade` command. `--force` overwrites them.
 
 ## Backend modules
 
@@ -95,9 +95,12 @@ It then installs the npm packages with the app's package manager, read from its 
 ## Upgrade
 
 ```bash
-dobby-kit diff dialog          # what changed in kit-ui since you copied it
-dobby-kit upgrade --dry-run    # what an upgrade would do
-dobby-kit upgrade dialog       # or no name: every added item
+# what changed in kit-ui since you copied it
+bun path/to/dobby-kit/packages/cli/src/index.ts diff dialog
+# what an upgrade would do
+bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
+# upgrade one item, or with no name every added item
+bun path/to/dobby-kit/packages/cli/src/index.ts upgrade dialog
 ```
 
 | Your copy | On upgrade |
@@ -134,7 +137,7 @@ Where the same lines changed on both sides, the file keeps git conflict markers:
 ## Conformance
 
 ```bash
-dobby-kit conformance http://localhost:3000 --json-path /api/json
+bun path/to/dobby-kit/packages/cli/src/index.ts conformance http://localhost:3000 --json-path /api/json
 ```
 
 It runs the cases from [Spec: Conformance](/docs/packages/spec/conformance) against a live backend and prints one line per case, `pass` or `fail` with the reason. It exits 1 when any case fails, otherwise 0. It does not need a registry or an app directory.
@@ -150,7 +153,7 @@ It runs the cases from [Spec: Conformance](/docs/packages/spec/conformance) agai
 ## Check
 
 ```bash
-dobby-kit check --api http://localhost:8787 --pages /dashboard
+bun path/to/dobby-kit/packages/cli/src/index.ts check --api http://localhost:8787 --pages /dashboard
 ```
 
 The verify loop for code an agent wrote. Run it from the app root. It runs five steps in order and prints one line for each: `typecheck` (`tsc --noEmit`), `lint` (Biome), `conventions`, `conformance` and `pages`. The last two are skipped unless you pass `--api` or `--pages`. It exits 1 when any finding is an error, otherwise 0.
@@ -208,8 +211,8 @@ With `--json` the result has the same shape as the MCP `check_app` tool, plus th
 ## Theme
 
 ```bash
-dobby-kit theme "#e11d48" --base cinematic --out src/brand.css
-dobby-kit theme --import tokens.json --out src/brand.css
+bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic --out src/brand.css
+bun path/to/dobby-kit/packages/cli/src/index.ts theme --import tokens.json --out src/brand.css
 ```
 
 | Flag | Values | Default | |

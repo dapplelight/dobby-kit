@@ -16,7 +16,7 @@ It makes no LLM call. The template (`web`, `api` or `full`) and theme come from 
 
 The same function without the CLI: [plan](/docs/packages/mcp/plan).
 
-A trimmed `PLAN.md`. It prints `npx @dobby-ai/kit-cli`, but the CLI is not on npm yet. Until it ships, replace that with `bun path/to/dobby-kit/packages/cli/src/index.ts` ([run from source](/docs/packages/cli#run-from-source-today)).
+A trimmed `PLAN.md`. The CLI is not on npm yet, so its commands run it from a clone of the repo, and `path/to/dobby-kit` is your clone ([run from source](/docs/packages/cli#run-from-source-today)).
 
 ````md
 # Plan: my-app
@@ -24,6 +24,8 @@ A trimmed `PLAN.md`. It prints `npx @dobby-ai/kit-cli`, but the CLI is not on np
 > a team inbox with settings and pricing
 
 Template: web · Theme: dobby
+
+The Dobby Kit CLI is not on npm yet. In the commands below, replace `path/to/dobby-kit` with your clone of https://github.com/dapplelight/dobby-kit, after running `bun install` and `bun run --cwd packages/cli build` in it.
 
 ## Pages
 
@@ -34,7 +36,7 @@ Template: web · Theme: dobby
 - `list-detail`: List with search and status filters, paging, and a detail pane that becomes a sheet on phones.
 
 ```bash
-npx @dobby-ai/kit-cli add block list-detail
+bun path/to/dobby-kit/packages/cli/src/index.ts add block list-detail
 ```
 
 **Data**
@@ -43,12 +45,12 @@ npx @dobby-ai/kit-cli add block list-detail
 
 ## Build order
 
-1. list-detail: run its block command, wire its data, then `npx @dobby-ai/kit-cli check --pages /list-detail`.
+1. list-detail: run its block command, wire its data, then `bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /list-detail`.
 
 ## After each page
 
 ```bash
-npx @dobby-ai/kit-cli check --pages /<page>
+bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /<page>
 npm run test
 ```
 ````

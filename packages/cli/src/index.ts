@@ -67,8 +67,8 @@ Options:
   -h, --help
 
 Examples:
-  bunx @dobby-ai/kit-cli add dialog
-  bunx @dobby-ai/kit-cli upgrade --dry-run
+  bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
+  bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
 `
 
 function parseArgs(argv: string[]) {
