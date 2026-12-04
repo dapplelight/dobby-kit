@@ -234,7 +234,7 @@
     },
     "packages/server": {
       "name": "@dapplelight/signet-server",
-      "version": "0.7.3",
+      "version": "0.7.4",
       "bin": {
         "signet-doctor": "./dist/doctor/cli.js",
       },
