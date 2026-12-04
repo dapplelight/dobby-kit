@@ -5,6 +5,13 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### kit-server: command-line and extension sign-in behind `csrfMiddleware`
+
+- `csrfMiddleware` no longer refuses form posts to `/token`, `/device/code` and
+  `/revoke` of `clientLoginRoutes`. These routes never read a cookie, and a CLI
+  or extension has no trusted `Origin` to send. `/device/approve` and your own
+  routes are checked as before.
+
 ### signet-test: peer range accepts signet-ui 0.8
 
 - The `signet-ui` peer dependency now includes `^0.8.0`, so installing the test
