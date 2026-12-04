@@ -256,8 +256,9 @@ with Approve and Reject.
 <!-- api:begin -->
 4. **Notify.** Add a template to `templates` in `api/services.ts` and call
    `s.notifier.notify(userId, "your.event", data)`. In-app works now; add
-   `email`, `sms` or `whatsapp` variants and senders from
+   `email`, `sms` or `whatsapp` variants and, to `senders`, senders from
    `@dobby-ai/kit-server/notify/channels` when you have provider keys.
+   The settings screen shows a switch only where a category has both.
 <!-- api:end -->
 <!-- notifications:end -->
 <!-- admin:begin -->
