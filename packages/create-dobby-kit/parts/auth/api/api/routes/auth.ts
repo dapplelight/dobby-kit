@@ -6,11 +6,7 @@ import {
   requestPhoneOtp,
   verifyPhoneOtp,
 } from "@dobby-ai/kit-server/auth/otp"
-import {
-  clearCookie,
-  readSessionCookie,
-  sessionCookie,
-} from "@dobby-ai/kit-server/auth/session"
+import { clearCookie, readSessionCookie, sessionCookie } from "@dobby-ai/kit-server/auth/session"
 import {
   startSession,
   type ValidSession,
