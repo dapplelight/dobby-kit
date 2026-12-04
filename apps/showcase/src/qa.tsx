@@ -1,15 +1,16 @@
 // QA gallery: /qa.html?item=<id>&theme=<dobby|editorial|cinematic|finance>&mode=<light|dark>
 // Renders exactly one registry item (qa-items.ts) with static fixtures, for screenshots.
-// No network, a frozen clock, no motion (see qa.html). window.__qaReady flips to true once
-// fonts and the item are painted.
+// No network, a frozen clock, no motion (see qa.html; `&motion=1` keeps motion).
+// window.__qaReady flips to true once fonts and the item are painted.
 import { ThemeProvider } from "@dobby-ai/kit-ui/components/theme-provider"
 import { type ReactNode, useEffect } from "react"
 import { createRoot } from "react-dom/client"
+import { blocks } from "./qa-fixtures/blocks"
 import { openStates } from "./qa-fixtures/open-states"
 import { screensA } from "./qa-fixtures/screens-a"
 import { screensB } from "./qa-fixtures/screens-b"
 import { screensC } from "./qa-fixtures/screens-c"
-import { held, QA_NOW } from "./qa-fixtures/shared"
+import { held, QA_MOTION, QA_NOW } from "./qa-fixtures/shared"
 import { uiA } from "./qa-fixtures/ui-a"
 import { uiB } from "./qa-fixtures/ui-b"
 import { uiC } from "./qa-fixtures/ui-c"
@@ -33,6 +34,7 @@ const render: Record<QaId, () => ReactNode> = {
   ...screensB,
   ...screensC,
   ...openStates,
+  ...blocks,
 }
 
 // `new Date()` and `Date.now()` answer with the fixed clock, so nothing reads as "3 minutes ago" tomorrow.
@@ -49,12 +51,16 @@ globalThis.Date = FrozenDate as unknown as DateConstructor
 
 // Charts animate from script, which qa.html's CSS cannot stop, so scripts are told motion is
 // reduced. CSS is not told: the tokens' reduced-motion rule would override qa.html's 0s transitions.
-const matchMedia = window.matchMedia.bind(window)
-window.matchMedia = (query) => {
-  const list = matchMedia(query)
-  return query.includes("prefers-reduced-motion: reduce")
-    ? Object.defineProperty(list, "matches", { value: true })
-    : list
+// `?motion=1` (the specimen video) keeps animation and the browser's real preference.
+if (QA_MOTION) document.getElementById("qa-freeze")?.remove()
+else {
+  const matchMedia = window.matchMedia.bind(window)
+  window.matchMedia = (query) => {
+    const list = matchMedia(query)
+    return query.includes("prefers-reduced-motion: reduce")
+      ? Object.defineProperty(list, "matches", { value: true })
+      : list
+  }
 }
 
 const params = new URLSearchParams(location.search)
@@ -114,7 +120,7 @@ function App() {
       <main className="min-h-dvh bg-bg-base text-text-primary">
         <h1 className="sr-only">Dobby Kit QA: {id}</h1>
         {item ? (
-          item.kind === "screen" ? (
+          item.kind === "screen" || item.kind === "block" ? (
             render[item.id]()
           ) : (
             <div className="mx-auto max-w-3xl p-6">{render[item.id]()}</div>
