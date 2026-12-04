@@ -262,16 +262,16 @@ Dobby Kit design tokens. One theme file per design system; all themes satisfy CO
 
 Dobby Kit component kit — token-driven React primitives.
 
-`import { X } from "@dobby-ai/kit-ui/components/<name>"` — 61 components:
+`import { X } from "@dobby-ai/kit-ui/components/<name>"` — 62 components:
 
-`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `logo-stack` · `markdown` · `metric-headline` · `pagination` · `pill-group` · `popover` · `privacy-mask` · `progress` · `radio-group` · `rich-text-editor` · `schema-form` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
+`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `logo-stack` · `markdown` · `metric-headline` · `pagination` · `pill-group` · `popover` · `privacy-mask` · `progress` · `radio-group` · `rich-text-editor` · `schema-form` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
 
 Barrel import also works: `import { Button, Card } from "@dobby-ai/kit-ui"`.
 
 | Import | Exports | What |
 |---|---|---|
 | `@dobby-ai/kit-ui` | — |  |
-| `@dobby-ai/kit-ui/behaviors` | useShortcut, useShortcutLabel, useControllableState, matchScore, defineComponent, PropKind |  |
+| `@dobby-ai/kit-ui/behaviors` | — |  |
 | `@dobby-ai/kit-ui/blocks/analytics-dashboard` | DEFAULT_DASHBOARD_LABELS, DEFAULT_DASHBOARD_RANGES, AnalyticsDashboard, BlockState, DashboardLabels, AnalyticsDashboardProps |  |
 | `@dobby-ai/kit-ui/blocks/auth-page` | DEFAULT_AUTH_BLOCK_LABELS, SAMPLE_PROVIDERS, Auth, BlockState, AuthBlockLabels, AuthProps |  |
 | `@dobby-ai/kit-ui/blocks/checkout-summary` | DEFAULT_CHECKOUT_LABELS, checkoutTotal, CheckoutSummary, BlockState, CheckoutItem, CheckoutLabels, … |  |
