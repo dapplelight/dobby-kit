@@ -315,7 +315,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
     defineTool({
       name: "plan_page",
       description:
-        'Plan a whole page from words ("a pricing page with monthly and yearly plans"). Returns the block to add (with its dobby-kit add block command), the components it uses, server modules, the matching recipe, the data the page needs and the files to create with a one-line purpose each. No LLM call: the same description gives the same plan.',
+        'Plan a whole page from words ("a pricing page with monthly and yearly plans"). Returns the block to add (with its run-from-source add block command: the CLI is not on npm, so replace path/to/dobby-kit with a clone of the repo after bun install and bun run --cwd packages/cli build), the components it uses, server modules, the matching recipe, the data the page needs and the files to create with a one-line purpose each. No LLM call: the same description gives the same plan.',
       annotations: { title: "Plan a page", ...READ },
       input: z.object({
         description: z

@@ -36,12 +36,13 @@ manager installed on the machine, installs, typechecks and builds.
 ## Which platform
 
 `--platform` defaults to `web`. `--template` is its old name and still works;
-`--template full` is `--starter full` (below).
+`--template full` is `--starter full` (below). The `add` commands in the table
+run the CLI from a clone of the repo (`path/to/dobby-kit`): it is not on npm yet.
 
 | Platform | Frontend | API | Database | Auth | MCP | Runs on |
 |---|---|---|---|---|---|---|
 | `web` | Vite + React + Dobby Kit UI, TanStack Router | none (a configured `createApiClient` for yours) | none | placeholder `/login` | no | any static host |
-| `api` | none | Hono with the error envelope and request ids | none (add with `dobby-kit add db`) | none (add with `dobby-kit add auth`) | `/mcp`, default on | `--target` cloudflare, bun, node or vercel |
+| `api` | none | Hono with the error envelope and request ids | none (add with `bun path/to/dobby-kit/packages/cli/src/index.ts add db`) | none (add with `bun path/to/dobby-kit/packages/cli/src/index.ts add auth`) | `/mcp`, default on | `--target` cloudflare, bun, node or vercel |
 | `cli` | none | none | none | device-code login | no | one compiled Bun binary |
 | `extension` | Chrome MV3: popup, options, service worker | none | none | PKCE via `chrome.identity` | no | Chrome |
 | `desktop` | Tauri v2 window and menu-bar app | none | none | browser sign-in (PKCE, loopback) | no | macOS, Windows, Linux |

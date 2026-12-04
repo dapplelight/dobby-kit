@@ -61,7 +61,7 @@ The agent calls four tools. Outputs are trimmed.
 ```json title="plan_page"
 { "description": "a pricing page with monthly and yearly plans", "target": "web" }
 → { "recipe": "add-plans",
-  "blocks": [{ "name": "pricing", "command": "npx @dobby-ai/kit-cli add block pricing" }],
+  "blocks": [{ "name": "pricing", "command": "bun path/to/dobby-kit/packages/cli/src/index.ts add block pricing" }],
   "files": [{ "path": "src/routes/pricing.tsx" }, { "path": "src/components/signet/blocks/pricing/index.tsx" }] }
 ```
 
@@ -121,7 +121,7 @@ All read-only.
     {
       "name": "analytics-dashboard",
       "why": "Analytics overview page: range picker, stat row, area chart and a recent-activity table, ...",
-      "command": "npx @dobby-ai/kit-cli add block analytics-dashboard" // not on npm yet: run it from source
+      "command": "bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard"
     }
   ],
   "components": [{ "name": "card", "importPath": "@dobby-ai/kit-ui/components/card" }],

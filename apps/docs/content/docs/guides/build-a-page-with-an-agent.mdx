@@ -26,7 +26,7 @@ Ask for the page in plain words.
   "blocks": [
     {
       "name": "analytics-dashboard",
-      "command": "npx @dobby-ai/kit-cli add block analytics-dashboard" // not on npm yet: run it from source
+      "command": "bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard"
     }
   ],
   "data": [
@@ -43,7 +43,7 @@ Use `target: "api"` for the server side and `target: "full"` for both. If nothin
 
 ## 3. Run the block commands
 
-Run each command in `blocks`. The CLI is not on npm yet, so swap `npx @dobby-ai/kit-cli` for the source form ([run from source](/docs/packages/cli#run-from-source-today)):
+Run each command in `blocks`. The CLI is not on npm yet, so the commands run it from a clone of the repo: `path/to/dobby-kit` is your clone ([run from source](/docs/packages/cli#run-from-source-today)).
 
 ```bash
 bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard

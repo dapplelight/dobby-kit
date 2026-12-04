@@ -224,7 +224,7 @@ export function planPage(index: SignetIndex, description: string, target: PlanTa
             {
               name: block.name,
               why: block.description,
-              command: `npx @dobby-ai/kit-cli add block ${block.name}`,
+              command: `bun path/to/dobby-kit/packages/cli/src/index.ts add block ${block.name}`,
             },
           ]
         : [],

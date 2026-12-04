@@ -1405,8 +1405,8 @@ const RECIPES: RecipeSpec[] = [
       ["cli", "Upgrade"],
     ],
     verify: [
-      "dobby-kit list shows the item as added; bun run typecheck passes with the copies",
-      "after dobby-kit upgrade: no <<<<<<< markers left (grep), then bun run lint, typecheck and test",
+      "bun path/to/dobby-kit/packages/cli/src/index.ts list shows the item as added (the CLI is not on npm: path/to/dobby-kit is your clone); bun run typecheck passes with the copies",
+      "after bun path/to/dobby-kit/packages/cli/src/index.ts upgrade: no <<<<<<< markers left (grep), then bun run lint, typecheck and test",
     ],
   },
   {
@@ -1463,7 +1463,7 @@ const RECIPES: RecipeSpec[] = [
     ],
     verify: [
       "src/app.ts has the module's .route(...) once and src/env.ts its keys; bun run typecheck passes",
-      "dobby-kit upgrade --dry-run shows codemod diffs before they are applied",
+      "bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run shows codemod diffs before they are applied (the CLI is not on npm: path/to/dobby-kit is your clone)",
     ],
   },
   {
