@@ -6,9 +6,9 @@ import {
   DataGrid,
   type DataGridChange,
   type DataGridColumn,
-} from "@dapplelight/signet-ui/components/data-grid"
-import { RichTextContent, RichTextEditor } from "@dapplelight/signet-ui/components/rich-text-editor"
-import { CsvImport, type CsvImportReport } from "@dapplelight/signet-ui/domain/csv-import"
+} from "@dobby-ai/kit-ui/components/data-grid"
+import { RichTextContent, RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { CsvImport, type CsvImportReport } from "@dobby-ai/kit-ui/domain/csv-import"
 import { type ReactNode, StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme } from "./themes"
@@ -152,7 +152,7 @@ function Page() {
   const names = only && SCREENS[only] ? [only] : Object.keys(SCREENS)
   return (
     <main className="flex min-h-dvh flex-col items-center gap-10 bg-background p-8 text-foreground">
-      <h1 className="sr-only">Signet: data editing</h1>
+      <h1 className="sr-only">Dobby Kit: data editing</h1>
       <a href="./" className="self-start text-sm text-text-secondary underline">
         Showcase
       </a>

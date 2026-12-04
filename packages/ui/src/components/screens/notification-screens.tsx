@@ -5,7 +5,7 @@ import * as React from "react"
 import { useControllableState } from "../../behaviors/index.js"
 // Notification screens: an in-app inbox (all or unread, mark read, archive,
 // load more, an all-caught-up state) and a preferences centre, one switch per
-// category and channel. Shapes match signet-server's notifier: `InboxItem`
+// category and channel. Shapes match kit-server's notifier: `InboxItem`
 // from `inbox.list`, `Prefs["channels"]` from `getPrefs` / `updatePrefs`.
 // Wire the callbacks through `createRpcClient`.
 // Recipe: controllable-state + selection + live-region
@@ -15,10 +15,10 @@ import { Button } from "../ui/button.js"
 import { Spinner } from "../ui/spinner.js"
 import { Switch } from "../ui/switch.js"
 
-/** signet-server's notify channels. */
+/** kit-server's notify channels. */
 export type NotifyChannel = "email" | "sms" | "whatsapp" | "push" | "telegram" | "inApp"
 
-/** signet-server's `InboxItem`. */
+/** kit-server's `InboxItem`. */
 export type InboxEntry = {
   id: string
   event?: string
@@ -33,7 +33,7 @@ export type InboxEntry = {
 
 export type InboxFilter = "all" | "unread"
 
-/** category → channel → allowed; absent means allowed. signet-server's `Prefs["channels"]`. */
+/** category → channel → allowed; absent means allowed. kit-server's `Prefs["channels"]`. */
 export type ChannelPrefs = Record<string, Partial<Record<NotifyChannel, boolean>>>
 
 export type PreferenceCategory = {

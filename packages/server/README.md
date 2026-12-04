@@ -1,4 +1,4 @@
-# @dapplelight/signet-server
+# @dobby-ai/kit-server
 
 Backend primitives. Auth first, because the audit found it was the most
 duplicated concern with no shared implementation.
@@ -23,39 +23,39 @@ package ships all three rather than forcing them together.
 
 | Import | Deps | Use |
 |---|---|---|
-| `@dapplelight/signet-server/auth/session` | none | Stateless HMAC cookie session. Workers and Node. |
-| `@dapplelight/signet-server/auth/passcode` | none | PBKDF2 passcode hash + constant-time verify. |
-| `@dapplelight/signet-server/auth/bearer` | none | API tokens, prefixed and stored hashed. |
-| `@dapplelight/signet-server/auth/guards` | none | Config guards that fail loudly. |
-| `@dapplelight/signet-server/auth/better-auth` | none | Opinionated Better Auth options object. |
-| `@dapplelight/signet-server/auth/sessions` | none | Stored sessions: devices list, revoke, id rotation. See [Stored sessions](#stored-sessions-devices-and-revocation). |
-| `@dapplelight/signet-server/auth/otp` | none | Phone one-time codes over a pluggable `SmsSender`. |
-| `@dapplelight/signet-server/auth/api-keys` | none | API-key manager: scoped, expiring, stored as hashes. |
-| `@dapplelight/signet-server/auth/mcp` | `@modelcontextprotocol/server`, `zod` (optional peers) | `authTools`: per-user session and API-key tools for agents. |
-| `@dapplelight/signet-server/auth/hono` | `hono` (optional peer) | `requireAuth`, `requireSession`, `requireStoredSession`, `sessionRoutes`, `requireApiKey`. |
-| `@dapplelight/signet-server/http/openapi` | `hono`, `zod` >=4.2 (optional peers) | `openApiSpec`, `serveOpenApi`, `apiDoc`, `apiDocsHtml`: OpenAPI 3.1 and HTML docs from `zValidator` routes. See [Public API](#public-api-openapi-docs-webhooks-caching). |
-| `@dapplelight/signet-server/http/query-list` | `zod` (optional peer) | `queryList`: a list field in a query schema that also takes a lone value. |
-| `@dapplelight/signet-server/http/cache` | `hono` (optional peer) | `httpCache` (Cache-Control, ETag, 304, Vary), `cachedResponse` (stale-while-revalidate on a `KeyValue`). |
-| `@dapplelight/signet-server/http/webhooks` | `hono`, `zod` (optional peers) | `webhookRoutes`: admin routes for signet-db's outbound webhooks. |
-| `@dapplelight/signet-server/http/orgs` | `hono` (optional peer) | `tenant`, `orgGuards` (`requireMember`, `requireRole`, `requirePermission`), `orgRoutes`: multi-tenant orgs on signet-db's `createOrgs`. See [Organisations](#organisations-and-tenants). |
-| `@dapplelight/signet-server/http/monetisation` | `hono` (optional peer) | `monetisationRoutes` (offerings, anonymous ids, merge, Customer Center) and `monetisationAdminRoutes` (offerings, placements, timelines, requests) on signet-db's `createOfferings` and `createCustomers`. See [Monetisation routes](#monetisation-routes). |
-| `@dapplelight/signet-server/abuse/captcha` | `hono` (optional peer) | `captchaVerifier` (Cloudflare Turnstile, hCaptcha, test mode) and `requireCaptcha` middleware. See [Bot checks](#bot-checks). |
-| `@dapplelight/signet-server/abuse/email` | `hono` (optional peer) | `isDisposableEmail`, `disposableEmailChecker`, `normalizeEmail`, `blockDisposableEmail` middleware, with a bundled CC0 domain list. See [Disposable email](#disposable-email). |
-| `@dapplelight/signet-server/http/ai-spend` | `hono` (optional peer) | `requireAiSpend` middleware and `aiSpendAdminRoutes` on signet-db's `createAiSpend`. See [AI spend routes](#ai-spend-routes). |
-| `@dapplelight/signet-server/mcp` | `@modelcontextprotocol/server` ^2.1, `zod` >=4.2 (optional peers; not `hono`) | `defineTool`, `createMcpServer`; stdio via the SDK's `serveStdio`. See [MCP servers](#mcp-servers). |
-| `@dapplelight/signet-server/jobs` | `zod` (optional peer) | `defineJob`, `createJobs`, retries, schedules, Cloudflare/QStash/Node runtimes. See [Jobs](#jobs). |
-| `@dapplelight/signet-server/http/workflows` | `hono` (optional peer) | `workflowRoutes` for signet-db's durable workflows: start, status, events, approve/reject, cancel, admin list. See [Workflow routes](#workflow-routes). |
-| `@dapplelight/signet-server/realtime` | none | `createRealtime` hub: channels per resource scoped to the tenant, presence, live updates, shared state; `sessionAuth`, `realtimeOutbox`. `/bun`, `/node` (no dependency) and `/cloudflare` (Durable Object) connect sockets. See [Real-time](#real-time-presence-live-updates-shared-state). |
-| `@dapplelight/signet-server/storage` | none | `createUploads`: checked presigned or streamed uploads. See [Storage](#storage). |
-| `@dapplelight/signet-server/mcp/hono` | the above, plus `hono` | `mountMcp`, `mcpHandler`: streamable HTTP through the SDK's `createMcpHandler`, 2026-07-28 and 2025 clients, per request. |
+| `@dobby-ai/kit-server/auth/session` | none | Stateless HMAC cookie session. Workers and Node. |
+| `@dobby-ai/kit-server/auth/passcode` | none | PBKDF2 passcode hash + constant-time verify. |
+| `@dobby-ai/kit-server/auth/bearer` | none | API tokens, prefixed and stored hashed. |
+| `@dobby-ai/kit-server/auth/guards` | none | Config guards that fail loudly. |
+| `@dobby-ai/kit-server/auth/better-auth` | none | Opinionated Better Auth options object. |
+| `@dobby-ai/kit-server/auth/sessions` | none | Stored sessions: devices list, revoke, id rotation. See [Stored sessions](#stored-sessions-devices-and-revocation). |
+| `@dobby-ai/kit-server/auth/otp` | none | Phone one-time codes over a pluggable `SmsSender`. |
+| `@dobby-ai/kit-server/auth/api-keys` | none | API-key manager: scoped, expiring, stored as hashes. |
+| `@dobby-ai/kit-server/auth/mcp` | `@modelcontextprotocol/server`, `zod` (optional peers) | `authTools`: per-user session and API-key tools for agents. |
+| `@dobby-ai/kit-server/auth/hono` | `hono` (optional peer) | `requireAuth`, `requireSession`, `requireStoredSession`, `sessionRoutes`, `requireApiKey`. |
+| `@dobby-ai/kit-server/http/openapi` | `hono`, `zod` >=4.2 (optional peers) | `openApiSpec`, `serveOpenApi`, `apiDoc`, `apiDocsHtml`: OpenAPI 3.1 and HTML docs from `zValidator` routes. See [Public API](#public-api-openapi-docs-webhooks-caching). |
+| `@dobby-ai/kit-server/http/query-list` | `zod` (optional peer) | `queryList`: a list field in a query schema that also takes a lone value. |
+| `@dobby-ai/kit-server/http/cache` | `hono` (optional peer) | `httpCache` (Cache-Control, ETag, 304, Vary), `cachedResponse` (stale-while-revalidate on a `KeyValue`). |
+| `@dobby-ai/kit-server/http/webhooks` | `hono`, `zod` (optional peers) | `webhookRoutes`: admin routes for kit-db's outbound webhooks. |
+| `@dobby-ai/kit-server/http/orgs` | `hono` (optional peer) | `tenant`, `orgGuards` (`requireMember`, `requireRole`, `requirePermission`), `orgRoutes`: multi-tenant orgs on kit-db's `createOrgs`. See [Organisations](#organisations-and-tenants). |
+| `@dobby-ai/kit-server/http/monetisation` | `hono` (optional peer) | `monetisationRoutes` (offerings, anonymous ids, merge, Customer Center) and `monetisationAdminRoutes` (offerings, placements, timelines, requests) on kit-db's `createOfferings` and `createCustomers`. See [Monetisation routes](#monetisation-routes). |
+| `@dobby-ai/kit-server/abuse/captcha` | `hono` (optional peer) | `captchaVerifier` (Cloudflare Turnstile, hCaptcha, test mode) and `requireCaptcha` middleware. See [Bot checks](#bot-checks). |
+| `@dobby-ai/kit-server/abuse/email` | `hono` (optional peer) | `isDisposableEmail`, `disposableEmailChecker`, `normalizeEmail`, `blockDisposableEmail` middleware, with a bundled CC0 domain list. See [Disposable email](#disposable-email). |
+| `@dobby-ai/kit-server/http/ai-spend` | `hono` (optional peer) | `requireAiSpend` middleware and `aiSpendAdminRoutes` on kit-db's `createAiSpend`. See [AI spend routes](#ai-spend-routes). |
+| `@dobby-ai/kit-server/mcp` | `@modelcontextprotocol/server` ^2.1, `zod` >=4.2 (optional peers; not `hono`) | `defineTool`, `createMcpServer`; stdio via the SDK's `serveStdio`. See [MCP servers](#mcp-servers). |
+| `@dobby-ai/kit-server/jobs` | `zod` (optional peer) | `defineJob`, `createJobs`, retries, schedules, Cloudflare/QStash/Node runtimes. See [Jobs](#jobs). |
+| `@dobby-ai/kit-server/http/workflows` | `hono` (optional peer) | `workflowRoutes` for kit-db's durable workflows: start, status, events, approve/reject, cancel, admin list. See [Workflow routes](#workflow-routes). |
+| `@dobby-ai/kit-server/realtime` | none | `createRealtime` hub: channels per resource scoped to the tenant, presence, live updates, shared state; `sessionAuth`, `realtimeOutbox`. `/bun`, `/node` (no dependency) and `/cloudflare` (Durable Object) connect sockets. See [Real-time](#real-time-presence-live-updates-shared-state). |
+| `@dobby-ai/kit-server/storage` | none | `createUploads`: checked presigned or streamed uploads. See [Storage](#storage). |
+| `@dobby-ai/kit-server/mcp/hono` | the above, plus `hono` | `mountMcp`, `mcpHandler`: streamable HTTP through the SDK's `createMcpHandler`, 2026-07-28 and 2025 clients, per request. |
 
 Everything but the Hono middleware is dependency-free Web Crypto.
 
 ## Passcode gate
 
 ```ts
-import { verifyPasscode } from "@dapplelight/signet-server/auth/passcode"
-import { issueSession, sessionCookie } from "@dapplelight/signet-server/auth/session"
+import { verifyPasscode } from "@dobby-ai/kit-server/auth/passcode"
+import { issueSession, sessionCookie } from "@dobby-ai/kit-server/auth/session"
 
 const opts = { cookieName: "rsvp_session", secret: env.SESSION_SECRET, sameSite: "none" as const }
 
@@ -71,7 +71,7 @@ await hashPasscode("your-passcode")  // -> "a1b2…:c3d4…"
 ## User system
 
 ```ts
-import { betterAuthDefaults, socialProviders } from "@dapplelight/signet-server/auth/better-auth"
+import { betterAuthDefaults, socialProviders } from "@dobby-ai/kit-server/auth/better-auth"
 
 betterAuth({
   ...betterAuthDefaults(env),
@@ -106,10 +106,10 @@ HMAC-signed token, but it carries a session id (`sid`) and is only valid while
 that id is in a `SessionStore`. Nothing changes for apps that do not opt in.
 
 ```ts
-import { kvSessionStore, startSession, rotateSession } from "@dapplelight/signet-server/auth/sessions"
-import { requireStoredSession, sessionRoutes } from "@dapplelight/signet-server/auth/hono"
-import { readSessionCookie, sessionCookie } from "@dapplelight/signet-server/auth/session"
-import { type ClientIpTrust, clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+import { kvSessionStore, startSession, rotateSession } from "@dobby-ai/kit-server/auth/sessions"
+import { requireStoredSession, sessionRoutes } from "@dobby-ai/kit-server/auth/hono"
+import { readSessionCookie, sessionCookie } from "@dobby-ai/kit-server/auth/session"
+import { type ClientIpTrust, clientIp } from "@dobby-ai/kit-server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
 const TRUST: ClientIpTrust = "none"
@@ -171,9 +171,9 @@ out. Remove an old key once `ttlSeconds` has passed.
 ## Phone one-time codes
 
 ```ts
-import { requestPhoneOtp, verifyPhoneOtp, devSmsSender } from "@dapplelight/signet-server/auth/otp"
-import { upstashRateLimitStore } from "@dapplelight/signet-server/adapters/upstash"
-import { type ClientIpTrust, clientIp } from "@dapplelight/signet-server/middleware/rate-limit"
+import { requestPhoneOtp, verifyPhoneOtp, devSmsSender } from "@dobby-ai/kit-server/auth/otp"
+import { upstashRateLimitStore } from "@dobby-ai/kit-server/adapters/upstash"
+import { type ClientIpTrust, clientIp } from "@dobby-ai/kit-server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
 const TRUST: ClientIpTrust = "none"
@@ -208,7 +208,7 @@ if (checked.ok) // sign in checked.phone with startSession
 - `normalizePhone` gives E.164: Indian numbers in their national forms
   (`98765 43210`, `098765…`, `91…`), everything else with `+` or `00`.
 - Results carry `INVALID_PHONE`, `RATE_LIMITED`, `INVALID_CODE`, `CODE_EXPIRED`
-  and `TOO_MANY_ATTEMPTS`, all with default copy in `signet-lib/api`.
+  and `TOO_MANY_ATTEMPTS`, all with default copy in `kit-lib/api`.
 - No code is ever logged. `devSmsSender` prints the SMS for local work and
   throws when `appEnv` is production or staging. A real SMS sender is a
   `{ send(to, message) }` object.
@@ -218,8 +218,8 @@ if (checked.ok) // sign in checked.phone with startSession
 ## API keys
 
 ```ts
-import { createApiKey, kvApiKeyStore, listApiKeys, revokeApiKey } from "@dapplelight/signet-server/auth/api-keys"
-import { requireApiKey } from "@dapplelight/signet-server/auth/hono"
+import { createApiKey, kvApiKeyStore, listApiKeys, revokeApiKey } from "@dobby-ai/kit-server/auth/api-keys"
+import { requireApiKey } from "@dobby-ai/kit-server/auth/hono"
 
 const keys = kvApiKeyStore(kv)
 const { token, key } = await createApiKey(keys, { sub: user.id, name: "CI", prefix: "app", scopes: ["read"], expiresInSeconds: 90 * 86400 })
@@ -262,7 +262,7 @@ Things one product got right that the others lacked:
 app-a's `auth.ts` also contains households, seeded dev users, an email allowlist
 with blind-index hashing, and PII encryption. Those are app-a's domain, not a
 design system's — the same class of leak as the finance-green Badge default that
-`@dapplelight/signet-ui` had to strip. Expose them via Better Auth's `databaseHooks` in the
+`@dobby-ai/kit-ui` had to strip. Expose them via Better Auth's `databaseHooks` in the
 app, not here.
 
 ## Test
@@ -277,11 +277,11 @@ adapters, analytics sinks and jobs. CI runs it on Node 22 and 24.
 
 ## HTTP — error envelope and validation
 
-`@dapplelight/signet-server/http` is the server half of the contract in `@dapplelight/signet-lib/api`.
+`@dobby-ai/kit-server/http` is the server half of the contract in `@dobby-ai/kit-lib/api`.
 
 ```ts
-import { errorHandler, ApiException } from "@dapplelight/signet-server/http"
-import { parseBody } from "@dapplelight/signet-server/http/validate"
+import { errorHandler, ApiException } from "@dobby-ai/kit-server/http"
+import { parseBody } from "@dobby-ai/kit-server/http/validate"
 
 app.onError(errorHandler({
   isProduction: () => getRuntimeEnv().NODE_ENV === "production",
@@ -310,7 +310,7 @@ bare `z.array` rejects a one-item filter with a 400. Declare list fields with
 `queryList`:
 
 ```ts
-import { queryList } from "@dapplelight/signet-server/http/query-list"
+import { queryList } from "@dobby-ai/kit-server/http/query-list"
 
 const Filter = z.object({ tag: queryList(z.string()).default([]) })
 app.get("/things", (c) => c.json(list(parseQuery(c, Filter).tag)))
@@ -326,7 +326,7 @@ typed client calls, use `zValidator`: the same envelope on failure, and the
 schema's input becomes the client's request type.
 
 ```ts
-import { zValidator } from "@dapplelight/signet-server/http/validate"
+import { zValidator } from "@dobby-ai/kit-server/http/validate"
 
 const app = new Hono()
   .post("/api/notes", zValidator("json", NoteInput), (c) => c.json(save(c.req.valid("json")), 201))
@@ -337,13 +337,13 @@ export type AppType = typeof app
 Query, param and header values arrive as strings, so coerce them
 (`z.coerce.number()`). A JSON body needs a JSON `Content-Type`.
 
-Signet's own route groups mount into the same chain, and their types come with
+Dobby Kit's own route groups mount into the same chain, and their types come with
 them. `SessionRoutes` (`./auth/hono`), `EntitlementRoutes` and `FlagRoutes`
 (`./http/routes`) type a group on its own. Import them with `import type` so no
 server code reaches a browser bundle.
 
 ```ts
-import { entitlementRoutes, flagRoutes } from "@dapplelight/signet-server/http/routes"
+import { entitlementRoutes, flagRoutes } from "@dobby-ai/kit-server/http/routes"
 
 app
   .use("/api/me/*", requireStoredSession(sessionOpts))
@@ -351,14 +351,14 @@ app
   .route("/api/me/flags", flagRoutes({ flags, subject: (c) => ({ id: c.get("session").record.sub }) }))
 ```
 
-The client half is `createRpcClient` in `@dapplelight/signet-lib/api`.
+The client half is `createRpcClient` in `@dobby-ai/kit-lib/api`.
 ### Admin routes
 
-`@dapplelight/signet-server/http/admin` mounts signet-db's `defineAdmin(...)`
-as Hono routes. Typed by shape, so this package does not depend on signet-db.
+`@dobby-ai/kit-server/http/admin` mounts kit-db's `defineAdmin(...)`
+as Hono routes. Typed by shape, so this package does not depend on kit-db.
 
 ```ts
-import { adminRoutes } from "@dapplelight/signet-server/http/admin"
+import { adminRoutes } from "@dobby-ai/kit-server/http/admin"
 
 app.onError(errorHandler({ isProduction }))
 app.route("/admin", adminRoutes(admin, {
@@ -372,18 +372,18 @@ app.route("/admin", adminRoutes(admin, {
 
 `GET /` metadata; `GET|POST /:table` list (`?limit&cursor&sort&order&q&withDeleted&filter=<json>`)
 and create; `GET|PATCH|DELETE /:table/:id`; `POST /:table/bulk-delete` with
-`{ ids }`; `POST /:table/:id/:action`. A missing context is 401; signet-db's
+`{ ids }`; `POST /:table/:id/:action`. A missing context is 401; kit-db's
 `AdminError` becomes an `ApiException`, so the envelope carries its status,
 code, field `details` and the request id.
 
 ### Workflow routes
 
-`@dapplelight/signet-server/http/workflows` mounts signet-db's
-`createWorkflows(...)` (durable runs with approval steps; see signet-db's
-README) over HTTP. Typed by shape, so this package does not depend on signet-db.
+`@dobby-ai/kit-server/http/workflows` mounts kit-db's
+`createWorkflows(...)` (durable runs with approval steps; see kit-db's
+README) over HTTP. Typed by shape, so this package does not depend on kit-db.
 
 ```ts
-import { workflowRoutes } from "@dapplelight/signet-server/http/workflows"
+import { workflowRoutes } from "@dobby-ai/kit-server/http/workflows"
 
 app.use("/api/workflows/*", requireStoredSession(sessionOpts))
 app.route("/api/workflows", workflowRoutes({
@@ -415,11 +415,11 @@ Nothing runs until something calls `wf.tick()`: a cron trigger on Workers,
 
 ### Organisations and tenants
 
-`@dapplelight/signet-server/http/orgs` puts signet-db's `createOrgs` on Hono,
+`@dobby-ai/kit-server/http/orgs` puts kit-db's `createOrgs` on Hono,
 typed by shape. One app serves many orgs, each on its own domain.
 
 ```ts
-import { orgGuards, orgRoutes, tenant, currentTenant } from "@dapplelight/signet-server/http/orgs"
+import { orgGuards, orgRoutes, tenant, currentTenant } from "@dobby-ai/kit-server/http/orgs"
 
 const userId = (c) => c.get("session")?.sub
 app.use("/api/*", tenant({ orgs, rootDomain: "app.example" })) // c.get("tenant")
@@ -443,17 +443,17 @@ app.route("/admin", adminRoutes(admin, { db, ctx: (c) => ({ actor: { type: "user
   a host decides the tenant, so set it with `orgs.update` from an operator
   or verified-DNS flow), members (change role, remove, leave), invites
   (create, list, revoke, preview, accept). Every `/current` route checks
-  membership in the tenant, and signet-db refuses role escalation and
+  membership in the tenant, and kit-db refuses role escalation and
   removing the last owner. `OrgError` becomes the envelope.
 
 ### Comments, mentions, activity and history routes
 
-`@dapplelight/signet-server/http/collab` mounts signet-db's `createCollab`
+`@dobby-ai/kit-server/http/collab` mounts kit-db's `createCollab`
 (comments, mentions, timeline, versions) over HTTP, typed by shape. Mount it
 after `tenant()`; every route acts in the request's org.
 
 ```ts
-import { collabRoutes, mentionTemplates, notifyMentions } from "@dapplelight/signet-server/http/collab"
+import { collabRoutes, mentionTemplates, notifyMentions } from "@dobby-ai/kit-server/http/collab"
 
 const templates = { ...appTemplates, ...mentionTemplates({ url: (m) => `https://app.example/${m.table}/${m.rowId}` }) }
 const notifier = createNotifier({ templates, /* channels, store, recipients… */ })
@@ -485,11 +485,11 @@ mention's `key` as the idempotency key, so a person is told once.
 
 ### Monetisation routes
 
-`@dapplelight/signet-server/http/monetisation` serves signet-db's
+`@dobby-ai/kit-server/http/monetisation` serves kit-db's
 `createOfferings` and `createCustomers`, typed by shape.
 
 ```ts
-import { monetisationAdminRoutes, monetisationRoutes } from "@dapplelight/signet-server/http/monetisation"
+import { monetisationAdminRoutes, monetisationRoutes } from "@dobby-ai/kit-server/http/monetisation"
 
 const me = (c) => c.get("session")?.sub
 app.route("/api/billing", monetisationRoutes({
@@ -500,8 +500,8 @@ app.route("/api/billing", monetisationRoutes({
 }))
 app.route("/api/admin/billing", monetisationAdminRoutes({
   offerings, customers,
-  charts,                                               // signet-db createCharts: charts, audiences, CSV
-  pricing,                                              // signet-db createPricing: pricing experiments
+  charts,                                               // kit-db createCharts: charts, audiences, CSV
+  pricing,                                              // kit-db createPricing: pricing experiments
   authorize: (c) => c.get("session")?.role === "admin", // deny by default: anything but true is 403
   actor: (c) => ({ type: "user", id: me(c) }),
 }))
@@ -526,17 +526,17 @@ app.route("/api/admin/billing", monetisationAdminRoutes({
 | Admin: `GET /pricing/:experiment[?alpha=]` | `{ readout }`: per variant the offering, exposures, conversion with lift and p-value, trial conversion, revenue per exposed user and an LTV estimate. |
 | Admin: `POST /pricing/:experiment/rollout` | `{ variant }`: the placement serves that variant's offering and the experiment stops. Not running on a placement is 400. |
 
-signet-db errors become the envelope (`BAD_VALUE` is 400 `VALIDATION_FAILED`,
+kit-db errors become the envelope (`BAD_VALUE` is 400 `VALIDATION_FAILED`,
 `NOT_FOUND` 404). These are cookie-authenticated writes: put
 `csrfMiddleware` in front when the session cookie is `SameSite=None`.
 
 ### Experiment routes
 
-`@dapplelight/signet-server/http/experiments` serves signet-db's
+`@dobby-ai/kit-server/http/experiments` serves kit-db's
 `createExperiments`, typed by shape.
 
 ```ts
-import { experimentAdminRoutes, experimentRoutes } from "@dapplelight/signet-server/http/experiments"
+import { experimentAdminRoutes, experimentRoutes } from "@dobby-ai/kit-server/http/experiments"
 
 app.route("/api/experiments", experimentRoutes({
   experiments,
@@ -561,13 +561,13 @@ Subject plan and attributes come from your `subject(c)`, never the query.
 
 ### Status page and maintenance mode
 
-`@dapplelight/signet-server/http/status` serves signet-db's `createStatus`;
-`@dapplelight/signet-server/middleware/maintenance` turns the API off for
+`@dobby-ai/kit-server/http/status` serves kit-db's `createStatus`;
+`@dobby-ai/kit-server/middleware/maintenance` turns the API off for
 everyone but the allowlist.
 
 ```ts
-import { statusAdminRoutes, statusRoutes } from "@dapplelight/signet-server/http/status"
-import { maintenanceMode } from "@dapplelight/signet-server/middleware/maintenance"
+import { statusAdminRoutes, statusRoutes } from "@dobby-ai/kit-server/http/status"
+import { maintenanceMode } from "@dobby-ai/kit-server/middleware/maintenance"
 
 app.use("*", maintenanceMode({
   state: () => status.maintenance(),
@@ -592,11 +592,11 @@ matches itself and what is under it. The state is read at most once per
 `cacheMs` (5000) per isolate, so a toggle reaches every isolate within that.
 ### Funnel routes
 
-`@dapplelight/signet-server/http/funnels` serves signet-db's `createFunnels`
+`@dobby-ai/kit-server/http/funnels` serves kit-db's `createFunnels`
 as a public hosted checkout and the redemption the app calls after install.
 
 ```ts
-import { funnelRoutes, redemptionLink } from "@dapplelight/signet-server/http/funnels"
+import { funnelRoutes, redemptionLink } from "@dobby-ai/kit-server/http/funnels"
 
 app.route("/f", funnelRoutes({
   funnels,
@@ -640,11 +640,11 @@ the link from the `onPaid` email.
 **Apple Pay domain verification.** Stripe needs no file: register the page's
 domain once with `stripe.raw("POST", "/payment_method_domains", { domain_name })`.
 Razorpay, PayPal and Dodo Payments hand you a file; serve it with
-signet-payments' `applePayDomainAssociation(file)` in front of the app:
+kit-payments' `applePayDomainAssociation(file)` in front of the app:
 `applePayDomainAssociation(file)(request) ?? app.fetch(request)`.
 
 Put `rateLimit` in front of `/:key/checkout` and `/redeem`. Nothing is
-granted until signet-payments verifies the gateway's webhook signature.
+granted until kit-payments verifies the gateway's webhook signature.
 
 ## Real-time: presence, live updates, shared state
 
@@ -652,9 +652,9 @@ One hub, the same protocol on every runtime. The hub owns channels,
 presence and state; an adapter connects real WebSockets to it.
 
 ```ts
-import { createRealtime, sessionAuth, realtimeOutbox, REALTIME_TOPIC } from "@dapplelight/signet-server/realtime"
-import { verifySession } from "@dapplelight/signet-server/auth/session"
-import { grants } from "@dapplelight/signet-server/http/orgs"
+import { createRealtime, sessionAuth, realtimeOutbox, REALTIME_TOPIC } from "@dobby-ai/kit-server/realtime"
+import { verifySession } from "@dobby-ai/kit-server/auth/session"
+import { grants } from "@dobby-ai/kit-server/http/orgs"
 
 const hub = createRealtime({
   // Deny by default: without authorize, every join is refused.
@@ -663,16 +663,16 @@ const hub = createRealtime({
 const authenticate = sessionAuth({ verify: (t) => verifySession(t, sessionOpts), cookieName: "app_session", orgs })
 
 // Bun
-import { bunRealtime } from "@dapplelight/signet-server/realtime/bun"
+import { bunRealtime } from "@dobby-ai/kit-server/realtime/bun"
 const live = bunRealtime(hub, { authenticate })
 Bun.serve({ fetch: (req, srv) => (new URL(req.url).pathname === "/realtime" ? live.upgrade(req, srv) : app.fetch(req)), websocket: live.websocket })
 
 // Node: http.Server, or @hono/node-server's
-import { attachRealtime } from "@dapplelight/signet-server/realtime/node"
+import { attachRealtime } from "@dobby-ai/kit-server/realtime/node"
 attachRealtime(server, hub, { path: "/realtime", authenticate })
 
 // Cloudflare: one Durable Object per org
-import { realtimeRoom, connectRoom, roomPublisher } from "@dapplelight/signet-server/realtime/cloudflare"
+import { realtimeRoom, connectRoom, roomPublisher } from "@dobby-ai/kit-server/realtime/cloudflare"
 export const RealtimeRoom = realtimeRoom({ authorize })      // export from the worker entry; bind as REALTIME
 app.get("/realtime", (c) => connectRoom(c.env.REALTIME, c.req.raw, { authenticate }))
 ```
@@ -687,7 +687,7 @@ app.get("/realtime", (c) => connectRoom(c.env.REALTIME, c.req.raw, { authenticat
   `admit` (every adapter calls it) refuses an `Origin` other than the
   request's host unless it is in `origins`.
 - **Live updates.** `hub.publish(orgId, channel, event, data)` after a
-  write, or in the same atomic write through signet-db's outbox:
+  write, or in the same atomic write through kit-db's outbox:
 
   ```ts
   await db.batch([(tx) => tx.update(docs).set(patch).where(eq(docs.id, id)),
@@ -726,19 +726,19 @@ app.get("/realtime", (c) => connectRoom(c.env.REALTIME, c.req.raw, { authenticat
   instance; fan-out across instances (a pub/sub between hubs) is not
   included.
 
-The React side is signet-ui's `hooks/use-channel` and
+The React side is kit-ui's `hooks/use-channel` and
 `screens/realtime-screens`.
 
 ## Rich text sanitiser
 
 `sanitizeMarkdown(text)` from `./http/sanitize` cleans rich text stored as
-markdown (signet-ui's `RichTextEditor` value, comment bodies) before you save
+markdown (kit-ui's `RichTextEditor` value, comment bodies) before you save
 it. The editor's own output is already clean, but anything can POST to your
 route, and stored markdown may later meet a renderer that passes raw HTML
 through.
 
 ```ts
-import { sanitizeMarkdown } from "@dapplelight/signet-server/http/sanitize"
+import { sanitizeMarkdown } from "@dobby-ai/kit-server/http/sanitize"
 
 const body = z.object({ body: z.string().max(20_000).transform(sanitizeMarkdown) })
 ```
@@ -757,18 +757,18 @@ const body = z.object({ body: z.string().max(20_000).transform(sanitizeMarkdown)
 ## Public API: OpenAPI, docs, webhooks, caching
 
 Three modules for an API other developers call: the spec and docs come from
-the routes you already wrote, outbound webhooks run on signet-db's outbox,
+the routes you already wrote, outbound webhooks run on kit-db's outbox,
 and GET routes get correct cache headers.
 
 ### OpenAPI from the validators
 
-`@dapplelight/signet-server/http/openapi` reads `app.routes` and the
+`@dobby-ai/kit-server/http/openapi` reads `app.routes` and the
 `zValidator` schemas on them, and converts each with zod's own
 `z.toJSONSchema` (zod 4.2+, already a peer). No second schema to keep in step.
 
 ```ts
-import { apiDoc, serveOpenApi } from "@dapplelight/signet-server/http/openapi"
-import { zValidator } from "@dapplelight/signet-server/http/validate"
+import { apiDoc, serveOpenApi } from "@dobby-ai/kit-server/http/openapi"
+import { zValidator } from "@dobby-ai/kit-server/http/validate"
 
 app.get("/notes/:id", apiDoc({ summary: "Get a note", tags: ["Notes"], response: Note }), zValidator("param", Id), get)
 app.post("/notes", apiDoc({ responses: { 201: { description: "Created", schema: Note } } }), zValidator("json", NoteInput), create)
@@ -794,18 +794,18 @@ serveOpenApi(app, {
 `openApiSpec(app, options)` returns the document without serving it, for a
 build step or a client generator. The spec is built on the first request, so
 routes added after `serveOpenApi` are in it. `apiDocsHtml(spec, { stylesheet })`
-links the app's theme CSS so the page picks up Signet tokens. In React,
-`ApiReference` from `@dapplelight/signet-ui/screens/api-screens` renders the
-same document on Signet tokens.
+links the app's theme CSS so the page picks up Dobby Kit tokens. In React,
+`ApiReference` from `@dobby-ai/kit-ui/screens/api-screens` renders the
+same document on Dobby Kit tokens.
 
 ### Outbound webhooks
 
-Endpoints, secrets, the delivery log and retries live in signet-db
-(`@dapplelight/signet-db/webhooks`, see its README). This package has the
-admin routes, typed by shape so it does not depend on signet-db:
+Endpoints, secrets, the delivery log and retries live in kit-db
+(`@dobby-ai/kit-db/webhooks`, see its README). This package has the
+admin routes, typed by shape so it does not depend on kit-db:
 
 ```ts
-import { webhookRoutes } from "@dapplelight/signet-server/http/webhooks"
+import { webhookRoutes } from "@dobby-ai/kit-server/http/webhooks"
 
 app.use("/api/webhooks/*", requireStoredSession(sessionOpts))
 app.route("/api/webhooks", webhookRoutes({ webhooks, owner: (c) => c.get("session").payload.sub }))
@@ -817,17 +817,17 @@ app.route("/api/webhooks", webhookRoutes({ webhooks, owner: (c) => c.get("sessio
 and `POST /deliveries/:id/redeliver`. Another owner's ids are 404; a private or
 non-https url is 400 `VALIDATION_FAILED` on `url`; redelivering to a disabled
 endpoint is 409. The routes carry `apiDoc` tags, so they document themselves.
-`WebhookDeliveryLog` in `@dapplelight/signet-ui/screens/api-screens` is the screen.
+`WebhookDeliveryLog` in `@dobby-ai/kit-ui/screens/api-screens` is the screen.
 
 Receivers verify with `verifyWebhook(secret, req.headers, rawBody)` from
-`@dapplelight/signet-lib/webhooks` and dedupe on `webhook-id`.
+`@dobby-ai/kit-lib/webhooks` and dedupe on `webhook-id`.
 
 ### HTTP caching
 
-`@dapplelight/signet-server/http/cache`:
+`@dobby-ai/kit-server/http/cache`:
 
 ```ts
-import { cachedResponse, httpCache } from "@dapplelight/signet-server/http/cache"
+import { cachedResponse, httpCache } from "@dobby-ai/kit-server/http/cache"
 
 app.get("/plans", httpCache({ maxAge: 300, staleWhileRevalidate: 60 }), listPlans)
 app.get("/me/orders", requireStoredSession(sessionOpts), httpCache({ private: true }), myOrders)
@@ -859,13 +859,13 @@ does not count requests itself.
 
 ### Bot checks
 
-`@dapplelight/signet-server/abuse/captcha` verifies a Cloudflare Turnstile
+`@dobby-ai/kit-server/abuse/captcha` verifies a Cloudflare Turnstile
 or hCaptcha token with a plain `fetch` to the provider's siteverify
 endpoint, and `requireCaptcha` refuses a route without a valid one.
 
 ```ts
-import { captchaVerifier, requireCaptcha } from "@dapplelight/signet-server/abuse/captcha"
-import type { ClientIpTrust } from "@dapplelight/signet-server/middleware/rate-limit"
+import { captchaVerifier, requireCaptcha } from "@dobby-ai/kit-server/abuse/captcha"
+import type { ClientIpTrust } from "@dobby-ai/kit-server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
 const TRUST: ClientIpTrust = "none"
@@ -889,16 +889,16 @@ the error envelope: 400 `CAPTCHA_REQUIRED` (no token), 403 `CAPTCHA_FAILED`
 Test mode (`provider: "test"`) passes `CAPTCHA_TEST_PASS` and refuses every
 other token, with no network; it throws when `appEnv` is production or
 staging. In the browser, `CaptchaWidget` from
-`@dapplelight/signet-ui/screens/abuse-screens` loads the provider's script
+`@dobby-ai/kit-ui/screens/abuse-screens` loads the provider's script
 and hands you the token; `provider="test"` reports the test token at once.
 
 ### Disposable email
 
-`@dapplelight/signet-server/abuse/email` blocks sign-ups from throwaway
+`@dobby-ai/kit-server/abuse/email` blocks sign-ups from throwaway
 inboxes and gives you one key per inbox.
 
 ```ts
-import { blockDisposableEmail, normalizeEmail } from "@dapplelight/signet-server/abuse/email"
+import { blockDisposableEmail, normalizeEmail } from "@dobby-ai/kit-server/abuse/email"
 
 app.use("/api/auth/sign-up/*", blockDisposableEmail({ add: ["burner.example"], allow: ["partner.example"] }))
 // Store and look up normalizeEmail(email) to catch me+1@ and m.e@gmail.com as the same person.
@@ -918,11 +918,11 @@ dedicated to the public domain (CC0). Refresh it with
 
 ### AI spend routes
 
-`@dapplelight/signet-server/http/ai-spend` serves signet-db's
-`createAiSpend` (see signet-db's AI spend caps), typed by shape.
+`@dobby-ai/kit-server/http/ai-spend` serves kit-db's
+`createAiSpend` (see kit-db's AI spend caps), typed by shape.
 
 ```ts
-import { aiSpendAdminRoutes, requireAiSpend } from "@dapplelight/signet-server/http/ai-spend"
+import { aiSpendAdminRoutes, requireAiSpend } from "@dobby-ai/kit-server/http/ai-spend"
 
 app.use("/api/ai/*", requireAiSpend({ spend, subject: (c) => ({ userId: me(c), orgId: currentTenant(c).id }) }))
 app.route("/api/admin/ai-spend", aiSpendAdminRoutes({
@@ -944,13 +944,13 @@ over. A store error is 503 `AI_SPEND_UNAVAILABLE`: it fails closed.
 | `GET /caps`, `PUT /caps` | Stored caps; `{ scope, subject?, period, units }` sets one (`units: null` is unlimited). |
 | `DELETE /caps/:scope/:subject/:period` | Back to the `*` row or the app's default. |
 
-`AiSpendAdmin` from `@dapplelight/signet-ui/screens/abuse-screens` is the
+`AiSpendAdmin` from `@dobby-ai/kit-ui/screens/abuse-screens` is the
 admin screen for these routes.
 
 ## Env — Workers-safe configuration
 
 ```ts
-import { initRuntimeEnv, createEnv } from "@dapplelight/signet-server/env"
+import { initRuntimeEnv, createEnv } from "@dobby-ai/kit-server/env"
 
 export default {
   fetch(req, env, ctx) {
@@ -994,7 +994,7 @@ app.use("/api/auth/login", rateLimit({
 
 ### CSRF: turn it on with `sameSite: "none"`
 
-`csrfMiddleware` (`@dapplelight/signet-server/middleware/csrf`) wraps Hono's
+`csrfMiddleware` (`@dobby-ai/kit-server/middleware/csrf`) wraps Hono's
 `csrf()`. A POST, PUT, PATCH or DELETE that a browser form could send
 (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`) must
 carry `Sec-Fetch-Site: same-origin` or an `Origin` the app trusts, or it gets a
@@ -1006,7 +1006,7 @@ request's own plus the env keys you pass as `originEnvKeys` (the same option
 `sameSite: "lax"` already keeps the session cookie off cross-site POSTs. A cookie
 with `sameSite: "none"` (frontend and API on different origins, as in the
 passcode example above) loses that protection, so mount `csrfMiddleware` before
-any route that reads the cookie. The create-signet-app API template enables it.
+any route that reads the cookie. The create-dobby-kit API template enables it.
 JSON requests are not checked: a cross-site page cannot send one without a CORS
 preflight, which `corsMiddleware` refuses for unknown origins.
 
@@ -1023,7 +1023,7 @@ spreads attempts across POPs.
 
 **For an exact count on Workers, use the Durable Object store.** Cloudflare's
 rate-limit binding is approximate too: app-b saw it allow 300 of 300
-requests on workers.dev. `@dapplelight/signet-server/middleware/rate-limit-do` has a
+requests on workers.dev. `@dobby-ai/kit-server/middleware/rate-limit-do` has a
 `RateLimitCounter` class (one object per `scope:key`, so the count is exact) and
 `durableObjectStore(namespace)`. Export the class from your worker entry and bind
 it; the module's header has the wrangler config. Checked on workerd: 300
@@ -1043,7 +1043,7 @@ three places no library can reach, each failing differently when wrong. The
 doctor checks all three, that the code's `c.env.X` matches the binding, and that
 the entry exports no plain values, and prints the snippet for each gap —
 including swapping out hono-rate-limiter's `DurableObjectRateLimiter`. Exits 1
-on a problem, so it fits in CI. `create-signet-app --template api` scaffolds a
+on a problem, so it fits in CI. `create-dobby-kit --template api` scaffolds a
 Worker that passes it.
 
 **Your own request-id middleware?** `errorHandler` and `rateLimit` read
@@ -1083,7 +1083,7 @@ path handles them without a special case.
 
 Server pieces default to Cloudflare. These plugs let the same app run on
 Node/Bun (Docker included), Vercel, Upstash, Supabase and Netlify. Four interfaces in
-`@dapplelight/signet-server/adapters`: `KeyValue`, `Queue<T>`, `BlobStore` and
+`@dobby-ai/kit-server/adapters`: `KeyValue`, `Queue<T>`, `BlobStore` and
 `Defer`. No adapter adds a dependency (each is fetch or a structural binding
 type) and each takes its config as an argument, never from env at import.
 
@@ -1111,12 +1111,12 @@ into Cloudflare's 100-message calls. `cloudflareConsumer` in `./jobs` is the
 receiving end.
 Workers KV has no atomic increment, so `kvRateLimitStore(cloudflareKv(ns))` is
 approximate; use the Durable Object store for an exact count there.
-`@dapplelight/signet-ai`'s `kvCache` and `kvBudgetStore` take any of these
+`@dobby-ai/kit-ai`'s `kvCache` and `kvBudgetStore` take any of these
 `KeyValue`s.
 
 **On Vercel**, background work is `vercelDefer(waitUntil)` with `waitUntil`
 from [`@vercel/functions`](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package#waituntil)
-(Signet takes the function, so it does not depend on the package). Key-value
+(Dobby Kit takes the function, so it does not depend on the package). Key-value
 and rate limiting are the Upstash adapters: [Vercel KV is now Upstash
 Redis](https://vercel.com/docs/redis) from the Marketplace, so pass the REST URL
 and token the integration adds to `upstashKv` / `upstashRateLimitStore`, and use
@@ -1132,14 +1132,14 @@ without that dependency. On Netlify, use Upstash or Supabase for storage, and
 
 ## Jobs
 
-`@dapplelight/signet-server/jobs`: background work over any `Queue` (Cloudflare
+`@dobby-ai/kit-server/jobs`: background work over any `Queue` (Cloudflare
 Queues, QStash, `memoryQueue`). Typed input checked at enqueue, retries with
 backoff, a timeout that aborts `ctx.signal`, a dead-letter list, pause/resume,
 idempotent keys and cron schedules. No dependency: the store is any
 `KeyValue`, and zod is the peer you already have.
 
-**Jobs or workflows?** Use signet-server `jobs` for quick fire-and-forget
-background tasks; use signet-db workflows for long-running, multi-step,
+**Jobs or workflows?** Use kit-server `jobs` for quick fire-and-forget
+background tasks; use kit-db workflows for long-running, multi-step,
 crash-safe work or work that needs a person's approval.
 
 - Job: `await sendReceipt.enqueue({ orderId })`
@@ -1167,7 +1167,7 @@ await sendReceipt.enqueue({ orderId }, { key: orderId }) // once per key
 - **Idempotency.** `enqueue(input, { key })` sends once per key for
   `keyTtlSeconds` (exact with a store that has `incr`). To dedupe the *run*
   in your database instead, pass
-  `idempotency: (key, scope, fn) => withIdempotency(db, key, scope, fn)` from signet-db.
+  `idempotency: (key, scope, fn) => withIdempotency(db, key, scope, fn)` from kit-db.
 - **Outbox.** Enqueue in the same write as the data change, then drain into the jobs queue:
   ```ts
   const m = jobs.outboxMessage(sendReceipt, { orderId })   // validated now
@@ -1179,7 +1179,7 @@ await sendReceipt.enqueue({ orderId }, { key: orderId }) // once per key
   keyed by minute, so a double tick runs it once.
 - **Pause.** `jobs.pause(name)`: queued runs come back every `pausedDelaySeconds` until `resume`.
 - **`onJobRun`**: name, id, attempt, duration, ok, error code, actor
-  (`{ type: "user" | "agent" | "system", id }`, same as signet-db's audit actor;
+  (`{ type: "user" | "agent" | "system", id }`, same as kit-db's audit actor;
   pass `actor` at enqueue, default system).
 - **Agent tools.** `jobTools(jobs)` returns plain MCP tools: `list_failed_jobs`,
   `retry_job` (gated by `requireApproval`; `retryWithoutApproval` to skip),
@@ -1204,9 +1204,9 @@ await sendReceipt.enqueue({ orderId }, { key: orderId }) // once per key
   returns state, attempt, progress and last error (`trackStatus: false` to
   skip the writes). `jobs.cancel(id)`: the run does not start, stops at its
   next step, and in this process `ctx.signal` aborts. `JobRuns` in
-  `@dapplelight/signet-ui/domain/job-runs` renders these rows.
+  `@dobby-ai/kit-ui/domain/job-runs` renders these rows.
 - **AI budget.** `budget: { key: (i) => i.userId, limitUsd: 1, windowSeconds: 86_400 }`
-  plus `budgetStore` (signet-ai's `kvBudgetStore` or `durableObjectBudgetStore`
+  plus `budgetStore` (kit-ai's `kvBudgetStore` or `durableObjectBudgetStore`
   fit as-is). Spend comes from `ctx.recordCost(usd)` and shows in `onJobRun`
   as `costUsd`. Checked before the run and between steps: a run already
   under way can overshoot by its own spend. Exhausted: dead-lettered as
@@ -1224,7 +1224,7 @@ Delivery is at least once. Make `run` safe to repeat, or key it.
 > the same instant can still lose a wait or an approval, or run past a limit.
 > Enqueue keys are only approximate without `incr`, and the dead-letter list
 > can drop an id with any store. If that matters, use a store with `incr`, or
-> signet-db workflows.
+> kit-db workflows.
 
 ### Wiring: Cloudflare (Queues + KV + cron trigger)
 
@@ -1276,7 +1276,7 @@ over a queue you own.
 
 ## Storage
 
-`@dapplelight/signet-server/storage`: uploads over any `BlobStore`, checked
+`@dobby-ai/kit-server/storage`: uploads over any `BlobStore`, checked
 before they land. Size and type are validated before a signed PUT URL is
 issued; `confirmUpload` re-checks what actually arrived (a signed URL cannot
 enforce either) and deletes it if it fails. Stores that cannot presign
@@ -1317,9 +1317,9 @@ await uploads.confirmUpload({ userId }, key)
   token as `x-signature`, 6 MiB chunks), then `confirmUpload`.
 - **Resize.** `uploads.resize(ctx, key, { width })` writes `<key>@<width>w`
   through a `resizer`: `cloudflareImagesResizer(env.IMAGES)` on Workers; on
-  Node, wrap the image library you already have (Signet adds none). Call it
+  Node, wrap the image library you already have (Dobby Kit adds none). Call it
   from a job enqueued in `afterUpload`.
-- **UI.** `@dapplelight/signet-ui/domain/upload` (`Upload`): drag and drop,
+- **UI.** `@dobby-ai/kit-ui/domain/upload` (`Upload`): drag and drop,
   per-file XHR progress to the presigned URL, retry, size and type hints.
 
 Keys are `<userId>/<uuid>-<safe name>` by default and pass `assertBlobKey`;
@@ -1330,8 +1330,8 @@ to answer with (413 too large, 415 type, 403 not yours, 501 no presign).
 ## Logging
 
 ```ts
-import { createLogger, type Logger } from "@dapplelight/signet-server/observability/logger"
-import { requestId } from "@dapplelight/signet-server/middleware/request-id"
+import { createLogger, type Logger } from "@dobby-ai/kit-server/observability/logger"
+import { requestId } from "@dobby-ai/kit-server/middleware/request-id"
 
 export const log = createLogger({ level: "info", base: { service: "api" } })
 
@@ -1384,7 +1384,7 @@ app-a deploys with `--external:pino-pretty --external:worker_threads`.
 `lib/logger.ts` (30 lines) becomes:
 
 ```ts
-import { createLogger } from "@dapplelight/signet-server/observability/logger"
+import { createLogger } from "@dobby-ai/kit-server/observability/logger"
 import { getRuntimeEnv } from "./runtime-env"
 
 export const logger = createLogger({ level: getRuntimeEnv().LOG_LEVEL ?? "info" })
@@ -1422,11 +1422,11 @@ becomes a shim that keeps the `event` key and writes every line to
 included:
 
 ```ts
-import { createLogger as create, type Logger } from "@dapplelight/signet-server/observability/logger"
+import { createLogger as create, type Logger } from "@dobby-ai/kit-server/observability/logger"
 import type { RunContext } from "./context"
 
 export type { Logger }
-export { redactFields as redact } from "@dapplelight/signet-server/observability/logger"
+export { redactFields as redact } from "@dobby-ai/kit-server/observability/logger"
 
 export const createLogger = (context: RunContext, write = (line: string) => console.log(line)): Logger =>
   create({ base: context, messageKey: "event", write })
@@ -1445,10 +1445,10 @@ can log the error itself instead of `error.message`.
 ## Notifications and reporting
 
 ```ts
-import { createEmailer } from "@dapplelight/signet-server/notify/email"
-import { createTelegram } from "@dapplelight/signet-server/notify/telegram"
-import { createPusher } from "@dapplelight/signet-server/notify/push"
-import { createSentry } from "@dapplelight/signet-server/observability/sentry"
+import { createEmailer } from "@dobby-ai/kit-server/notify/email"
+import { createTelegram } from "@dobby-ai/kit-server/notify/telegram"
+import { createPusher } from "@dobby-ai/kit-server/notify/push"
+import { createSentry } from "@dobby-ai/kit-server/observability/sentry"
 ```
 
 All plain `fetch` — they run on Workers, where the official Sentry SDK does not.
@@ -1466,7 +1466,7 @@ point you give `pushManager.subscribe`; private: the 32-byte scalar), read from
 your env by the caller:
 
 ```ts
-import { createPusher, webCryptoPushSender } from "@dapplelight/signet-server/notify/push"
+import { createPusher, webCryptoPushSender } from "@dobby-ai/kit-server/notify/push"
 
 const pusher = createPusher({
   send: webCryptoPushSender({
@@ -1537,10 +1537,10 @@ entirely product-specific, so there is nothing general to share.
 ## Notifications: templates, preferences, inbox, delivery tracking
 
 ```ts
-import { createNotifier, defineTemplates, kvNotifyStore, notifyJob } from "@dapplelight/signet-server/notify/notifier"
-import { resendSender, msg91Sms, twilioSms, whatsappSender, pushSender, smsSenderFor, devSender } from "@dapplelight/signet-server/notify/channels"
-import { resendWebhook, twilioWebhook, metaWebhook, unsubscribeRoute } from "@dapplelight/signet-server/notify/webhooks"
-import { notifyTools } from "@dapplelight/signet-server/notify/tools"
+import { createNotifier, defineTemplates, kvNotifyStore, notifyJob } from "@dobby-ai/kit-server/notify/notifier"
+import { resendSender, msg91Sms, twilioSms, whatsappSender, pushSender, smsSenderFor, devSender } from "@dobby-ai/kit-server/notify/channels"
+import { resendWebhook, twilioWebhook, metaWebhook, unsubscribeRoute } from "@dobby-ai/kit-server/notify/webhooks"
+import { notifyTools } from "@dobby-ai/kit-server/notify/tools"
 ```
 
 One call, `notifier.notify(userId, "event.key", data, { channels?, priority?, idempotencyKey? })`,
@@ -1605,7 +1605,7 @@ that category's email off; a GET only shows a confirm button, because mail
 scanners prefetch links.
 
 **Email** is wrapped in a themed layout (`emailLayout`) whose colours are
-signet-tokens' editorial theme (`DEFAULT_EMAIL_THEME`; pass `emailTheme` for
+kit-tokens' editorial theme (`DEFAULT_EMAIL_THEME`; pass `emailTheme` for
 another). Plain text is derived from the HTML when a variant gives none.
 
 **Inbox.** `notifier.inbox.list(userId, { cursor, limit, archived })`,
@@ -1629,7 +1629,7 @@ is an auth `SmsSender`, so `requestPhoneOtp` sends through a real provider.
 
 **Data export and erasure.** `notifier.exportUser(userId)` returns prefs,
 opt-ins, inbox and delivery history; `notifier.deleteUser(userId)` erases them.
-Call both next to signet-db's `exportUser` / `deleteUser`; server does not
+Call both next to kit-db's `exportUser` / `deleteUser`; server does not
 depend on db.
 
 **Agent tools.** `notifyTools({ notifier, isStaff })`: `list_my_notifications`,
@@ -1683,9 +1683,9 @@ calls holding a token someone else issued. This is the opposite side from
 `auth/` — that logs users in; this accepts tokens minted elsewhere.
 
 ```ts
-import { createTokenVerifier } from "@dapplelight/signet-server/oauth-rs"
+import { createTokenVerifier } from "@dobby-ai/kit-server/oauth-rs"
 import { registerProtectedResourceMetadata, requireToken, requireScopes }
-  from "@dapplelight/signet-server/oauth-rs/hono"
+  from "@dobby-ai/kit-server/oauth-rs/hono"
 
 const RESOURCE = "https://mcp.example.com"
 const META = `${RESOURCE}/.well-known/oauth-protected-resource`
@@ -1740,7 +1740,7 @@ resource side.
 
 ## MCP servers
 
-`@dapplelight/signet-server/mcp` and `/mcp/hono`: typed tools on the official MCP
+`@dobby-ai/kit-server/mcp` and `/mcp/hono`: typed tools on the official MCP
 TypeScript SDK **v2** (`@modelcontextprotocol/server` `^2.4`), served over
 streamable HTTP from a Hono route or over stdio. One endpoint serves both
 protocol eras, per request:
@@ -1752,7 +1752,7 @@ protocol eras, per request:
 - **2025-era** clients (up to 2025-11-25), through the SDK's stateless legacy
   fallback: `initialize` and every other request answered by a fresh server.
 
-The SDK does all of that; Signet adds typed tools, the error envelope, scope
+The SDK does all of that; Dobby Kit adds typed tools, the error envelope, scope
 checks and the per-request Hono context. `@modelcontextprotocol/server` and
 `zod` (`>=4.2`) are optional peers; `hono` is one for `/mcp/hono` only. `/mcp`
 imports hono for types alone and recognises an `HTTPException` (or
@@ -1760,10 +1760,10 @@ imports hono for types alone and recognises an `HTTPException` (or
 without hono installed.
 
 ```ts
-import { ApiException } from "@dapplelight/signet-server/http"
-import { defineTool } from "@dapplelight/signet-server/mcp"
-import { mountMcp } from "@dapplelight/signet-server/mcp/hono"
-import { registerProtectedResourceMetadata, requireToken } from "@dapplelight/signet-server/oauth-rs/hono"
+import { ApiException } from "@dobby-ai/kit-server/http"
+import { defineTool } from "@dobby-ai/kit-server/mcp"
+import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
+import { registerProtectedResourceMetadata, requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
 
 const RESOURCE = "https://api.example.com/mcp"
 const META = "https://api.example.com/.well-known/oauth-protected-resource"
@@ -1808,7 +1808,7 @@ an `Output validation error` result; error results are exempt. `title` and
 **Unlisted tools.** `listed: false` keeps a tool callable, with scopes, input
 validation and error mapping unchanged, but leaves it out of `tools/list`. Use it
 for deprecated aliases that old clients still call. The SDK's `disable()` does not
-work for this, because it also refuses the call. Signet filters the SDK's own
+work for this, because it also refuses the call. Dobby Kit filters the SDK's own
 list, so the listed tools, their order, and the 2026-07-28 `resultType`,
 `ttlMs` and `cacheScope` fields are unchanged.
 
@@ -1816,7 +1816,7 @@ list, so the listed tools, their order, and the 2026-07-28 `resultType`,
 takes both, with the same `scopes`, `mapError` and `onError` as tools:
 
 ```ts
-import { definePrompt, defineResource } from "@dapplelight/signet-server/mcp"
+import { definePrompt, defineResource } from "@dobby-ai/kit-server/mcp"
 
 const resources = [
   defineResource({ name: "categories", uri: "app://categories", read: () => api.categories() }),
@@ -1852,7 +1852,7 @@ const prompts = [
 
 **Skills.** A skill is a folder with a `SKILL.md`: a playbook for a job with
 several steps, which Claude loads only when it needs it. Build a catalog with
-the SDK and pass it as `skills`; Signet attaches it to every server it builds,
+the SDK and pass it as `skills`; Dobby Kit attaches it to every server it builds,
 so it works behind `mountMcp`, where you never hold the server:
 
 ```ts
@@ -1886,7 +1886,7 @@ extension, 2026-07-28 only) get a ticket; every other client gets the ordinary
 result, so one tool serves both.
 
 ```ts
-import { defineTool, memoryTaskStore } from "@dapplelight/signet-server/mcp"
+import { defineTool, memoryTaskStore } from "@dobby-ai/kit-server/mcp"
 
 const tasks = { store: memoryTaskStore() } // once, at module scope: every request shares it
 
@@ -1901,7 +1901,7 @@ const tools = [
 mountMcp(app, "/mcp", { name, version, tools, tasks })
 ```
 
-- The task id is the key to the result, and Signet checks every `tasks/*` call
+- The task id is the key to the result, and Dobby Kit checks every `tasks/*` call
   against the user (`principal`) who made the task: anyone else gets "not
   found". A client that did not declare the extension gets `-32021`.
 - `ctx.signal` ends when the client cancels (`tasks/cancel`), not when the
@@ -1919,7 +1919,7 @@ mountMcp(app, "/mcp", { name, version, tools, tasks })
 functions a handler calls with its `ToolContext` — no new registration shape:
 
 ```ts
-import { confirm, isConfirmPending, progress } from "@dapplelight/signet-server/mcp"
+import { confirm, isConfirmPending, progress } from "@dobby-ai/kit-server/mcp"
 
 createMcpServer({
   name, version, tools,
@@ -2003,7 +2003,7 @@ check it per request; `createMcpServer` throws on a tool with `visible`,
 since it has no caller to check.
 
 ```ts
-const proOnly = ({ token }: McpCaller) => entitlements.can(token?.claims.sub ?? "", "export") // signet-db
+const proOnly = ({ token }: McpCaller) => entitlements.can(token?.claims.sub ?? "", "export") // kit-db
 defineTool({ name: "export_all", visible: proOnly, ... })
 ```
 
@@ -2109,7 +2109,7 @@ gets `APPROVAL_REQUIRED` with `structuredContent.approval: { summary, details }`
 and nothing is done: the tool never acts on an approval it could not ask for.
 
 It is the one approval step for every write tool: `appTools` writes,
-`authTools`, `jobTools`, and signet-db's and signet-payments' tool factories,
+`authTools`, `jobTools`, and kit-db's and kit-payments' tool factories,
 which take it as `approve: approvalGate`.
 
 **Approvals: pending, approve or deny, expiry, audit.** Most agents cannot
@@ -2117,8 +2117,8 @@ ask the person mid-call. Give the server an approvals store and they get a
 pending record the person decides in the app, instead of a refusal:
 
 ```ts
-import { approvalGate, appTools, kvApprovals } from "@dapplelight/signet-server/mcp"
-import { approvalRoutes } from "@dapplelight/signet-server/http/routes"
+import { approvalGate, appTools, kvApprovals } from "@dobby-ai/kit-server/mcp"
+import { approvalRoutes } from "@dobby-ai/kit-server/http/routes"
 
 const approvals = kvApprovals(kv, {         // any KeyValue: memoryKv, Workers KV, Upstash
   ttlSeconds: 86_400,                       // how long it can be approved, then used (default a day)
@@ -2180,11 +2180,11 @@ aborts), and both reach `onToolCall` with their code. `actor` is the token's
 `client_id` (or `azp`) and RFC 8693 `act` claim: which agent acted for the user.
 `principal(caller)` sets the key when auth is not a bearer token.
 
-**Calling another MCP server.** `@dapplelight/signet-server/mcp/client`,
+**Calling another MCP server.** `@dobby-ai/kit-server/mcp/client`,
 fetch only:
 
 ```ts
-import { createMcpClient } from "@dapplelight/signet-server/mcp/client"
+import { createMcpClient } from "@dobby-ai/kit-server/mcp/client"
 
 const remote = createMcpClient({ url: "https://tools.example.com/mcp", token: () => getToken() })
 const tools = await remote.listTools()
@@ -2226,7 +2226,7 @@ also serves both eras — the connection's first message picks one:
 
 ```ts
 import { serveStdio } from "@modelcontextprotocol/server/stdio"
-import { createMcpServer } from "@dapplelight/signet-server/mcp"
+import { createMcpServer } from "@dobby-ai/kit-server/mcp"
 
 serveStdio(() => createMcpServer({ name: "app-a", version: "1.0.0", tools, errorResult, onError }))
 ```
@@ -2275,7 +2275,7 @@ in `middleware`.
 ### Errors
 
 A handler throws; the client gets an MCP error result (`isError: true`), with
-`CODE: message` as text and the Signet envelope as `structuredContent`:
+`CODE: message` as text and the Dobby Kit envelope as `structuredContent`:
 
 | Thrown | Result |
 |---|---|
@@ -2297,7 +2297,7 @@ validation error:` and naming the field. That result has no `code`: the SDK's
 validation is private and runs before any hook. **An unknown tool** is a
 JSON-RPC `-32602` error in SDK v2, not an `isError` result as in v1.
 
-A proxy to an API built on `@dapplelight/signet-lib/api` passes the upstream code
+A proxy to an API built on `@dobby-ai/kit-lib/api` passes the upstream code
 through:
 
 ```ts
@@ -2352,7 +2352,7 @@ untouched, the client answers, and the retried call reads the answer from
 HTTP). For 2025 clients the SDK's legacy shim turns it into real
 server-to-client requests, which needs a connection: over stdio it works, but
 over stateless HTTP the SDK documents a clean capability refusal instead.
-Signet's tests do not cover the 2025 paths.
+Dobby Kit's tests do not cover the 2025 paths.
 
 ### zod: one copy, 4.2 or later
 
@@ -2365,7 +2365,7 @@ should show one version — and author tool schemas with it. The peer range is
 
 ### Migrating from 0.1.x
 
-0.2.0 is breaking for MCP users only; nothing else in signet-server changed.
+0.2.0 is breaking for MCP users only; nothing else in kit-server changed.
 
 - **Dependencies.** Replace `@modelcontextprotocol/sdk` with
   `@modelcontextprotocol/server@^2.1`, and bump zod to `>=4.2` (see above).

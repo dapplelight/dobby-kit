@@ -112,7 +112,7 @@ export default function HomePage() {
       <section aria-label="Live components">
         <Showcase />
         <p className="mt-6 text-sm text-fd-muted-foreground">
-          Every tile is a live <code className="text-fd-foreground">signet-ui</code> component.{" "}
+          Every tile is a live <code className="text-fd-foreground">kit-ui</code> component.{" "}
           <Link
             href="/docs/components"
             className="text-fd-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"

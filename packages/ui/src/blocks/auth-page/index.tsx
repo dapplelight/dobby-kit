@@ -4,9 +4,9 @@
 // AuthScreen (request a code, or continue with OAuth) and VerifyCodeScreen (the
 // code step on its own, for apps that route it separately). Back-end calls come
 // in as callbacks: wire `onRequestCode` and `onVerify` to your auth routes
-// through signet-lib's `createRpcClient`. A callback that throws shows its
+// through kit-lib's `createRpcClient`. A callback that throws shows its
 // message; one that returns a Promise keeps its button pending. OAuth buttons
-// show only when `providers` is not empty. Copy it in with `signet add block
+// show only when `providers` is not empty. Copy it in with `dobby-kit add block
 // auth-page` and edit it: labels, parts and the root's className are props.
 import type * as React from "react"
 import {
@@ -36,7 +36,7 @@ export const DEFAULT_AUTH_BLOCK_LABELS = {
 
 export type AuthBlockLabels = typeof DEFAULT_AUTH_BLOCK_LABELS
 
-/** Generic OAuth entries. Signet ships no provider marks: pass your own `icon`. */
+/** Generic OAuth entries. Dobby Kit ships no provider marks: pass your own `icon`. */
 export const SAMPLE_PROVIDERS: OAuthProvider[] = [
   { id: "google", label: "Google" },
   { id: "github", label: "GitHub" },

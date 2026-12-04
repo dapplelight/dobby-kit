@@ -5,10 +5,10 @@ description: "Web checkout funnels that sell an offering, then unlock the purcha
 
 ## Usage
 ```ts
-import { funnelTables } from "@dapplelight/signet-db/columns/sqlite"
-import { createFunnels } from "@dapplelight/signet-db/funnels"
-import { redemptionLink } from "@dapplelight/signet-server/http/funnels"
-import { createPayments } from "@dapplelight/signet-payments"
+import { funnelTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { createFunnels } from "@dobby-ai/kit-db/funnels"
+import { redemptionLink } from "@dobby-ai/kit-server/http/funnels"
+import { createPayments } from "@dobby-ai/kit-payments"
 import { db } from "../db"
 import { customerEvents } from "../schema"
 import { customers } from "../customers"
@@ -59,7 +59,7 @@ createPayments({ gateways, db: store, onEvent: async (e) => {
 | `discounts` | `DiscountDefinition[]` | none | `code`, `percentOff` or `amountOff`, `expiresAt?`, `maxRedemptions?`, `plans?` |
 | `offerings` | `createOfferings(...)` | required | Placement whose web products are sold |
 | `customers` | `createCustomers(...)` | required | Anonymous buyer and merge |
-| `checkout` | `(input) => Promise<Checkout>` | required | signet-payments `payments.checkout` |
+| `checkout` | `(input) => Promise<Checkout>` | required | kit-payments `payments.checkout` |
 | `entitlements` | `createEntitlements(...)` | none | Default grant, with `billing.plans` from `plansFromProducts` |
 | `grant` | `({ session, event }) => unknown` | none | Replace the default grant, e.g. start a renewing subscription |
 | `onPaid` | `(session) => unknown` | none | After payment, e.g. email the redemption link |
@@ -118,7 +118,7 @@ app.post("/redeem", async (c) => {
 
 ### Drop-off by step
 ```ts
-import { funnelSteps } from "@dapplelight/signet-db/funnels"
+import { funnelSteps } from "@dobby-ai/kit-db/funnels"
 import { analytics } from "../analytics"
 import { def } from "../funnels"
 

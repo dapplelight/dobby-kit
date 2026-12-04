@@ -1,22 +1,19 @@
-// Pricing experiments end to end: signet-db's experiments, offerings,
-// customers and pricing over SQLite behind signet-server's monetisation
+// Pricing experiments end to end: kit-db's experiments, offerings,
+// customers and pricing over SQLite behind kit-server's monetisation
 // routes. A placement runs an experiment, the app's GET /offerings/:placement
 // assigns sticky and records the exposure, purchases on the customer timeline
 // are attributed to the variant in the admin readout, and one rollout makes
 // the winner the placement's offering.
 import { Database } from "bun:sqlite"
 import { expect, test } from "bun:test"
-import * as sqc from "@dapplelight/signet-db/columns/sqlite"
-import { createCustomers } from "@dapplelight/signet-db/customers"
-import { createEntitlements, definePlans } from "@dapplelight/signet-db/entitlements"
-import { createExperiments } from "@dapplelight/signet-db/experiments"
-import { createOfferings } from "@dapplelight/signet-db/offerings"
-import { createPricing } from "@dapplelight/signet-db/pricing"
-import { createDb } from "@dapplelight/signet-db/sqlite"
-import {
-  monetisationAdminRoutes,
-  monetisationRoutes,
-} from "@dapplelight/signet-server/http/monetisation"
+import * as sqc from "@dobby-ai/kit-db/columns/sqlite"
+import { createCustomers } from "@dobby-ai/kit-db/customers"
+import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
+import { createExperiments } from "@dobby-ai/kit-db/experiments"
+import { createOfferings } from "@dobby-ai/kit-db/offerings"
+import { createPricing } from "@dobby-ai/kit-db/pricing"
+import { createDb } from "@dobby-ai/kit-db/sqlite"
+import { monetisationAdminRoutes, monetisationRoutes } from "@dobby-ai/kit-server/http/monetisation"
 import { ddl } from "./harness"
 
 const plans = definePlans({ free: { features: [] }, pro: { features: ["sso"] } })

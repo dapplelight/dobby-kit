@@ -299,7 +299,7 @@ mountMcp(served, "/mcp", { name: "app", version: "1", middleware: [fakeAuth], to
   const events: ApprovalEvent[] = []
   const approvals = kvApprovals(memoryKv(), { onEvent: (e) => void events.push(e) })
   let refunds = 0
-  // Shaped like signet-db's and signet-payments' factories: a plain tool
+  // Shaped like kit-db's and kit-payments' factories: a plain tool
   // whose write goes through an `approve(ctx, { summary, details, args })`.
   const paymentLike = (
     approve: (ctx: unknown, r: never) => Promise<unknown> | unknown,

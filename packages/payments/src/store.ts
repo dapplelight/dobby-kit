@@ -1,7 +1,7 @@
 /**
  * Where the webhook inbox, payment records and ledger live. `memoryStore()` for
  * tests; `sqlStore(client, { dialect })` for SQLite, Cloudflare D1 or Postgres
- * (including a signet-db database), with tables from `paymentsSchema(dialect)`.
+ * (including a kit-db database), with tables from `paymentsSchema(dialect)`.
  *
  * The SQL client is structural, one function, so any driver fits:
  *
@@ -131,7 +131,7 @@ export type PaymentsStore = {
   /**
    * Move every payment of user `from` to user `to` (an anonymous app user
    * signing in). Returns how many moved. Optional, so a custom store without
-   * it still type-checks; signet-db's `customers.merge` calls it when present.
+   * it still type-checks; kit-db's `customers.merge` calls it when present.
    */
   reassignUser?(from: string, to: string): Promise<number>
 }

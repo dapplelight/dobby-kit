@@ -1,13 +1,13 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
-/* Signet's own tokens drive the live previews. Fumadocs' chrome uses its
+/* Dobby Kit's own tokens drive the live previews. Fumadocs' chrome uses its
    --color-fd-* variables, so the two don't collide. */
-@import "@dapplelight/signet-tokens/editorial.css";
-@import "@dapplelight/signet-tokens/base.css";
+@import "@dobby-ai/kit-tokens/editorial.css";
+@import "@dobby-ai/kit-tokens/base.css";
 @source "../../../packages/ui/src";
 
-/* Signet's editorial theme shifts the type scale down a step (text-sm is
+/* Dobby Kit's editorial theme shifts the type scale down a step (text-sm is
    13px) for dense app screens. The docs site, previews included, uses
    Tailwind's default scale, as shadcn/ui does. */
 @theme {
@@ -26,7 +26,7 @@
   --color-dobby-hover: #0b6a3a;
 }
 
-/* Signet's base.css paints body with the theme background; the docs chrome
+/* Dobby Kit's base.css paints body with the theme background; the docs chrome
    keeps Fumadocs' neutral one. Previews set their own. */
 body {
   background: var(--color-fd-background);
@@ -92,7 +92,7 @@ figure pre code {
   font-size: 0.875rem;
 }
 
-/* Signet's base.css gives every element the bright ring as its outline
+/* Dobby Kit's base.css gives every element the bright ring as its outline
    colour; a clicked (focusable) code block then shows a white frame. Keep
    a ring for keyboard focus only, in the docs' own border colour. */
 figure :focus,

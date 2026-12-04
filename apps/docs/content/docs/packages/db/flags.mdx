@@ -5,8 +5,8 @@ description: "Feature flags defined in code, with stored overrides per subject."
 
 ## Usage
 ```ts
-import { flagOverrides } from "@dapplelight/signet-db/columns/sqlite"
-import { createFlags, defineFlags } from "@dapplelight/signet-db/flags"
+import { flagOverrides } from "@dobby-ai/kit-db/columns/sqlite"
+import { createFlags, defineFlags } from "@dobby-ai/kit-db/flags"
 import { db } from "./db"
 import { ent } from "./entitlements"
 import { actor, country, userId } from "./session"
@@ -63,7 +63,7 @@ Store methods: `get(key, subject)`, `all(subject)`, `overrides(subjectId?)`, `se
 
 ### Hand an agent the flags
 ```ts
-import { entitlementTools } from "@dapplelight/signet-db/entitlements"
+import { entitlementTools } from "@dobby-ai/kit-db/entitlements"
 import { ent, ff } from "./flags"
 import { orgId } from "./session"
 
@@ -73,7 +73,7 @@ const tools = entitlementTools({ entitlements: ent, flags: ff, subject: orgId })
 
 ### Test a rule without a database
 ```ts
-import { evaluateFlag } from "@dapplelight/signet-db/flags"
+import { evaluateFlag } from "@dobby-ai/kit-db/flags"
 import { flags } from "./flags"
 
 evaluateFlag("newEditor", flags.newEditor, { id: "u_1", plan: "team" }) // { value: true, reason: "rule", rule: 0 }

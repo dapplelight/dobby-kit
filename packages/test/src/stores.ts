@@ -149,24 +149,24 @@ export function fakeAppStore(
   const mid = ec("secp384r1")
   const leaf = ec("prime256v1")
   const rootDer = cert({
-    cn: "Signet Test Root",
-    issuer: "Signet Test Root",
+    cn: "Dobby Kit Test Root",
+    issuer: "Dobby Kit Test Root",
     pub: root.publicKey,
     signer: root.privateKey,
     hash: "sha384",
     exts: [ext("2.5.29.19", CA)],
   })
   const midDer = cert({
-    cn: "Signet Test WWDR",
-    issuer: "Signet Test Root",
+    cn: "Dobby Kit Test WWDR",
+    issuer: "Dobby Kit Test Root",
     pub: mid.publicKey,
     signer: root.privateKey,
     hash: "sha384",
     exts: [ext("2.5.29.19", CA), ext("1.2.840.113635.100.6.2.1", MARK)],
   })
   const leafDer = cert({
-    cn: "Signet Test Signing",
-    issuer: "Signet Test WWDR",
+    cn: "Dobby Kit Test Signing",
+    issuer: "Dobby Kit Test WWDR",
     pub: leaf.publicKey,
     signer: mid.privateKey,
     hash: "sha384",
@@ -233,7 +233,7 @@ export function fakeAppStore(
 
   const get = (otid: string) => {
     const s = subs.get(otid)
-    if (!s) throw new Error(`signet-test: no App Store subscription ${otid}`)
+    if (!s) throw new Error(`kit-test: no App Store subscription ${otid}`)
     return s
   }
   const latest = (s: AppleSub) => s.transactions[s.transactions.length - 1] as AppStoreTransaction
@@ -444,7 +444,7 @@ export function fakeGooglePlay(
       keys: [
         {
           ...google.publicKey.export({ format: "jwk" }),
-          kid: "signet-test",
+          kid: "kit-test",
           alg: "RS256",
           use: "sig",
         },
@@ -457,7 +457,7 @@ export function fakeGooglePlay(
 
   const oidc = () => {
     const t = Math.floor(now() / 1000)
-    const input = `${b64u(JSON.stringify({ alg: "RS256", kid: "signet-test", typ: "JWT" }))}.${b64u(
+    const input = `${b64u(JSON.stringify({ alg: "RS256", kid: "kit-test", typ: "JWT" }))}.${b64u(
       JSON.stringify({
         iss: "https://accounts.google.com",
         aud: audience,
@@ -485,7 +485,7 @@ export function fakeGooglePlay(
           ),
           messageId: String(9000 + ++messages),
         },
-        subscription: "projects/signet-test/subscriptions/play",
+        subscription: "projects/kit-test/subscriptions/play",
       }),
     })
   const notification = (notificationType: number, token: string) =>
@@ -493,7 +493,7 @@ export function fakeGooglePlay(
 
   const get = (token: string) => {
     const s = subs.get(token)
-    if (!s) throw new Error(`signet-test: no Play subscription ${token}`)
+    if (!s) throw new Error(`kit-test: no Play subscription ${token}`)
     return s
   }
   const sync = (token: string) => {

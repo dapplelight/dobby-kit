@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 /**
- * Which app is behind on which Signet fix?
+ * Which app is behind on which Dobby Kit fix?
  *
- * Reads the `@dapplelight/signet-*` (and `create-signet-app`) versions in each
+ * Reads the `@dobby-ai/kit-*` (and `create-dobby-kit`) versions in each
  * app's package.json, compares them with npm `latest`, and lists the
  * security-relevant CHANGELOG entries published in between, apps with the most
  * missed fixes first.
@@ -24,7 +24,7 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
-import { named, packages } from "./bump.ts"
+import { named, packages, short } from "./bump.ts"
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 const REGISTRY = "https://registry.npmjs.org"
@@ -75,7 +75,7 @@ export function missed(
   installedAt: string,
 ) {
   return all.filter((e) => {
-    // "### signet-server 0.4.0 (web push)" names the package before its version
+    // "### kit-server 0.4.0 (web push)" names the package before its version
     if (!named(e.heading.replace(/\s+\d+\.\d+\.\d+.*/, ""), known).pkgs.has(pkg)) return false
     if (!SECURITY.test(`${e.heading}\n${e.body}`)) return false
     const v = semver(e.heading)
@@ -112,7 +112,9 @@ if (import.meta.main) {
     const lines: string[] = []
     const seen = new Set<string>()
     for (const [name, range] of Object.entries(deps)) {
-      if (!/^@dapplelight\/signet-|^create-signet-app$/.test(name)) continue
+      // Apps that have not renamed their imports yet are still reported.
+      const ours = /^@(?:dobby-ai\/kit|dapplelight\/signet)-|^create-(?:dobby-kit|signet-app)$/ // legacy-name
+      if (!ours.test(name)) continue
       const installed = /^(workspace|file|link):/.test(range) ? undefined : semver(range)
       if (!installed) {
         lines.push(`   ${name}  ${range}  (skipped)`)
@@ -124,8 +126,7 @@ if (import.meta.main) {
         lines.push(`   ${name}  ${range}  (npm lookup failed)`)
         continue
       }
-      const key = name.replace(/^@dapplelight\//, "").replace(/^signet-/, "")
-      const miss = missed(all, known, key, installed, m.latest, m.time[installed] ?? "")
+      const miss = missed(all, known, short(name), installed, m.latest, m.time[installed] ?? "")
       lines.push(
         `   ${name}  ${installed} -> ${m.latest}${installed === m.latest ? "  current" : `  ${miss.length} security-relevant`}`,
       )

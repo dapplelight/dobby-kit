@@ -82,14 +82,14 @@ ok(
 ok("key and a kept prop are not listed", !/prop (key|open)/.test(lost.out), lost.out)
 
 const lines = "\n\n- `Box` drops `asChild` and `loop`.\n- Gone: `helper`.\n- Gone: `./extra`.\n"
-const noted = check(less, `### signet-ui (minor): breaking${lines}`)
+const noted = check(less, `### kit-ui (minor): breaking${lines}`)
 ok("a breaking fragment naming each removal passes", noted.status === 0, noted.out)
-ok("a patch fragment does not", check(less, `### signet-ui: breaking${lines}`).status === 1)
+ok("a patch fragment does not", check(less, `### kit-ui: breaking${lines}`).status === 1)
 ok(
   "another package's fragment does not",
-  check(less, `### signet-db (minor): breaking${lines}`).status === 1,
+  check(less, `### kit-db (minor): breaking${lines}`).status === 1,
 )
-const half = check(less, `### signet-ui (minor): breaking${lines.replace("`Box`", "It")}`)
+const half = check(less, `### kit-ui (minor): breaking${lines.replace("`Box`", "It")}`)
 ok("a line that does not name the component does not", half.status === 1, half.out)
 
 const blind = check(base, undefined, unresolved)

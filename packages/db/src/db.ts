@@ -1,5 +1,5 @@
 /**
- * The database handle every signet-db helper takes: a Drizzle instance plus
+ * The database handle every kit-db helper takes: a Drizzle instance plus
  * its dialect, how it runs statements atomically, and optional cipher and
  * audit table.
  *
@@ -21,7 +21,7 @@ export type Dialect = "sqlite" | "pg"
 export type Atomicity = "transaction" | "sync-transaction" | "batch"
 
 export type DbConfig = {
-  /** Encrypts and decrypts `encrypted()` columns in signet-db reads and writes. */
+  /** Encrypts and decrypts `encrypted()` columns in kit-db reads and writes. */
   cipher?: Cipher
   /** The `auditLog()` table. Turns on `audited()` and the `deleteUser` audit entry. */
   audit?: Table
@@ -41,7 +41,7 @@ export type DbConfig = {
 export type VersionsConfig = { table: Table; track: readonly Table[] }
 
 export type SignetDb<TOrm = unknown> = {
-  /** The Drizzle instance, for any query signet-db does not wrap. */
+  /** The Drizzle instance, for any query kit-db does not wrap. */
   readonly orm: TOrm
   readonly dialect: Dialect
   readonly cipher?: Cipher

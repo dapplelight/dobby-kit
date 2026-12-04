@@ -16,9 +16,9 @@
  *
  * Styled with the theme's own CSS variables (inline, so the app's Tailwind
  * build does not need to scan this package). Light/dark goes through
- * signet-ui's ThemeProvider when there is one, and the `.dark` class either way.
+ * kit-ui's ThemeProvider when there is one, and the `.dark` class either way.
  */
-import { useTheme } from "@dapplelight/signet-ui/components/theme-provider"
+import { useTheme } from "@dobby-ai/kit-ui/components/theme-provider"
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useState } from "react"
 import type { DevState } from "./demo.js"
 
@@ -44,7 +44,7 @@ export type DevOverlayProps = {
   /** Brand themes to offer. Hidden without `onThemeChange`. */
   themes?: readonly string[]
   theme?: string
-  /** Switch the app's theme (each Signet theme is its own stylesheet, so the app does it). */
+  /** Switch the app's theme (each Dobby Kit theme is its own stylesheet, so the app does it). */
   onThemeChange?: (theme: string) => void
   /** Render at all. Default: not when `process.env.NODE_ENV` is "production". Tie it to your own dev flag if you like. */
   enabled?: boolean
@@ -137,11 +137,11 @@ function Overlay({
       <button
         type="button"
         data-signet-dev-overlay=""
-        aria-label="Open Signet dev overlay"
+        aria-label="Open Dobby Kit dev overlay"
         onClick={() => setOpen(true)}
         style={{ ...panel, ...side, ...button(), padding: "4px 10px" }}
       >
-        Signet dev
+        Dobby Kit dev
       </button>
     )
 
@@ -151,7 +151,7 @@ function Overlay({
   return (
     <aside
       data-signet-dev-overlay=""
-      aria-label="Signet dev overlay"
+      aria-label="Dobby Kit dev overlay"
       style={{ ...panel, ...side, width: 300, maxHeight: "70vh", overflow: "auto" }}
     >
       <header
@@ -163,7 +163,7 @@ function Overlay({
           fontWeight: 600,
         }}
       >
-        <span style={{ flex: 1 }}>Signet dev{s.demo ? " · demo" : ""}</span>
+        <span style={{ flex: 1 }}>Dobby Kit dev{s.demo ? " · demo" : ""}</span>
         {!given && (
           <button type="button" style={button()} onClick={() => void refresh()}>
             Refresh

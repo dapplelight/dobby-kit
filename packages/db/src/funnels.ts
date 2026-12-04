@@ -102,7 +102,7 @@ export type FunnelSession = {
   redeemedAt: Date | null
 }
 
-/** signet-payments' `Checkout`, as `checkout` returns it. */
+/** kit-payments' `Checkout`, as `checkout` returns it. */
 export type CheckoutLike = {
   gateway: string
   gatewayId: string
@@ -111,7 +111,7 @@ export type CheckoutLike = {
   form?: { action: string; fields: Record<string, string> }
 }
 
-/** The part of signet-payments' `CheckoutInput` a funnel sends. */
+/** The part of kit-payments' `CheckoutInput` a funnel sends. */
 export type FunnelCheckoutInput = {
   amount: number
   currency: string
@@ -124,7 +124,7 @@ export type FunnelCheckoutInput = {
   metadata: Record<string, string>
 }
 
-/** The part of a signet-payments `Event` a funnel reads. */
+/** The part of a kit-payments `Event` a funnel reads. */
 export type FunnelEventLike = {
   id: string
   gateway: string
@@ -137,7 +137,7 @@ export type FunnelEventLike = {
   currency?: string
 }
 
-/** signet-server's `TrackedEvent`: `track: (e) => sink.write([e])`. */
+/** kit-server's `TrackedEvent`: `track: (e) => sink.write([e])`. */
 export type FunnelTrackedEvent = {
   name: string
   props: Record<string, string | number | boolean>
@@ -169,7 +169,7 @@ export type FunnelsOptions = {
   tables: FunnelTables
   funnels: readonly FunnelDefinition[]
   discounts?: readonly DiscountDefinition[]
-  /** signet-db's `createOfferings(...)`. */
+  /** kit-db's `createOfferings(...)`. */
   offerings: {
     current(
       placement: string,
@@ -181,7 +181,7 @@ export type FunnelsOptions = {
       paywall: unknown
     } | null>
   }
-  /** signet-db's `createCustomers(...)`. */
+  /** kit-db's `createCustomers(...)`. */
   customers: {
     anonymousId(opts?: { orgId?: string }): Promise<string>
     resolve(id: string): Promise<string>
@@ -190,10 +190,10 @@ export type FunnelsOptions = {
       opts?: { actor?: { type: "user" | "agent" | "system"; id: string } },
     ): Promise<{ merged: boolean; already?: boolean; reason?: string }>
   }
-  /** signet-payments' `payments.checkout`. Runs under the session id as idempotency key. */
+  /** kit-payments' `payments.checkout`. Runs under the session id as idempotency key. */
   checkout: (input: FunnelCheckoutInput) => Promise<CheckoutLike>
   /**
-   * signet-db's `createEntitlements(...)`, with `billing.plans` from
+   * kit-db's `createEntitlements(...)`, with `billing.plans` from
    * `plansFromProducts`. The default grant: the plan for one interval from
    * the capture (lifetime for "once"), as a source keyed by the payment.
    */
@@ -214,7 +214,7 @@ export type FunnelsOptions = {
    * renews. Called once per verified capture, before the session is marked paid.
    */
   grant?: (ctx: { session: FunnelSession; event: FunnelEventLike }) => unknown
-  /** After a session is paid: email the redemption link (signet-server's `redemptionLink`). */
+  /** After a session is paid: email the redemption link (kit-server's `redemptionLink`). */
   onPaid?: (session: FunnelSession & { email: string | null }) => unknown
   /** Analytics: step views, plan picked, checkout started, purchased, redeemed. */
   track?: (event: FunnelTrackedEvent) => unknown
@@ -244,7 +244,7 @@ export const funnelEventName = (key: string, step: string) => `funnel:${key}:${s
 
 /**
  * Every step's event name, in order: one per question, then plans, checkout,
- * purchased, redeemed. Hand it to signet-db analytics for drop-off:
+ * purchased, redeemed. Hand it to kit-db analytics for drop-off:
  * `store.funnel({ steps: funnelSteps(def) })`.
  */
 export function funnelSteps(def: FunnelDefinition): string[] {
@@ -666,7 +666,7 @@ export function createFunnels(db: SignetDb<unknown>, options: FunnelsOptions) {
   }
 
   /**
-   * Feed every verified signet-payments event here, from `onEvent`.
+   * Feed every verified kit-payments event here, from `onEvent`.
    * `payment.captured` for a funnel's checkout, for the amount and currency
    * priced, grants the plan to the session's anonymous customer, puts any
    * discount on its timeline and marks the session paid (once: a repeat or a
@@ -772,7 +772,7 @@ export function createFunnels(db: SignetDb<unknown>, options: FunnelsOptions) {
    * `customers.merge` the anonymous buyer into the account. Repeating it for
    * the same account finishes a merge a crash left half done and reports
    * `already`. A refused merge (another org, a non-member) frees the claim.
-   * Check the redemption token before calling this (signet-server's funnel
+   * Check the redemption token before calling this (kit-server's funnel
    * routes do).
    */
   async function redeem(

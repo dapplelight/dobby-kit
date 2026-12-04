@@ -1,13 +1,13 @@
 /**
- * The database, from signet-db. Added by `signet add db`.
+ * The database, from kit-db. Added by `dobby-kit add db`.
  *
  * Cloudflare D1 by default: add a `d1_databases` entry with binding "DB" to
  * wrangler.jsonc and call `dbFor(c.env.DB)` per request. On Bun use
- * `createDb` from @dapplelight/signet-db/sqlite; on Postgres, from
- * @dapplelight/signet-db/postgres.
+ * `createDb` from @dobby-ai/kit-db/sqlite; on Postgres, from
+ * @dobby-ai/kit-db/postgres.
  */
 
-import { createDb } from "@dapplelight/signet-db/d1"
+import { createDb } from "@dobby-ai/kit-db/d1"
 import type { AnyD1Database } from "drizzle-orm/d1"
 import * as schema from "./schema.ts"
 

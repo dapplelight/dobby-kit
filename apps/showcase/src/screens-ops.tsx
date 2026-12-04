@@ -7,13 +7,13 @@ import {
   type AdminMeta,
   type AdminRow,
   AdminScreen,
-} from "@dapplelight/signet-ui/screens/admin-screens"
+} from "@dobby-ai/kit-ui/screens/admin-screens"
 import {
   BillingScreen,
   Paywall,
   plansFromEntitlements,
-} from "@dapplelight/signet-ui/screens/billing-screens"
-import { CostDashboard } from "@dapplelight/signet-ui/screens/cost-dashboard"
+} from "@dobby-ai/kit-ui/screens/billing-screens"
+import { CostDashboard } from "@dobby-ai/kit-ui/screens/cost-dashboard"
 import {
   FeedbackWidget,
   InviteAccept,
@@ -21,11 +21,11 @@ import {
   ReferralCard,
   WaitlistJoin,
   WhatsNew,
-} from "@dapplelight/signet-ui/screens/growth-screens"
+} from "@dobby-ai/kit-ui/screens/growth-screens"
 import {
   ApprovalInboxCard,
   WorkflowRunTimeline,
-} from "@dapplelight/signet-ui/screens/workflow-screens"
+} from "@dobby-ai/kit-ui/screens/workflow-screens"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme, THEMES } from "./themes"
@@ -544,7 +544,7 @@ await applyTheme(initialTheme())
 createRoot(root).render(
   <StrictMode>
     <main className="min-h-dvh bg-bg-base text-text-primary">
-      <h1 className="sr-only">Signet screens: {which}</h1>
+      <h1 className="sr-only">Dobby Kit screens: {which}</h1>
       <DemoBar />
       <Screen />
     </main>

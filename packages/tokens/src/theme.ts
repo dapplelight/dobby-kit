@@ -1,5 +1,5 @@
 /**
- * Theme builder: one brand colour in, every colour token of a Signet theme out,
+ * Theme builder: one brand colour in, every colour token of a Dobby Kit theme out,
  * light and dark, derived in OKLCH. Text tokens are guaranteed WCAG 4.5:1 on
  * the backgrounds they sit on (focus and chart colours 3:1, input borders
  * 1.3:1, as `test/contrast.ts` checks the shipped themes); a token that had to
@@ -493,8 +493,8 @@ export function toCss(theme: Theme, { importBase = true } = {}): string {
     blocks.push(`  :root {\n${decls({ ...theme.light, ...density })}\n  }`)
   if (theme.dark) blocks.push(`  ${DARK_SELECTOR[theme.base]} {\n${decls(theme.dark)}\n  }`)
   return [
-    `/* Signet theme built from ${theme.brand} on ${theme.base}. Regenerate with: signet theme ${theme.brand} --base ${theme.base} */`,
-    importBase ? `@import "@dapplelight/signet-tokens/${theme.base}.css";\n` : "",
+    `/* Dobby Kit theme built from ${theme.brand} on ${theme.base}. Regenerate with: dobby-kit theme ${theme.brand} --base ${theme.base} */`,
+    importBase ? `@import "@dobby-ai/kit-tokens/${theme.base}.css";\n` : "",
     `@layer base {\n${blocks.join("\n\n")}\n}\n`,
   ]
     .filter(Boolean)
@@ -533,7 +533,7 @@ export function toDesignTokens(theme: Theme): DesignTokens {
       ]),
     )
   const out: DesignTokens = {
-    $description: `Signet theme from ${theme.brand} on ${theme.base}`,
+    $description: `Dobby Kit theme from ${theme.brand} on ${theme.base}`,
     $extensions: { [EXT]: { brand: theme.brand, base: theme.base } },
   }
   if (theme.light) out.light = group(theme.light)
@@ -612,7 +612,7 @@ export function fromDesignTokens(json: DesignTokens, base?: Base): Theme {
 
 /**
  * Figma Variables REST payload (`POST /v1/files/:file_key/variables`): one
- * "Signet" collection with Light and Dark modes and a COLOR variable per token
+ * "Dobby Kit" collection with Light and Dark modes and a COLOR variable per token
  * (`bg-base` becomes `bg/base` so Figma groups it), plus density as FLOATs.
  * Send it as the request body; the temporary ids are resolved by Figma.
  */
@@ -648,7 +648,7 @@ export function toFigmaVariables(theme: Theme) {
       {
         action: "CREATE",
         id: "collection:signet",
-        name: `Signet (${theme.base}, ${theme.brand})`,
+        name: `Dobby Kit (${theme.base}, ${theme.brand})`,
         initialModeId: `mode:${modes[0] ?? "light"}`,
       },
     ],

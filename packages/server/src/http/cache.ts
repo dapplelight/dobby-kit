@@ -113,7 +113,7 @@ export function httpCache(opts: CacheControlOptions = {}): MiddlewareHandler {
 }
 
 export type ResponseCacheOptions = {
-  /** Any Signet `KeyValue`: `memoryKv`, `cloudflareKv`, `upstashKv`. */
+  /** Any Dobby Kit `KeyValue`: `memoryKv`, `cloudflareKv`, `upstashKv`. */
   kv: KeyValue
   /** Served from the cache without rendering. */
   freshSeconds: number

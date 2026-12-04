@@ -1,21 +1,21 @@
 /**
- * Stored sessions from signet-server (`./auth/sessions`): an HMAC-signed
+ * Stored sessions from kit-server (`./auth/sessions`): an HMAC-signed
  * cookie that carries a session id, valid only while that id is in the store,
- * so sessions can be listed and revoked. Added by `signet add auth`.
+ * so sessions can be listed and revoked. Added by `dobby-kit add auth`.
  *
  * Call `signIn(c, user.id)` once you have checked who the user is, guard
  * routes with `requireAuth()`, and the routes at /api/sessions list and revoke
  * the user's devices.
  */
 
-import { memoryKv } from "@dapplelight/signet-server/adapters"
+import { memoryKv } from "@dobby-ai/kit-server/adapters"
 import {
   requireStoredSession,
   type StoredSessionMiddlewareOptions,
   sessionRoutes,
-} from "@dapplelight/signet-server/auth/hono"
-import { readSessionCookie, sessionCookie } from "@dapplelight/signet-server/auth/session"
-import { kvSessionStore, startSession } from "@dapplelight/signet-server/auth/sessions"
+} from "@dobby-ai/kit-server/auth/hono"
+import { readSessionCookie, sessionCookie } from "@dobby-ai/kit-server/auth/session"
+import { kvSessionStore, startSession } from "@dobby-ai/kit-server/auth/sessions"
 import type { Context } from "hono"
 import { env } from "../env.ts"
 
@@ -28,7 +28,7 @@ export const sessions: StoredSessionMiddlewareOptions = {
   },
   // memoryKv keeps sessions in this process only: they are lost on restart and
   // not shared between Workers isolates. Use cloudflareKv or upstashKv from
-  // @dapplelight/signet-server/adapters in production.
+  // @dobby-ai/kit-server/adapters in production.
   store: kvSessionStore(memoryKv()),
 }
 

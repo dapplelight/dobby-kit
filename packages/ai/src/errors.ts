@@ -1,4 +1,4 @@
-import { ApiError } from "@dapplelight/signet-lib/api"
+import { ApiError } from "@dobby-ai/kit-lib/api"
 
 /**
  * Errors surface through the same envelope as the rest of the kit, so a product

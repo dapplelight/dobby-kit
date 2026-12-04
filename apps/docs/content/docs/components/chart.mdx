@@ -14,7 +14,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@dapplelight/signet-ui/components/chart"
+} from "@dobby-ai/kit-ui/components/chart"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 const data = [
@@ -54,28 +54,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add chart
+bun path/to/dobby-kit/packages/cli/src/index.ts add chart
 ```
 
 </Tab>
@@ -91,7 +91,7 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@dapplelight/signet-ui/components/chart"
+} from "@dobby-ai/kit-ui/components/chart"
 import { Bar, BarChart, XAxis } from "recharts"
 import { config, data } from "./revenue"
 
@@ -116,7 +116,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@dapplelight/signet-ui/components/chart"
+} from "@dobby-ai/kit-ui/components/chart"
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
 import { config, data } from "./revenue"
 
@@ -143,7 +143,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@dapplelight/signet-ui/components/chart"
+} from "@dobby-ai/kit-ui/components/chart"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import { config, data } from "./revenue"
 
@@ -170,7 +170,7 @@ import { config, data } from "./revenue"
   <ChartLegendDemo />
 
 ```tsx
-import { ChartLegend, ChartLegendContent } from "@dapplelight/signet-ui/components/chart"
+import { ChartLegend, ChartLegendContent } from "@dobby-ai/kit-ui/components/chart"
 
 <ChartLegend content={<ChartLegendContent />} />
 ```
@@ -185,8 +185,8 @@ import { ChartLegend, ChartLegendContent } from "@dapplelight/signet-ui/componen
   <ChartPaceDemo />
 
 ```tsx
-import { PaceChart } from "@dapplelight/signet-ui/components/chart"
-import { Tabs, TabsList, TabsTrigger } from "@dapplelight/signet-ui/components/tabs"
+import { PaceChart } from "@dobby-ai/kit-ui/components/chart"
+import { Tabs, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
 
 const week = [
   { label: "Mon", name: "Monday", used: 60 },
@@ -223,7 +223,7 @@ Without a `limit` there is no pace line, projection or limit point. Once use is 
 
 ## API Reference
 
-Import from `@dapplelight/signet-ui/components/chart` only. It is not in the barrel because `recharts` (version 3.8 up to 4) is an optional peer dependency. Colours come from the theme's optional `--chart-1` to `--chart-6`, each falling back to a core token.
+Import from `@dobby-ai/kit-ui/components/chart` only. It is not in the barrel because `recharts` (version 3.8 up to 4) is an optional peer dependency. Colours come from the theme's optional `--chart-1` to `--chart-6`, each falling back to a core token.
 
 ### ChartContainer
 

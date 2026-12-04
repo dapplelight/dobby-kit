@@ -544,7 +544,7 @@ mountMcp(approvalApp, "/mcp", {
     )
     await client.close()
   }
-  // A non-JSON-RPC JSON body (Signet's own envelope from token / rate-limit middleware)
+  // A non-JSON-RPC JSON body (Dobby Kit's own envelope from token / rate-limit middleware)
   const cases: [string, number, Record<string, unknown>, string][] = [
     [
       "envelope 401",

@@ -7,7 +7,7 @@ description: "Wire auth, a database, an admin API, payments or notifications int
 <Step>
 ### Add the module
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add auth payments
+bun path/to/dobby-kit/packages/cli/src/index.ts add auth payments
 ```
 </Step>
 <Step>
@@ -15,8 +15,8 @@ bun path/to/signet/packages/cli/src/index.ts add auth payments
 ```ts title="src/app.ts"
 import { authRoutes } from "./server/auth.ts"
 import { paymentsRoutes } from "./server/payments.ts"
-import { getRuntimeEnv } from "@dapplelight/signet-server/env"
-import { errorHandler } from "@dapplelight/signet-server/http"
+import { getRuntimeEnv } from "@dobby-ai/kit-server/env"
+import { errorHandler } from "@dobby-ai/kit-server/http"
 import { Hono } from "hono"
 
 const isProduction = () => getRuntimeEnv().NODE_ENV === "production"
@@ -43,7 +43,7 @@ New keys also land in `.env.example`.
 <Step>
 ### Preview an upgrade
 ```bash
-bun path/to/signet/packages/cli/src/index.ts upgrade --dry-run
+bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
 ```
 Upgrade merges upstream changes into your edited module files and runs the codemods your installed versions need.
 </Step>

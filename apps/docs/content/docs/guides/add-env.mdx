@@ -7,13 +7,13 @@ description: "Validated config that works on Cloudflare Workers, read lazily so 
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server zod
+npm i @dobby-ai/kit-server zod
 ```
 </Step>
 <Step>
 ### Define the schema
 ```ts title="src/env.ts"
-import { createEnv } from "@dapplelight/signet-server/env"
+import { createEnv } from "@dobby-ai/kit-server/env"
 import { z } from "zod"
 
 export const env = createEnv(
@@ -26,7 +26,7 @@ Validation runs on first property access, not at import.
 <Step>
 ### Hand over the bindings first
 ```ts title="src/worker.ts"
-import { initRuntimeEnv } from "@dapplelight/signet-server/env"
+import { initRuntimeEnv } from "@dobby-ai/kit-server/env"
 import { app } from "./app"
 
 export default {

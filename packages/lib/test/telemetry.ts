@@ -72,7 +72,7 @@ ok(
 ok("flush sends", (await t.flush()) === true && calls.length === 1)
 const body = calls[0].body.events
 ok(
-  "body is signet-spec shaped",
+  "body is kit-spec shaped",
   Array.isArray(body) &&
     body[0].name === "run" &&
     typeof body[0].anonymousId === "string" &&

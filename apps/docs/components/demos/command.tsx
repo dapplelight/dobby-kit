@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   Command,
   CommandDialog,
@@ -10,7 +10,7 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from "@dapplelight/signet-ui/components/command"
+} from "@dobby-ai/kit-ui/components/command"
 import { CreditCardIcon, FileTextIcon, PlusIcon, SettingsIcon, UserIcon } from "lucide-react"
 import * as React from "react"
 

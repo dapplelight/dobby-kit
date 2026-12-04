@@ -1,7 +1,7 @@
 /**
- * Mount an admin API (signet-db's `defineAdmin`) as Hono routes. Requires
+ * Mount an admin API (kit-db's `defineAdmin`) as Hono routes. Requires
  * `hono` as an optional peer. Typed structurally, so this package does not
- * depend on signet-db: anything with signet-db's `handle()` shape works.
+ * depend on kit-db: anything with kit-db's `handle()` shape works.
  *
  * ```ts
  * app.onError(errorHandler({ isProduction }))
@@ -14,7 +14,7 @@
  * }))
  * ```
  *
- * A missing context is 401. signet-db's `AdminError` (403, 404, 400 with
+ * A missing context is 401. kit-db's `AdminError` (403, 404, 400 with
  * field details…) is rethrown as `ApiException`, so `errorHandler` writes the
  * standard envelope with the request id.
  */
@@ -22,7 +22,7 @@
 import { type Context, Hono } from "hono"
 import { type ApiErrorStatus, ApiException } from "./errors.js"
 
-/** The request signet-db's admin `handle()` takes. */
+/** The request kit-db's admin `handle()` takes. */
 export type AdminHttpRequest = {
   method: string
   table?: string
@@ -32,7 +32,7 @@ export type AdminHttpRequest = {
   body?: unknown
 }
 
-/** What `adminRoutes` needs from signet-db's `defineAdmin(...)`. */
+/** What `adminRoutes` needs from kit-db's `defineAdmin(...)`. */
 export type AdminHandler<D, C> = {
   handle(db: D, ctx: C, req: AdminHttpRequest): Promise<{ status: 200 | 201; body: unknown }>
 }
@@ -50,7 +50,7 @@ type AdminErrorLike = Error & {
   details?: { formErrors: string[]; fieldErrors: Record<string, string[]> }
 }
 
-// By shape: signet-db's AdminError is a SignetDbError with an HTTP status.
+// By shape: kit-db's AdminError is a SignetDbError with an HTTP status.
 const isAdminError = (e: unknown): e is AdminErrorLike =>
   e instanceof Error &&
   e.name === "SignetDbError" &&

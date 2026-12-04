@@ -4,7 +4,7 @@ import {
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot,
-} from "@dapplelight/signet-ui/components/input-otp"
+} from "@dobby-ai/kit-ui/components/input-otp"
 import { useState } from "react"
 
 export function InputOTPDemo() {

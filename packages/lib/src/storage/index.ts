@@ -2,7 +2,7 @@
  * A small async key-value interface for strings, with an adapter per surface:
  * the web (localStorage), a Chrome MV3 extension (chrome.storage.local), a
  * Tauri app (an injected plugin-store `Store`), and memory. The Node/Bun file
- * adapter is a separate import, `@dapplelight/signet-lib/storage/file`, so a
+ * adapter is a separate import, `@dobby-ai/kit-lib/storage/file`, so a
  * browser bundle never pulls in `fs`.
  *
  * Nothing here touches a platform global at import time; each adapter looks

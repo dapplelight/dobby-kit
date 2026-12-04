@@ -124,7 +124,7 @@ export const isValidInvoiceNumber = (n: string): boolean => /^[A-Za-z0-9/-]{1,16
 /**
  * `INV/26-27/0001`: a series prefix, the financial year and a sequence that
  * restarts each year. Get `seq` from a counter keyed by series and year
- * (signet-db's `nextSequence(db, table, \`invoice:INV:2026-27\`)`).
+ * (kit-db's `nextSequence(db, table, \`invoice:INV:2026-27\`)`).
  */
 export function invoiceNumber(opts: {
   prefix?: string

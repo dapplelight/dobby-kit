@@ -1,5 +1,5 @@
 /**
- * Adds real signet-ui items into a temp app, edits them, then upgrades
+ * Adds real kit-ui items into a temp app, edits them, then upgrades
  * against a registry with upstream changes: clean merge, conflict, dry run,
  * refusal to overwrite, new dependencies, and import rewriting.
  */
@@ -88,7 +88,7 @@ try {
   const r1 = cli(a, "add", "dialog")
   ok("add: exits 0", r1.code === 0, r1.out)
   ok(
-    "add: copies the item and its dependencies, keeping signet-ui's layout",
+    "add: copies the item and its dependencies, keeping kit-ui's layout",
     ["components/ui/dialog.tsx", "components/ui/button.tsx", "lib/utils.ts"].every((p) =>
       existsSync(join(a, "src/components/signet", p)),
     ),
@@ -197,7 +197,7 @@ try {
     r2.code === 1 &&
       r2.out.includes("conflict") &&
       conflicted.includes("<<<<<<< app") &&
-      conflicted.includes(">>>>>>> signet-ui 9.9.9") &&
+      conflicted.includes(">>>>>>> kit-ui 9.9.9") &&
       conflicted.includes("// app") &&
       conflicted.includes("// upstream"),
     r2.out,
@@ -265,7 +265,7 @@ try {
   } catch (e) {
     notAdded = (e as Error).message
   }
-  ok("upgrade: an item that was never added is refused", notAdded.includes("signet add card"))
+  ok("upgrade: an item that was never added is refused", notAdded.includes("dobby-kit add card"))
   ok("list: through the CLI", cli(n, "list").out.includes("dialog              added 9.9.9"))
 
   // ---- blocks: validated against block.json at build, copied by `add block`
@@ -292,7 +292,7 @@ try {
     "add block: prints the usual Added line and copies the block with its components",
     rb.code === 0 &&
       rb.out.includes("Added ") &&
-      rb.out.includes("analytics-dashboard (signet-ui") &&
+      rb.out.includes("analytics-dashboard (kit-ui") &&
       existsSync(join(b, "src/components/signet/blocks/analytics-dashboard/index.tsx")) &&
       existsSync(join(b, "src/components/signet/blocks/analytics-dashboard/sample.ts")) &&
       existsSync(join(b, "src/components/signet/components/ui/stat-strip.tsx")),
@@ -368,7 +368,7 @@ try {
   const tsc = Bun.spawnSync(["bun", join(PKG, "../ui/node_modules/.bin/tsc"), "-p", all])
   rmSync(all, { recursive: true, force: true })
   ok(
-    `typecheck: all ${uiItems.length} signet-ui items compile in an app with the @/ alias`,
+    `typecheck: all ${uiItems.length} kit-ui items compile in an app with the @/ alias`,
     tsc.exitCode === 0,
     tsc.stdout.toString().slice(0, 2000),
   )

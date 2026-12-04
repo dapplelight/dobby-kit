@@ -1,5 +1,5 @@
 /**
- * Backend modules and codemods against apps made from create-signet-app's
+ * Backend modules and codemods against apps made from create-dobby-kit's
  * api template: add every module twice under each package manager, an
  * anchor that is missing, edit then upgrade, a typecheck of the wired app
  * against the workspace packages, and the codemods in dry run and for real.
@@ -29,7 +29,7 @@ const PKG = new URL("..", import.meta.url).pathname
 const PACKAGES = join(PKG, "..")
 const CLI = join(PKG, "src/index.ts")
 const reg = JSON.parse(readFileSync(join(PKG, "dist/registry.json"), "utf8")) as Registry
-const TEMPLATE = join(PACKAGES, "create-signet-app/template-api")
+const TEMPLATE = join(PACKAGES, "create-dobby-kit/template-api")
 const TMP = join(tmpdir(), "signet-cli-modules-test")
 const MODULES = ["auth", "db", "payments", "notify", "admin"]
 
@@ -54,7 +54,7 @@ function apiApp(root: string, lockfile?: string): string {
     join(root, "package.json"),
     JSON.stringify({
       name: "api",
-      dependencies: { "@dapplelight/signet-server": "^0.4.0", hono: "^4.13.8", zod: "^4.6.5" },
+      dependencies: { "@dobby-ai/kit-server": "^0.4.0", hono: "^4.13.8", zod: "^4.6.5" },
     }),
   )
   if (lockfile) writeFileSync(join(root, lockfile), "")
@@ -80,7 +80,7 @@ try {
   ok(
     "registry: modules are app-root items with npm versions from the workspace",
     MODULES.every((n) => reg.items[n]?.root === "app") &&
-      reg.items.auth?.peers["@dapplelight/signet-server"] ===
+      reg.items.auth?.peers["@dobby-ai/kit-server"] ===
         `^${JSON.parse(read(PACKAGES, "server/package.json")).version}` &&
       JSON.stringify(reg.items.admin?.deps) === JSON.stringify(["auth", "db"]) &&
       !reg.items.db?.private?.length &&
@@ -115,10 +115,10 @@ try {
     ok(
       `add (${name}): prints the install for its package manager, public packages only`,
       r1.out.includes(cmd) &&
-        r1.out.includes("@dapplelight/signet-payments@^") &&
+        r1.out.includes("@dobby-ai/kit-payments@^") &&
         r1.out.includes("drizzle-orm@") &&
-        r1.out.includes("@dapplelight/signet-db@^") &&
-        !r1.out.includes("@dapplelight/signet-server@") &&
+        r1.out.includes("@dobby-ai/kit-db@^") &&
+        !r1.out.includes("@dobby-ai/kit-server@") &&
         !r1.out.includes("not on npm yet"),
       r1.out,
     )
@@ -193,12 +193,12 @@ try {
   // ---- the wired app typechecks against the workspace packages (their dist)
   const tc = apiApp(join(PKG, ".typecheck-modules"), "bun.lock")
   cli(tc, "add", ...MODULES, "--no-install")
-  mkdirSync(join(tc, "node_modules/@dapplelight"), { recursive: true })
+  mkdirSync(join(tc, "node_modules/@dobby-ai"), { recursive: true })
   const links: [string, string][] = [
-    ["@dapplelight/signet-server", "server"],
-    ["@dapplelight/signet-db", "db"],
-    ["@dapplelight/signet-payments", "payments"],
-    ["@dapplelight/signet-lib", "lib"],
+    ["@dobby-ai/kit-server", "server"],
+    ["@dobby-ai/kit-db", "db"],
+    ["@dobby-ai/kit-payments", "payments"],
+    ["@dobby-ai/kit-lib", "lib"],
     ["hono", "server/node_modules/hono"],
     ["zod", "server/node_modules/zod"],
     ["drizzle-orm", "db/node_modules/drizzle-orm"],
@@ -224,9 +224,9 @@ try {
     JSON.stringify({
       name: "cm",
       dependencies: {
-        "@dapplelight/signet-ai": "^0.4.0",
-        "@dapplelight/signet-db": "^0.1.0",
-        "@dapplelight/signet-server": "^0.5.0",
+        "@dobby-ai/kit-ai": "^0.4.0",
+        "@dobby-ai/kit-db": "^0.1.0",
+        "@dobby-ai/kit-server": "^0.5.0",
         ai: "^6.0.0",
         zod: "^4.0.0",
       },
@@ -301,6 +301,18 @@ registerIngest({}, "/b", { sink: null, userId: () => "u" })
     "codemods: recorded in signet.json and not run again",
     loadConfig(cm).codemods?.length === 3 && !cli(cm, "upgrade").out.includes("Codemod:"),
   )
+  // Apps made before the rename already hold these ids in signet.json; a new
+  // name would run each codemod a second time.
+  ok(
+    "codemods: recorded ids keep their pre-rename names",
+    JSON.stringify(loadConfig(cm).codemods?.slice().sort()) ===
+      JSON.stringify([
+        "signet-ai@0.4.0/generate-text-output", // legacy-name
+        "signet-db@0.1.0/set-plan-precedence", // legacy-name
+        "signet-server@0.4.1/ingest-user-id", // legacy-name
+      ]),
+    JSON.stringify(loadConfig(cm).codemods),
+  )
   // The rewritten file compiles against AI SDK 7 (the workspace's ai).
   writeFileSync(
     join(cm, "tsconfig.json"),
@@ -329,7 +341,7 @@ registerIngest({}, "/b", { sink: null, userId: () => "u" })
   mkdirSync(nots, { recursive: true })
   writeFileSync(
     join(nots, "package.json"),
-    JSON.stringify({ dependencies: { "@dapplelight/signet-ai": "^0.4.0" } }),
+    JSON.stringify({ dependencies: { "@dobby-ai/kit-ai": "^0.4.0" } }),
   )
   const nt = cli(nots, "upgrade")
   ok(

@@ -7,7 +7,7 @@ description: "One brand colour in, every colour token of a theme out, contrast-c
 
 ```ts
 import { writeFileSync } from "node:fs"
-import { buildTheme, toCss } from "@dapplelight/signet-tokens/theme"
+import { buildTheme, toCss } from "@dobby-ai/kit-tokens/theme"
 
 const theme = buildTheme({ brand: "#e11d48", base: "cinematic" })
 
@@ -15,7 +15,7 @@ writeFileSync("src/brand.css", toCss(theme))
 console.log(theme.adjustments) // tokens moved to reach contrast
 ```
 
-Import `brand.css` in place of the base theme, before `base.css`. Or from the [CLI](/docs/packages/cli): `bun path/to/signet/packages/cli/src/index.ts theme "#e11d48" --base cinematic > src/brand.css`.
+Import `brand.css` in place of the base theme, before `base.css`. Or from the [CLI](/docs/packages/cli): `bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic > src/brand.css`.
 
 Text tokens reach WCAG 4.5:1 on every surface they sit on; focus and chart colours 3:1. A pale brand comes back darker in light mode, with the change listed in `adjustments`. The result overrides colours only: radius, type, spacing and motion stay the base theme's.
 
@@ -56,7 +56,7 @@ Text tokens reach WCAG 4.5:1 on every surface they sit on; focus and chart colou
 ### Compact brand theme, dark only
 
 ```ts
-import { buildTheme, toCss } from "@dapplelight/signet-tokens/theme"
+import { buildTheme, toCss } from "@dobby-ai/kit-tokens/theme"
 
 const css = toCss(
   buildTheme({ brand: "#0f766e", mode: "dark", density: { all: "compact", card: "spacious" } }),
@@ -66,7 +66,7 @@ const css = toCss(
 ### Push tokens to Figma
 
 ```ts
-import { buildTheme, toFigmaVariables } from "@dapplelight/signet-tokens/theme"
+import { buildTheme, toFigmaVariables } from "@dobby-ai/kit-tokens/theme"
 
 export async function pushTokens(fileKey: string, figmaToken: string) {
   const body = toFigmaVariables(buildTheme({ brand: "#2563eb" }))

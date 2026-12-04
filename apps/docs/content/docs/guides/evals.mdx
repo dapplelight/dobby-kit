@@ -1,16 +1,16 @@
 ---
 title: "Measure agent builds with evals"
-description: "Build the same apps with and without Signet and compare pass rate, cost and looks."
+description: "Build the same apps with and without Dobby Kit and compare pass rate, cost and looks."
 ---
 
-The evals harness gives a coding agent the same task three ways and scores what it builds. It lives in `evals/` at the repo root. It is a private workspace and is never published. Run it from a checkout of the Signet repo.
+The evals harness gives a coding agent the same task three ways and scores what it builds. It lives in `evals/` at the repo root. It is a private workspace and is never published. Run it from a checkout of the Dobby Kit repo.
 
 ## 1. What the arms are
 
 Each task runs in a fresh temporary app, once per arm.
 
-- **A** is Vite, React and Tailwind v4, with shadcn/ui allowed: the usual stack without Signet. The agent gets no Signet.
-- **B** is Signet, the MCP server and `llms.txt`.
+- **A** is Vite, React and Tailwind v4, with shadcn/ui allowed: the usual stack without Dobby Kit. The agent gets no Dobby Kit.
+- **B** is Dobby Kit, the MCP server and `llms.txt`.
 - **C** is B plus blocks, `plan_page`, `check` and `--describe`.
 
 Every arm gets the same model and the same task prompt. The tasks run from easy to hard, from a settings page to a SaaS with login, pricing and a dashboard. Each task has a hidden acceptance test that the agent never sees.
@@ -48,31 +48,31 @@ This calls Claude and costs money. Check the cost of a single run first. Cap the
 bun evals/run.ts --tasks settings-page,invoice-list,pricing-page,salon-booking --arms A,B,C --runs 1 --max-turns 40
 ```
 
-It prints one line per run and ends with the report path. A run of arm C that called no Signet tool or CLI says so at the end of its line.
+It prints one line per run and ends with the report path. A run of arm C that called no Dobby Kit tool or CLI says so at the end of its line.
 
 ```text
 [3/12] salon-booking C run 1: pass, 41 turns, $1.12, 6m02s
 Report: evals/results/2026-01-15T09-30-00/report.md
 ```
 
-Each run is scored on whether it builds and typechecks, whether the hidden test passes, how many `check` violations it has (arms B and C), its screenshots at 390 and 1440 px in light and dark, which Signet tools it called, and its cost.
+Each run is scored on whether it builds and typechecks, whether the hidden test passes, how many `check` violations it has (arms B and C), its screenshots at 390 and 1440 px in light and dark, which Dobby Kit tools it called, and its cost.
 
-Two judges look at the screenshots, against [`evals/rubric.md`](https://github.com/dapplelight/signet/blob/main/evals/rubric.md):
+Two judges look at the screenshots, against [`evals/rubric.md`](https://github.com/dapplelight/dobby-kit/blob/main/evals/rubric.md):
 
 - **Yes/no checks.** The rubric is a tree of yes/no checks in six groups: layout, hierarchy, spacing, tokens-only colour, states (empty, loading, error) and responsive at 390 px. The score is the share of checks the judge answers yes, as a percentage.
 - **Blind pairwise.** After all runs, a second judge gets one screenshot from each of two arms for the same task and run (the first page at 1440, light). They are labelled X and Y in random order and nothing names the arm. It picks X, Y or a tie. Each pair is judged twice with the order swapped, and an arm wins only when both answers agree; a split counts as a tie, because judges favour whichever image comes first. Pairs are C vs B, B vs A and C vs A.
 
-The tool log comes from `claude -p --output-format json --verbose`, which prints every message. The harness counts Signet MCP tools by name (such as `plan_page` or `get_component`) and, from Bash commands, `signet check`, `add` and `--describe`.
+The tool log comes from `claude -p --output-format json --verbose`, which prints every message. The harness counts Dobby Kit MCP tools by name (such as `plan_page` or `get_component`) and, from Bash commands, `dobby-kit check`, `add` and `--describe`.
 
 ## 4. Read report.md
 
 Results go to `evals/results/<date>T<time>/`, so a second eval on the same day never overwrites the first. Pass `--out <dir>` to choose the folder yourself. `results.json` has every run. `report.md` has these parts:
 
-- **By arm**: pass rates, pass@k, check violations, visual checks yes, turns, tokens, USD and wall time. Arm A shows "n/a" for check violations, because it has no Signet to check.
+- **By arm**: pass rates, pass@k, check violations, visual checks yes, turns, tokens, USD and wall time. Arm A shows "n/a" for check violations, because it has no Dobby Kit to check.
 - **By task**: for each task and arm, the result of every run, the hidden-test pass rate, pass@k, and mean with min–max (for example "77% (60%–90%)") for the visual checks, check violations and USD.
 - **C vs B vs A**: signed deltas, such as "+12 pts" or "−$0.40".
 - **Blind pairwise wins**: wins, losses, ties and the win rate of C vs B, B vs A and C vs A.
-- **Signet tool use**: per arm, how many runs called each Signet tool or CLI, and a flag listing any arm C run that called none. Such a run did not really use Signet, so read its numbers with that in mind.
+- **Dobby Kit tool use**: per arm, how many runs called each Dobby Kit tool or CLI, and a flag listing any arm C run that called none. Such a run did not really use Dobby Kit, so read its numbers with that in mind.
 - **Spot-check**: runs picked for a human to look at.
 
 pass@k means at least one of the k runs of a task passed, where k is the runs per task and arm. In the By arm table it is the share of tasks where that holds.
@@ -81,7 +81,7 @@ A run that failed keeps its row, shows `failed: <reason>` and still counts in th
 
 ## 5. Spot-check by hand
 
-The judge is a model, so a human checks about 10% of the runs. Open the screenshots for each run in the Spot-check list. Score them with [`evals/rubric.md`](https://github.com/dapplelight/signet/blob/main/evals/rubric.md) and the severity words in [`scripts/qa/REVIEW.md`](https://github.com/dapplelight/signet/blob/main/scripts/qa/REVIEW.md). If you and the judge disagree, trust yourself and note it.
+The judge is a model, so a human checks about 10% of the runs. Open the screenshots for each run in the Spot-check list. Score them with [`evals/rubric.md`](https://github.com/dapplelight/dobby-kit/blob/main/evals/rubric.md) and the severity words in [`scripts/qa/REVIEW.md`](https://github.com/dapplelight/dobby-kit/blob/main/scripts/qa/REVIEW.md). If you and the judge disagree, trust yourself and note it.
 
 ## Next
 

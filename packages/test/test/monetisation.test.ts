@@ -1,20 +1,20 @@
 // Monetisation end to end on the fakes: App Store, Google Play and Stripe
-// through the real adapters, signet-payments' inbox and ledger, signet-db's
-// entitlements, offerings and customers over SQLite, signet-server's routes
+// through the real adapters, kit-payments' inbox and ledger, kit-db's
+// entitlements, offerings and customers over SQLite, kit-server's routes
 // and notifier. Identity merge under repeats and races, the customer
 // timeline, and the Customer Center, with no double grants anywhere.
 import { Database } from "bun:sqlite"
 import { describe, expect, test } from "bun:test"
-import * as sqc from "@dapplelight/signet-db/columns/sqlite"
-import { createCustomers } from "@dapplelight/signet-db/customers"
-import { createEntitlements, definePlans } from "@dapplelight/signet-db/entitlements"
-import { createOfferings, plansFromProducts } from "@dapplelight/signet-db/offerings"
-import { createDb } from "@dapplelight/signet-db/sqlite"
-import { createPayments, type Event, memoryStore } from "@dapplelight/signet-payments"
-import { appstore } from "@dapplelight/signet-payments/appstore"
-import { googleplay } from "@dapplelight/signet-payments/googleplay"
-import { monetisationRoutes } from "@dapplelight/signet-server/http/monetisation"
-import { createNotifier, defineTemplates } from "@dapplelight/signet-server/notify/notifier"
+import * as sqc from "@dobby-ai/kit-db/columns/sqlite"
+import { createCustomers } from "@dobby-ai/kit-db/customers"
+import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
+import { createOfferings, plansFromProducts } from "@dobby-ai/kit-db/offerings"
+import { createDb } from "@dobby-ai/kit-db/sqlite"
+import { createPayments, type Event, memoryStore } from "@dobby-ai/kit-payments"
+import { appstore } from "@dobby-ai/kit-payments/appstore"
+import { googleplay } from "@dobby-ai/kit-payments/googleplay"
+import { monetisationRoutes } from "@dobby-ai/kit-server/http/monetisation"
+import { createNotifier, defineTemplates } from "@dobby-ai/kit-server/notify/notifier"
 import { z } from "zod"
 import { DAY, fakeClock } from "../src/clock"
 import { fakeNotifyStore, fakeSenders } from "../src/notify"
@@ -412,7 +412,7 @@ describe("customer center", () => {
       subject: (c) => c.req.header("x-user") ?? c.req.header("x-anon"),
       userId: (c) => c.req.header("x-user"),
     })
-    // Mounted under an app with signet-server's errorHandler, these become the envelope;
+    // Mounted under an app with kit-server's errorHandler, these become the envelope;
     // requested directly, the ApiException carries the status.
     const status = async (r: Response | Promise<Response>) => {
       try {

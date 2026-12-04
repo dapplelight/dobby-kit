@@ -1,8 +1,8 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Input } from "@dapplelight/signet-ui/components/input"
-import { Label } from "@dapplelight/signet-ui/components/label"
-import { ResponsiveSheet } from "@dapplelight/signet-ui/components/responsive-sheet"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Input } from "@dobby-ai/kit-ui/components/input"
+import { Label } from "@dobby-ai/kit-ui/components/label"
+import { ResponsiveSheet } from "@dobby-ai/kit-ui/components/responsive-sheet"
 import { useState } from "react"
 
 function ExpenseForm({ onDone }: { onDone: () => void }) {

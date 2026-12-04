@@ -5,7 +5,7 @@ import * as React from "react"
 import { useControllableState } from "../../behaviors/index.js"
 // Sign-in and sign-up screens: a one-time code by email or phone, OAuth
 // buttons, the code step, and a session-expired screen. Data in, callbacks
-// out: wire `onRequestCode` and `onVerify` to signet-server's OTP routes (or
+// out: wire `onRequestCode` and `onVerify` to kit-server's OTP routes (or
 // better-auth) through `createRpcClient`. A callback that throws shows its
 // message; one that returns a Promise keeps the button pending until it settles.
 // Recipe: controllable-state + roving-focus + field-wiring + live-region
@@ -24,7 +24,7 @@ export type OAuthProvider = {
   id: string
   /** Shown as "Continue with {label}". */
   label: string
-  /** The provider's mark. Signet ships none: bring your own. */
+  /** The provider's mark. Dobby Kit ships none: bring your own. */
   icon?: React.ReactNode
 }
 
@@ -250,7 +250,7 @@ type VerifyCodeFormProps = Omit<React.ComponentProps<"form">, "onSubmit"> & {
   onResend?: () => unknown
   /** Seconds before "Resend" unlocks. Default 30; 0 unlocks at once. */
   resendAfterSeconds?: number
-  /** Digits in the code. Default 6, signet-server's default. */
+  /** Digits in the code. Default 6, kit-server's default. */
   length?: number
   labels?: Partial<AuthLabels>
 }

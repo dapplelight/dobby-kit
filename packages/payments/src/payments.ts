@@ -12,7 +12,7 @@
  *   gateways: [razorpay({ keyId, keySecret, webhookSecret }), stripe({ secretKey, webhookSecret })],
  *   route: (i) => (i.currency === "INR" ? "razorpay" : "stripe"),
  *   db: sqlStore(client, { dialect: "sqlite" }),
- *   idempotency: (key, scope, fn) => withIdempotency(db, key, scope, fn), // signet-db
+ *   idempotency: (key, scope, fn) => withIdempotency(db, key, scope, fn), // kit-db
  * })
  * app.post("/webhooks/:gateway", (c) => payments.handleWebhook(c.req.param("gateway"), c.req.raw))
  * ```
@@ -41,7 +41,7 @@ export type StorePurchase =
 /** What a router sees about a charge. */
 export type Intent = { amount: number; currency: string; country?: string; method?: Method }
 
-/** Structural: signet-db's `withIdempotency(db, key, scope, fn)` fits as `(k, s, fn) => withIdempotency(db, k, s, fn)`. */
+/** Structural: kit-db's `withIdempotency(db, key, scope, fn)` fits as `(k, s, fn) => withIdempotency(db, k, s, fn)`. */
 export type IdempotencyRunner = <R>(key: string, scope: string, fn: () => Promise<R>) => Promise<R>
 
 export type PaymentsConfig = {
@@ -265,7 +265,7 @@ export function createPayments(config: PaymentsConfig) {
    * Statuses for a subscription). Google Play: purchase tokens, read live
    * (subscriptionsv2 and the latest order, or productsv2). Each purchase is
    * claimed as `verifyPurchase` does, so one already another user's is
-   * refused. Hand each `subscription` to signet-db's `applySubscription`.
+   * refused. Hand each `subscription` to kit-db's `applySubscription`.
    * An outage throws (retry the whole call); anything else refuses only that
    * purchase.
    */
@@ -554,7 +554,7 @@ export function createPayments(config: PaymentsConfig) {
     }
   }
 
-  /** The inbox job: apply pending events, oldest first. Schedule it (cron, queue, signet outbox drain). */
+  /** The inbox job: apply pending events, oldest first. Schedule it (cron, queue, the kit's outbox drain). */
   async function processInbox(
     options: { limit?: number } = {},
   ): Promise<{ processed: number; failed: number }> {

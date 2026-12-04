@@ -2,7 +2,7 @@
  * Read a streamed response body as an async iterator: plain text chunks,
  * newline-delimited JSON, or server-sent events. Works on any `Response`, so
  * on `createRpcClient` calls (which have already thrown on a non-2xx), plain
- * `fetch`, and signet-ai's `streamChat`:
+ * `fetch`, and kit-ai's `streamChat`:
  *
  *   const res = await api.api.chat.$post({ json: { messages } })
  *   for await (const chunk of readSseJson<UIMessageChunk>(res)) {

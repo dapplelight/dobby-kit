@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   Drawer,
   DrawerClose,
@@ -9,7 +9,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@dapplelight/signet-ui/components/drawer"
+} from "@dobby-ai/kit-ui/components/drawer"
 
 export function DrawerDemo() {
   return (

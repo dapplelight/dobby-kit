@@ -143,7 +143,7 @@ console.log("jobs: idempotent keys")
   await j2.enqueue(once, {}, { key: "k" })
   ok("dedupe without incr", q2.sent.length === 1)
 
-  // The structural hook (signet-db's withIdempotency) wraps keyed runs.
+  // The structural hook (kit-db's withIdempotency) wraps keyed runs.
   const scopes: string[] = []
   const done = new Set<string>()
   const q3 = recordingQueue()

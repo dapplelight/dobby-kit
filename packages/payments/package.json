@@ -1,10 +1,10 @@
 {
-  "name": "@dapplelight/signet-payments",
-  "version": "0.1.1",
+  "name": "@dobby-ai/kit-payments",
+  "version": "0.1.2",
   "license": "MIT",
   "description": "One payment model over Razorpay, Stripe, Cashfree, PhonePe, PayU, Paddle, Lemon Squeezy, PayPal, Hyperswitch, Dodo Payments, the App Store and Google Play, with a webhook inbox, a double-entry ledger and reconciliation.",
   "keywords": [
-    "signet",
+    "dobby-kit",
     "payments",
     "razorpay",
     "stripe",
@@ -16,11 +16,11 @@
   "homepage": "https://signet.dapplelight.in/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapplelight/signet.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/payments"
   },
   "bugs": {
-    "url": "https://github.com/dapplelight/signet/issues"
+    "url": "https://github.com/dapplelight/dobby-kit/issues"
   },
   "type": "module",
   "sideEffects": false,

@@ -6,7 +6,7 @@ description: "One switch that wires every fake and your seed data so the app run
 ## Usage
 
 ```ts
-import { createDemo, isDemo } from "@dapplelight/signet-test/demo"
+import { createDemo, isDemo } from "@dobby-ai/kit-test/demo"
 
 const SEED = { users: [{ id: "user_1", name: "Test User" }], invoices: [] }
 
@@ -79,7 +79,7 @@ Nothing is read at import time: `isDemo` takes your env object. `SIGNET_DEMO=1` 
 ### Mount the routes in a router
 
 ```ts
-import { createDemo } from "@dapplelight/signet-test/demo"
+import { createDemo } from "@dobby-ai/kit-test/demo"
 
 const demo = await createDemo({ seed: { orders: [] } })
 

@@ -1,7 +1,7 @@
 "use client"
 
-import { Label } from "@dapplelight/signet-ui/components/label"
-import { Textarea } from "@dapplelight/signet-ui/components/textarea"
+import { Label } from "@dobby-ai/kit-ui/components/label"
+import { Textarea } from "@dobby-ai/kit-ui/components/textarea"
 import { useState } from "react"
 
 export function TextareaDemo() {

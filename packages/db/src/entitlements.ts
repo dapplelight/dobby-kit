@@ -10,7 +10,7 @@
  * const ent = createEntitlements(db, { plans, default: "free", tables: entitlementTables() })
  * await ent.can(orgId, "sso")                 // only declared features type-check
  * await ent.consume(orgId, "aiCredits", 5)    // { ok, used, limit, remaining }
- * await ent.applyBillingEvent(event)          // a signet-payments subscription.* event
+ * await ent.applyBillingEvent(event)          // a kit-payments subscription.* event
  * await ent.applySubscription(sub, { subject }) // restore: a store subscription read live
  * ```
  *
@@ -75,8 +75,8 @@ export type SubscriptionStatus =
   | "expired"
 
 /**
- * The part of a signet-payments `Event` billing reads. Declared here so
- * signet-db does not depend on signet-payments; its events fit as they are.
+ * The part of a kit-payments `Event` billing reads. Declared here so
+ * kit-db does not depend on kit-payments; its events fit as they are.
  */
 export type BillingEvent = {
   id: string
@@ -130,7 +130,7 @@ export type BillingConfig<P extends Plans> = {
   graceMs?: number
 }
 
-/** The part of a signet-payments `Subscription` restore reads. */
+/** The part of a kit-payments `Subscription` restore reads. */
 export type SubscriptionLike = {
   gateway: string
   gatewayId: string
@@ -317,7 +317,7 @@ const GOOGLE: Record<string, SubscriptionStatus> = {
 }
 
 /**
- * The store's own view of a subscription, from a signet-payments App Store or
+ * The store's own view of a subscription, from a kit-payments App Store or
  * Google Play event (or a `Subscription` read with `getSubscription`):
  * App Store `data.status` with the transaction's `expiresDate` and the renewal
  * info's `gracePeriodExpiresDate`; Google Play's `subscriptionState` and line
@@ -810,7 +810,7 @@ export function createEntitlements<P extends Plans>(
   }
 
   /**
-   * Apply a signet-payments event to the source it names (`gateway` +
+   * Apply a kit-payments event to the source it names (`gateway` +
    * `subscriptionId`): `subscription.*` events, and App Store refunds of a
    * subscription. Deduped on the event id; an event older than the source's
    * newest is ignored. App Store and Google Play events are read with
@@ -835,7 +835,7 @@ export function createEntitlements<P extends Plans>(
   }
 
   /**
-   * Apply a subscription read live from its gateway (signet-payments
+   * Apply a subscription read live from its gateway (kit-payments
    * `getSubscription`, or `restorePurchases`) to a subject: the restore path.
    * Refused with `other_subject` when the subscription is already another
    * subject's. Store subscriptions are read with `storeStateOf`; others by

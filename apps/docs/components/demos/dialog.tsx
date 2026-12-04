@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   Dialog,
   DialogClose,
@@ -9,9 +9,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@dapplelight/signet-ui/components/dialog"
-import { Input } from "@dapplelight/signet-ui/components/input"
-import { Label } from "@dapplelight/signet-ui/components/label"
+} from "@dobby-ai/kit-ui/components/dialog"
+import { Input } from "@dobby-ai/kit-ui/components/input"
+import { Label } from "@dobby-ai/kit-ui/components/label"
 import { useState } from "react"
 
 export function DialogDemo() {

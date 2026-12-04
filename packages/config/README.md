@@ -1,10 +1,10 @@
-# @dapplelight/signet-config
+# @dobby-ai/kit-config
 
-Signet's house Biome preset and TypeScript bases, so an app extends one config
+Dobby Kit's house Biome preset and TypeScript bases, so an app extends one config
 instead of carrying a hand-copied one that drifts.
 
 ```bash
-bun add -d @dapplelight/signet-config @biomejs/biome typescript
+bun add -d @dobby-ai/kit-config @biomejs/biome typescript
 ```
 
 ## Biome
@@ -12,13 +12,13 @@ bun add -d @dapplelight/signet-config @biomejs/biome typescript
 ```json
 {
   "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
-  "extends": ["@dapplelight/signet-config/biome"],
+  "extends": ["@dobby-ai/kit-config/biome"],
   "files": { "includes": ["**", "!**/dist"] }
 }
 ```
 
-Needs Biome 2. The preset is the same config `create-signet-app` scaffolds and
-Signet lints itself with: 2-space indent, 100 columns, double quotes, **no
+Needs Biome 2. The preset is the same config `create-dobby-kit` scaffolds and
+Dobby Kit lints itself with: 2-space indent, 100 columns, double quotes, **no
 semicolons** (`asNeeded`), organize imports on, `useHookAtTopLevel` as an error,
 `noExplicitAny` as a warning, Tailwind directives parsed in CSS. It turns on
 `vcs.useIgnoreFile`, so the repo needs a `.gitignore`.
@@ -26,7 +26,7 @@ semicolons** (`asNeeded`), organize imports on, `useHookAtTopLevel` as an error,
 Keep `files`, `overrides` and anything product-specific in your own
 `biome.json`; your settings win over the preset's.
 
-The preset carries `"root": false`. That is for Signet's own repo, where the
+The preset carries `"root": false`. That is for Dobby Kit's own repo, where the
 file sits in a subdirectory and would otherwise be rejected as a second root
 config. Biome does not inherit `root` through `extends`, so your config stays a
 root config (the test checks this).
@@ -35,7 +35,7 @@ root config (the test checks this).
 
 ```json
 {
-  "extends": "@dapplelight/signet-config/tsconfig/react.json",
+  "extends": "@dobby-ai/kit-config/tsconfig/react.json",
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client"]
@@ -67,13 +67,13 @@ and `types: []`.
 
 ## Reusable CI
 
-Signet also ships `.github/workflows/ci-bun.yml`, a `workflow_call` workflow:
+Dobby Kit also ships `.github/workflows/ci-bun.yml`, a `workflow_call` workflow:
 checkout, setup-bun, install, lint, typecheck, test, and an optional build.
 
 ```yaml
 jobs:
   ci:
-    uses: dapplelight/signet/.github/workflows/ci-bun.yml@main
+    uses: dapplelight/dobby-kit/.github/workflows/ci-bun.yml@main
     with:
       bun-version: 1.3.11 # default: latest
       working-directory: . # default
@@ -82,7 +82,7 @@ jobs:
       test: bun test # every command is overridable; "" skips the step
 ```
 
-Signet is a public repo, so any repo can call it; no access setting is needed.
+Dobby Kit is a public repo, so any repo can call it; no access setting is needed.
 Pin `@main`, a release tag, or a commit SHA.
 
 It covers what every repo repeats. Repo-specific jobs stay in the repo:

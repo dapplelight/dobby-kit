@@ -6,7 +6,7 @@ export type Task = {
   /** 1 (easy) to 5 (hard). */
   level: number
   title: string
-  /** One sentence for `create-signet-app --describe` (arm C). */
+  /** One sentence for `create-dobby-kit --describe` (arm C). */
   describe: string
   /** What the agent is told. The hidden test is never shown to it. */
   prompt: string
@@ -20,11 +20,11 @@ export type ArmId = "A" | "B" | "C"
 export type Arm = {
   id: ArmId
   label: string
-  /** The Signet MCP server is configured for the agent. */
+  /** The Dobby Kit MCP server is configured for the agent. */
   mcp: boolean
   /** MCP tools the agent may not call. */
   denyTools: string[]
-  /** `signet check` is scored for this arm. */
+  /** `dobby-kit check` is scored for this arm. */
   check: boolean
 }
 
@@ -68,7 +68,7 @@ export type RunResult = {
   sheet: string | null
   visual: Visual | null
   visualFailure?: string
-  /** Signet MCP tools and CLIs the agent called, name to count ("plan_page", "cli:check"). Null when the output had no tool log. */
+  /** Dobby Kit MCP tools and CLIs the agent called, name to count ("plan_page", "cli:check"). Null when the output had no tool log. */
   signet: Record<string, number> | null
 }
 

@@ -27,7 +27,7 @@ import {
   stepStore,
 } from "./steps.js"
 
-/** Who caused a run. Same shape as signet-db's audit actor, so `ctx.actor` can go straight to `audited()`. */
+/** Who caused a run. Same shape as kit-db's audit actor, so `ctx.actor` can go straight to `audited()`. */
 export type JobActor = { type: "user" | "agent" | "system"; id: string }
 
 export type RetryPolicy = {
@@ -67,7 +67,7 @@ export type JobContext = {
   recordCost(usd: number): Promise<void>
 }
 
-/** signet-ai's `BudgetStore`, structurally. */
+/** kit-ai's `BudgetStore`, structurally. */
 export type BudgetStoreLike = {
   spent(key: string, windowSeconds: number, now: number): number | Promise<number>
   record(key: string, usd: number, windowSeconds: number, now: number): void | Promise<void>
@@ -243,7 +243,7 @@ export type CreateJobsOptions = {
   /** Replaces the store-backed dead-letter list. */
   deadLetter?: DeadLetterSink
   /**
-   * Run keyed jobs inside this, e.g. signet-db's
+   * Run keyed jobs inside this, e.g. kit-db's
    * `(key, scope, fn) => withIdempotency(db, key, scope, fn)`. `scope` is the job name.
    */
   idempotency?: (key: string, scope: string, fn: () => Promise<unknown>) => Promise<unknown>
@@ -260,7 +260,7 @@ export type CreateJobsOptions = {
   throttleDelaySeconds?: number
   /** How long step results and waits are kept. Default 30 days. */
   stepTtlSeconds?: number
-  /** Spend for jobs with a `budget`, e.g. signet-ai's `kvBudgetStore(kv)` or `durableObjectBudgetStore`. */
+  /** Spend for jobs with a `budget`, e.g. kit-ai's `kvBudgetStore(kv)` or `durableObjectBudgetStore`. */
   budgetStore?: BudgetStoreLike
   /** Keep `jobs.status(id)` records (one KeyValue write per state change). Default true. */
   trackStatus?: boolean
@@ -325,12 +325,12 @@ export type Jobs = {
   outboxEvent(event: string, payload: unknown): { topic: string; payload: unknown }
   /** Enqueue the schedules due at `now`'s UTC minute (default: now). Returns their names. */
   runDueSchedules(now?: Date): Promise<string[]>
-  /** The row for signet-db's outbox: `enqueue(db, m.topic, m.payload)`. Validates now. */
+  /** The row for kit-db's outbox: `enqueue(db, m.topic, m.payload)`. Validates now. */
   outboxMessage<S extends Schema>(
     job: Job<S>,
     input: z.input<S>,
   ): { topic: string; payload: unknown }
-  /** Give this to signet-db's `drainOutbox(db, jobs.outboxQueue)`. Dedupes on the outbox row id. */
+  /** Give this to kit-db's `drainOutbox(db, jobs.outboxQueue)`. Dedupes on the outbox row id. */
   readonly outboxQueue: {
     send(message: { id: string; topic: string; payload: unknown }): Promise<void>
   }

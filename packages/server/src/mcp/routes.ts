@@ -342,7 +342,7 @@ export function appTools(app: RoutableApp, options: AppToolsOptions = {}): McpTo
   for (const r of routes) {
     if (seen.has(r.name))
       throw new Error(
-        `signet mcp: two routes are both tool "${r.name}"; name one with asTool({ name })`,
+        `dobby-kit mcp: two routes are both tool "${r.name}"; name one with asTool({ name })`,
       )
     seen.add(r.name)
   }

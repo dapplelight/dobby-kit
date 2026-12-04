@@ -1,5 +1,5 @@
 /**
- * An MCP server that gives agents everything Signet has: docs, exports,
+ * An MCP server that gives agents everything Dobby Kit has: docs, exports,
  * components, themes, scaffolding, convention checks, recipes and migration
  * notes, from an index built from the repo at release time.
  */
@@ -13,7 +13,7 @@ import {
   type McpResource,
   type PlainTool,
   type ResolveMcpServerOptions,
-} from "@dapplelight/signet-server/mcp"
+} from "@dobby-ai/kit-server/mcp"
 import { createMcpHandler, type McpServer } from "@modelcontextprotocol/server"
 import { INDEX } from "./generated/index.js"
 import {
@@ -38,11 +38,11 @@ export type { SignetIndex } from "./types.js"
 
 /** This package's version, from its package.json via the index. */
 export const VERSION =
-  INDEX.packages.find((p) => p.name === "@dapplelight/signet-mcp")?.version ?? "0.0.0"
+  INDEX.packages.find((p) => p.name === "@dobby-ai/kit-mcp")?.version ?? "0.0.0"
 
 /**
- * A signet-db instance and the tables an agent may reach. `agentTools` is
- * `agentTools` from `@dapplelight/signet-db/agent`, passed in because signet-db
+ * A kit-db instance and the tables an agent may reach. `agentTools` is
+ * `agentTools` from `@dobby-ai/kit-db/agent`, passed in because kit-db
  * is not a dependency of this package.
  */
 export type DbToolsOptions<D, T> = {
@@ -69,12 +69,12 @@ export type DbToolsOptions<D, T> = {
 }
 
 export type SignetMcpOptions<D = unknown, T = unknown> = ToolOptions & {
-  /** More tools, resources or prompts to serve beside Signet's (e.g. an app's own). */
+  /** More tools, resources or prompts to serve beside Dobby Kit's (e.g. an app's own). */
   tools?: readonly AnyTool[]
   resources?: readonly McpResource[]
   prompts?: readonly McpPrompt[]
   /**
-   * Serve the caller's rows through signet-db's agent tools, after Signet's
+   * Serve the caller's rows through kit-db's agent tools, after Dobby Kit's
    * own tools. Built per request for the caller, so host it with `mountMcp`
    * or `resolveMcpServer` and a verified token, not `signetMcpFetch`.
    */
@@ -84,8 +84,8 @@ export type SignetMcpOptions<D = unknown, T = unknown> = ToolOptions & {
 type StaticOptions = Omit<SignetMcpOptions, "db">
 
 /**
- * Options for signet-server's `createMcpServer`, or for `mountMcp(app, "/mcp", ...)`
- * from `@dapplelight/signet-server/mcp/hono` to host it on a Hono app. With
+ * Options for kit-server's `createMcpServer`, or for `mountMcp(app, "/mcp", ...)`
+ * from `@dobby-ai/kit-server/mcp/hono` to host it on a Hono app. With
  * `db` the tool list is a function of the caller: pass it to `mountMcp` or
  * `resolveMcpServer`.
  */
@@ -97,7 +97,7 @@ export function signetMcpOptions<D, T>(
   options: SignetMcpOptions<D, T> = {},
 ): CreateMcpServerOptions | ResolveMcpServerOptions {
   const base = {
-    name: "signet",
+    name: "dobby-kit",
     version: VERSION,
     instructions: INSTRUCTIONS,
     resources: [...signetResources(), ...(options.resources ?? [])],
@@ -137,7 +137,7 @@ export function signetMcpOptions<D, T>(
   }
 }
 
-/** A new McpServer with every Signet tool, resource and prompt. Cheap; one per connection or request. */
+/** A new McpServer with every Dobby Kit tool, resource and prompt. Cheap; one per connection or request. */
 export function createSignetMcpServer(options: StaticOptions = {}): McpServer {
   return createMcpServer(signetMcpOptions(options))
 }

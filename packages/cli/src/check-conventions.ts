@@ -1,5 +1,5 @@
 /**
- * The convention checks of `signet check`, over an app's source files. Rule
+ * The convention checks of `dobby-kit check`, over an app's source files. Rule
  * ids are the ones the MCP `check_app` tool uses (env-module-scope,
  * error-handler); raw-colour is new here.
  * ponytail: the env scan is a brace heuristic copied from packages/mcp/src/checks.ts
@@ -102,7 +102,7 @@ export function conventions(root: string, paths = sourceFiles(root)): Finding[] 
 
   for (const p of script) {
     const src = texts.get(p) ?? ""
-    const server = /from\s+["'](?:hono|@dapplelight\/signet-server[^"']*)["']/.test(src)
+    const server = /from\s+["'](?:hono|@dobby-ai\/kit-server[^"']*)["']/.test(src)
     // A Bun or Node entry runs with its env already loaded; that is where module-scope reads belong.
     const processEntry =
       /Bun\.serve\(|@hono\/node-server|from\s+["']node:http["']|\/\/\/\s*<reference types="bun"\s*\/>/.test(
@@ -116,7 +116,7 @@ export function conventions(root: string, paths = sourceFiles(root)): Finding[] 
         rule: "env-module-scope",
         level: "error",
         message: "Reads process.env at import time.",
-        fix: "Declare the key in the createEnv schema (@dapplelight/signet-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).",
+        fix: "Declare the key in the createEnv schema (@dobby-ai/kit-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).",
       })
   }
 
@@ -127,8 +127,8 @@ export function conventions(root: string, paths = sourceFiles(root)): Finding[] 
       rule: "error-handler",
       level: "warn",
       message:
-        "No errorHandler: errors will not be the Signet envelope, and 500s may leak their message.",
-      fix: 'app.onError(errorHandler({ isProduction }))   // from "@dapplelight/signet-server/http"',
+        "No errorHandler: errors will not be the Dobby Kit envelope, and 500s may leak their message.",
+      fix: 'app.onError(errorHandler({ isProduction }))   // from "@dobby-ai/kit-server/http"',
     })
 
   for (const p of paths) {

@@ -1,5 +1,5 @@
 /*
- * @dapplelight/signet-tokens — "Cinematic" theme
+ * @dobby-ai/kit-tokens — "Cinematic" theme
  *
  * Dark-first, cool neutrals, electric violet accent. Sharp architectural radii,
  * a large editorial type scale, slow deliberate motion.
@@ -10,8 +10,8 @@
  *
  * Usage:
  *   @import "tailwindcss";
- *   @import "@dapplelight/signet-tokens/cinematic.css";
- *   @import "@dapplelight/signet-tokens/base.css";
+ *   @import "@dobby-ai/kit-tokens/cinematic.css";
+ *   @import "@dobby-ai/kit-tokens/base.css";
  */
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { ThemeProvider, useTheme } from "@dapplelight/signet-ui/components/theme-provider"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ThemeProvider, useTheme } from "@dobby-ai/kit-ui/components/theme-provider"
 
 function ThemeReadout() {
   const { theme, resolvedTheme, setTheme } = useTheme()

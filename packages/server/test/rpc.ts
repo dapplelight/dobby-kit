@@ -1,5 +1,5 @@
 /**
- * Typed client: zValidator on the server, createRpcClient (signet-lib) over
+ * Typed client: zValidator on the server, createRpcClient (kit-lib) over
  * hc on the client. The @ts-expect-error lines are the type tests: `bun run
  * typecheck` fails if a wrong field ever compiles.
  */
@@ -31,7 +31,7 @@ const rejects = async (p: Promise<unknown>) => {
   return undefined
 }
 
-// --- the server: Signet's route groups plus the app's own ---
+// --- the server: Dobby Kit's route groups plus the app's own ---
 const store = kvSessionStore(memoryKv())
 const sessionOpts = { cookieName: "sid", secret: "a-secret-that-is-at-least-32-characters", store }
 const plans = { free: { features: ["export"] as const, limits: { seats: 1 } } }
@@ -137,7 +137,7 @@ async function typeTests() {
   const tags: string[] = note.tags
   // @ts-expect-error not in the response
   note.body
-  // Signet's groups: dates arrive as strings, the app's own types flow through.
+  // Dobby Kit's groups: dates arrive as strings, the app's own types flow through.
   const ent = await (await api.api.entitlements.$get()).json()
   const plan: "free" = ent.plan
   const grace: string | null = ent.graceUntil

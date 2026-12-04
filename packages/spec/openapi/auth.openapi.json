@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "x-specVersion": "v1",
   "info": {
-    "title": "Signet auth routes",
+    "title": "Dobby Kit auth routes",
     "version": "v1",
-    "description": "sessionRoutes (the signed-in user's devices) and clientLoginRoutes (bearer sign-in for extensions, desktop apps and CLIs) from @dapplelight/signet-server/auth/hono. Session routes answer failures in Signet's error envelope. Client-login routes answer in OAuth's shape, `{ error, error_description? }`, with `Cache-Control: no-store`, and `Retry-After` when rate limited."
+    "description": "sessionRoutes (the signed-in user's devices) and clientLoginRoutes (bearer sign-in for extensions, desktop apps and CLIs) from @dobby-ai/kit-server/auth/hono. Session routes answer failures in Dobby Kit's error envelope. Client-login routes answer in OAuth's shape, `{ error, error_description? }`, with `Cache-Control: no-store`, and `Retry-After` when rate limited."
   },
   "servers": [
     {

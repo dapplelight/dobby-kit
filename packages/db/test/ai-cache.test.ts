@@ -1,4 +1,4 @@
-// dbCache behind signet-ai's real extractor, on every backend (SQLite, D1, Postgres).
+// dbCache behind kit-ai's real extractor, on every backend (SQLite, D1, Postgres).
 import { afterEach, describe, expect, test } from "bun:test"
 import { z } from "zod"
 import { createExtractor } from "../../ai/src/extract"
@@ -13,7 +13,7 @@ import { backends, ddl, type Instance } from "./harness"
 const schema = z.object({ budget: z.number(), category: z.string() })
 const args = { schema, input: "a snowboard under 8000", instructions: "Pull budget and category." }
 
-// Type test: the entry type is inferred from signet-ai's Cache, no annotation needed.
+// Type test: the entry type is inferred from kit-ai's Cache, no annotation needed.
 const typed = (c: Cache) => c
 void ((db: Parameters<typeof dbCache>[0]) => typed(dbCache(db, sqc.aiCache())))
 // @ts-expect-error a cache of the wrong entry type is refused

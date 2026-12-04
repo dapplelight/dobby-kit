@@ -9,7 +9,7 @@ import { ErrorStateDemo, ErrorStateRetryDemo, ErrorStateMinimalDemo } from "@/co
   <ErrorStateDemo />
 
 ```tsx
-import { ErrorState } from "@dapplelight/signet-ui/components/error-state"
+import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
 
 export function Demo() {
   return <ErrorState message="We couldn't load your invoices." onRetry={() => {}} />
@@ -24,28 +24,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add error-state
+bun path/to/dobby-kit/packages/cli/src/index.ts add error-state
 ```
 
 </Tab>
@@ -54,7 +54,7 @@ bun path/to/signet/packages/cli/src/index.ts add error-state
 ## Usage
 
 ```tsx
-import { ErrorState } from "@dapplelight/signet-ui/components/error-state"
+import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
 import { refetch } from "./actions"
 
 <ErrorState message="Could not load invoices." onRetry={refetch} />
@@ -69,7 +69,7 @@ import { refetch } from "./actions"
 
 ```tsx
 import { useState } from "react"
-import { ErrorState } from "@dapplelight/signet-ui/components/error-state"
+import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
 
 export function Demo() {
   const [tries, setTries] = useState(0)
@@ -90,7 +90,7 @@ export function Demo() {
   <ErrorStateMinimalDemo />
 
 ```tsx
-import { ErrorState } from "@dapplelight/signet-ui/components/error-state"
+import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
 
 export function Demo() {
   return <ErrorState />

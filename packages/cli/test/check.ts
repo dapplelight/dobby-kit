@@ -1,5 +1,5 @@
 /**
- * `signet check` against fixture apps written to a temp dir: one with a known
+ * `dobby-kit check` against fixture apps written to a temp dir: one with a known
  * violation per step, a clean one, the error states, and (when Chromium is
  * installed) a page served locally for the screenshot + axe step.
  */
@@ -224,7 +224,7 @@ export const config = {
   ok(
     "no package.json: named, exit 1",
     none.code === 1 &&
-      /No package\.json in .*missing\. Run signet check from the app root\./.test(none.out),
+      /No package\.json in .*missing\. Run dobby-kit check from the app root\./.test(none.out),
     none.out,
   )
   const badApi = await run("--cwd", clean, "--api", "not-a-url")

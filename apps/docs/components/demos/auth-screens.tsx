@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dapplelight/signet-ui/components/button"
+import { Button } from "@dobby-ai/kit-ui/components/button"
 import {
   AuthCard,
   AuthDivider,
@@ -11,7 +11,7 @@ import {
   SessionExpiredScreen,
   VerifyCodeForm,
   VerifyCodeScreen,
-} from "@dapplelight/signet-ui/screens/auth-screens"
+} from "@dobby-ai/kit-ui/screens/auth-screens"
 import { useState } from "react"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

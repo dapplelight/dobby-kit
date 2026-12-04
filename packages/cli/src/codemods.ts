@@ -1,9 +1,11 @@
 /**
- * Versioned migrations for the app's own code, run by `signet upgrade`.
+ * Versioned migrations for the app's own code, run by `dobby-kit upgrade`.
  *
- * Each codemod is keyed by a Signet package and the first version that needs
+ * Each codemod is keyed by a Dobby Kit package and the first version that needs
  * it. It runs once the app has that version installed (node_modules, else the
  * range in package.json), and signet.json records it so it never runs twice.
+ * The recorded ids keep their pre-rename `signet-*` names: an app that already
+ * ran one would otherwise run it again.
  *
  * Source is read with the TypeScript scanner from the app's own node_modules
  * (`typescript/unstable/ast/scanner` on 7, `createScanner` on 5 and 6), so
@@ -117,8 +119,8 @@ const atLeast = (v: string, min: string) => {
 
 export const CODEMODS: Codemod[] = [
   {
-    id: "signet-ai@0.4.0/generate-text-output",
-    pkg: "@dapplelight/signet-ai",
+    id: "signet-ai@0.4.0/generate-text-output", // legacy-name: stored in apps' signet.json, never rename
+    pkg: "@dobby-ai/kit-ai",
     since: "0.4.0",
     title: "AI SDK 7: generateObject becomes generateText with output: Output.object({ schema })",
     run(app) {
@@ -225,10 +227,10 @@ export const CODEMODS: Codemod[] = [
     },
   },
   {
-    id: "signet-db@0.1.0/set-plan-precedence",
-    pkg: "@dapplelight/signet-db",
+    id: "signet-db@0.1.0/set-plan-precedence", // legacy-name: stored in apps' signet.json, never rename
+    pkg: "@dobby-ai/kit-db",
     since: "0.1.0",
-    title: "signet-db: setPlan no longer overrides a live subscription on a later plan",
+    title: "kit-db: setPlan no longer overrides a live subscription on a later plan",
     run(app) {
       const notes: string[] = []
       for (const s of app.sources)
@@ -241,9 +243,9 @@ export const CODEMODS: Codemod[] = [
     },
   },
   {
-    // The first signet-server release after 0.4.0 carries the change.
-    id: "signet-server@0.4.1/ingest-user-id",
-    pkg: "@dapplelight/signet-server",
+    // The first kit-server release after 0.4.0 carries the change.
+    id: "signet-server@0.4.1/ingest-user-id", // legacy-name: stored in apps' signet.json, never rename
+    pkg: "@dobby-ai/kit-server",
     since: "0.4.1",
     title: "Analytics: registerIngest drops a client-sent userId",
     run(app) {
@@ -353,7 +355,7 @@ export async function runCodemods(root: string, done: string[]): Promise<Codemod
       skipped: {
         ids: due.map((m) => m.id),
         reason:
-          "typescript is not in the app's node_modules; add it as a dev dependency and run signet upgrade again",
+          "typescript is not in the app's node_modules; add it as a dev dependency and run dobby-kit upgrade again",
       },
     }
   const app = { root, sources: sourcesOf(root, tokenize) }

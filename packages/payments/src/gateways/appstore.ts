@@ -137,7 +137,7 @@ export type AppStoreGateway = PaymentGateway & {
   /**
    * Answer a `CONSUMPTION_REQUEST` notification (within 12 hours, only for a
    * customer who consented): PUT /inApps/v2/transactions/consumption/{id}.
-   * signet-db's `customers.consumptionInfo(event)` builds the body.
+   * kit-db's `customers.consumptionInfo(event)` builds the body.
    */
   sendConsumptionInfo(transactionId: string, body: ConsumptionRequest): Promise<void>
   /** Verify a signed transaction (a StoreKit `jwsRepresentation`, say) and normalise it. */

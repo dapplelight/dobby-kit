@@ -23,7 +23,7 @@ SQL API. No third party, no database to operate.
 
 ```ts
 // client
-import { createAnalytics, beaconTransport } from "@dapplelight/signet-lib/analytics"
+import { createAnalytics, beaconTransport } from "@dobby-ai/kit-lib/analytics"
 export const analytics = createAnalytics({ transport: beaconTransport("/api/events") })
 analytics.pageview()
 analytics.track("rsvp_submitted", { guests: 4 })
@@ -31,9 +31,9 @@ analytics.track("rsvp_submitted", { guests: 4 })
 
 ```ts
 // worker
-import { createAnalyticsEngine } from "@dapplelight/signet-server/analytics/engine"
-import { registerIngest, cloudflareEnrichment } from "@dapplelight/signet-server/analytics/ingest"
-import { type ClientIpTrust, rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
+import { createAnalyticsEngine } from "@dobby-ai/kit-server/analytics/engine"
+import { registerIngest, cloudflareEnrichment } from "@dobby-ai/kit-server/analytics/ingest"
+import { type ClientIpTrust, rateLimit } from "@dobby-ai/kit-server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
 const TRUST: ClientIpTrust = "none"
@@ -55,7 +55,7 @@ dataset = "app_events"
 ### Off Cloudflare: any `AnalyticsSink`
 
 `registerIngest`'s `engine` takes any `AnalyticsSink` from
-`@dapplelight/signet-server/analytics/sinks`. `createAnalyticsEngine` is one;
+`@dobby-ai/kit-server/analytics/sinks`. `createAnalyticsEngine` is one;
 the others run anywhere fetch does:
 
 | Sink | Use |
@@ -114,7 +114,7 @@ For events the server records itself, `serverTracker` stamps the visit's ids
 from the request headers:
 
 ```ts
-import { analyticsContext, serverTracker } from "@dapplelight/signet-server/analytics/session"
+import { analyticsContext, serverTracker } from "@dobby-ai/kit-server/analytics/session"
 
 const t = serverTracker(store, analyticsContext(c.req.raw.headers))
 await t.identify(user.id)              // just signed up
@@ -123,13 +123,13 @@ await t.track("signup", { plan: "free" })
 
 ## Store events in your database
 
-`@dapplelight/signet-db/analytics` stores events in a table of your own
+`@dobby-ai/kit-db/analytics` stores events in a table of your own
 database (D1, SQLite or Postgres) and answers questions over them. The store
 is an `AnalyticsSink`, so `registerIngest` and `serverTracker` write to it.
 
 ```ts
-import { analyticsEvents } from "@dapplelight/signet-db/columns/sqlite" // or /columns/pg
-import { createAnalyticsStore } from "@dapplelight/signet-db/analytics"
+import { analyticsEvents } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { createAnalyticsStore } from "@dobby-ai/kit-db/analytics"
 
 export const events = analyticsEvents()  // in your schema; migrate as usual
 const store = createAnalyticsStore(db, {
@@ -175,11 +175,11 @@ events, but they cover every user: mount them on a staff MCP server.
 ## Answers, not dashboards
 
 A screen should lead with the answer, not a chart to interpret.
-`@dapplelight/signet-ui/components/metric-headline` turns a trend into one
+`@dobby-ai/kit-ui/components/metric-headline` turns a trend into one
 sentence, its number and an arrow:
 
 ```tsx
-import { MetricHeadline } from "@dapplelight/signet-ui/components/metric-headline"
+import { MetricHeadline } from "@dobby-ai/kit-ui/components/metric-headline"
 
 const signups = await store.trend({ event: "signup", period: "week" })
 <MetricHeadline result={signups} label="Signups" />           // 1,240 · Signups up 18% this week ↑ 18%
@@ -193,19 +193,19 @@ Customise it at any level: token utilities only; every string through `copy`
 parts `MetricHeadlineRoot`, `MetricHeadlineValue`, `MetricHeadlineSentence`,
 `MetricHeadlineTrend`; behaviour through `goodWhen`, `flatWithin` and
 `format`, or `metricTrend` / `metricSentence` to render your own; and
-`signet add metric-headline` copies the one file in. A bad trend is amber,
+`dobby-kit add metric-headline` copies the one file in. A bad trend is amber,
 never red. Under the privacy mask the value and percentages are hidden. For
 a sentence your app composes itself, use `answer-headline`.
 
 ## Tier 2b — CLIs and desktop apps (opt-in, allowlisted)
 
-`@dapplelight/signet-lib/telemetry`, Node/Bun only (its own path, like `storage/file`).
+`@dobby-ai/kit-lib/telemetry`, Node/Bun only (its own path, like `storage/file`).
 For a program with no browser and no sign-in, where the person must know and
 agree. The app declares every event and field it may send; anything else is
 dropped before it is written or sent.
 
 ```ts
-import { createTelemetry } from "@dapplelight/signet-lib/telemetry"
+import { createTelemetry } from "@dobby-ai/kit-lib/telemetry"
 
 const t = createTelemetry({
   app: "mycli", version: "1.2.0", dir: join(homedir(), ".config", "mycli"),
@@ -221,7 +221,7 @@ A field is a list of allowed strings, `"boolean"`, or `"int"` (0 to 1,000,000):
 no free text can be declared. Off until `optIn()`; `DO_NOT_TRACK`,
 `<APP>_TELEMETRY=off` and `CI` force it off whatever was chosen. Every payload
 is appended to `telemetry-sent.jsonl` before it is sent; one try, 3 s timeout,
-never throws. The body is `{ events }` in the `signet-spec/analytics` shape, so
+never throws. The body is `{ events }` in the `kit-spec/analytics` shape, so
 `registerIngest` can receive it. Ask the person in your setup flow and tell
 them `optOut()` is there: that part is yours, the kit has no UI.
 

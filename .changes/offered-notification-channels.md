@@ -1,4 +1,4 @@
-### create-signet-app: notification settings show only channels that can send
+### create-dobby-kit: notification settings show only channels that can send
 
 - A new app's notification settings no longer show Email and SMS switches when
   nothing sends email or SMS. `GET /api/notifications/prefs` now returns

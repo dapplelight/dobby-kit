@@ -1,5 +1,5 @@
 /**
- * Every `code` the Signet server kit puts in an error envelope.
+ * Every `code` the Dobby Kit server kit puts in an error envelope.
  *
  * Exported so an app's user-facing copy can be typed exhaustively instead of
  * scanned for by a test:

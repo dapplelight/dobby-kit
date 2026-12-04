@@ -66,9 +66,9 @@ describe("fakeSenders", () => {
 
   test("drives the real createNotifier", async () => {
     const { createNotifier, defineTemplates, kvNotifyStore } = await import(
-      "@dapplelight/signet-server/notify/notifier"
+      "@dobby-ai/kit-server/notify/notifier"
     )
-    const { memoryKv } = await import("@dapplelight/signet-server/adapters")
+    const { memoryKv } = await import("@dobby-ai/kit-server/adapters")
     const { z } = await import("zod")
     const { outbox, senders } = fakeSenders()
     const notify = createNotifier({
@@ -153,9 +153,7 @@ describe("outbox edge cases", () => {
 
 describe("fakeNotifyStore", () => {
   const setup = async () => {
-    const { createNotifier, defineTemplates } = await import(
-      "@dapplelight/signet-server/notify/notifier"
-    )
+    const { createNotifier, defineTemplates } = await import("@dobby-ai/kit-server/notify/notifier")
     const { z } = await import("zod")
     const clock = fakeClock("2026-11-01T10:00:00Z")
     const store = fakeNotifyStore({ now: clock.now })

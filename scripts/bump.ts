@@ -5,9 +5,9 @@
  * runs it on main before folding the fragments, then starts release.yml.
  *
  * A fragment's heading names its packages before the colon, short or full:
- * `### signet-db: ...`, `### db, ui: ...`, `### signet-db and signet-server: ...`,
+ * `### kit-db: ...`, `### db, ui: ...`, `### kit-db and kit-server: ...`,
  * `### all packages: ...`. Patch by default; `(minor)` or `(major)` after a
- * name raises that one: `### signet-ui (minor): ...`. Several fragments for
+ * name raises that one: `### kit-ui (minor): ...`. Several fragments for
  * one package bump it once, at the highest level asked. A version a human
  * committed that is not on npm yet is a hand bump and is left as it is. A
  * version the last post-merge release commit set is bumped again even when not
@@ -17,7 +17,7 @@
  *   bun run scripts/bump.ts          bump (post-merge, on main)
  *   bun run scripts/bump.ts --check  every fragment names known packages (CI)
  *
- * BUMP_PUBLISHED='{"@dapplelight/signet-db":["0.2.0"]}' replaces the npm
+ * BUMP_PUBLISHED='{"@dobby-ai/kit-db":["0.2.0"]}' replaces the npm
  * lookup (tests). Tested by bump.test.ts.
  */
 
@@ -32,9 +32,14 @@ export type Level = "patch" | "minor" | "major"
 export type Pkg = { dir: string; name: string; version: string; private: boolean }
 
 const RANK: Record<Level, number> = { patch: 0, minor: 1, major: 2 }
-const short = (name: string) => name.replace(/^@dapplelight\//, "").replace(/^signet-/, "")
+// Old names still appear in CHANGELOG headings, open branches and unmigrated apps.
+export const short = (name: string) =>
+  name
+    .replace(/^@(?:dapplelight|dobby-ai)\//, "") // legacy-name
+    .replace(/^(?:signet|kit)-/, "") // legacy-name
+    .replace(/^create-signet-app$/, "create-dobby-kit") // legacy-name
 
-/** Packages under packages/, keyed by short name ("db", "create-signet-app"). */
+/** Packages under packages/, keyed by short name ("db", "create-dobby-kit"). */
 export function packages(root: string): Map<string, Pkg> {
   const out = new Map<string, Pkg>()
   for (const d of readdirSync(join(root, "packages"))) {
@@ -135,7 +140,7 @@ if (import.meta.main) {
   }
   if (bad.length) {
     console.error(
-      `${bad.join("\n")}\n\nName packages before the colon, e.g. "### signet-db: ..." or "### db, ui (minor): ...". Known: ${[...known.keys()].join(", ")}`,
+      `${bad.join("\n")}\n\nName packages before the colon, e.g. "### kit-db: ..." or "### db, ui (minor): ...". Known: ${[...known.keys()].join(", ")}`,
     )
     process.exit(1)
   }

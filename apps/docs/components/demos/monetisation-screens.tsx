@@ -5,7 +5,7 @@ import {
   PromotionalGrantForm,
   type RemoteOffering,
   RemotePaywall,
-} from "@dapplelight/signet-ui/screens/monetisation-screens"
+} from "@dobby-ai/kit-ui/screens/monetisation-screens"
 
 const offering: RemoteOffering = {
   key: "main",

@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { Spinner } from "@dapplelight/signet-ui/components/spinner"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Spinner } from "@dobby-ai/kit-ui/components/spinner"
 
 export function SpinnerDemo() {
   return <Spinner />

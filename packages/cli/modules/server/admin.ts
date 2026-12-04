@@ -1,6 +1,6 @@
 /**
- * An admin API over every table in ./schema.ts, from signet-db's
- * `defineAdmin` and signet-server's `adminRoutes`. Added by `signet add admin`.
+ * An admin API over every table in ./schema.ts, from kit-db's
+ * `defineAdmin` and kit-server's `adminRoutes`. Added by `dobby-kit add admin`.
  *
  * Deny by default: every call needs a signed-in session (./auth.ts) and a
  * role from `roleOf`, which returns none until you read it from your users
@@ -8,9 +8,9 @@
  * list and get.
  */
 
-import { defineAdmin, roles } from "@dapplelight/signet-db/admin"
-import type { ValidSession } from "@dapplelight/signet-server/auth/sessions"
-import { adminRoutes as mountAdmin } from "@dapplelight/signet-server/http/admin"
+import { defineAdmin, roles } from "@dobby-ai/kit-db/admin"
+import type { ValidSession } from "@dobby-ai/kit-server/auth/sessions"
+import { adminRoutes as mountAdmin } from "@dobby-ai/kit-server/http/admin"
 import { Hono } from "hono"
 import { requireAuth } from "./auth.ts"
 import { dbFor, schema } from "./db.ts"

@@ -1,6 +1,6 @@
 /**
  * Realtime client, hooks and components. The client runs against the real
- * signet-server hub over an in-memory socket, so join, presence, shared
+ * kit-server hub over an in-memory socket, so join, presence, shared
  * state, resume and dedupe are tested end to end; reconnect runs on a fake
  * socket factory. Then the hooks and the four components in the DOM.
  */

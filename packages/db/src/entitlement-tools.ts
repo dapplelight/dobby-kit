@@ -1,7 +1,7 @@
 /**
  * Plan, entitlement and flag tools for AI agents, as plain MCP tool objects
  * (`name`, `description`, `inputSchema` as JSON Schema, `annotations`,
- * `run(input, ctx)`), the shape signet-server's `createMcpServer({ tools })`
+ * `run(input, ctx)`), the shape kit-server's `createMcpServer({ tools })`
  * takes, with no dependency on it. Zod is not needed.
  *
  *   get_plan           plan in effect, status, features, limits, overrides
@@ -46,7 +46,7 @@ export type EntitlementToolsOptions<P extends Plans = Plans, F extends Flags = F
   allowWrites?: boolean
   /** Recorded in the audit log. Default `{ type: "agent", id: "agent" }`. */
   actor?: Actor
-  /** Undefined = approved; anything else is returned as the tool result. Pass signet-server's `approvalGate`. */
+  /** Undefined = approved; anything else is returned as the tool result. Pass kit-server's `approvalGate`. */
   approve?: Approve
 }
 

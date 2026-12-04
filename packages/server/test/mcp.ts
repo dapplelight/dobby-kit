@@ -428,7 +428,7 @@ async function connect(
   opts: { env?: unknown; headers?: Record<string, string>; elicitation?: boolean } = {},
 ) {
   const client = new Client(
-    { name: "signet-test", version: "0" },
+    { name: "kit-test", version: "0" },
     {
       ...(era === "modern" ? { versionNegotiation: { mode: { pin: MODERN_VERSION } } } : {}),
       ...(opts.elicitation ? { capabilities: { elicitation: { form: {} } } } : {}),

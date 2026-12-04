@@ -1,4 +1,4 @@
-# @dapplelight/signet-lib
+# @dobby-ai/kit-lib
 
 Client primitives. The API layer, because six products hand-rolled one.
 
@@ -45,7 +45,7 @@ else `X-RateLimit-Reset`. Use it to say "try again in 30 seconds".
 an app's user-facing copy can be checked by the compiler rather than a test:
 
 ```ts
-import type { ErrorCode } from "@dapplelight/signet-lib/api"
+import type { ErrorCode } from "@dobby-ai/kit-lib/api"
 const copy = { ...appCopy, RATE_LIMITED: "Slow down a little." } satisfies Record<ErrorCode | AppErrorCode, string>
 ```
 
@@ -54,7 +54,7 @@ const copy = { ...appCopy, RATE_LIMITED: "Slow down a little." } satisfies Recor
 the few it wants to phrase differently:
 
 ```ts
-import { DEFAULT_ERROR_COPY, errorCopy, type ErrorCode, type ErrorCopy } from "@dapplelight/signet-lib/api"
+import { DEFAULT_ERROR_COPY, errorCopy, type ErrorCode, type ErrorCopy } from "@dobby-ai/kit-lib/api"
 
 export const COPY = {
   ...DEFAULT_ERROR_COPY,
@@ -68,7 +68,7 @@ const { title, detail, action } = errorCopy(err.code, COPY)   // unknown code ->
 `action` is one of `retry`, `wait`, `edit`, `sign_in`, `go_back`; pair `wait`
 with `ApiError.retryAfter`. Need a product action? `ErrorCopy` is generic:
 `satisfies Record<ErrorCode | AppErrorCode, ErrorCopy<ErrorAction | "new_search">>`,
-and the spread defaults still fit. A new Signet code arrives with its default; a
+and the spread defaults still fit. A new Dobby Kit code arrives with its default; a
 new app code fails the build until it has copy.
 
 Codes are UPPER_SNAKE, except `invalid_token` and `insufficient_scope`, whose
@@ -79,12 +79,12 @@ Asymmetric on purpose — it matches what app-a already serves, so existing rout
 adopt it without rewriting, and success payloads stay directly usable with no
 unwrapping at the call site.
 
-`@dapplelight/signet-server/http` writes exactly what `@dapplelight/signet-lib/api` parses.
+`@dobby-ai/kit-server/http` writes exactly what `@dobby-ai/kit-lib/api` parses.
 
 ## Use
 
 ```ts
-import { createApiClient, ApiError, AuthError } from "@dapplelight/signet-lib/api"
+import { createApiClient, ApiError, AuthError } from "@dobby-ai/kit-lib/api"
 
 export const api = createApiClient({
   baseUrl: "/api",
@@ -101,7 +101,7 @@ const pdf = await api.raw("/receipt/42/pdf")
 `qs` appends one `k=v` per array item (`tag=a&tag=b`). A one-item array is
 `tag=a`, which the server's `parseQuery` reads as a string, not an array, so
 declare an array-typed query field with `queryList(z.string())` from
-`@dapplelight/signet-server/http/query-list`.
+`@dobby-ai/kit-server/http/query-list`.
 
 Validation errors arrive structured, not as a JSON string inside a message:
 
@@ -117,11 +117,11 @@ catch (e) {
 
 When the API is a Hono app, `createRpcClient` gives end-to-end types: paths,
 params, bodies and responses come from the server's routes (validated with
-signet-server's `zValidator`). Pass `hc<AppType>` from `hono/client`; this
+kit-server's `zValidator`). Pass `hc<AppType>` from `hono/client`; this
 package does not depend on hono.
 
 ```ts
-// api/src/app.ts: Signet's groups and the app's own routes, one chain
+// api/src/app.ts: Dobby Kit's groups and the app's own routes, one chain
 const app = new Hono()
   .route("/api/sessions", sessionRoutes(sessionOpts))
   .post("/api/notes", zValidator("json", NoteInput), (c) => c.json(save(c.req.valid("json")), 201))
@@ -129,7 +129,7 @@ export type AppType = typeof app
 
 // web/src/api.ts
 import { hc } from "hono/client"
-import { createRpcClient } from "@dapplelight/signet-lib/api"
+import { createRpcClient } from "@dobby-ai/kit-lib/api"
 import type { AppType } from "../../api/src/app"
 
 export const api = createRpcClient(hc<AppType>, {
@@ -165,7 +165,7 @@ await api.api.notes.$get({}, { init: timeout(5_000, { signal }) })  // plus your
 **Streaming.** The body is not timed, so a stream runs as long as it needs.
 Read it as an async iterator with `readText` (chunks), `readNdjson<T>` (one
 JSON value per line), `readSse` (server-sent events) or `readSseJson<T>` (each
-event's data as JSON, stopping at `[DONE]`). That last one reads signet-ai's
+event's data as JSON, stopping at `[DONE]`). That last one reads kit-ai's
 `streamChat` response directly; breaking out of the loop cancels the body.
 
 ```ts
@@ -179,7 +179,7 @@ for await (const chunk of readSseJson<UIMessageChunk>(res)) {
 ### TanStack Query
 
 ```ts
-import { queryDefaults, onAuthErrorRedirect } from "@dapplelight/signet-lib/api/query-client"
+import { queryDefaults, onAuthErrorRedirect } from "@dobby-ai/kit-lib/api/query-client"
 
 const client = new QueryClient({ defaultOptions: queryDefaults() })
 onAuthErrorRedirect(client, () => { window.location.href = "/login" })
@@ -220,7 +220,7 @@ the filter, `maxRetries` to change the count.
 ## Format
 
 ```ts
-import { createCurrencyFormatter, createCompactCurrencyFormatter } from "@dapplelight/signet-lib/format"
+import { createCurrencyFormatter, createCompactCurrencyFormatter } from "@dobby-ai/kit-lib/format"
 
 const money = createCurrencyFormatter("INR", "en-IN")
 money(1234)        // ₹1,234
@@ -263,7 +263,7 @@ already does.
 ### Date arithmetic
 
 ```ts
-import { addDays, addMonths, startOfMonth, endOfMonth, differenceInCalendarDays } from "@dapplelight/signet-lib/format"
+import { addDays, addMonths, startOfMonth, endOfMonth, differenceInCalendarDays } from "@dobby-ai/kit-lib/format"
 
 addMonths(new Date(2026, 0, 31), 1)                          // Feb 28 2026 (Feb 29 in a leap year)
 addDays(today, -7)                                            // a week ago, same time of day
@@ -302,7 +302,7 @@ a field that should be ciphertext and does not decrypt becomes `null`, never
 passes through.
 
 ```ts
-import { decryptFields } from "@dapplelight/signet-lib/crypto"
+import { decryptFields } from "@dobby-ai/kit-lib/crypto"
 
 const { data, undecrypted } = await decryptFields(
   payload,
@@ -324,12 +324,12 @@ const { data, undecrypted } = await decryptFields(
 
 ## Webhooks: Standard Webhooks signatures
 
-`@dapplelight/signet-lib/webhooks` signs and verifies
+`@dobby-ai/kit-lib/webhooks` signs and verifies
 [Standard Webhooks](https://www.standardwebhooks.com) with Web Crypto only, so
 it runs on Workers, Node, Bun and Deno.
 
 ```ts
-import { verifyWebhook } from "@dapplelight/signet-lib/webhooks"
+import { verifyWebhook } from "@dobby-ai/kit-lib/webhooks"
 
 app.post("/hooks/signet", async (c) => {
   const body = await c.req.text() // the raw text: re-serialised JSON does not verify
@@ -343,4 +343,4 @@ app.post("/hooks/signet", async (c) => {
 secrets signs with each, for rotation. `generateWebhookSecret()` makes a
 `whsec_` secret. Timestamps further than 5 minutes from now fail
 (`toleranceSeconds`). `headerPrefix: "svix"` verifies Svix and Resend.
-signet-db's `createWebhooks` sends with it.
+kit-db's `createWebhooks` sends with it.

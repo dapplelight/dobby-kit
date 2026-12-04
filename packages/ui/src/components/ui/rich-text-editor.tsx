@@ -5,10 +5,10 @@
 // API with the same search callback as `MentionTextarea`). The value is
 // markdown, written by walking the editor's HTML through an allowlist, so
 // nothing outside that list (scripts, handlers, styles, unsafe links) can get
-// into it. Mentions are stored as `@[Name](user:<id>)`, the token signet-db's
+// into it. Mentions are stored as `@[Name](user:<id>)`, the token kit-db's
 // collab comments parse. `richTextToHtml` turns the markdown back into HTML
 // that is safe by construction; on the server, run stored text through
-// signet-server's `sanitizeMarkdown` before saving.
+// kit-server's `sanitizeMarkdown` before saving.
 // Recipe: controllable-state + roving-focus (toolbar) + combobox (mention picker)
 import Link from "@tiptap/extension-link"
 import Mention from "@tiptap/extension-mention"
@@ -20,7 +20,7 @@ import { cn } from "../../lib/utils.js"
 
 // ------------------------------------------------------------------ markdown
 
-// Must match signet-db's MENTION_PATTERN.
+// Must match kit-db's MENTION_PATTERN.
 const MENTION = /@\[([^\]\n]{1,100})\]\(user:([A-Za-z0-9_.:-]{1,80})\)/y
 const SAFE_SCHEMES = new Set(["http", "https", "mailto", "tel"])
 
@@ -41,7 +41,7 @@ export function isSafeUrl(url: string): boolean {
   // Browsers drop whitespace and control characters inside a scheme ("java\tscript:").
   // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping them is the point
   bare = bare.replace(/[\u0000-\u0020\u007f-\u009f]/g, "")
-  // A colon before any `/`, `?` or `#` is a scheme (signet-server's isSafeLinkTarget, same rule).
+  // A colon before any `/`, `?` or `#` is a scheme (kit-server's isSafeLinkTarget, same rule).
   const colon = bare.indexOf(":")
   const cut = bare.search(/[/?#]/)
   if (colon < 0 || (cut >= 0 && cut < colon)) return true
@@ -436,7 +436,7 @@ export function RichTextContent({
 
 // ------------------------------------------------------------------ editor
 
-/** Who can be mentioned; signet-db's `Person` and the collab screens' `CollabPerson` fit. */
+/** Who can be mentioned; kit-db's `Person` and the collab screens' `CollabPerson` fit. */
 export type RichTextPerson = { id: string; name: string; email?: string | null }
 
 export type RichTextFormat = "bold" | "italic" | "code" | "link" | "h2" | "h3" | "ul" | "ol"

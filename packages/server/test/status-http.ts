@@ -3,7 +3,7 @@
  * summary is cacheable, admin is deny by default, input is validated, and
  * maintenance mode answers 503 with Retry-After and the envelope while the
  * allowlist (paths, admins) passes. The store is an in-memory stand-in
- * shaped like signet-db's createStatus.
+ * shaped like kit-db's createStatus.
  */
 import { type Context, Hono } from "hono"
 import { errorHandler } from "../src/http/errors"

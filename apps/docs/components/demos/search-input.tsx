@@ -1,5 +1,5 @@
 "use client"
-import { SearchInput } from "@dapplelight/signet-ui/components/search-input"
+import { SearchInput } from "@dobby-ai/kit-ui/components/search-input"
 import { useState } from "react"
 
 export function SearchInputDemo() {

@@ -1,7 +1,7 @@
 /**
  * A fake AI model on the AI SDK's own mock (`MockLanguageModelV4` from
  * `ai/test`): pass it anywhere a `LanguageModel` goes (`generateText`,
- * `streamText`, signet-ai's `aiSdkProvider`, `streamChat`). No network, no spend.
+ * `streamText`, kit-ai's `aiSdkProvider`, `streamChat`). No network, no spend.
  *
  *   const model = fakeModel(["first answer", { budget: 8000 }])
  *   const ai = createExtractor({ providers: [aiSdkProvider({ name: "fake", model, pricing })] })
@@ -46,7 +46,7 @@ export function fakeModel(replies: unknown, options: { modelId?: string } = {}):
     return typeof r === "string" ? r : JSON.stringify(r)
   }
   const model = new MockLanguageModelV4({
-    provider: "signet-test",
+    provider: "kit-test",
     modelId: options.modelId ?? "fake-1",
     doGenerate: async (o) => ({
       content: [{ type: "text", text: next(o.prompt) }],

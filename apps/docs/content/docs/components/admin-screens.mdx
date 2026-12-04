@@ -1,6 +1,6 @@
 ---
 title: "Admin Screens"
-description: "A data admin panel for signet-server's adminRoutes: tables, search, filters, sorting, a record form, history and actions."
+description: "A data admin panel for kit-server's adminRoutes: tables, search, filters, sorting, a record form, history and actions."
 ---
 
 import { AdminScreenDemo, AdminPanelDemo, AdminToolbarDemo, AdminFilterButtonDemo, AdminRowActionsDemo, AdminRecordFormDemo, AdminAuditTrailDemo, AdminRecordSheetDemo } from "@/components/demos/admin-screens"
@@ -9,7 +9,7 @@ import { AdminScreenDemo, AdminPanelDemo, AdminToolbarDemo, AdminFilterButtonDem
   <AdminScreenDemo />
 
 ```tsx
-import { createAdminApi, AdminScreen } from "@dapplelight/signet-ui/screens/admin-screens"
+import { createAdminApi, AdminScreen } from "@dobby-ai/kit-ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -26,28 +26,28 @@ export function AdminScreenDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add admin-screens
+bun path/to/dobby-kit/packages/cli/src/index.ts add admin-screens
 ```
 
 </Tab>
@@ -66,12 +66,12 @@ import {
   AdminTable,
   AdminToolbar,
   createAdminApi,
-} from "@dapplelight/signet-ui/screens/admin-screens"
+} from "@dobby-ai/kit-ui/screens/admin-screens"
 
 <AdminScreen api={createAdminApi({ baseUrl: "/admin" })} />
 ```
 
-The demos run on an in-memory `AdminApi`; in an app, use `createAdminApi({ baseUrl })` against signet-server's `adminRoutes`. Parts other than `AdminPanel` must sit inside it.
+The demos run on an in-memory `AdminApi`; in an app, use `createAdminApi({ baseUrl })` against kit-server's `adminRoutes`. Parts other than `AdminPanel` must sit inside it.
 
 ## Examples
 
@@ -81,7 +81,7 @@ The demos run on an in-memory `AdminApi`; in an app, use `createAdminApi({ baseU
   <AdminScreenDemo />
 
 ```tsx
-import { createAdminApi, AdminScreen } from "@dapplelight/signet-ui/screens/admin-screens"
+import { createAdminApi, AdminScreen } from "@dobby-ai/kit-ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -98,7 +98,7 @@ export function AdminScreenDemo() {
   <AdminPanelDemo />
 
 ```tsx
-import { createAdminApi, AdminHeader, AdminMain, AdminNav, AdminPager, AdminPanel, AdminTable, AdminToolbar } from "@dapplelight/signet-ui/screens/admin-screens"
+import { createAdminApi, AdminHeader, AdminMain, AdminNav, AdminPager, AdminPanel, AdminTable, AdminToolbar } from "@dobby-ai/kit-ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -125,7 +125,7 @@ export function AdminPanelDemo() {
   <AdminToolbarDemo />
 
 ```tsx
-import { createAdminApi, AdminPanel, AdminToolbar } from "@dapplelight/signet-ui/screens/admin-screens"
+import { createAdminApi, AdminPanel, AdminToolbar } from "@dobby-ai/kit-ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -146,7 +146,7 @@ export function AdminToolbarDemo() {
   <AdminFilterButtonDemo />
 
 ```tsx
-import { createAdminApi, AdminFilterButton, AdminPanel } from "@dapplelight/signet-ui/screens/admin-screens"
+import { createAdminApi, AdminFilterButton, AdminPanel } from "@dobby-ai/kit-ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -167,7 +167,7 @@ export function AdminFilterButtonDemo() {
   <AdminRowActionsDemo />
 
 ```tsx
-import { createAdminApi, AdminPanel, AdminRowActions, useAdmin } from "@dapplelight/signet-ui/screens/admin-screens"
+import { createAdminApi, AdminPanel, AdminRowActions, useAdmin } from "@dobby-ai/kit-ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -194,7 +194,7 @@ export function AdminRowActionsDemo() {
   <AdminRecordFormDemo />
 
 ```tsx
-import { createAdminApi, AdminPanel, AdminRecordForm } from "@dapplelight/signet-ui/screens/admin-screens"
+import { createAdminApi, AdminPanel, AdminRecordForm } from "@dobby-ai/kit-ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -215,7 +215,7 @@ export function AdminRecordFormDemo() {
   <AdminAuditTrailDemo />
 
 ```tsx
-import { createAdminApi, AdminAuditTrail, AdminPanel } from "@dapplelight/signet-ui/screens/admin-screens"
+import { createAdminApi, AdminAuditTrail, AdminPanel } from "@dobby-ai/kit-ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -236,8 +236,8 @@ export function AdminAuditTrailDemo() {
   <AdminRecordSheetDemo />
 
 ```tsx
-import { Button } from "@dapplelight/signet-ui/components/button"
-import { AdminPanel, AdminRecordSheet, type AdminRecordTarget, createAdminApi } from "@dapplelight/signet-ui/screens/admin-screens"
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { AdminPanel, AdminRecordSheet, type AdminRecordTarget, createAdminApi } from "@dobby-ai/kit-ui/screens/admin-screens"
 import { useState } from "react"
 
 const api = createAdminApi({ baseUrl: "/admin" })

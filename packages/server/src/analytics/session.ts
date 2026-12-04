@@ -1,7 +1,7 @@
 /**
  * Server-side events that join the browser's visit and user.
  *
- * The browser client (signet-lib's `createAnalytics`) keeps a random
+ * The browser client (kit-lib's `createAnalytics`) keeps a random
  * anonymous id and session id and sends them as headers with
  * `analytics.headers()`. `analyticsContext` reads them back, and
  * `serverTracker` stamps them on events the server records itself (a signup,
@@ -12,7 +12,7 @@ import type { TrackedEvent } from "./engine.js"
 import { cleanId } from "./ingest.js"
 import type { AnalyticsSink } from "./sinks.js"
 
-/** The header names signet-lib's `analytics.headers()` sets. */
+/** The header names kit-lib's `analytics.headers()` sets. */
 export const ANALYTICS_HEADERS = {
   anonymousId: "x-signet-anonymous-id",
   sessionId: "x-signet-session-id",
@@ -30,7 +30,7 @@ export function analyticsContext(headers: Headers | { get(name: string): string 
 
 /**
  * `track` and `identify` for one request, writing to `sink` with the
- * request's ids. `identify` writes `$identify`, which signet-db's analytics
+ * request's ids. `identify` writes `$identify`, which kit-db's analytics
  * store uses to link the anonymous events before it to the user.
  *
  * ```ts

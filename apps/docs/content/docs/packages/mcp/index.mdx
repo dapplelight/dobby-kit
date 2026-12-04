@@ -1,11 +1,11 @@
 ---
 title: "MCP"
-description: "An MCP server that gives AI agents Signet's docs, exports, components, themes and checks."
+description: "An MCP server that gives AI agents Dobby Kit's docs, exports, components, themes and checks."
 maturity: "beta"
 ---
 
 ```bash
-npx @dapplelight/signet-mcp
+npx @dobby-ai/kit-mcp
 ```
 
 Everything it answers comes from an index built from the repo when the package is built, and it ships inside the package. It makes no network calls. Runs on Node 20+ or Bun.
@@ -15,14 +15,14 @@ Everything it answers comes from an index built from the repo when the package i
 <Tabs items={["Claude Code", "Cursor", "Claude Desktop"]}>
   <Tab value="Claude Code">
 ```bash
-claude mcp add signet -- bunx @dapplelight/signet-mcp
+claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp
 ```
   </Tab>
   <Tab value="Cursor">
 ```json title=".cursor/mcp.json"
 {
   "mcpServers": {
-    "signet": { "command": "bunx", "args": ["@dapplelight/signet-mcp"] }
+    "dobby-kit": { "command": "bunx", "args": ["@dobby-ai/kit-mcp"] }
   }
 }
 ```
@@ -33,7 +33,7 @@ Desktop does not always see a shell's `PATH`, so use `npx`.
 ```json title="claude_desktop_config.json"
 {
   "mcpServers": {
-    "signet": { "command": "npx", "args": ["-y", "@dapplelight/signet-mcp"] }
+    "dobby-kit": { "command": "npx", "args": ["-y", "@dobby-ai/kit-mcp"] }
   }
 }
 ```
@@ -45,7 +45,7 @@ Desktop does not always see a shell's `PATH`, so use `npx`.
 Add the server with the Claude Code or Cursor tab above, open your app, and ask:
 
 ```text
-Add a pricing page with monthly and yearly plans. Use Signet.
+Add a pricing page with monthly and yearly plans. Use Dobby Kit.
 ```
 
 The agent calls four tools. Outputs are trimmed.
@@ -53,22 +53,22 @@ The agent calls four tools. Outputs are trimmed.
 ```json title="search_docs"
 { "query": "pricing plans", "limit": 3 }
 → { "hits": [
-  { "kind": "export", "title": "Pricing (function)", "ref": "@dapplelight/signet-ui/blocks/pricing" },
-  { "kind": "doc", "title": "@dapplelight/signet-db › Pricing experiments", "ref": "signet://docs/db#pricing-experiments" }
+  { "kind": "export", "title": "Pricing (function)", "ref": "@dobby-ai/kit-ui/blocks/pricing" },
+  { "kind": "doc", "title": "@dobby-ai/kit-db › Pricing experiments", "ref": "signet://docs/db#pricing-experiments" }
 ] }
 ```
 
 ```json title="plan_page"
 { "description": "a pricing page with monthly and yearly plans", "target": "web" }
 → { "recipe": "add-plans",
-  "blocks": [{ "name": "pricing", "command": "npx @dapplelight/signet-cli add block pricing" }],
+  "blocks": [{ "name": "pricing", "command": "npx @dobby-ai/kit-cli add block pricing" }],
   "files": [{ "path": "src/routes/pricing.tsx" }, { "path": "src/components/signet/blocks/pricing/index.tsx" }] }
 ```
 
 ```json title="compose_component"
 { "need": "segmented pill choice: monthly or yearly", "limit": 1 }
 → { "matches": [
-  { "name": "pill-group", "importPath": "@dapplelight/signet-ui/components/pill-group", "parts": ["PillGroup", "PillOption"] }
+  { "name": "pill-group", "importPath": "@dobby-ai/kit-ui/components/pill-group", "parts": ["PillGroup", "PillOption"] }
 ] }
 ```
 
@@ -89,7 +89,7 @@ All read-only.
 | `read_doc(name, section?)` | A doc, whole or one section. |
 | `list_exports(package?)` | Every import path, its summary and symbol names. |
 | `get_export(path, symbol)` | The symbol's signature, JSDoc, source file and every path that exports it. |
-| `list_components()` | Each `signet-ui` component, its import path and exports. |
+| `list_components()` | Each `kit-ui` component, its import path and exports. |
 | `get_component(name)` | Props, cva variants and defaults, a usage example, contract variables it reads. |
 | `compose_component(need, limit?)` | Closest components and behaviors for a need in words, with parts and an example. |
 | `plan_page({ description, target? })` | Blocks, components, server modules, recipe, data and files to create for a page described in words. |
@@ -97,7 +97,7 @@ All read-only.
 | `list_tokens(kind?)` | The theme contract: 83 required and 16 optional variables. |
 | `check_theme(css)` | Findings against the contract: missing variables, optional slots, WCAG contrast (hex, `oklch()` and `hsl()`; a colour it cannot read is an error). |
 | `build_theme({ brand, base?, mode?, density?, format? })` | A full theme from one brand colour; `format` is `css`, `tokens` or `figma`. |
-| `scaffold_app({ name, template, theme })` | The exact `create-signet-app` command, files it will create, next steps. |
+| `scaffold_app({ name, template, theme })` | The exact `create-dobby-kit` command, files it will create, next steps. |
 | `scaffold_files({ name, template, theme })` | Every file the scaffolder would write, with contents, for an agent without a shell. |
 | `check_app({ files })` or `check_app({ path })` | Convention findings with fixes. `path` reads local disk and is offered by the stdio bin only. |
 | `recipe(task)` | Install line, the doc sections that do the job, and how to verify. |
@@ -121,10 +121,10 @@ All read-only.
     {
       "name": "analytics-dashboard",
       "why": "Analytics overview page: range picker, stat row, area chart and a recent-activity table, ...",
-      "command": "npx @dapplelight/signet-cli add block analytics-dashboard" // not on npm yet: run it from source
+      "command": "npx @dobby-ai/kit-cli add block analytics-dashboard" // not on npm yet: run it from source
     }
   ],
-  "components": [{ "name": "card", "importPath": "@dapplelight/signet-ui/components/card" }],
+  "components": [{ "name": "card", "importPath": "@dobby-ai/kit-ui/components/card" }],
   "modules": [],
   "data": ["stats: label, value, meta and tone for each metric"],
   "files": [
@@ -151,7 +151,7 @@ Every doc is a resource at `signet://docs/<name>`: `signet`, `api`, `conventions
 On any fetch host (Workers, Bun, Deno):
 
 ```ts
-import { signetMcpFetch } from "@dapplelight/signet-mcp"
+import { signetMcpFetch } from "@dobby-ai/kit-mcp"
 
 export default { fetch: signetMcpFetch() }
 ```
@@ -159,8 +159,8 @@ export default { fetch: signetMcpFetch() }
 Or as a route on a Hono app:
 
 ```ts
-import { signetMcpOptions } from "@dapplelight/signet-mcp"
-import { mountMcp } from "@dapplelight/signet-server/mcp/hono"
+import { signetMcpOptions } from "@dobby-ai/kit-mcp"
+import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
 import { Hono } from "hono"
 
 const app = new Hono()
@@ -168,17 +168,17 @@ const app = new Hono()
 mountMcp(app, "/mcp", signetMcpOptions())
 ```
 
-`signetMcpOptions({ tools, resources, prompts })` adds your own beside Signet's. A hosted server offers `check_app` with `files` only.
+`signetMcpOptions({ tools, resources, prompts })` adds your own beside Dobby Kit's. A hosted server offers `check_app` with `files` only.
 
 ### Your database, as tools
 
-Pass a signet-db instance and the tables an agent may reach (each needs a `userId` column). The server adds `<table>_list`, `<table>_get` and `<table>_search`.
+Pass a kit-db instance and the tables an agent may reach (each needs a `userId` column). The server adds `<table>_list`, `<table>_get` and `<table>_search`.
 
 ```ts
-import { agentTools } from "@dapplelight/signet-db/agent"
-import { signetMcpOptions } from "@dapplelight/signet-mcp"
-import { mountMcp } from "@dapplelight/signet-server/mcp/hono"
-import { requireToken } from "@dapplelight/signet-server/oauth-rs/hono"
+import { agentTools } from "@dobby-ai/kit-db/agent"
+import { signetMcpOptions } from "@dobby-ai/kit-mcp"
+import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
+import { requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
 import { app } from "./app"
 import { db } from "./db"
 import { resourceMetadataUrl, verifier } from "./oauth"

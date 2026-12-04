@@ -9,7 +9,7 @@ import { MarkdownDemo, MarkdownTocDemo, MarkdownImagesDemo, MarkdownNoAnchorsDem
   <MarkdownDemo />
 
 ```tsx
-import { Markdown } from "@dapplelight/signet-ui/components/markdown"
+import { Markdown } from "@dobby-ai/kit-ui/components/markdown"
 
 const changelog = `# Release 2.4
 
@@ -39,28 +39,28 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dapplelight/signet-ui
+npm i @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dapplelight/signet-ui
+pnpm add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dapplelight/signet-ui
+bun add @dobby-ai/kit-ui
 ```
 
 </Tab>
 <Tab value="copy source">
 
 ```bash
-bun path/to/signet/packages/cli/src/index.ts add markdown
+bun path/to/dobby-kit/packages/cli/src/index.ts add markdown
 ```
 
 </Tab>
@@ -73,7 +73,7 @@ import {
   Markdown,
   MarkdownToc,
   markdownToc,
-} from "@dapplelight/signet-ui/components/markdown"
+} from "@dobby-ai/kit-ui/components/markdown"
 import { job } from "./jobs"
 
 <Markdown>{job.description}</Markdown>
@@ -89,7 +89,7 @@ Needs the optional peers `react-markdown`, `remark-gfm`, `remark-parse`, `unifie
   <MarkdownTocDemo />
 
 ```tsx
-import { Markdown, MarkdownToc } from "@dapplelight/signet-ui/components/markdown"
+import { Markdown, MarkdownToc } from "@dobby-ai/kit-ui/components/markdown"
 
 export function Release({ changelog }: { changelog: string }) {
   return (
@@ -109,7 +109,7 @@ export function Release({ changelog }: { changelog: string }) {
   <MarkdownImagesDemo />
 
 ```tsx
-import { Markdown } from "@dapplelight/signet-ui/components/markdown"
+import { Markdown } from "@dobby-ai/kit-ui/components/markdown"
 
 const source = "![Quarterly revenue chart](https://example.com/revenue.png)"
 
@@ -128,7 +128,7 @@ const source = "![Quarterly revenue chart](https://example.com/revenue.png)"
   <MarkdownNoAnchorsDemo />
 
 ```tsx
-import { Markdown } from "@dapplelight/signet-ui/components/markdown"
+import { Markdown } from "@dobby-ai/kit-ui/components/markdown"
 
 <Markdown headingAnchors={false}>{"## Shipping policy\n\nOrders ship within 2 business days."}</Markdown>
 ```

@@ -7,14 +7,14 @@ description: "Swap the KV, queue, blob and defer adapters so the same server cod
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server
+npm i @dobby-ai/kit-server
 ```
 </Step>
 <Step>
 ### Pick adapters for your runtime
 ```ts title="server/runtime.ts"
-import { memoryKv, processDefer } from "@dapplelight/signet-server/adapters"
-import { fsBlobStore } from "@dapplelight/signet-server/adapters/node"
+import { memoryKv, processDefer } from "@dobby-ai/kit-server/adapters"
+import { fsBlobStore } from "@dobby-ai/kit-server/adapters/node"
 
 // One container (Node, Bun, Docker): mount a volume at ./data
 export const kv = memoryKv()
@@ -25,9 +25,9 @@ export const defer = processDefer() // runs work after the response, errors caug
 <Step>
 ### Or use hosted services over fetch
 ```ts title="server/runtime.ts"
-import { qstashQueue, upstashKv } from "@dapplelight/signet-server/adapters/upstash"
-import { s3BlobStore } from "@dapplelight/signet-server/adapters/s3"
-import { vercelDefer } from "@dapplelight/signet-server/adapters/vercel"
+import { qstashQueue, upstashKv } from "@dobby-ai/kit-server/adapters/upstash"
+import { s3BlobStore } from "@dobby-ai/kit-server/adapters/s3"
+import { vercelDefer } from "@dobby-ai/kit-server/adapters/vercel"
 import { waitUntil } from "@vercel/functions"
 import type { Env } from "./env"
 
@@ -40,8 +40,8 @@ export const defer = vercelDefer(waitUntil)
 <Step>
 ### Share the rate limit across instances
 ```ts title="server/app.ts"
-import { rateLimit } from "@dapplelight/signet-server/middleware/rate-limit"
-import { upstashRateLimitStore } from "@dapplelight/signet-server/adapters/upstash"
+import { rateLimit } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { upstashRateLimitStore } from "@dobby-ai/kit-server/adapters/upstash"
 import { Hono } from "hono"
 
 const app = new Hono()

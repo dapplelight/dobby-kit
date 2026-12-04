@@ -7,14 +7,14 @@ description: "Presigned uploads that are size- and type-checked, confirmed after
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-server @dapplelight/signet-ui
+npm i @dobby-ai/kit-server @dobby-ai/kit-ui
 ```
 </Step>
 <Step>
 ### Create the upload service
 ```ts title="server/uploads.ts"
-import { supabaseBlobStore } from "@dapplelight/signet-server/adapters/supabase"
-import { createUploads } from "@dapplelight/signet-server/storage"
+import { supabaseBlobStore } from "@dobby-ai/kit-server/adapters/supabase"
+import { createUploads } from "@dobby-ai/kit-server/storage"
 import type { Env } from "./env"
 import { makeThumbnail } from "./jobs"
 
@@ -51,7 +51,7 @@ app.post("/api/avatar/confirm", async (c) => {
 <Step>
 ### Put the file from the browser
 ```tsx title="app/avatar.tsx"
-import { Upload } from "@dapplelight/signet-ui/domain/upload"
+import { Upload } from "@dobby-ai/kit-ui/domain/upload"
 ```
 Or by hand: `fetch(url, { method: "PUT", body: file, headers: { "Content-Type": type } })`, then call confirm.
 </Step>

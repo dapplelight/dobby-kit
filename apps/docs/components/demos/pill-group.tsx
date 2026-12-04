@@ -1,5 +1,5 @@
 "use client"
-import { PillGroup } from "@dapplelight/signet-ui/components/pill-group"
+import { PillGroup } from "@dobby-ai/kit-ui/components/pill-group"
 import { useState } from "react"
 
 const statuses = [

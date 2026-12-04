@@ -2,9 +2,9 @@
 
 // Block: analytics dashboard. A header with a range picker, a row of stats, an
 // area chart and a recent-activity table. Copy it in with
-// `signet add block analytics-dashboard` and edit it: the data, the labels and
+// `dobby-kit add block analytics-dashboard` and edit it: the data, the labels and
 // the range list are props, every part has a data-slot, and the root takes
-// className. recharts is an optional peer of signet-ui: install it to use this.
+// className. recharts is an optional peer of kit-ui: install it to use this.
 import * as React from "react"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import { Badge } from "../../components/ui/badge.js"

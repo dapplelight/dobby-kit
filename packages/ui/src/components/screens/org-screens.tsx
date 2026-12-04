@@ -1,9 +1,9 @@
 "use client"
 
-import { buildTheme } from "@dapplelight/signet-tokens/theme"
+import { buildTheme } from "@dobby-ai/kit-tokens/theme"
 import { Building2, Check, ChevronsUpDown, Copy, Plus, Trash2, UserPlus } from "lucide-react"
 import * as React from "react"
-// Org screens on signet-db's orgs module and signet-server's `orgRoutes`: an
+// Org screens on kit-db's orgs module and kit-server's `orgRoutes`: an
 // org switcher, the member list with roles, an invite dialog, the accept-invite
 // page and org settings (name, theme, brand colour). Data comes in as
 // props shaped like those routes' responses; actions go out as callbacks.
@@ -27,7 +27,7 @@ import { InviteAccept, type InviteAcceptProps } from "./growth-screens.js"
 
 // -------------------------------------------------------------------- types
 
-/** An org as signet-db's `Org` (the fields these screens read). */
+/** An org as kit-db's `Org` (the fields these screens read). */
 export type OrgSummary = {
   id: string
   name: string

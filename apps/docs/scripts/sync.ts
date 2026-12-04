@@ -13,7 +13,7 @@ const GROUPS: [string, [string, string][]][] = [
   [
     "Start",
     [
-      ["create-signet-app", "Create Signet App"],
+      ["create-dobby-kit", "Create Dobby Kit"],
       ["cli", "CLI"],
       ["mcp", "MCP Server"],
     ],
@@ -118,7 +118,7 @@ type Comp = {
   example: string
   summary: string
 }
-const comps = (INDEX.components as Comp[]).filter((c) => c.importPath.includes("signet-ui"))
+const comps = (INDEX.components as Comp[]).filter((c) => c.importPath.includes("kit-ui"))
 const kind = (c: Comp) =>
   c.importPath.includes("/domain/")
     ? "domain"
@@ -212,11 +212,11 @@ for (const c of comps) {
     "| --- | --- |",
     ...c.exports.map((e) => `| \`${e}\` | ${c.props[e] ? `\`${cell(c.props[e])}\`` : "—"} |`),
   ].join("\n")
-  const description = esc(c.summary || `${titleOf(c.name)} from signet-ui.`)
+  const description = esc(c.summary || `${titleOf(c.name)} from kit-ui.`)
   writeFileSync(
     join(compDir, `${c.name}.mdx`),
     `---\ntitle: "${titleOf(c.name)}"\ndescription: "${description}"\n---\n\n${MARK}\n\n${preview}\n` +
-      `## Installation\n\n\`\`\`bash\nnpm i @dapplelight/signet-ui\n\`\`\`\n\n` +
+      `## Installation\n\n\`\`\`bash\nnpm i @dobby-ai/kit-ui\n\`\`\`\n\n` +
       `## Usage\n\n${live(c) ? `\`\`\`tsx\nimport { ${c.exports.join(", ")} } from "${c.importPath}"\n\`\`\`` : fence}\n\n${api}\n`,
   )
 }
@@ -262,7 +262,7 @@ const cards = comps
   .sort((a, b) => a.title.localeCompare(b.title))
 writeFileSync(
   join(compDir, "index.mdx"),
-  `---\ntitle: "Components"\ndescription: "Themed, accessible React components, domain blocks and screens from signet-ui."\n---\n\n${MARK}\n\n<Cards>\n${cards
+  `---\ntitle: "Components"\ndescription: "Themed, accessible React components, domain blocks and screens from kit-ui."\n---\n\n${MARK}\n\n<Cards>\n${cards
     .map(
       (c) =>
         `  <Card title="${esc(c.title)}" href="${c.href}" description="${esc(c.description)}" />`,

@@ -6,16 +6,16 @@
 // auth-page also takes &mode=sign-in|sign-up and &step=request|verify (the code is
 // 123456), error-page takes &code=404|500.
 // The block name comes from <body data-block>. Everything runs on in-memory data.
-import { AnalyticsDashboard } from "@dapplelight/signet-ui/blocks/analytics-dashboard"
-import { Auth, SAMPLE_PROVIDERS } from "@dapplelight/signet-ui/blocks/auth-page"
-import { CheckoutSummary } from "@dapplelight/signet-ui/blocks/checkout-summary"
-import { EmptyPage } from "@dapplelight/signet-ui/blocks/empty-page"
-import { ErrorPage } from "@dapplelight/signet-ui/blocks/error-page"
-import { ListDetail } from "@dapplelight/signet-ui/blocks/list-detail"
-import { Onboarding } from "@dapplelight/signet-ui/blocks/onboarding"
-import { Pricing } from "@dapplelight/signet-ui/blocks/pricing"
-import { Settings } from "@dapplelight/signet-ui/blocks/settings"
-import { Toaster } from "@dapplelight/signet-ui/components/toast"
+import { AnalyticsDashboard } from "@dobby-ai/kit-ui/blocks/analytics-dashboard"
+import { Auth, SAMPLE_PROVIDERS } from "@dobby-ai/kit-ui/blocks/auth-page"
+import { CheckoutSummary } from "@dobby-ai/kit-ui/blocks/checkout-summary"
+import { EmptyPage } from "@dobby-ai/kit-ui/blocks/empty-page"
+import { ErrorPage } from "@dobby-ai/kit-ui/blocks/error-page"
+import { ListDetail } from "@dobby-ai/kit-ui/blocks/list-detail"
+import { Onboarding } from "@dobby-ai/kit-ui/blocks/onboarding"
+import { Pricing } from "@dobby-ai/kit-ui/blocks/pricing"
+import { Settings } from "@dobby-ai/kit-ui/blocks/settings"
+import { Toaster } from "@dobby-ai/kit-ui/components/toast"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme, THEMES } from "./themes"
@@ -126,7 +126,7 @@ await applyTheme(initialTheme())
 createRoot(root).render(
   <StrictMode>
     <main className="min-h-dvh bg-bg-base text-text-primary">
-      <h1 className="sr-only">Signet block: {block}</h1>
+      <h1 className="sr-only">Dobby Kit block: {block}</h1>
       {embed ? null : <DemoBar />}
       <Block />
       <Toaster />

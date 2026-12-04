@@ -1,7 +1,7 @@
 "use client"
 
 // An app sidebar. UI SDK ships none, so it is composed here: a collapsible
-// panel on desktop (to icons, or fully off-canvas), Signet's Drawer from the
+// panel on desktop (to icons, or fully off-canvas), Dobby Kit's Drawer from the
 // left on phones, and UI SDK's shortcut behaviour for ⌘B / Ctrl+B.
 // Recipe: disclosure + controllable-state + shortcut; on phones popup + focus-trap + dismiss + swipe (Drawer)
 import { PanelLeftIcon } from "lucide-react"

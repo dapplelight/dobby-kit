@@ -2,7 +2,7 @@
 // Renders exactly one registry item (qa-items.ts) with static fixtures, for screenshots.
 // No network, a frozen clock, no motion (see qa.html). window.__qaReady flips to true once
 // fonts and the item are painted.
-import { ThemeProvider } from "@dapplelight/signet-ui/components/theme-provider"
+import { ThemeProvider } from "@dobby-ai/kit-ui/components/theme-provider"
 import { type ReactNode, useEffect } from "react"
 import { createRoot } from "react-dom/client"
 import { openStates } from "./qa-fixtures/open-states"
@@ -112,7 +112,7 @@ function App() {
   return (
     <ThemeProvider>
       <main className="min-h-dvh bg-bg-base text-text-primary">
-        <h1 className="sr-only">Signet QA: {id}</h1>
+        <h1 className="sr-only">Dobby Kit QA: {id}</h1>
         {item ? (
           item.kind === "screen" ? (
             render[item.id]()

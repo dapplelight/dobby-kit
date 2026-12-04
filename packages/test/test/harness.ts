@@ -1,21 +1,21 @@
-// The real books for the robustness tests: signet-payments' createPayments
-// over a memory store (inbox, payment records, ledger) and signet-db's
+// The real books for the robustness tests: kit-payments' createPayments
+// over a memory store (inbox, payment records, ledger) and kit-db's
 // entitlements over in-memory SQLite, both on one fake clock.
 import { Database } from "bun:sqlite"
-import * as sqc from "@dapplelight/signet-db/columns/sqlite"
-import { createEntitlements, definePlans } from "@dapplelight/signet-db/entitlements"
-import { createDb } from "@dapplelight/signet-db/sqlite"
+import * as sqc from "@dobby-ai/kit-db/columns/sqlite"
+import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
+import { createDb } from "@dobby-ai/kit-db/sqlite"
 import {
   createPayments,
   type Event,
   memoryStore,
   type PaymentGateway,
-} from "@dapplelight/signet-payments"
+} from "@dobby-ai/kit-payments"
 import { type Column, getTableColumns, getTableName, is, SQL, type Table } from "drizzle-orm"
 import { getTableConfig, SQLiteSyncDialect } from "drizzle-orm/sqlite-core"
 import { fakeClock } from "../src/clock"
 
-/** CREATE TABLE for a drizzle SQLite table (as signet-db's own test harness does). */
+/** CREATE TABLE for a drizzle SQLite table (as kit-db's own test harness does). */
 export function ddl(table: Table): string {
   const dialect = new SQLiteSyncDialect()
   const def = (c: Column) =>

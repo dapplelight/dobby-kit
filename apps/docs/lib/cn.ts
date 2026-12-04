@@ -1,1 +1,1 @@
-export { cn } from "@dapplelight/signet-ui/utils"
+export { cn } from "@dobby-ai/kit-ui/utils"

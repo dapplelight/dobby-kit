@@ -199,10 +199,7 @@ ok(
 for (const base of BASES) {
   const t = buildTheme({ brand: "#0ea5e9", base, density: { all: "compact" } })
   const css = toCss(t)
-  ok(
-    `${base}: CSS imports its base`,
-    css.includes(`@import "@dapplelight/signet-tokens/${base}.css";`),
-  )
+  ok(`${base}: CSS imports its base`, css.includes(`@import "@dobby-ai/kit-tokens/${base}.css";`))
   const light = block(css, /:root\s*\{/)
   const darkSel =
     base === "cinematic" ? /\[data-theme="cinematic"\]\s*\{/ : /\.dark,\s*\[data-theme="ui"\]\s*\{/
@@ -231,7 +228,7 @@ const compile = async (name: string, theme: string, classes = "bg-primary text-t
   const t = buildTheme({ brand: "#0ea5e9", base: "cinematic" })
   const out = await compile(
     "built",
-    toCss(t).replace("@dapplelight/signet-tokens/", "../packages/tokens/src/themes/"),
+    toCss(t).replace("@dobby-ai/kit-tokens/", "../packages/tokens/src/themes/"),
   )
   ok("built CSS compiles", /\.bg-primary \{\s*background-color: var\(--primary\)/.test(out))
   ok("built CSS overrides --primary", out.includes(`--primary: ${t.light?.["--primary"]};`))
@@ -323,7 +320,7 @@ const ui = $`cat ${ROOT}/packages/ui/src/components/ui/*.tsx`.text()
 const uiSrc = await ui
 for (const slot of DENSITY_SLOTS) {
   ok(
-    `density slot ${slot} exists in signet-ui and defaults to 1`,
+    `density slot ${slot} exists in kit-ui and defaults to 1`,
     // written as an attribute, as part state, or as `usePart(tag, slot, …)`
     new RegExp(`data-slot="${slot}"|slot: "${slot}"|usePart\\("\\w+", "${slot}"`).test(uiSrc) &&
       baseCss.includes(

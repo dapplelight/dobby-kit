@@ -7,15 +7,15 @@ description: "Checkout across Razorpay and Stripe with a verified webhook inbox,
 <Step>
 ### Install
 ```bash
-npm i @dapplelight/signet-payments
+npm i @dobby-ai/kit-payments
 ```
 </Step>
 <Step>
 ### Create the payments service
 ```ts title="server/payments.ts"
-import { createPayments, sqlStore } from "@dapplelight/signet-payments"
-import { razorpay } from "@dapplelight/signet-payments/razorpay"
-import { stripe } from "@dapplelight/signet-payments/stripe"
+import { createPayments, sqlStore } from "@dobby-ai/kit-payments"
+import { razorpay } from "@dobby-ai/kit-payments/razorpay"
+import { stripe } from "@dobby-ai/kit-payments/stripe"
 import type { Env } from "./env"
 
 // Build per request: Workers have no env at module scope.
@@ -65,8 +65,8 @@ The signature is verified on the raw body, the event is stored once, and capture
 <Step>
 ### Verify store purchases
 ```ts title="server/payments.ts"
-import { appstore } from "@dapplelight/signet-payments/appstore"
-import { googleplay } from "@dapplelight/signet-payments/googleplay"
+import { appstore } from "@dobby-ai/kit-payments/appstore"
+import { googleplay } from "@dobby-ai/kit-payments/googleplay"
 
 export const storeGateways = (env: Env) => {
   const { issuerId, keyId, p8, bundleId, appAppleId, packageName, client_email, private_key, pubsub } = env
@@ -95,7 +95,7 @@ app.post("/api/purchases", async (c) => {
 <Step>
 ### Reconcile daily
 ```ts title="worker/index.ts"
-import { reconcileJob } from "@dapplelight/signet-payments"
+import { reconcileJob } from "@dobby-ai/kit-payments"
 import type { Env } from "../server/env"
 import { paymentsFor } from "../server/payments"
 import { store } from "../server/store"
@@ -114,8 +114,8 @@ Mismatches are `missing`, `amount_differs` or `extra`.
 <Step>
 ### Give agents refunds behind approval
 ```ts title="server/mcp.ts"
-import { paymentTools } from "@dapplelight/signet-payments/agent"
-import { approvalGate } from "@dapplelight/signet-server/mcp"
+import { paymentTools } from "@dobby-ai/kit-payments/agent"
+import { approvalGate } from "@dobby-ai/kit-server/mcp"
 import type { Env } from "./env"
 import { paymentsFor } from "./payments"
 

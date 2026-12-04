@@ -38,7 +38,7 @@ export const timestamps = () => ({
   updatedAt: stamp("updated_at").$onUpdate(() => new Date()),
 })
 
-/** A nullable `deletedAt`. signet-db hides rows where it is set. Spread it. */
+/** A nullable `deletedAt`. kit-db hides rows where it is set. Spread it. */
 export const softDelete = () => ({
   deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "date" }),
 })
@@ -75,7 +75,7 @@ const encryptedType = customType<{ data: string; driverData: string }>({
   toDriver: assertCiphertext,
 })
 
-/** A text column holding AES-GCM ciphertext; signet-db encrypts on write and decrypts on read. */
+/** A text column holding AES-GCM ciphertext; kit-db encrypts on write and decrypts on read. */
 export const encrypted = (name: string) => encryptedType(name)
 
 /** The audit trail table for `createDb(..., { audit })`. */
@@ -110,7 +110,7 @@ export const outbox = (name = "outbox") =>
   })
 
 /**
- * The tables for `createWebhooks` from `@dapplelight/signet-db/webhooks`:
+ * The tables for `createWebhooks` from `@dobby-ai/kit-db/webhooks`:
  * registered endpoints (per user or org) and the delivery log. Destructure
  * into the schema: `export const { webhookEndpoints, webhookDeliveries } = webhookTables()`.
  */
@@ -165,7 +165,7 @@ export const webhookTables = (prefix = "") => ({
   ),
 })
 
-/** The cache table for `dbCache(db, table)`, behind signet-ai's `createExtractor`. */
+/** The cache table for `dbCache(db, table)`, behind kit-ai's `createExtractor`. */
 export const aiCache = (name = "ai_cache") =>
   pgTable(name, {
     /** SHA-256 of model, schema, instructions and input. */
@@ -176,7 +176,7 @@ export const aiCache = (name = "ai_cache") =>
   })
 
 /**
- * AI spend caps for `createAiSpend` from `@dapplelight/signet-db/ai-spend`.
+ * AI spend caps for `createAiSpend` from `@dobby-ai/kit-db/ai-spend`.
  * Spend itself is counted in the `usageCounters` table of `entitlementTables()`.
  */
 export const aiSpendCaps = (name = "ai_spend_caps") =>
@@ -239,7 +239,7 @@ const tz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" 
 
 /**
  * The plan, override and usage tables for `createEntitlements` from
- * `@dapplelight/signet-db/entitlements`. Spread or destructure into the schema:
+ * `@dobby-ai/kit-db/entitlements`. Spread or destructure into the schema:
  * `export const { subjectPlans, entitlementOverrides, usageCounters } = entitlementTables()`.
  */
 export const entitlementTables = (prefix = "") => ({
@@ -294,7 +294,7 @@ export const entitlementTables = (prefix = "") => ({
   ),
 })
 
-/** Stored flag overrides for `createFlags` from `@dapplelight/signet-db/flags`. */
+/** Stored flag overrides for `createFlags` from `@dobby-ai/kit-db/flags`. */
 export const flagOverrides = (name = "flag_overrides") =>
   pgTable(name, {
     /** `${flag}|${subject}` */
@@ -308,7 +308,7 @@ export const flagOverrides = (name = "flag_overrides") =>
   })
 
 /**
- * The tables for `createGrowth` from `@dapplelight/signet-db/growth`:
+ * The tables for `createGrowth` from `@dobby-ai/kit-db/growth`:
  * waitlist, invites, referral codes, referrals, per-subject marks (onboarding
  * steps, changelog last seen) and feedback. Destructure into the schema:
  * `export const { waitlist, invites, referralCodes, referrals, marks, feedback } = growthTables()`.
@@ -395,7 +395,7 @@ export const growthTables = (prefix = "") => ({
 
 /**
  * DPDP consent records and data-principal requests for `createPrivacy` from
- * `@dapplelight/signet-db/privacy`. Destructure into the schema:
+ * `@dobby-ai/kit-db/privacy`. Destructure into the schema:
  * `export const { consents, dataRequests } = privacyTables()`.
  */
 export const privacyTables = (prefix = "") => ({
@@ -440,7 +440,7 @@ export const privacyTables = (prefix = "") => ({
 
 /**
  * Stored analytics events for `createAnalyticsStore` from
- * `@dapplelight/signet-db/analytics`. `ts` is epoch ms; `props` is JSON.
+ * `@dobby-ai/kit-db/analytics`. `ts` is epoch ms; `props` is JSON.
  * Has `userId`, so it can go in `deleteUser` / privacy `userTables`.
  */
 export const analyticsEvents = (name = "analytics_events") =>
@@ -471,7 +471,7 @@ export const sequences = (name = "sequences") =>
 
 /**
  * Organisations, memberships, invitations and per-org custom roles for
- * `createOrgs` from `@dapplelight/signet-db/orgs`. Destructure into the schema:
+ * `createOrgs` from `@dobby-ai/kit-db/orgs`. Destructure into the schema:
  * `export const { organizations, memberships, invitations, orgRoles } = orgTables()`.
  * Give an app's own tenant tables an `orgId: text("org_id").notNull()` column
  * and `scoped(db, { orgId })` keeps each org to its own rows.
@@ -488,7 +488,7 @@ export const orgTables = (prefix = "") => ({
       domain: text("domain"),
       /** A shipped theme name, e.g. "editorial". */
       theme: text("theme"),
-      /** A brand colour as #rrggbb, for signet-tokens' `buildTheme`. */
+      /** A brand colour as #rrggbb, for kit-tokens' `buildTheme`. */
       brandColor: text("brand_color"),
       /** True for the org made at sign-up for one person. */
       personal: boolean("personal").notNull().default(false),
@@ -549,7 +549,7 @@ export const orgTables = (prefix = "") => ({
 
 /**
  * Runs, steps and events for `createWorkflows` from
- * `@dapplelight/signet-db/workflows`. Destructure into the schema:
+ * `@dobby-ai/kit-db/workflows`. Destructure into the schema:
  * `export const { workflowRuns, workflowSteps, workflowEvents } = workflowTables()`.
  */
 export const workflowTables = (prefix = "") => ({
@@ -618,7 +618,7 @@ export const workflowTables = (prefix = "") => ({
 
 /**
  * Comments on any record and its version history, for `createCollab` from
- * `@dapplelight/signet-db/collab`. Destructure into the schema:
+ * `@dobby-ai/kit-db/collab`. Destructure into the schema:
  * `export const { comments, recordVersions } = collabTables()`, and pass
  * `versions: { table: recordVersions, track: [tasks] }` to `createDb`.
  */
@@ -666,8 +666,8 @@ export const collabTables = (prefix = "") => ({
 })
 
 /**
- * The tables for `createOfferings` (`@dapplelight/signet-db/offerings`) and
- * `createCustomers` (`@dapplelight/signet-db/customers`): offering versions,
+ * The tables for `createOfferings` (`@dobby-ai/kit-db/offerings`) and
+ * `createCustomers` (`@dobby-ai/kit-db/customers`): offering versions,
  * placements, anonymous identities, the customer timeline and Customer Center
  * requests. Destructure into the schema:
  * `export const { offerings, placements, customerIdentities, customerEvents, customerRequests, chartAudiences } = monetisationTables()`.
@@ -769,7 +769,7 @@ export const monetisationTables = (prefix = "") => ({
 })
 
 /**
- * The tables for `createFunnels` (`@dapplelight/signet-db/funnels`): one row
+ * The tables for `createFunnels` (`@dobby-ai/kit-db/funnels`): one row
  * per web checkout started from a funnel (who bought what, at what price,
  * paid and redeemed), and how many times each discount code was used.
  * Destructure into the schema: `export const { funnelSessions, discountUses } = funnelTables()`.
@@ -821,7 +821,7 @@ export const funnelTables = (prefix = "") => ({
 })
 
 /**
- * The tables for `createExperiments` from `@dapplelight/signet-db/experiments`:
+ * The tables for `createExperiments` from `@dobby-ai/kit-db/experiments`:
  * experiment definitions and one exposure row per subject. Destructure into
  * the schema: `export const { experiments, experimentExposures } = experimentTables()`.
  */
@@ -862,7 +862,7 @@ export const experimentTables = (prefix = "") => ({
 })
 
 /**
- * The tables for `createStatus` from `@dapplelight/signet-db/status`: status
+ * The tables for `createStatus` from `@dobby-ai/kit-db/status`: status
  * page components, incidents, and the maintenance switch (one row). Destructure:
  * `export const { statusComponents, statusIncidents, maintenance } = statusTables()`.
  */

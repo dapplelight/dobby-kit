@@ -22,7 +22,7 @@ export type CipherConfig = {
   /** Called when a value decrypts with a key other than `current`. */
   onStaleKey?: (info: { keyId: string }) => void
   /**
-   * Called when rows read through signet-db had encrypted fields that did not
+   * Called when rows read through kit-db had encrypted fields that did not
    * decrypt. Those fields are returned as `null`, never as ciphertext.
    */
   onUndecrypted?: (info: { table: string; paths: string[] }) => void
@@ -52,14 +52,14 @@ const fromB64 = (s: string): Uint8Array<ArrayBuffer> => {
   return out
 }
 
-/** Whether a value has the shape of a signet ciphertext. */
+/** Whether a value has the shape of a Dobby Kit ciphertext. */
 export function isCiphertext(value: unknown): value is string {
   return typeof value === "string" && value.startsWith(PREFIX) && value.split(":").length === 5
 }
 
 /**
  * The driver mapping of every `encrypted()` column. It refuses plaintext, so a
- * raw Drizzle insert that skips signet-db fails instead of storing the secret.
+ * raw Drizzle insert that skips kit-db fails instead of storing the secret.
  */
 export function assertCiphertext(value: string): string {
   if (!isCiphertext(value)) {
@@ -128,7 +128,7 @@ export function createCipher(config: CipherConfig): Cipher {
     if (!isCiphertext(value))
       throw new SignetDbError(
         "NOT_CIPHERTEXT",
-        "The value is not a signet ciphertext (enc:v1:...). It was stored without encryption or is corrupted.",
+        "The value is not a Dobby Kit ciphertext (enc:v1:...). It was stored without encryption or is corrupted.",
       )
     const [, , id, iv, ct] = value.split(":") as [string, string, string, string, string]
     const plain = await crypto.subtle.decrypt(

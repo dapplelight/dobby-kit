@@ -1,4 +1,4 @@
-import { ApiError } from "@dapplelight/signet-lib/api"
+import { ApiError } from "@dobby-ai/kit-lib/api"
 import { z } from "zod"
 import {
   type BudgetStore,
@@ -865,7 +865,7 @@ ok(
 }
 
 {
-  // a ledger without reserve (signet-db's ai-spend ledger) still works: canSpend before, record after
+  // a ledger without reserve (kit-db's ai-spend ledger) still works: canSpend before, record after
   const inner = createBudgetLedger(1, 3600)
   const calls: string[] = []
   const plain = {

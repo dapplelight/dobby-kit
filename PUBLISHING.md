@@ -19,8 +19,8 @@ so there is no build step in development.
 
 ## Scope
 
-Published under `@dapplelight` (free tier), so **packages are public**. The `signet`
-org name was taken, and the npm scope does not have to match the project name.
+Published under `@dobby-ai` (free tier), so **packages are public**. The one
+unscoped package is the scaffolder, `create-dobby-kit`.
 
 Free tier cannot publish private packages, so `access` is `public` everywhere.
 
@@ -45,7 +45,7 @@ release. The check is cheap and it has already caught a real leak.
 ## Release
 
 ```bash
-cd ~/projects/signet
+cd ~/projects/dobby-kit
 bun run release --dry-run      # pack everything, publish nothing
 bun run release                # verify, then publish in dependency order
 bun run release --otp 123456   # skip the interactive 2FA prompt
@@ -64,7 +64,7 @@ monorepo is not a package. Running `bun publish` at the root fails with
 "attempted to publish a private package". `bun run release` handles that by
 publishing each package itself, in dependency order (the `ORDER` list in
 `scripts/release.ts`: config, tokens, lib, db, payments, ui, server, ai, spec,
-mcp, create-signet-app) so no consumer can hit a dependency that is not on the registry yet.
+mcp, create-dobby-kit) so no consumer can hit a dependency that is not on the registry yet.
 
 It runs `verify:publish` first and refuses to continue if that fails. If a
 publish fails partway, it reports which packages are already live — those
@@ -92,9 +92,9 @@ extensionless imports and would have hidden the third bug.
 ## Consumers
 
 The packages are public, so a consuming repo or CI job needs no npm token and no
-`.npmrc`: `bun add @dapplelight/signet-ui` works on a machine with no npm login,
-and so do Wrangler deploys. The one unscoped package is `create-signet-app`.
-`@dapplelight/signet-cli` and `@dapplelight/signet-test` are `private` and are
+`.npmrc`: `bun add @dobby-ai/kit-ui` works on a machine with no npm login,
+and so do Wrangler deploys. The one unscoped package is `create-dobby-kit`.
+`@dobby-ai/kit-cli` and `@dobby-ai/kit-test` are `private` and are
 not published.
 
 ## Verified
@@ -116,17 +116,16 @@ it for a short-lived publish credential. No npm token is stored anywhere, and
 2FA stays on for the account — the tag push is the release action.
 
 One-off setup, per package, on npmjs.com (signed in as the owner):
-Settings → Trusted Publisher → GitHub Actions → repository `dapplelight/signet`,
-workflow `release.yml`. Do it for every `@dapplelight/signet-*` package.
+Settings → Trusted Publisher → GitHub Actions → repository `dapplelight/dobby-kit`,
+workflow `release.yml`. Do it for every `@dobby-ai/kit-*` package.
 
-**A brand-new package cannot be set up this way before it exists.** The
-Trusted Publisher form lives on the package's settings page, which npm only
-creates on first publish, and without it CI has no credential for that package.
-Publish the first version by hand (`npm login`, then `bun run release`, which skips
-everything already on npm), then add the Trusted Publisher. `@dapplelight/signet-config`
-is in that state until 0.1.0 is published. Until then every CI release fails at
-it, and since it is first in the order, nothing after it publishes either: do the
-manual publish before, or right after, merging it to main.
+**A package that is not on npm yet has no settings page**, so CI has no
+credential for it until one is set up (see
+[A new package's first release](#a-new-packages-first-release)). Every name
+under Dobby Kit is new to npm: set each one up before the first release, or it
+fails at the first package in `ORDER` and nothing after it publishes. The GitHub
+repository must also already be called `dapplelight/dobby-kit`, because npm
+checks it against `repository.url` in each package.json.
 
 Then a release is: **bump the version in `packages/<name>/package.json` and
 push to main.** The workflow runs on any push that touches a package's
@@ -134,7 +133,7 @@ package.json and publishes only versions npm does not have yet, so a push that
 bumps nothing publishes nothing. A `release-*` tag or a manual run still works.
 
 The apps pick releases up through Dependabot (`.github/dependabot.yml` in each
-app repo), which opens one grouped PR for the `@dapplelight/signet-*` bumps.
+app repo), which opens one grouped PR for the `@dobby-ai/kit-*` bumps.
 
 The workflow runs lint, every package's tests and typecheck, then
 `bun run release`, which in CI skips the `npm whoami` check (there is no
@@ -152,7 +151,7 @@ from CI like every other. No hand publish.
 
 1. Merge it with `"version": "0.1.0"` and no `"private": true`.
 2. Signed in as the owner (it opens the browser for 2FA):
-   `npm trust github @dapplelight/<name> --repository dapplelight/signet --file release.yml --allow-publish -y`
+   `npm trust github @dobby-ai/<name> --repository dapplelight/dobby-kit --file release.yml --allow-publish -y`
 3. Add it to `ORDER` in `scripts/release.ts` (after its dependencies), `PKGS`
    in `scripts/release-status.ts` and `PKGS` in `scripts/verify-publish.ts`.
 4. Run the release workflow (`gh workflow run release.yml`, or Actions →
@@ -170,7 +169,7 @@ release wait on npm to process every upload.
 - Raise a dependent's range when it starts needing the new version — e.g. if
   `ai` needs something new in `lib` 0.1.10, set `ai`'s range to `^0.1.10` and
   bump `ai`. Today's ranges (`ui` → `tokens`, `ai` → `lib`) are `^0.1.0`.
-- `create-signet-app` pins `lib`, `tokens` and `ui`; raise a pin when a scaffold
+- `create-dobby-kit` pins `lib`, `tokens` and `ui`; raise a pin when a scaffold
   needs the newer version.
 
 A new export or subpath needs the bump in the same PR that adds it. The docs

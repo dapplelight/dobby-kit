@@ -1,6 +1,6 @@
 /**
- * Signet behaviours (signet-ui/behaviors): keyboard and state contracts the
- * components are built from. UI SDK implements them; these pin the Signet API.
+ * Dobby Kit behaviours (kit-ui/behaviors): keyboard and state contracts the
+ * components are built from. UI SDK implements them; these pin the Dobby Kit API.
  */
 import { GlobalRegistrator } from "@happy-dom/global-registrator"
 

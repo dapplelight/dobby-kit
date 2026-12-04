@@ -5,15 +5,15 @@ maturity: "beta"
 ---
 
 ```bash
-npm i @dapplelight/signet-payments
+npm i @dobby-ai/kit-payments
 ```
 
 ## Quick start
 
 ```ts
-import { createPayments, sqlStore } from "@dapplelight/signet-payments"
-import { razorpay } from "@dapplelight/signet-payments/razorpay"
-import { stripe } from "@dapplelight/signet-payments/stripe"
+import { createPayments, sqlStore } from "@dobby-ai/kit-payments"
+import { razorpay } from "@dobby-ai/kit-payments/razorpay"
+import { stripe } from "@dobby-ai/kit-payments/stripe"
 import { Hono } from "hono"
 import type { Env } from "./env"
 
@@ -61,7 +61,7 @@ import {
   Refund,
   Settlement,
   Subscription,
-} from "@dapplelight/signet-payments"
+} from "@dobby-ai/kit-payments"
 
 type PaymentGateway = {
   name: string
@@ -141,7 +141,7 @@ Routes each charge, fails over only on an outage, runs charges and refunds under
 | `route` | `(intent) => string \| undefined` | first gateway that fits method and currency | Pick a gateway by name |
 | `fallback` | `boolean \| string[]` | off | Try others on outage (network, 429, 5xx). Never on a decline |
 | `db` | `PaymentsStore` | | Inbox, payment records, ledger. Without it webhooks verify and call `onEvent` only |
-| `idempotency` | `(key, scope, fn) => Promise` | | e.g. signet-db's `withIdempotency` |
+| `idempotency` | `(key, scope, fn) => Promise` | | e.g. kit-db's `withIdempotency` |
 | `onEvent` | `(event) => void` | | Once per newly applied event |
 | `inline` | `boolean` | `true` | `false`: store only, run `processInbox` from a job |
 
@@ -184,7 +184,7 @@ app.post("/webhooks/:gateway", (c) => makePayments(c.env).handleWebhook(c.req.pa
 | `store.reassignUser(from, to)` | Move every payment to another user (optional on custom stores) |
 
 ```ts
-import { paymentsSchema, sqlStore } from "@dapplelight/signet-payments"
+import { paymentsSchema, sqlStore } from "@dobby-ai/kit-payments"
 import { sql } from "drizzle-orm"
 
 for (const statement of paymentsSchema("pg")) await sql.unsafe(statement)
@@ -203,7 +203,7 @@ Double entry, integer minor units, balanced per currency or rejected with `UNBAL
 | `receivable(gateway)`, `toEntries(tx)`, `postings` | Helpers behind the inbox |
 
 ```ts
-import { balance, post, transfer } from "@dapplelight/signet-payments"
+import { balance, post, transfer } from "@dobby-ai/kit-payments"
 import { store } from "./store"
 
 await post(store, { txId: "adj-7", kind: "adjustment", legs: transfer("fees", "receivable:razorpay", 250, "INR") })
@@ -213,7 +213,7 @@ await balance(store, "receivable:razorpay", "INR")
 ### Reconciliation
 
 ```ts
-import { reconcile, reconcileJob } from "@dapplelight/signet-payments"
+import { reconcile, reconcileJob } from "@dobby-ai/kit-payments"
 import { env } from "./env"
 import { alert } from "./alerts"
 import { makePayments } from "./payments"
@@ -240,7 +240,7 @@ Works for gateways with `settlements`. `missing` is usually a webhook that never
 | `defineGateway`, `request`, `hmac`, `safeEqual`, `sha512Hex`, `formEncode`, `unsupported` | Build your own adapter |
 
 ```ts
-import { applePayDomainAssociation } from "@dapplelight/signet-payments"
+import { applePayDomainAssociation } from "@dobby-ai/kit-payments"
 import { app } from "./app"
 import { env } from "./env"
 

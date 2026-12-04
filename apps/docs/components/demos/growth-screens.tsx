@@ -8,7 +8,7 @@ import {
   ReferralCard,
   WaitlistJoin,
   WhatsNew,
-} from "@dapplelight/signet-ui/screens/growth-screens"
+} from "@dobby-ai/kit-ui/screens/growth-screens"
 import { useState } from "react"
 
 export function WaitlistJoinDemo() {

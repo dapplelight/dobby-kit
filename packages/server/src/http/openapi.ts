@@ -14,7 +14,7 @@
  *   request body  `json` (application/json) and `form` (multipart/form-data)
  *   responses     `apiDoc({ response })` as the 200 body; 400 when a validator
  *                 can fail, 401 when the route needs auth, and `default`, all as
- *                 Signet's error envelope (`#/components/schemas/Error`)
+ *                 Dobby Kit's error envelope (`#/components/schemas/Error`)
  *   security      every scheme in `security`, either one accepted; a route says
  *                 otherwise with `apiDoc({ security: false })` or a list
  */
@@ -58,7 +58,7 @@ export type OpenApiOptions = {
   info: { title: string; version: string; description?: string }
   servers?: { url: string; description?: string }[]
   /**
-   * The auth schemes the API accepts. `session`: Signet's session cookie
+   * The auth schemes the API accepts. `session`: Dobby Kit's session cookie
    * (`cookieName` as in `startSession`). `apiKey`: `Authorization: Bearer
    * <prefix>_…` from `./auth/api-keys`. Each given scheme is on every route
    * unless `apiDoc({ security })` says otherwise.
@@ -80,7 +80,7 @@ export type OpenApiDocument = {
 /** The error envelope `errorHandler` writes, as JSON Schema. */
 export const ERROR_ENVELOPE_SCHEMA = {
   type: "object",
-  description: "Signet's error envelope.",
+  description: "Dobby Kit's error envelope.",
   properties: {
     success: { const: false },
     error: { type: "string", description: "A message safe to show." },
@@ -297,7 +297,7 @@ export function serveOpenApi(app: Hono, options: ServeOpenApiOptions): void {
 export type ApiDocsHtmlOptions = {
   /** Linked from the page for download. */
   specUrl?: string
-  /** A stylesheet that defines Signet's tokens (the app's theme CSS); the page falls back to neutral colours. */
+  /** A stylesheet that defines Dobby Kit's tokens (the app's theme CSS); the page falls back to neutral colours. */
   stylesheet?: string
 }
 

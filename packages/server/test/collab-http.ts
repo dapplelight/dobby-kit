@@ -1,9 +1,9 @@
 /**
  * collabRoutes(): every route acts in the request's tenant, signed-out is
- * 401, a store refusal (signet-db's OrgError, by shape) keeps its status,
+ * 401, a store refusal (kit-db's OrgError, by shape) keeps its status,
  * and org B can never reach org A's record through any route (deny by
- * default). The store is an in-memory stand-in shaped like signet-db's
- * createCollab; the real store is tested on every backend in signet-db.
+ * default). The store is an in-memory stand-in shaped like kit-db's
+ * createCollab; the real store is tested on every backend in kit-db.
  * Then the mention template and notifyMentions on the real notifier: inbox
  * plus email, preferences honoured, one notification per key.
  */

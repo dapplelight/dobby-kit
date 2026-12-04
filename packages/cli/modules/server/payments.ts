@@ -1,7 +1,7 @@
 /**
- * Payments from signet-payments: Razorpay for INR, Stripe for the rest, a
+ * Payments from kit-payments: Razorpay for INR, Stripe for the rest, a
  * webhook inbox that dedupes and applies events in order, and a ledger.
- * Added by `signet add payments`.
+ * Added by `dobby-kit add payments`.
  *
  * Gateways post to /webhooks/razorpay and /webhooks/stripe. Charge with
  * `paymentsFor(c).checkout({ amount, currency, idempotencyKey, reference, userId })`.
@@ -9,9 +9,9 @@
  * `paymentsSchema("sqlite")`.
  */
 
-import { createPayments, sqlStore } from "@dapplelight/signet-payments"
-import { razorpay } from "@dapplelight/signet-payments/razorpay"
-import { stripe } from "@dapplelight/signet-payments/stripe"
+import { createPayments, sqlStore } from "@dobby-ai/kit-payments"
+import { razorpay } from "@dobby-ai/kit-payments/razorpay"
+import { stripe } from "@dobby-ai/kit-payments/stripe"
 import { type Context, Hono } from "hono"
 import { env } from "../env.ts"
 

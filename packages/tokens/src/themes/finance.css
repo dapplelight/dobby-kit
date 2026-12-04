@@ -1,5 +1,5 @@
 /*
- * @dapplelight/signet-tokens — "Finance" overlay
+ * @dobby-ai/kit-tokens — "Finance" overlay
  *
  * Editorial plus the optional money slots (CONTRACT.md) for credit, debit and
  * transfer amounts. Product category colours (budget buckets and the like) are
@@ -7,8 +7,8 @@
  *
  * Usage:
  *   @import "tailwindcss";
- *   @import "@dapplelight/signet-tokens/finance.css";
- *   @import "@dapplelight/signet-tokens/base.css";
+ *   @import "@dobby-ai/kit-tokens/finance.css";
+ *   @import "@dobby-ai/kit-tokens/base.css";
  */
 
 @import "./editorial.css";

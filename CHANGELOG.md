@@ -5,6 +5,18 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### kit-tokens, kit-ui, kit-lib, kit-server, kit-ai, kit-db, kit-payments, kit-spec, kit-config, kit-mcp, kit-cli, kit-test and create-dobby-kit: Signet is renamed to Dobby Kit
+
+- **Breaking:** every package has a new name. `@dapplelight/signet-*` is now
+  `@dobby-ai/kit-*` and `create-signet-app` is now `create-dobby-kit`. The
+  `signet` command is now `dobby-kit`, and the repository is
+  `dapplelight/dobby-kit`.
+- Migration: replace `@dapplelight/signet-` with `@dobby-ai/kit-` in your app, set
+  each of those ranges to the first version published under the new name, and
+  reinstall. See "Signet is now Dobby Kit" in MIGRATION.md.
+- Nothing an app has stored or calls changed: storage keys, cookies, headers,
+  tables, exported identifiers and the existing bins keep their names.
+
 ### create-signet-app and signet-db: CI fails when a migration is missing
 
 - A signet-db update can add a column, such as `experiment` on `placements`.
