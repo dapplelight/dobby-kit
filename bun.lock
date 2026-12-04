@@ -140,7 +140,7 @@
     },
     "packages/create-dobby-kit": {
       "name": "create-dobby-kit",
-      "version": "0.9.6",
+      "version": "0.9.7",
       "bin": {
         "create-dobby-kit": "./src/index.ts",
       },
@@ -155,7 +155,7 @@
     },
     "packages/db": {
       "name": "@dobby-ai/kit-db",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "bin": {
         "signet-db-check": "./dist/migrations/cli.js",
       },
@@ -235,7 +235,7 @@
     },
     "packages/server": {
       "name": "@dobby-ai/kit-server",
-      "version": "0.7.3",
+      "version": "0.7.4",
       "bin": {
         "signet-doctor": "./dist/doctor/cli.js",
       },
