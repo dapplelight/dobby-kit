@@ -565,6 +565,8 @@ export function maskAddress(a: string): string {
   return a.length <= 7 ? "****" : `${a.slice(0, 3)}${"*".repeat(a.length - 7)}${a.slice(-4)}`
 }
 
+/** Delivery reason when the payload could not be stored; a repeat with the same key retries it. */
+const PAYLOAD_NOT_STORED = "PAYLOAD_NOT_STORED"
 const DEFAULT_REQUIRED = ["security", "otp", "billing"]
 
 export type Notifier<T extends Templates> = ReturnType<typeof createNotifier<T>>
@@ -866,23 +868,42 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
         createdAt: at,
         updatedAt: at,
       })
+      let write = created
       if (!created) {
-        // The queue may have refused the first hand-off, so a repeat hands a
-        // never-attempted delivery over again. No payload means the first call
-        // is still writing it, or it expired. In-process sends have no hand-off
-        // to refuse, and repeating one could send twice.
-        const prev = enqueue ? await store.getDelivery(id) : null
-        if (prev?.status !== "queued" || prev.attempts > 0 || !(await store.getPayload(id))) {
+        const prev = await store.getDelivery(id)
+        if (prev?.status === "failed" && prev.reason === PAYLOAD_NOT_STORED) {
+          // The first call could not store the payload and nothing was sent,
+          // so this repeat starts the delivery over.
+          await store.updateDelivery(id, { status: "queued", reason: undefined, updatedAt: iso() })
+          write = true
+        } else if (
+          // The queue may have refused the first hand-off, so a repeat hands a
+          // never-attempted delivery over again. No payload means the first call
+          // is still writing it, or it expired. In-process sends have no hand-off
+          // to refuse, and repeating one could send twice.
+          !enqueue ||
+          prev?.status !== "queued" ||
+          prev.attempts > 0 ||
+          !(await store.getPayload(id))
+        ) {
           results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
           continue
         }
-      } else {
+      }
+      if (write) {
         const payload: Payload = { channel, to, rendered }
         if (channel === "inApp") {
           const r = rendered as RenderedInApp
           payload.inbox = { id, event, category: t.category, ...r, createdAt: at }
         }
-        await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
+        try {
+          await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
+        } catch (err) {
+          // Without this the delivery stays queued with no payload and every
+          // repeat is refused as a duplicate. Best effort: the store may still be down.
+          await finish(id, { status: "failed", reason: PAYLOAD_NOT_STORED }).catch(() => {})
+          throw err
+        }
       }
       emit("notify.queued", { id, event, channel })
       if (enqueue) {

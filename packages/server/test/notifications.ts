@@ -1070,6 +1070,49 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
   )
 }
 {
+  // the payload store is briefly down on the first notify; a repeat with the same key still sends
+  const sent: Sent[] = []
+  const base = kvNotifyStore(memoryKv())
+  let down = true
+  const store: typeof base = {
+    ...base,
+    putPayload: async (...a) => {
+      if (down) throw new Error("kv outage")
+      return base.putPayload(...a)
+    },
+  }
+  const { n } = setup({ channels: { email: recorder("email", sent) }, store })
+  const send = () =>
+    n.notify(
+      "u1",
+      "order.shipped",
+      { orderId: "A", url: "u" },
+      { channels: ["email"], idempotencyKey: "k-pl" },
+    )
+  let threw = false
+  await send().catch(() => {
+    threw = true
+  })
+  const failed = (await n.exportUser("u1")).deliveries[0]
+  ok(
+    "payload store down: notify throws, delivery failed",
+    threw && failed?.status === "failed" && failed.reason === "PAYLOAD_NOT_STORED",
+  )
+  down = false
+  const [again] = await send()
+  await flush()
+  ok(
+    "payload store back: repeat is queued and sent",
+    again?.status === "queued" && sent.length === 1,
+  )
+  const [dup] = await send()
+  await flush()
+  ok(
+    "payload store back: later repeat is a duplicate",
+    dup?.reason === "DUPLICATE" && sent.length === 1,
+  )
+}
+{
   // inbox ops
   const { n } = setup()
   for (let i = 0; i < 5; i++)
