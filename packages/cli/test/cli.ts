@@ -114,7 +114,7 @@ try {
   )
   ok(
     "add: prints the missing npm peers only",
-    r1.out.includes('"@base-ui/react@') &&
+    r1.out.includes('"class-variance-authority@') &&
       r1.out.includes('"tailwind-merge@') &&
       !r1.out.includes('"react@') &&
       !r1.out.includes('"clsx@'),

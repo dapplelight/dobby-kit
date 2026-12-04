@@ -33,7 +33,8 @@ function EmptyStateRoot({
         className={cn(
           "group/empty flex min-w-0 transition-opacity duration-300 ease-out starting:opacity-0 motion-reduce:transition-none",
           size === "page" && "min-h-[60vh] flex-col items-center justify-center px-4 text-center",
-          size === "section" && "flex-col items-center rounded-lg border border-dashed border-border px-6 py-8 text-center",
+          size === "section" &&
+            "flex-col items-center rounded-lg border border-dashed border-border px-6 py-8 text-center",
           size === "inline" && "items-center gap-3 px-3 py-3 text-left",
           className,
         )}
@@ -79,7 +80,8 @@ function EmptyStateIcon({ className, children, ...props }: React.ComponentProps<
         "flex shrink-0 items-center justify-center text-text-hint",
         size === "inline" && "size-5 [&_svg:not([class*='size-'])]:size-4",
         size === "section" && "mb-3 size-6 [&_svg:not([class*='size-'])]:size-5",
-        size === "page" && "mb-5 size-12 [&_svg]:stroke-[1.25] [&_svg:not([class*='size-'])]:size-12",
+        size === "page" &&
+          "mb-5 size-12 [&_svg]:stroke-[1.25] [&_svg:not([class*='size-'])]:size-12",
         tone === "done" && "text-primary",
         className,
       )}
@@ -143,7 +145,11 @@ function EmptyStateFilterBar({
   className,
   children,
   ...props
-}: Omit<React.ComponentProps<"div">, "hidden"> & { hidden: React.ReactNode; onClear?: () => void; clearLabel?: string }) {
+}: Omit<React.ComponentProps<"div">, "hidden"> & {
+  hidden: React.ReactNode
+  onClear?: () => void
+  clearLabel?: string
+}) {
   return (
     <div
       data-slot="empty-state-filter-bar"
@@ -154,7 +160,8 @@ function EmptyStateFilterBar({
       {...props}
     >
       <span>
-        <span className="font-medium text-text-primary">{hidden}</span> {children ?? "hidden by filters"}
+        <span className="font-medium text-text-primary">{hidden}</span>{" "}
+        {children ?? "hidden by filters"}
       </span>
       {onClear && (
         <button
@@ -221,7 +228,9 @@ function EmptyState({
         {description && <EmptyStateDescription>{description}</EmptyStateDescription>}
       </div>
       {actions}
-      {filtered && !inline && <EmptyStateFilterBar hidden={filtered.hidden} onClear={filtered.onClear} />}
+      {filtered && !inline && (
+        <EmptyStateFilterBar hidden={filtered.hidden} onClear={filtered.onClear} />
+      )}
       {hint && !inline && <EmptyStateHint>{hint}</EmptyStateHint>}
     </EmptyStateRoot>
   )
@@ -229,14 +238,14 @@ function EmptyState({
 
 export {
   EmptyState,
-  EmptyStateRoot,
-  EmptyStateIcon,
-  EmptyStateTitle,
-  EmptyStateDescription,
   EmptyStateActions,
-  EmptyStateHint,
+  EmptyStateDescription,
   EmptyStateFilterBar,
+  EmptyStateHint,
+  EmptyStateIcon,
   type EmptyStateProps,
+  EmptyStateRoot,
   type EmptyStateSize,
+  EmptyStateTitle,
   type EmptyStateTone,
 }

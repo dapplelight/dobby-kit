@@ -633,7 +633,10 @@ await t("EmptyState and ErrorState", async () => {
       !!done?.querySelector("[data-slot=empty-state-icon] svg"),
   )
   await userEvent.click(screen.getByRole("button", { name: "Clear filters" }))
-  ok("EmptyState: filter bar shows the hidden count and clears", cleared === 1 && !!screen.getByText("16 tickets"))
+  ok(
+    "EmptyState: filter bar shows the hidden count and clears",
+    cleared === 1 && !!screen.getByText("16 tickets"),
+  )
   ok(
     "ErrorState: is an alert with the message",
     screen.getByRole("alert").textContent?.includes("Network down") === true,

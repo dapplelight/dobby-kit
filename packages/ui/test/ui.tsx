@@ -188,7 +188,7 @@ ok(
 }
 
 // --- Drawer ---
-// base-ui portals render nothing on the server, so only the parts outside the
+// The sheet portals and renders nothing on the server, so only the parts outside the
 // popup are rendered here; the tokens suite compiles the popup's classes.
 {
   const d = renderToStaticMarkup(
@@ -218,7 +218,10 @@ ok(
     /data-slot="drawer-title" class="[^"]*text-text-primary/.test(d) &&
       /data-slot="drawer-description" class="[^"]*text-text-muted/.test(d),
   )
-  ok("drawer trigger is closed by default", d.includes('aria-expanded="false"'))
+  ok(
+    "drawer trigger is closed by default",
+    d.includes('aria-expanded="false"') && d.includes('data-closed=""'),
+  )
   let msg = ""
   try {
     renderToStaticMarkup(<DrawerContent />)

@@ -330,8 +330,10 @@ const uiSrc = await ui
 for (const slot of DENSITY_SLOTS) {
   ok(
     `density slot ${slot} exists in kit-ui and defaults to 1`,
-    // written as an attribute, as part state, or as `usePart(tag, slot, …)`
-    new RegExp(`data-slot="${slot}"|slot: "${slot}"|usePart\\("\\w+", "${slot}"`).test(uiSrc) &&
+    // written as an attribute, as part state, or as `usePart(tag, slot, …)` / `slotRender(tag, slot, …)`
+    new RegExp(
+      `data-slot="${slot}"|slot: "${slot}"|(?:usePart|slotRender)\\("\\w+", "${slot}"`,
+    ).test(uiSrc) &&
       baseCss.includes(
         `:where([data-slot="${slot}"]) {\n  --density-component: var(--density-${slot}, 1);`,
       ),

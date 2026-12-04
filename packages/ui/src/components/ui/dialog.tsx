@@ -14,9 +14,8 @@ import {
   DialogTrigger as DialogTriggerPrimitive,
 } from "@ui-sdk/react/dialog"
 import { XIcon } from "lucide-react"
-import * as React from "react"
+import type * as React from "react"
 import { useLabels } from "../../lib/labels.js"
-import { PopupHostContext } from "../../lib/popup-host.js"
 import { SHEET_HANDLE, SHEET_SURFACE, sheetPadding } from "../../lib/sheet.js"
 import { cn } from "../../lib/utils.js"
 import { Button } from "./button.js"
@@ -61,8 +60,6 @@ function DialogContent({
   children?: React.ReactNode
 }) {
   const l = useLabels()
-  // Where Combobox and Drawer popups opened in this dialog portal to.
-  const [popupHost, setPopupHost] = React.useState<HTMLElement | null>(null)
   return (
     <>
       <DialogOverlay />
@@ -77,14 +74,7 @@ function DialogContent({
         )}
         {...props}
       >
-        <PopupHostContext.Provider value={popupHost}>{children}</PopupHostContext.Provider>
-        {/* Out of the grid's flow, so it adds no gap. A drag in a popup must not move a sheet. */}
-        <div
-          ref={setPopupHost}
-          data-slot="dialog-popup-host"
-          data-drawer-no-drag=""
-          className="absolute top-0 left-0"
-        />
+        {children}
         {showCloseButton && (
           <DialogClosePrimitive
             data-slot="dialog-close"

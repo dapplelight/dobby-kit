@@ -221,7 +221,7 @@ await pool([...made], Math.max(2, Math.floor(availableParallelism() / 2)), async
       symlinkSync(join(SHARED, "node_modules", e), join(dir, "node_modules", e))
 
   // A dependency is used when the source imports it, or it is a peer of a
-  // package the source imports (kit-ui's @base-ui/react and input-otp).
+  // package the source imports (kit-ui's input-otp).
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
   const used = imported(dir, files(dir))
   const peers = new Set(
