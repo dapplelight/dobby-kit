@@ -45,6 +45,12 @@ async function published(dir: string): Promise<string> {
   // ponytail: between a release commit and its publish, `latest` is one release
   // behind and can report removals that are already noted; re-run the job then.
   if (res.status === 404) res = await get("latest")
+  // A package not on npm yet (first release under a new name) has no removals to find.
+  if (res.status === 404) {
+    console.log(`${name} is not on npm yet: nothing to compare, skipping.`)
+    rmSync(dir, { recursive: true, force: true })
+    process.exit(0)
+  }
   if (!res.ok) throw new Error(`${name}: registry returned ${res.status}; re-run the job`)
   const meta = (await res.json()) as {
     version: string
