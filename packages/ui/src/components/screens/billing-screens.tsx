@@ -1,15 +1,5 @@
 "use client"
 
-// Billing screens on signet-db entitlements and signet-payments: a plan
-// picker / paywall (web and store plans), the current plan with its period
-// end and source, restore purchases for App Store and Google Play, usage
-// meters, invoices (each links to its GST HTML invoice) and a wallet balance.
-// Data comes in as props, shaped like signet-db's `Resolved` and `Usage`;
-// actions go out as callbacks, so any client (createRpcClient, fetch) fits.
-// `BillingScreen` and `Paywall` are ready screens; every part is exported.
-// Recipe: selection + roving-focus + controllable-state + live-region
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
 import {
   ArrowUpRight,
   Check,
@@ -23,6 +13,15 @@ import {
 } from "lucide-react"
 import * as React from "react"
 import { useControllableState } from "../../behaviors/index.js"
+// Billing screens on signet-db entitlements and signet-payments: a plan
+// picker / paywall (web and store plans), the current plan with its period
+// end and source, restore purchases for App Store and Google Play, usage
+// meters, invoices (each links to its GST HTML invoice) and a wallet balance.
+// Data comes in as props, shaped like signet-db's `Resolved` and `Usage`;
+// actions go out as callbacks, so any client (createRpcClient, fetch) fits.
+// `BillingScreen` and `Paywall` are ready screens; every part is exported.
+// Recipe: selection + roving-focus + controllable-state + live-region
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import { Badge } from "../ui/badge.js"
 import { Button } from "../ui/button.js"
@@ -221,28 +220,6 @@ export function formatMoney(amount: number, currency: string): string {
     currency,
     ...(Number.isInteger(value) ? { maximumFractionDigits: 0 } : {}),
   }).format(value)
-}
-
-type PartProps<T extends keyof React.JSX.IntrinsicElements> = useRender.ComponentProps<T>
-
-/** One part element: `render` swaps it, `className` merges over the defaults, `state` becomes `data-*`. */
-function usePart<T extends keyof React.JSX.IntrinsicElements>(
-  tag: T,
-  slot: string,
-  base: string,
-  { className, render, ...props }: PartProps<T>,
-  extra: Record<string, unknown> = {},
-  state: Record<string, unknown> = {},
-) {
-  return useRender({
-    defaultTagName: tag,
-    render: render as useRender.RenderProp,
-    state: { slot, ...state },
-    props: mergeProps<"div">(
-      { ...extra, className: cn(base, className as string) } as never,
-      props as never,
-    ),
-  })
 }
 
 /** No paid price for any interval: shown as Free in every interval. */

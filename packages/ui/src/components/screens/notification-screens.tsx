@@ -1,16 +1,15 @@
 "use client"
 
+import { ArchiveIcon, BellIcon, CheckCheckIcon, LockIcon } from "lucide-react"
+import * as React from "react"
+import { useControllableState } from "../../behaviors/index.js"
 // Notification screens: an in-app inbox (all or unread, mark read, archive,
 // load more, an all-caught-up state) and a preferences centre, one switch per
 // category and channel. Shapes match signet-server's notifier: `InboxItem`
 // from `inbox.list`, `Prefs["channels"]` from `getPrefs` / `updatePrefs`.
 // Wire the callbacks through `createRpcClient`.
 // Recipe: controllable-state + selection + live-region
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
-import { ArchiveIcon, BellIcon, CheckCheckIcon, LockIcon } from "lucide-react"
-import * as React from "react"
-import { useControllableState } from "../../behaviors/index.js"
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import { Button } from "../ui/button.js"
 import { Spinner } from "../ui/spinner.js"
@@ -100,7 +99,7 @@ const errorText = (e: unknown, fallback: string) =>
 
 // --- inbox -------------------------------------------------------------------
 
-type InboxItemProps = Omit<useRender.ComponentProps<"button">, "onClick"> & {
+type InboxItemProps = Omit<PartProps<"button">, "onClick"> & {
   item: InboxEntry
   /** Called on click; the inbox also marks the item read. */
   onOpen?: (item: InboxEntry) => void
@@ -112,34 +111,20 @@ type InboxItemProps = Omit<useRender.ComponentProps<"button">, "onClick"> & {
  * One notification: unread dot, title, body and age. A button by default;
  * `render={<a href={item.link} />}` makes it a link.
  */
-function InboxItem({
-  item,
-  onOpen,
-  locale,
-  labels,
-  className,
-  render,
-  children,
-  ...props
-}: InboxItemProps) {
-  return useRender({
-    defaultTagName: "button",
-    render,
-    props: mergeProps<"button">(
-      {
-        type: render ? undefined : "button",
-        onClick: () => onOpen?.(item),
-        className: cn(
-          "group/inbox-item grid w-full grid-cols-[0.5rem_1fr_auto] items-start gap-x-3 gap-y-0.5 rounded-lg px-3 py-3 text-left outline-none transition-colors hover:bg-bg-elevated focus-visible:ring-3 focus-visible:ring-ring",
-          className,
-        ),
-        children: children ?? <InboxItemBody item={item} locale={locale} labels={labels} />,
-      },
-      props,
-    ),
+function InboxItem({ item, onOpen, locale, labels, children, ...props }: InboxItemProps) {
+  return usePart(
+    "button",
+    "inbox-item",
+    "group/inbox-item grid w-full grid-cols-[0.5rem_1fr_auto] items-start gap-x-3 gap-y-0.5 rounded-lg px-3 py-3 text-left outline-none transition-colors hover:bg-bg-elevated focus-visible:ring-3 focus-visible:ring-ring",
+    props,
+    {
+      type: props.render ? undefined : "button",
+      onClick: () => onOpen?.(item),
+      children: children ?? <InboxItemBody item={item} locale={locale} labels={labels} />,
+    },
     // data-slot="inbox-item", data-unread when unread.
-    state: { slot: "inbox-item", unread: !item.readAt },
-  })
+    { unread: !item.readAt },
+  )
 }
 
 /** The body inside an InboxItem; split out so `render` keeps the layout. */

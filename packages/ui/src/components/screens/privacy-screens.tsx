@@ -1,15 +1,14 @@
 "use client"
 
+import { DownloadIcon, FileDownIcon, TrashIcon } from "lucide-react"
+import * as React from "react"
 // Privacy screens for India's DPDP Act: a consent list where withdrawing is
 // one switch, as easy as giving, and data export / erasure requests with
 // their status. Shapes match signet-db's privacy module (`Consent`,
 // `DataRequest`); dates may be Date objects or JSON strings. Wire the
 // callbacks to your routes through `createRpcClient`. Erasure confirms first.
 // Recipe: controllable-state + popup + focus-trap + dismiss + live-region
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
-import { DownloadIcon, FileDownIcon, TrashIcon } from "lucide-react"
-import * as React from "react"
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import {
   AlertDialog,
@@ -101,21 +100,13 @@ function current(consents: readonly ConsentRecord[]): Map<string, ConsentRecord>
 }
 
 /** A titled card. `render` swaps its element (a `<section>` by default). */
-function PrivacySection({ className, render, ...props }: useRender.ComponentProps<"section">) {
-  return useRender({
-    defaultTagName: "section",
-    render,
-    props: mergeProps<"section">(
-      {
-        className: cn(
-          "flex flex-col gap-3 rounded-xl bg-bg-surface p-4 text-sm text-text-primary ring-1 ring-foreground/10",
-          className,
-        ),
-      },
-      props,
-    ),
-    state: { slot: "privacy-section" },
-  })
+function PrivacySection(props: PartProps<"section">) {
+  return usePart(
+    "section",
+    "privacy-section",
+    "flex flex-col gap-3 rounded-xl bg-bg-surface p-4 text-sm text-text-primary ring-1 ring-foreground/10",
+    props,
+  )
 }
 
 // --- consents ----------------------------------------------------------------

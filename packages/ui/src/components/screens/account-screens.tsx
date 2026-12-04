@@ -1,13 +1,5 @@
 "use client"
 
-// Account screens: a profile card, the "your devices" session list with sign
-// out and sign out everywhere else, and an API-key manager whose new key is
-// shown once. Plain data in, callbacks out: rows match signet-server's
-// `sessionRoutes` GET and `listApiKeys`; wire the callbacks through
-// `createRpcClient`. Destructive actions confirm first.
-// Recipe: popup + focus-trap + dismiss + field-wiring + image-loading + live-region
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
 import {
   CheckIcon,
   CopyIcon,
@@ -19,6 +11,13 @@ import {
   TrashIcon,
 } from "lucide-react"
 import * as React from "react"
+// Account screens: a profile card, the "your devices" session list with sign
+// out and sign out everywhere else, and an API-key manager whose new key is
+// shown once. Plain data in, callbacks out: rows match signet-server's
+// `sessionRoutes` GET and `listApiKeys`; wire the callbacks through
+// `createRpcClient`. Destructive actions confirm first.
+// Recipe: popup + focus-trap + dismiss + field-wiring + image-loading + live-region
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import {
   AlertDialog,
@@ -159,21 +158,13 @@ function useAction<A extends unknown[], R>(fn: ((...args: A) => R) | undefined, 
 // --- shared parts ------------------------------------------------------------
 
 /** A titled section card. `render` swaps its element (a `<section>` by default). */
-function AccountSection({ className, render, ...props }: useRender.ComponentProps<"section">) {
-  return useRender({
-    defaultTagName: "section",
-    render,
-    props: mergeProps<"section">(
-      {
-        className: cn(
-          "flex flex-col gap-4 rounded-xl bg-bg-surface p-4 text-sm text-text-primary ring-1 ring-foreground/10",
-          className,
-        ),
-      },
-      props,
-    ),
-    state: { slot: "account-section" },
-  })
+function AccountSection(props: PartProps<"section">) {
+  return usePart(
+    "section",
+    "account-section",
+    "flex flex-col gap-4 rounded-xl bg-bg-surface p-4 text-sm text-text-primary ring-1 ring-foreground/10",
+    props,
+  )
 }
 
 function AccountSectionHeader({

@@ -1,16 +1,15 @@
 "use client"
 
+import { ClockIcon, MailIcon, PhoneIcon } from "lucide-react"
+import * as React from "react"
+import { useControllableState } from "../../behaviors/index.js"
 // Sign-in and sign-up screens: a one-time code by email or phone, OAuth
 // buttons, the code step, and a session-expired screen. Data in, callbacks
 // out: wire `onRequestCode` and `onVerify` to signet-server's OTP routes (or
 // better-auth) through `createRpcClient`. A callback that throws shows its
 // message; one that returns a Promise keeps the button pending until it settles.
 // Recipe: controllable-state + roving-focus + field-wiring + live-region
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
-import { ClockIcon, MailIcon, PhoneIcon } from "lucide-react"
-import * as React from "react"
-import { useControllableState } from "../../behaviors/index.js"
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import { Button } from "../ui/button.js"
 import { Field, FieldControl, FieldLabel } from "../ui/field.js"
@@ -88,21 +87,13 @@ function useAction<A extends unknown[]>(
 // --- parts -------------------------------------------------------------------
 
 /** The centred card every auth screen sits in. `render` swaps its element. */
-function AuthCard({ className, render, ...props }: useRender.ComponentProps<"div">) {
-  return useRender({
-    defaultTagName: "div",
-    render,
-    props: mergeProps<"div">(
-      {
-        className: cn(
-          "mx-auto flex w-full max-w-sm flex-col gap-6 rounded-xl bg-bg-surface p-6 text-sm text-text-primary ring-1 ring-foreground/10",
-          className,
-        ),
-      },
-      props,
-    ),
-    state: { slot: "auth-card" },
-  })
+function AuthCard(props: PartProps<"div">) {
+  return usePart(
+    "div",
+    "auth-card",
+    "mx-auto flex w-full max-w-sm flex-col gap-6 rounded-xl bg-bg-surface p-6 text-sm text-text-primary ring-1 ring-foreground/10",
+    props,
+  )
 }
 
 type AuthHeaderProps = Omit<React.ComponentProps<"div">, "title"> & {

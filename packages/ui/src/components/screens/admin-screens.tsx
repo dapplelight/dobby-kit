@@ -1,14 +1,5 @@
 "use client"
 
-// An admin panel generated from signet-db's `defineAdmin` metadata, served by
-// signet-server's `adminRoutes`: a table list, a server-driven table (sort,
-// filters, search, cursor pages, soft-deleted rows), a record panel with a
-// form built from the column types, create, bulk delete, row actions and the
-// audit trail. `AdminScreen` is the whole thing; every part is exported for
-// an app that lays it out differently, and `useAdmin()` reads the state.
-// Recipe: selection + controllable-state + popup + focus-trap + dismiss + roving-focus (tabs) + field-wiring
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
 import {
   ArrowDown,
   ArrowUp,
@@ -28,6 +19,14 @@ import {
 } from "lucide-react"
 import * as React from "react"
 import { useControllableState } from "../../behaviors/index.js"
+// An admin panel generated from signet-db's `defineAdmin` metadata, served by
+// signet-server's `adminRoutes`: a table list, a server-driven table (sort,
+// filters, search, cursor pages, soft-deleted rows), a record panel with a
+// form built from the column types, create, bulk delete, row actions and the
+// audit trail. `AdminScreen` is the whole thing; every part is exported for
+// an app that lays it out differently, and `useAdmin()` reads the state.
+// Recipe: selection + controllable-state + popup + focus-trap + dismiss + roving-focus (tabs) + field-wiring
+import { type PartProps, usePart } from "../../lib/part.js"
 import { cn } from "../../lib/utils.js"
 import {
   AlertDialog,
@@ -476,7 +475,7 @@ export function useAdmin(): AdminState {
   return ctx
 }
 
-export type AdminPanelProps = Omit<useRender.ComponentProps<"div">, "children"> & {
+export type AdminPanelProps = Omit<PartProps<"div">, "children"> & {
   api: AdminApi
   /** Metadata you already have; otherwise `api.meta()` is fetched. */
   meta?: AdminMeta
@@ -506,8 +505,6 @@ export function AdminPanel({
   onRecordChange,
   pageSize = 25,
   labels: labelsProp,
-  className,
-  render,
   children,
   ...props
 }: AdminPanelProps) {
@@ -673,47 +670,17 @@ export function AdminPanel({
     pageSize,
   }
 
-  const element = useRender({
-    defaultTagName: "div",
-    render,
-    state: { slot: "admin-panel" },
-    props: mergeProps<"div">(
-      {
-        className: cn(
-          "grid min-h-128 overflow-hidden rounded-xl bg-bg-base text-sm text-text-primary ring-1 ring-border-default md:grid-cols-[minmax(11rem,14rem)_1fr]",
-          className,
-        ),
-        children,
-      },
-      props,
-    ),
-  })
+  const element = usePart(
+    "div",
+    "admin-panel",
+    "grid min-h-128 overflow-hidden rounded-xl bg-bg-base text-sm text-text-primary ring-1 ring-border-default md:grid-cols-[minmax(11rem,14rem)_1fr]",
+    props,
+    { children },
+  )
   return <AdminContext.Provider value={state}>{element}</AdminContext.Provider>
 }
 
 // ---------------------------------------------------------------- the parts
-
-type PartProps<T extends keyof React.JSX.IntrinsicElements> = useRender.ComponentProps<T>
-
-/** One part element: `render` swaps it, `className` merges over the defaults, `state` becomes `data-*`. */
-function usePart<T extends keyof React.JSX.IntrinsicElements>(
-  tag: T,
-  slot: string,
-  base: string,
-  { className, render, ...props }: PartProps<T>,
-  extra: Record<string, unknown> = {},
-  state: Record<string, unknown> = {},
-) {
-  return useRender({
-    defaultTagName: tag,
-    render: render as useRender.RenderProp,
-    state: { slot, ...state },
-    props: mergeProps<"div">(
-      { ...extra, className: cn(base, className as string) } as never,
-      props as never,
-    ),
-  })
-}
 
 /** The table list: one button per table this caller may list. */
 export function AdminNav(props: PartProps<"nav">) {
