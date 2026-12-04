@@ -1,15 +1,16 @@
 /**
  * Vercel AI SDK adapter. Requires `ai` (>=5) as an optional peer.
  *
- * `generateText` with `output: Output.object({ schema })` takes the Zod schema
- * directly and returns a typed, validated object. It replaced `generateObject`,
- * which AI SDK 6 deprecated. Requires `ai` 7 or later.
+ * `generateText` with `output: Output.object(...)` asks the model for JSON that
+ * fits the Zod schema and returns it parsed but not validated: `generate`'s
+ * `value` is the raw answer, and `extract` validates it. It replaced
+ * `generateObject`, which AI SDK 6 deprecated. Requires `ai` 7 or later.
  *
  * The model is passed in rather than constructed here, so adding a provider is
  * a config change in the product, not an edit to this package.
  */
 
-import { generateText, type LanguageModel, Output } from "ai"
+import { asSchema, generateText, jsonSchema, type LanguageModel, Output } from "ai"
 import type { GenerateArgs, Pricing, Provider, Usage } from "../types.js"
 
 export type AiSdkProviderOptions = {
@@ -48,7 +49,10 @@ export function aiSdkProvider(options: AiSdkProviderOptions): Provider {
     async generate<T>({ schema, instructions, input, signal }: GenerateArgs<T>) {
       const result = await generateText({
         model: options.model,
-        output: Output.object({ schema }),
+        // The model is told the schema, but the SDK gets no `validate`, so the
+        // answer comes back as the model wrote it. `extract` does the only Zod
+        // parse; parsing here too would apply every transform twice.
+        output: Output.object({ schema: jsonSchema<T>(() => asSchema(schema).jsonSchema) }),
         system: instructions,
         prompt: input,
         abortSignal: signal,

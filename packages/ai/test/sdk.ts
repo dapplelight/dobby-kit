@@ -3,7 +3,9 @@ import { tool, type UIMessageChunk } from "ai"
 import { convertArrayToReadableStream, MockEmbeddingModelV4, MockLanguageModelV4 } from "ai/test"
 import { z } from "zod"
 import { readSseJson } from "../../lib/src/api/stream"
+import { memoryCache } from "../src/cache"
 import { runTools, streamChat } from "../src/chat"
+import { SCHEMA_INVALID } from "../src/errors"
 import { createExtractor } from "../src/extract"
 import { embedDocuments, groundedAnswer, searchDocuments } from "../src/ground"
 import { aiSdkProvider } from "../src/providers/ai-sdk"
@@ -87,6 +89,47 @@ console.log("aiSdkProvider")
     instructions: "y",
   })
   ok("a throwing onUsage does not fail the call", r2.value.budget === 8000)
+}
+
+{
+  const model = new MockLanguageModelV4({ doGenerate: text(JSON.stringify({ price: 7 })) })
+  const provider = aiSdkProvider({ name: "mock", model })
+  const schema = z.object({ price: z.number().transform((n) => n * 100) })
+  const ai = createExtractor({ providers: [provider], cache: memoryCache() })
+  const args = { schema, input: "seven", instructions: "Pull the price." }
+  const fresh = await ai.extract(args)
+  ok("a transform runs once on a fresh answer", fresh.value.price === 700, fresh.value)
+  const hit = await ai.extract(args)
+  ok(
+    "a transform runs once on a cache hit",
+    hit.meta.cacheHit && hit.value.price === 700,
+    hit.value,
+  )
+  const direct = await provider.generate<{ price: number }>({
+    ...args,
+    signal: new AbortController().signal,
+  })
+  ok("the provider returns the untransformed model JSON", direct.value.price === 7, direct.value)
+  const sent = model.doGenerateCalls[0]?.responseFormat
+  ok(
+    "still sends the schema to the model",
+    sent?.type === "json" && JSON.stringify(sent.schema).includes('"price":{"type":"number"}'),
+    sent,
+  )
+}
+
+{
+  const model = new MockLanguageModelV4({ doGenerate: text(JSON.stringify({ price: "x" })) })
+  const reports: UsageReport[] = []
+  const ai = createExtractor({
+    providers: [aiSdkProvider({ name: "mock", model, pricing: { perCallUsd: 0.01 } })],
+    onUsage: (r) => reports.push(r),
+  })
+  const err = await ai
+    .extract({ schema: z.object({ price: z.number() }), input: "x", instructions: "y" })
+    .catch((e) => e)
+  ok("a wrong shape is still refused", err?.cause?.code === SCHEMA_INVALID, err?.cause)
+  ok("a refused answer is still counted as spend", reports[0]?.costUsd === 0.01, reports)
 }
 
 // --- tool loops ---
