@@ -10,6 +10,7 @@ import * as React from "react"
 
 import { useControllableState } from "../../behaviors/index.js"
 import { usePrefersReducedMotion } from "../../behaviors/motion.js"
+import { type PinPoint, pointToFraction } from "../../behaviors/pin-comment.js"
 import { useLabels } from "../../lib/labels.js"
 import { cn } from "../../lib/utils.js"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js"
@@ -24,7 +25,6 @@ interface Pin {
   note?: string
 }
 
-type PinPoint = { x: number; y: number }
 type PinCommentPart = "frame" | "image" | "pin" | "bubble" | "hint"
 
 interface PinCommentProps
@@ -40,16 +40,6 @@ interface PinCommentProps
   /** Hide the "Click the image to add a pin" line. */
   hideHint?: boolean
   classNames?: Partial<Record<PinCommentPart, string>>
-}
-
-/** A click's spot as 0 to 1 fractions of `rect`, clamped to the box. */
-function pointToFraction(
-  clientX: number,
-  clientY: number,
-  rect: { left: number; top: number; width: number; height: number },
-): PinPoint {
-  const f = (v: number, size: number) => (size > 0 ? Math.min(1, Math.max(0, v / size)) : 0)
-  return { x: f(clientX - rect.left, rect.width), y: f(clientY - rect.top, rect.height) }
 }
 
 function PinComment({

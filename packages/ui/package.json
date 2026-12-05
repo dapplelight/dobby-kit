@@ -54,6 +54,10 @@
       "types": "./dist/behaviors/screen-tile.d.ts",
       "import": "./dist/behaviors/screen-tile.js"
     },
+    "./behaviors/pin-comment": {
+      "types": "./dist/behaviors/pin-comment.d.ts",
+      "import": "./dist/behaviors/pin-comment.js"
+    },
     "./behaviors/trace-waterfall": {
       "types": "./dist/behaviors/trace-waterfall.d.ts",
       "import": "./dist/behaviors/trace-waterfall.js"
