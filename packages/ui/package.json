@@ -46,6 +46,10 @@
       "types": "./dist/behaviors/log-view.d.ts",
       "import": "./dist/behaviors/log-view.js"
     },
+    "./behaviors/compare-slider": {
+      "types": "./dist/behaviors/compare-slider.d.ts",
+      "import": "./dist/behaviors/compare-slider.js"
+    },
     "./behaviors/screen-tile": {
       "types": "./dist/behaviors/screen-tile.d.ts",
       "import": "./dist/behaviors/screen-tile.js"

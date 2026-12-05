@@ -9,7 +9,7 @@
 import { ChevronsLeftRight } from "lucide-react"
 import * as React from "react"
 
-import { useControllableState } from "../../behaviors/index.js"
+import { clampSplit, splitForKey, useControllableState } from "../../behaviors/index.js"
 import { usePrefersReducedMotion } from "../../behaviors/motion.js"
 import { useLabels } from "../../lib/labels.js"
 import { cn } from "../../lib/utils.js"
@@ -33,8 +33,6 @@ interface CompareSliderProps
   hideToggle?: boolean
   classNames?: Partial<Record<CompareSliderPart, string>>
 }
-
-const clamp = (n: number) => Math.min(100, Math.max(0, n))
 
 const CHIP =
   "pointer-events-none absolute top-3 z-10 rounded-md border border-border-default bg-bg-surface/85 px-2 py-1 text-xs font-medium text-text-primary backdrop-blur-sm"
@@ -62,23 +60,13 @@ function CompareSlider({
 
   const moveTo = (clientX: number) => {
     const r = frame.current?.getBoundingClientRect()
-    if (r && r.width > 0) setPos(clamp(Math.round(((clientX - r.left) / r.width) * 100)))
+    if (r && r.width > 0) setPos(clampSplit(Math.round(((clientX - r.left) / r.width) * 100)))
   }
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const step = e.shiftKey ? 10 : 1
-    const next =
-      e.key === "ArrowLeft" || e.key === "ArrowDown"
-        ? pos - step
-        : e.key === "ArrowRight" || e.key === "ArrowUp"
-          ? pos + step
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? 100
-              : null
+    const next = splitForKey(e.key, e.shiftKey, pos)
     if (next === null) return
     e.preventDefault()
-    setPos(clamp(next))
+    setPos(next)
   }
   // Only while the pointer is free to ease: a drag follows the finger exactly.
   const ease = reduced ? "" : "motion-safe:transition-[left,clip-path] motion-safe:duration-150"

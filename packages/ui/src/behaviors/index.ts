@@ -75,6 +75,7 @@ export function matchScore(text: string, query: string): number {
   return fuzzyScore(text, query)
 }
 
+export * from "./compare-slider.js"
 export * from "./define.js"
 export * from "./diff.js"
 export * from "./hold.js"
