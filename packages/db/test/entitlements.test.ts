@@ -279,6 +279,25 @@ describe.each(backends)("$name", (backend) => {
     expect(log.length).toBeGreaterThan(0)
   })
 
+  test("billing: at the same time, pending never replaces a later status and nothing revives an ended one", async () => {
+    const { ent } = await make()
+    const at = "2026-11-01T00:00:00Z"
+    const apply = (id: string, type: string) =>
+      ent.applyBillingEvent(sub(id, `subscription.${type}`, at, "plan_pro"), { subject: "org-1" })
+    for (const [type, applied, status] of [
+      ["created", true, "pending"],
+      ["activated", true, "active"],
+      ["created", false, "active"],
+      ["past_due", true, "past_due"], // both under way: the last to arrive wins
+      ["cancelled", true, "cancelled"],
+      ["charged", false, "cancelled"],
+      ["created", false, "cancelled"],
+    ] as const) {
+      expect(await apply(`${type}-${applied}-${status}`, type)).toMatchObject({ applied })
+      expect((await ent.get("org-1")).status).toBe(status)
+    }
+  })
+
   test("billing: past_due keeps the plan through the grace period; cancelled drops to default", async () => {
     const { ent } = await make()
     clock = new Date("2026-11-10T00:00:00Z")
@@ -371,15 +390,15 @@ describe.each(backends)("$name", (backend) => {
         },
       ),
     ).toMatchObject({ applied: true, plan: "team" })
-    for (const type of [
+    for (const [hour, type] of [
       "subscription.cancelled",
       "subscription.expired",
       "subscription.past_due",
       "subscription.paused",
-    ]) {
+    ].entries()) {
       expect(
         await ent.applyBillingEvent(
-          sub(`a-${type}`, type, "2026-11-03T00:00:00Z", undefined, "sub_A"),
+          sub(`a-${type}`, type, `2026-11-03T0${hour}:00:00Z`, undefined, "sub_A"),
           {
             subject: "org-1",
           },

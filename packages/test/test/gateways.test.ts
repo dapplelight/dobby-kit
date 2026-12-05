@@ -288,6 +288,62 @@ describe("subscriptions: renewals, failures and cancels, with entitlements", () 
       expect(await b.plan()).toBe("free")
     })
 
+    test(`${shape}: a payment step that throws once is finished by processInbox`, async () => {
+      const b = gwBooks(shape)
+      const { webhooks } = await b.gw.subscribe({ plan })
+      const message = webhooks[0] as Request // the activation: it carries the plan
+      const apply = b.ent.applyBillingEvent
+      b.ent.applyBillingEvent = async () => {
+        b.ent.applyBillingEvent = apply
+        throw new Error("database is busy")
+      }
+      await b.deliver(shape, message.clone())
+      expect(await b.plan()).toBe("free")
+
+      // The gateway sends the same message again: a duplicate, applies nothing.
+      const [again] = await b.deliver(shape, message.clone())
+      expect(again?.duplicate).toBe(true)
+      expect(await b.plan()).toBe("free")
+
+      expect(await b.payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+      expect(await b.plan()).toBe("pro")
+      expect(await b.payments.processInbox()).toEqual({ processed: 0, failed: 0 })
+    })
+
+    test(`${shape}: a retried event cannot undo a newer one from the same second`, async () => {
+      const b = gwBooks(shape)
+      const event = (id: string, type: "subscription.created" | "subscription.updated") => ({
+        gateway: shape,
+        gatewayType: type,
+        id,
+        type,
+        occurredAt: b.clock.date(),
+        subscriptionId: "sub_same_second",
+        raw: {
+          data: {
+            object: {
+              status: type === "subscription.created" ? "incomplete" : "active",
+              items: { data: [{ price: { id: "price_pro" } }] },
+            },
+          },
+        },
+      })
+      const apply = b.ent.applyBillingEvent
+      b.ent.applyBillingEvent = async () => {
+        b.ent.applyBillingEvent = apply
+        throw new Error("database is busy")
+      }
+      await b.store.addEvent(event("evt_created", "subscription.created"))
+      expect(await b.payments.processInbox()).toEqual({ processed: 0, failed: 1 })
+      await b.store.addEvent(event("evt_updated", "subscription.updated"))
+      expect(await b.payments.processInbox({ limit: 1 })).toEqual({ processed: 1, failed: 0 })
+      expect(await b.plan()).toBe("pro")
+
+      expect(await b.payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+      expect(b.applied.at(-1)?.result).toMatchObject({ applied: false, reason: "stale" })
+      expect(await b.plan()).toBe("pro")
+    })
+
     test(`${shape}: cancel through the API ends access, and the webhook is queued`, async () => {
       const b = gwBooks(shape)
       const gw = b.gw

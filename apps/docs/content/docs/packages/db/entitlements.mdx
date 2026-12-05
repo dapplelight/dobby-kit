@@ -85,7 +85,7 @@ Methods:
 | `subjectOf` | stored subject | Who owns the subscription, e.g. from gateway metadata |
 | `graceMs` | 3 days | How long `past_due` keeps the paid plan |
 
-Events apply once and out-of-order ones return `{ applied: false, reason: "stale" }`, so the db needs an idempotency table. A subscription belongs to one subject: another returns `reason: "other_subject"`.
+Events apply once and out-of-order ones return `{ applied: false, reason: "stale" }`, so the db needs an idempotency table. At the same time, `pending` is stale against any other status, and nothing but `cancelled` or `expired` replaces those two. A subscription belongs to one subject: another returns `reason: "other_subject"`.
 
 ## Examples
 

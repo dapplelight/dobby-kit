@@ -24,7 +24,7 @@
  * db needs an audit table; usage counters are not audited.
  */
 
-import { and, desc, eq, gt, isNull, lte, or, sql, type Table } from "drizzle-orm"
+import { and, desc, eq, gt, inArray, isNull, lt, or, sql, type Table } from "drizzle-orm"
 import type { SignetDb } from "./db.js"
 import { SignetDbError } from "./errors.js"
 import { newId } from "./id.js"
@@ -252,6 +252,17 @@ const STATUS: Record<string, SubscriptionStatus | null> = {
   "subscription.past_due": "past_due",
   "subscription.cancelled": "cancelled",
   "subscription.expired": "expired",
+}
+
+/** How far along a subscription is: not started, under way, over. */
+const STAGE: Record<SubscriptionStatus, number> = {
+  pending: 0,
+  trialing: 1,
+  active: 1,
+  past_due: 1,
+  paused: 1,
+  cancelled: 2,
+  expired: 2,
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: walking an unknown gateway payload
@@ -587,9 +598,12 @@ export function createEntitlements<P extends Plans>(
 
   /**
    * Write one source row unless a newer change is stored, or it belongs to
-   * another subject. Both guards are in the UPDATE's WHERE, and the row id is
+   * another subject. At the same `eventAt` (Stripe counts whole seconds) a
+   * status never replaces one from a later stage: a failed event is retried
+   * after newer ones. Both guards are in the UPDATE's WHERE, and the row id is
    * `${gateway}|${subscriptionId}`, so they hold under concurrent writes.
    */
+  // ponytail: two statuses of one stage at the same time (active, past_due) still go to the last to arrive; ordering those needs a sequence from the gateway.
   async function upsertSource(
     subject: string,
     gateway: string,
@@ -600,7 +614,13 @@ export function createEntitlements<P extends Plans>(
   ): Promise<"applied" | "stale" | "other_subject"> {
     const w = audited(db, { actor })
     const id = sourceId(gateway, subscriptionId)
-    const fresh = and(eq(pc.id, id), eq(pc.subject, subject), lte(pc.eventAt, at))
+    const stage = STAGE[values.status as SubscriptionStatus]
+    const replaceable = Object.entries(STAGE).flatMap(([s, n]) => (n <= stage ? [s] : []))
+    const fresh = and(
+      eq(pc.id, id),
+      eq(pc.subject, subject),
+      or(lt(pc.eventAt, at), and(eq(pc.eventAt, at), inArray(pc.status, replaceable))),
+    )
     for (let attempt = 0; attempt < 2; attempt++) {
       if ((await w.update(P, { ...values, eventAt: at } as never, fresh)).length) return "applied"
       const cur = await source(gateway, subscriptionId)
