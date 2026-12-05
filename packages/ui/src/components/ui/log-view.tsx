@@ -10,25 +10,24 @@ import { ArrowDown, Check, Copy, X } from "lucide-react"
 import * as React from "react"
 
 import { useShortcut } from "../../behaviors/index.js"
+import {
+  countMatches,
+  isFollowing,
+  joinLines,
+  type LogEntry,
+  type LogLevel,
+  type LogLine,
+  logView,
+  queryRegex,
+  splitMatches,
+  toLine,
+} from "../../behaviors/log-view.js"
 import { usePrefersReducedMotion } from "../../behaviors/motion.js"
 import { useCopy } from "../../hooks/use-copy.js"
 import { useLabels } from "../../lib/labels.js"
 import { cn } from "../../lib/utils.js"
 import { Kbd } from "./kbd.js"
 import { SearchInput } from "./search-input.js"
-
-type LogLevel = "debug" | "info" | "warn" | "error"
-
-interface LogLine {
-  text: string
-  /** Shown dim before the text, as given ("12:04:31"). */
-  time?: string
-  /** Draws a coloured bar at the line's edge; "error" also tints the row. */
-  level?: LogLevel
-}
-
-/** A plain string, or a line with a time and level. */
-type LogEntry = string | LogLine
 
 type LogViewPart =
   | "toolbar"
@@ -52,9 +51,6 @@ interface LogViewProps extends Omit<React.ComponentProps<"div">, "children"> {
   classNames?: Partial<Record<LogViewPart, string>>
 }
 
-/** Within this many pixels of the bottom counts as "at the bottom". */
-const NEAR_BOTTOM = 24
-
 const BAR: Record<LogLevel, string> = {
   debug: "shadow-[inset_2px_0_0_var(--color-border-strong)]",
   info: "shadow-[inset_2px_0_0_var(--color-accent-blue)]",
@@ -62,12 +58,10 @@ const BAR: Record<LogLevel, string> = {
   error: "bg-accent-red/8 shadow-[inset_2px_0_0_var(--color-accent-red)] hover:bg-accent-red/12",
 }
 
-const toLine = (e: LogEntry): LogLine => (typeof e === "string" ? { text: e } : e)
-
 /** Splits `text` on `re` (one capture group): odd parts are matches. */
 function Highlighted({ text, re }: { text: string; re: RegExp | null }) {
   if (!re) return text
-  return text.split(re).map((part, i) =>
+  return splitMatches(text, re).map((part, i) =>
     i % 2 ? (
       <mark key={i} className="rounded-[3px] bg-accent-amber/35 px-px text-text-primary">
         {part}
@@ -84,25 +78,26 @@ function LogView({ lines, follow = true, classNames = {}, className, ...props }:
   const { copy, copied } = useCopy()
   const body = React.useRef<HTMLDivElement>(null)
   const search = React.useRef<HTMLInputElement>(null)
-  const [atBottom, setAtBottom] = React.useState(true)
-  const [query, setQuery] = React.useState("")
+  const id = React.useId()
+  const [view] = React.useState(() => logView({ id, follow }))
+  const state = React.useSyncExternalStore(view.subscribe, view.get, view.get)
+  React.useLayoutEffect(() => {
+    view.setOptions({ id, follow })
+  })
+  React.useEffect(() => () => view.destroy(), [view])
+  const { query, atBottom } = state
+  const setQuery = view.api.setQuery
 
   const rows = React.useMemo(() => lines.map(toLine), [lines])
-  const re = React.useMemo(
-    () => (query ? new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi") : null),
-    [query],
-  )
-  const matches = React.useMemo(
-    () => (re ? rows.reduce((n, r) => n + (r.text.split(re).length - 1) / 2, 0) : 0),
-    [rows, re],
-  )
+  const re = React.useMemo(() => queryRegex(query), [query])
+  const matches = React.useMemo(() => countMatches(rows, re), [rows, re])
 
   const measure = React.useCallback(() => {
     const el = body.current
-    if (el) setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight <= NEAR_BOTTOM)
-  }, [])
+    if (el) view.api.measure(el.scrollHeight, el.scrollTop, el.clientHeight)
+  }, [view])
 
-  const following = follow && atBottom
+  const following = isFollowing({ atBottom, follow })
   // New lines: stick to the bottom while following, then re-measure (a paused
   // view that just grew taller is no longer at the bottom).
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when lines arrive, which `rows` tracks
@@ -123,7 +118,7 @@ function LogView({ lines, follow = true, classNames = {}, className, ...props }:
     search.current?.focus()
   })
 
-  const all = rows.map((r) => (r.time ? `${r.time} ${r.text}` : r.text)).join("\n")
+  const all = joinLines(rows)
   const gutter = String(rows.length).length
 
   return (

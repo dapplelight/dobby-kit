@@ -38,6 +38,10 @@
       "types": "./dist/behaviors/hold.d.ts",
       "import": "./dist/behaviors/hold.js"
     },
+    "./behaviors/log-view": {
+      "types": "./dist/behaviors/log-view.d.ts",
+      "import": "./dist/behaviors/log-view.js"
+    },
     "./hooks/use-media-query": {
       "types": "./dist/hooks/use-media-query.d.ts",
       "import": "./dist/hooks/use-media-query.js"
