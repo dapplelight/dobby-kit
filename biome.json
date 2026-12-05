@@ -23,6 +23,7 @@
       "!packages/create-dobby-kit/template-mobile",
       "!.claude",
       "!packages/mcp/src/generated",
+      "!packages/native/src/vendor",
       "!packages/spec/schemas",
       "!packages/spec/openapi",
       "!packages/spec/conformance",

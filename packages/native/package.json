@@ -8,7 +8,8 @@
   "sideEffects": false,
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./primitives": "./src/ui-sdk.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -16,7 +17,8 @@
   },
   "dependencies": {
     "@dobbykit/tokens": "workspace:*",
-    "@dobbykit/ui": "workspace:*"
+    "@dobbykit/ui": "workspace:*",
+    "@ui-sdk/core": "0.1.0-beta.19"
   },
   "peerDependencies": {
     "react": ">=19.0.0",
