@@ -110,8 +110,10 @@ await t("screen reader label and the < 0.1s floor", () => {
   ok("label: name, duration, status", pour.getAttribute("aria-label") === "Pour, < 0.1s, done")
   const bar = pour.querySelector("[data-slot=trace-waterfall-bar]") as HTMLElement
   ok("tiny bar keeps a minimum width", Number(bar.dataset.width) >= 0.6, bar.dataset.width)
-  const label = pour.querySelector("[data-slot=trace-waterfall-label]") as HTMLElement
-  ok("thin bar puts the duration outside", !label.className.includes("text-primary-foreground"))
+  ok(
+    "no duration text on the bar",
+    !pour.querySelector("[data-slot=trace-waterfall-track]")?.textContent,
+  )
 })
 
 await t("running state", () => {

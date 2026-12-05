@@ -69,7 +69,7 @@ import { TraceWaterfall } from "@dobby-ai/kit-ui/domain/trace-waterfall"
 
 Each span is `{ id, parentId?, name, start, end?, status, meta?, detail? }`. `start` and `end` are milliseconds on any clock, as long as every span and `now` share it. A running span has no `end`; its bar reaches `now`, so pass a new `now` as time passes and the bar grows.
 
-- **Wide screens (768px up):** status, name and duration columns, then the bar on a time axis. Nested steps indent under a chevron with a child count. A collapsed parent is one line whose bar marks each hidden step. The duration sits inside the bar, or beside it when the bar is thin. Hover a bar for a tooltip. Click calls `onSelect`.
+- **Wide screens (768px up):** status, name and duration columns, then the bar on a time axis. Nested steps indent under a chevron with a child count. A collapsed parent is one line whose bar marks each hidden step. Hover a bar for a tooltip. Click calls `onSelect`.
 - **Phones:** a list with a thin duration bar under each row. Tapping a row opens its `detail` inline (and calls `onSelect`).
 - **Short steps:** under 0.1s reads "< 0.1s" and the bar keeps a minimum width, so it never vanishes.
 - **Motion:** running bars pulse, finished bars draw in once. Under reduced motion nothing moves.
@@ -81,7 +81,7 @@ Each span is `{ id, parentId?, name, start, end?, status, meta?, detail? }`. `st
 - **Tokens:** theme utilities only. Done bars use `primary`, running `accent-blue`, failed `accent-red`.
 - **Words:** `traceLabel`, `traceStep`, `traceDuration`, `traceStarted`, `traceMeta`, `traceRunning`, `traceDone`, `traceFailed`, `traceUnderFloor`, `traceHidden` and `traceEmpty` through `LabelsProvider`.
 - **Layout:** `layout="bars" | "list"` forces one; the default `auto` switches at 768px.
-- **Classes and state:** `className`, `classNames` per part (`axis`, `row`, `icon`, `name`, `badge`, `duration`, `meta`, `track`, `bar`, `label`, `detail`), `data-layout` on the root, `data-status` and `data-id` on each row and bar.
+- **Classes and state:** `className`, `classNames` per part (`axis`, `row`, `icon`, `name`, `badge`, `duration`, `meta`, `track`, `bar`, `detail`), `data-layout` on the root, `data-status` and `data-id` on each row and bar.
 - **Helpers:** `buildTraceTree(spans)` returns the nested tree, `formatTraceDuration(ms)` the duration text.
 
 ## API Reference

@@ -1,7 +1,8 @@
 "use client"
 
 // A run's steps on one time axis. Wide screens: a waterfall, with fixed
-// columns for status, name and duration, then a bar placed by start and end.
+// columns for status, name and duration, then a bar placed by start and end
+// (the duration column says how long; the bar only shows where).
 // Nested steps indent under their parent with a chevron and a child count; a
 // collapsed parent is one line whose bar carries a tick per hidden step.
 // Phone width: a vertical list, a thin duration bar per row, tap to open the
@@ -51,7 +52,6 @@ type TraceWaterfallPart =
   | "meta"
   | "track"
   | "bar"
-  | "label"
   | "detail"
 
 interface TraceWaterfallProps extends Omit<React.ComponentProps<"div">, "children" | "onSelect"> {
@@ -74,8 +74,6 @@ interface TraceWaterfallProps extends Omit<React.ComponentProps<"div">, "childre
 const FLOOR_MS = 100
 /** Bars never get thinner than this share of the track, so a 0s step still shows. */
 const MIN_BAR = 0.6
-/** A bar narrower than this share of the track puts its duration outside. */
-const LABEL_INSIDE = 9
 /** Axis steps in milliseconds, smallest first. */
 const NICE_STEPS = [
   100, 200, 500, 1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000, 600_000,
@@ -311,7 +309,6 @@ function TraceWaterfall({
           const isCollapsed = hasKids && collapsed.has(s.id)
           const isOpen = !bars && open === s.id
           const { left, width } = place(s)
-          const inside = width >= LABEL_INSIDE
           const hidden = isCollapsed ? descendants(node) : []
           const selected = selectedId === s.id
           const label = `${s.name}, ${dur}, ${words[s.status]}${
@@ -486,26 +483,6 @@ function TraceWaterfall({
                       </span>
                     </TooltipContent>
                   </Tooltip>
-                  <span
-                    aria-hidden
-                    data-slot="trace-waterfall-label"
-                    className={cn(
-                      "pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[11px] font-medium tabular-nums",
-                      inside ? "pl-1.5 text-primary-foreground" : "pl-1.5 text-text-secondary",
-                      inside && s.status !== "done" && "text-bg-base",
-                      hasKids && !isCollapsed && inside && "text-text-primary",
-                      classNames.label,
-                    )}
-                    style={
-                      inside
-                        ? { left: `${left}%` }
-                        : left + width > 82
-                          ? { right: `${100 - left}%`, paddingRight: 6 }
-                          : { left: `${left + width}%` }
-                    }
-                  >
-                    {dur}
-                  </span>
                 </div>
               </div>
             )
