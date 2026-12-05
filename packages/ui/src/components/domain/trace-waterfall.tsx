@@ -13,33 +13,27 @@ import { Check, ChevronRight, LoaderCircle, X } from "lucide-react"
 import * as React from "react"
 
 import { usePrefersReducedMotion } from "../../behaviors/motion.js"
+import {
+  type TraceSpan as BaseSpan,
+  buildTraceTree,
+  descendants,
+  formatTraceDuration,
+  type TraceNode,
+  type TraceStatus,
+  traceTiming,
+  traceWaterfall,
+  visibleRows,
+} from "../../behaviors/trace-waterfall.js"
 import { DESKTOP_QUERY, useMediaQuery } from "../../hooks/use-media-query.js"
-import { type Labels, useLabels } from "../../lib/labels.js"
+import { useLabels } from "../../lib/labels.js"
 import { cn } from "../../lib/utils.js"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip.js"
 
-type TraceStatus = "running" | "done" | "failed"
-
-interface TraceSpan {
-  id: string
-  /** The step this one runs inside. Unknown ids are treated as top level. */
-  parentId?: string
-  name: string
-  /** Milliseconds, on any clock, as long as every span and `now` share it. */
-  start: number
-  /** Leave out while running: the bar then reaches `now`. */
-  end?: number
-  status: TraceStatus
+interface TraceSpan extends BaseSpan {
   /** A short extra shown beside the duration and in the tooltip (a cost, a count). */
   meta?: React.ReactNode
   /** Shown when the step is opened inline on phone width. */
   detail?: React.ReactNode
-}
-
-interface TraceNode {
-  span: TraceSpan
-  depth: number
-  children: TraceNode[]
 }
 
 type TraceWaterfallPart =
@@ -70,50 +64,6 @@ interface TraceWaterfallProps extends Omit<React.ComponentProps<"div">, "childre
   classNames?: Partial<Record<TraceWaterfallPart, string>>
 }
 
-/** Below this a duration reads "< 0.1s" and the bar keeps a minimum width. */
-const FLOOR_MS = 100
-/** Bars never get thinner than this share of the track, so a 0s step still shows. */
-const MIN_BAR = 0.6
-/** Axis steps in milliseconds, smallest first. */
-const NICE_STEPS = [
-  100, 200, 500, 1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000, 600_000,
-  900_000, 1_800_000, 3_600_000,
-]
-
-/** Spans as a tree from `parentId`, children in start order. Cycles and orphans become roots. */
-function buildTraceTree(spans: readonly TraceSpan[]): TraceNode[] {
-  const byId = new Map(spans.map((s) => [s.id, s]))
-  const kids = new Map<string | undefined, TraceSpan[]>()
-  for (const s of spans) {
-    // A parent that is missing, itself, or reached by a loop is no parent.
-    let p = s.parentId && byId.has(s.parentId) ? s.parentId : undefined
-    for (let seen = new Set([s.id]), at = p; at; at = byId.get(at)?.parentId) {
-      if (seen.has(at)) {
-        p = undefined
-        break
-      }
-      seen = seen.add(at)
-    }
-    kids.set(p, [...(kids.get(p) ?? []), s])
-  }
-  const grow = (parent: string | undefined, depth: number): TraceNode[] =>
-    (kids.get(parent) ?? [])
-      .sort((a, b) => a.start - b.start)
-      .map((span) => ({ span, depth, children: grow(span.id, depth + 1) }))
-  return grow(undefined, 0)
-}
-
-/** "< 0.1s", "0.4s", "12.3s", "6m 54s", "1h 2m". */
-function formatTraceDuration(ms: number, l: Pick<Labels, "traceUnderFloor"> = defaults): string {
-  if (ms < FLOOR_MS) return l.traceUnderFloor
-  const s = ms / 1000
-  if (s < 60) return `${s < 10 ? s.toFixed(1) : Math.round(s)}s`
-  const m = Math.floor(s / 60)
-  if (m < 60) return `${m}m ${Math.round(s % 60)}s`
-  return `${Math.floor(m / 60)}h ${m % 60}m`
-}
-const defaults = { traceUnderFloor: "< 0.1s" }
-
 const BAR: Record<TraceStatus, string> = {
   done: "bg-primary",
   running: "bg-accent-blue",
@@ -141,9 +91,6 @@ function StatusIcon({ status, className }: { status: TraceStatus; className?: st
   )
 }
 
-/** Every node under `n`, depth first. */
-const descendants = (n: TraceNode): TraceNode[] => n.children.flatMap((c) => [c, ...descendants(c)])
-
 function TraceWaterfall({
   spans,
   onSelect,
@@ -160,30 +107,21 @@ function TraceWaterfall({
   const desktop = useMediaQuery(DESKTOP_QUERY)
   const bars = layout === "bars" || (layout === "auto" && desktop)
 
-  const [collapsed, setCollapsed] = React.useState(() => new Set(defaultCollapsed))
-  const [open, setOpen] = React.useState<string | null>(null)
-  const [active, setActive] = React.useState<string | null>(null)
+  const id = React.useId()
+  const [view] = React.useState(() => traceWaterfall({ id, defaultCollapsed }))
+  const { collapsed, open, active } = React.useSyncExternalStore(view.subscribe, view.get, view.get)
+  React.useEffect(() => () => view.destroy(), [view])
+  const { toggle, setActive } = view.api
   const rowRefs = React.useRef(new Map<string, HTMLElement>())
   const drawn = React.useRef(new Set<string>())
 
   const tree = React.useMemo(() => buildTraceTree(spans), [spans])
-  const t0 = spans.length ? Math.min(...spans.map((s) => s.start)) : 0
-  const tNow = now ?? Math.max(t0, ...spans.map((s) => s.end ?? s.start))
-  const endOf = (s: TraceSpan) => Math.max(s.start, s.end ?? tNow)
-  const total = Math.max(1, ...spans.map((s) => endOf(s) - t0))
+  const { t0, total, endOf, place, ticks } = React.useMemo(
+    () => traceTiming(spans, now),
+    [spans, now],
+  )
 
-  // Visible rows: a collapsed parent hides everything under it.
-  const rows = React.useMemo(() => {
-    const out: { node: TraceNode; parent?: string }[] = []
-    const walk = (ns: TraceNode[], parent?: string) => {
-      for (const n of ns) {
-        out.push({ node: n, parent })
-        if (!collapsed.has(n.span.id)) walk(n.children, n.span.id)
-      }
-    }
-    walk(tree)
-    return out
-  }, [tree, collapsed])
+  const rows = React.useMemo(() => visibleRows(tree, collapsed), [tree, collapsed])
 
   const focusId = rows.some((r) => r.node.span.id === active) ? active : rows[0]?.node.span.id
   const words: Record<TraceStatus, string> = {
@@ -197,16 +135,8 @@ function TraceWaterfall({
     setActive(id)
     rowRefs.current.get(id)?.focus()
   }
-  const toggle = (id: string, to?: boolean) =>
-    setCollapsed((c) => {
-      const next = new Set(c)
-      if (to ?? !next.has(id)) next.add(id)
-      else next.delete(id)
-      return next
-    })
   const choose = (s: TraceSpan) => {
-    setActive(s.id)
-    if (!bars) setOpen((o) => (o === s.id ? null : s.id))
+    view.api.choose(s.id, !bars)
     onSelect?.(s)
   }
 
@@ -235,13 +165,6 @@ function TraceWaterfall({
     run()
   }
 
-  /** Left offset and width of a span on the track, in percent, with the floor applied. */
-  const place = (s: TraceSpan) => {
-    const left = ((s.start - t0) / total) * 100
-    const width = Math.max(MIN_BAR, ((endOf(s) - s.start) / total) * 100)
-    return { left: Math.min(left, 100 - width), width }
-  }
-
   /** The bar draws in once, the first time a finished step shows. */
   const drawIn = (id: string, status: TraceStatus) => (el: HTMLElement | null) => {
     if (!el || status === "running" || drawn.current.has(id)) return
@@ -254,11 +177,6 @@ function TraceWaterfall({
       fill: "backwards",
     })
   }
-
-  // Axis ticks on round steps (0s, 5s, 10s...), about five across.
-  const step =
-    NICE_STEPS.find((n) => n >= total / 5) ?? Math.ceil(total / 5 / 3_600_000) * 3_600_000
-  const ticks = Array.from({ length: Math.floor(total / step) + 1 }, (_, k) => (k * step) / total)
 
   return (
     <div

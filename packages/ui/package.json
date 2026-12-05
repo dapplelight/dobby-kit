@@ -46,6 +46,10 @@
       "types": "./dist/behaviors/log-view.d.ts",
       "import": "./dist/behaviors/log-view.js"
     },
+    "./behaviors/trace-waterfall": {
+      "types": "./dist/behaviors/trace-waterfall.d.ts",
+      "import": "./dist/behaviors/trace-waterfall.js"
+    },
     "./hooks/use-media-query": {
       "types": "./dist/hooks/use-media-query.d.ts",
       "import": "./dist/hooks/use-media-query.js"
