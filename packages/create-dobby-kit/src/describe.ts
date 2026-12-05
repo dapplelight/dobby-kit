@@ -105,7 +105,7 @@ export function renderPlan(
   if (!d.pages.length)
     return `${head}Template: ${d.template} · Theme: ${d.theme}\n\n## Pages\n\nNo page matched "${sentence}". Try words like ${NO_PAGE_WORDS}.\n`
 
-  // ponytail: kit-cli is private (not on npm), so every command is the run-from-source form; swap for `npx @dobbykit/cli` once it is published
+  // ponytail: cli is private (not on npm), so every command is the run-from-source form; swap for `npx @dobbykit/cli` once it is published
   const check = `${CLI} check`
   const quote = sentence
     .split("\n")

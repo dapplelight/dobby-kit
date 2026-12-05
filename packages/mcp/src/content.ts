@@ -196,7 +196,7 @@ const parse = (v: string): Version => {
 }
 const cmp = (a: Version, b: Version) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 
-/** `server`, `kit-server` and `@dobbykit/server` all name one package. */
+/** `server` and `@dobbykit/server` name one package; legacy `signet-server` works too. */ // legacy-name
 export function packageKey(name: string): string {
   return name
     .replace(/^@(?:dapplelight|dobby-ai|dobbykit)\//, "") // legacy-name

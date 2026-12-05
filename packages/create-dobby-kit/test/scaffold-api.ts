@@ -114,7 +114,7 @@ async function installLocal(dir: string, withAi = false) {
     const ai = (await $`npm pack ${ROOT}/packages/ai`.cwd(dir).quiet()).text().trim()
     const json = JSON.parse(readFileSync(pkgPath, "utf8"))
     json.dependencies["@dobbykit/ai"] = `file:./${ai}`
-    json.dependencies["@dobbykit/lib"] = "^0.4.0" // kit-ai's peer
+    json.dependencies["@dobbykit/lib"] = "^0.4.0" // ai's peer
     writeFileSync(pkgPath, JSON.stringify(json, null, 2))
   }
   await $`bun install`.cwd(dir).quiet()

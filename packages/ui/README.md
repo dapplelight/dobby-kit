@@ -236,7 +236,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
 
 ### Real-time
 
-On kit-server's realtime hub (`@dobbykit/server/realtime`).
+On server's realtime hub (`@dobbykit/server/realtime`).
 `hooks/use-channel` has `createRealtimeClient` (reconnects with backoff,
 rejoins resuming from the last event, pings on the hub's heartbeat, drops
 duplicate events, applies shared state by version), `useChannel(client,

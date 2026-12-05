@@ -36,15 +36,15 @@ package ships all three rather than forcing them together.
 | `@dobbykit/server/http/openapi` | `hono`, `zod` >=4.2 (optional peers) | `openApiSpec`, `serveOpenApi`, `apiDoc`, `apiDocsHtml`: OpenAPI 3.1 and HTML docs from `zValidator` routes. See [Public API](#public-api-openapi-docs-webhooks-caching). |
 | `@dobbykit/server/http/query-list` | `zod` (optional peer) | `queryList`: a list field in a query schema that also takes a lone value. |
 | `@dobbykit/server/http/cache` | `hono` (optional peer) | `httpCache` (Cache-Control, ETag, 304, Vary), `cachedResponse` (stale-while-revalidate on a `KeyValue`). |
-| `@dobbykit/server/http/webhooks` | `hono`, `zod` (optional peers) | `webhookRoutes`: admin routes for kit-db's outbound webhooks. |
-| `@dobbykit/server/http/orgs` | `hono` (optional peer) | `tenant`, `orgGuards` (`requireMember`, `requireRole`, `requirePermission`), `orgRoutes`: multi-tenant orgs on kit-db's `createOrgs`. See [Organisations](#organisations-and-tenants). |
-| `@dobbykit/server/http/monetisation` | `hono` (optional peer) | `monetisationRoutes` (offerings, anonymous ids, merge, Customer Center) and `monetisationAdminRoutes` (offerings, placements, timelines, requests) on kit-db's `createOfferings` and `createCustomers`. See [Monetisation routes](#monetisation-routes). |
+| `@dobbykit/server/http/webhooks` | `hono`, `zod` (optional peers) | `webhookRoutes`: admin routes for db's outbound webhooks. |
+| `@dobbykit/server/http/orgs` | `hono` (optional peer) | `tenant`, `orgGuards` (`requireMember`, `requireRole`, `requirePermission`), `orgRoutes`: multi-tenant orgs on db's `createOrgs`. See [Organisations](#organisations-and-tenants). |
+| `@dobbykit/server/http/monetisation` | `hono` (optional peer) | `monetisationRoutes` (offerings, anonymous ids, merge, Customer Center) and `monetisationAdminRoutes` (offerings, placements, timelines, requests) on db's `createOfferings` and `createCustomers`. See [Monetisation routes](#monetisation-routes). |
 | `@dobbykit/server/abuse/captcha` | `hono` (optional peer) | `captchaVerifier` (Cloudflare Turnstile, hCaptcha, test mode) and `requireCaptcha` middleware. See [Bot checks](#bot-checks). |
 | `@dobbykit/server/abuse/email` | `hono` (optional peer) | `isDisposableEmail`, `disposableEmailChecker`, `normalizeEmail`, `blockDisposableEmail` middleware, with a bundled CC0 domain list. See [Disposable email](#disposable-email). |
-| `@dobbykit/server/http/ai-spend` | `hono` (optional peer) | `requireAiSpend` middleware and `aiSpendAdminRoutes` on kit-db's `createAiSpend`. See [AI spend routes](#ai-spend-routes). |
+| `@dobbykit/server/http/ai-spend` | `hono` (optional peer) | `requireAiSpend` middleware and `aiSpendAdminRoutes` on db's `createAiSpend`. See [AI spend routes](#ai-spend-routes). |
 | `@dobbykit/server/mcp` | `@modelcontextprotocol/server` ^2.1, `zod` >=4.2 (optional peers; not `hono`) | `defineTool`, `createMcpServer`; stdio via the SDK's `serveStdio`. See [MCP servers](#mcp-servers). |
 | `@dobbykit/server/jobs` | `zod` (optional peer) | `defineJob`, `createJobs`, retries, schedules, Cloudflare/QStash/Node runtimes. See [Jobs](#jobs). |
-| `@dobbykit/server/http/workflows` | `hono` (optional peer) | `workflowRoutes` for kit-db's durable workflows: start, status, events, approve/reject, cancel, admin list. See [Workflow routes](#workflow-routes). |
+| `@dobbykit/server/http/workflows` | `hono` (optional peer) | `workflowRoutes` for db's durable workflows: start, status, events, approve/reject, cancel, admin list. See [Workflow routes](#workflow-routes). |
 | `@dobbykit/server/realtime` | none | `createRealtime` hub: channels per resource scoped to the tenant, presence, live updates, shared state; `sessionAuth`, `realtimeOutbox`. `/bun`, `/node` (no dependency) and `/cloudflare` (Durable Object) connect sockets. See [Real-time](#real-time-presence-live-updates-shared-state). |
 | `@dobbykit/server/storage` | none | `createUploads`: checked presigned or streamed uploads. See [Storage](#storage). |
 | `@dobbykit/server/mcp/hono` | the above, plus `hono` | `mountMcp`, `mcpHandler`: streamable HTTP through the SDK's `createMcpHandler`, 2026-07-28 and 2025 clients, per request. |
@@ -354,7 +354,7 @@ app
 The client half is `createRpcClient` in `@dobbykit/lib/api`.
 ### Admin routes
 
-`@dobbykit/server/http/admin` mounts kit-db's `defineAdmin(...)`
+`@dobbykit/server/http/admin` mounts db's `defineAdmin(...)`
 as Hono routes. Typed by shape, so this package does not depend on kit-db.
 
 ```ts
@@ -378,7 +378,7 @@ code, field `details` and the request id.
 
 ### Workflow routes
 
-`@dobbykit/server/http/workflows` mounts kit-db's
+`@dobbykit/server/http/workflows` mounts db's
 `createWorkflows(...)` (durable runs with approval steps; see kit-db's
 README) over HTTP. Typed by shape, so this package does not depend on kit-db.
 
@@ -415,7 +415,7 @@ Nothing runs until something calls `wf.tick()`: a cron trigger on Workers,
 
 ### Organisations and tenants
 
-`@dobbykit/server/http/orgs` puts kit-db's `createOrgs` on Hono,
+`@dobbykit/server/http/orgs` puts db's `createOrgs` on Hono,
 typed by shape. One app serves many orgs, each on its own domain.
 
 ```ts
@@ -448,7 +448,7 @@ app.route("/admin", adminRoutes(admin, { db, ctx: (c) => ({ actor: { type: "user
 
 ### Comments, mentions, activity and history routes
 
-`@dobbykit/server/http/collab` mounts kit-db's `createCollab`
+`@dobbykit/server/http/collab` mounts db's `createCollab`
 (comments, mentions, timeline, versions) over HTTP, typed by shape. Mount it
 after `tenant()`; every route acts in the request's org.
 
@@ -485,7 +485,7 @@ mention's `key` as the idempotency key, so a person is told once.
 
 ### Monetisation routes
 
-`@dobbykit/server/http/monetisation` serves kit-db's
+`@dobbykit/server/http/monetisation` serves db's
 `createOfferings` and `createCustomers`, typed by shape.
 
 ```ts
@@ -532,7 +532,7 @@ kit-db errors become the envelope (`BAD_VALUE` is 400 `VALIDATION_FAILED`,
 
 ### Experiment routes
 
-`@dobbykit/server/http/experiments` serves kit-db's
+`@dobbykit/server/http/experiments` serves db's
 `createExperiments`, typed by shape.
 
 ```ts
@@ -561,7 +561,7 @@ Subject plan and attributes come from your `subject(c)`, never the query.
 
 ### Status page and maintenance mode
 
-`@dobbykit/server/http/status` serves kit-db's `createStatus`;
+`@dobbykit/server/http/status` serves db's `createStatus`;
 `@dobbykit/server/middleware/maintenance` turns the API off for
 everyone but the allowlist.
 
@@ -592,7 +592,7 @@ matches itself and what is under it. The state is read at most once per
 `cacheMs` (5000) per isolate, so a toggle reaches every isolate within that.
 ### Funnel routes
 
-`@dobbykit/server/http/funnels` serves kit-db's `createFunnels`
+`@dobbykit/server/http/funnels` serves db's `createFunnels`
 as a public hosted checkout and the redemption the app calls after install.
 
 ```ts
@@ -918,7 +918,7 @@ dedicated to the public domain (CC0). Refresh it with
 
 ### AI spend routes
 
-`@dobbykit/server/http/ai-spend` serves kit-db's
+`@dobbykit/server/http/ai-spend` serves db's
 `createAiSpend` (see kit-db's AI spend caps), typed by shape.
 
 ```ts

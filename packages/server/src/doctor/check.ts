@@ -196,7 +196,7 @@ export function diagnose(input: DoctorInput): Finding[] {
       new RegExp(`export\\s*\\{[^}]*\\b${CLASS}\\b[^}]*\\}`).test(input.entrySource) ||
       new RegExp(`export\\s+class\\s+${CLASS}\\b`).test(input.entrySource) ||
       new RegExp(
-        `export\\s*\\*\\s*from\\s*["'](?:@dobbykit\\/kit-server|${LEGACY_SERVER})\\/middleware\\/rate-limit-do["']`,
+        `export\\s*\\*\\s*from\\s*["'](?:@dobbykit\\/server|${LEGACY_SERVER})\\/middleware\\/rate-limit-do["']`,
       ).test(input.entrySource)
     findings.push(
       exported

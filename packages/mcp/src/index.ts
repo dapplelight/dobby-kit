@@ -41,7 +41,7 @@ export const VERSION = INDEX.packages.find((p) => p.name === "@dobbykit/mcp")?.v
 
 /**
  * A kit-db instance and the tables an agent may reach. `agentTools` is
- * `agentTools` from `@dobbykit/db/agent`, passed in because kit-db
+ * `agentTools` from `@dobbykit/db/agent`, passed in because db
  * is not a dependency of this package.
  */
 export type DbToolsOptions<D, T> = {

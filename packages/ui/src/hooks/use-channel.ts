@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
 
 /**
- * A client for kit-server's realtime hub (`@dobbykit/server/realtime`)
+ * A client for server's realtime hub (`@dobbykit/server/realtime`)
  * and the React hooks on it. The client is plain TypeScript: it reconnects
  * with backoff, rejoins every channel resuming from the last event it saw,
  * pings on the hub's heartbeat, drops duplicate events and applies shared

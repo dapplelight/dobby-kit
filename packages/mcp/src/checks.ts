@@ -293,7 +293,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
   for (const p of sources) {
     const src = text(p)
     const server = new RegExp(
-      `from\\s+["'](?:hono|(?:@dobbykit\\/kit-server|${LEGACY_SERVER})[^"']*)["']`,
+      `from\\s+["'](?:hono|(?:@dobbykit\\/server|${LEGACY_SERVER})[^"']*)["']`,
     ).test(src)
     // A Bun or Node entry runs with its env already loaded; that is where module-scope reads belong.
     const processEntry =
@@ -432,7 +432,8 @@ export function checkApp(files: Record<string, string>): CheckResult {
     const css = stripCssComments(text(p))
     if (!/@import\s+["']@dobbykit\/tokens\//.test(css)) continue
     ran.push("tailwind-source")
-    if (!/@source\s+["'][^"']*(?:kit-ui|@dobbykit\/ui)/.test(css))
+    const seen = /@source\s+["'][^"']*(?:@dobbykit\/ui|signet-ui)/.test(css) // legacy-name
+    if (!seen)
       findings.push({
         level: "error",
         check: "tailwind-source",

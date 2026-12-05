@@ -158,7 +158,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
         "List every import path a Dobby Kit package exports, with each path's summary and symbol names. Omit package for all of them. Use get_export for a symbol's signature and doc comment.",
       annotations: { title: "List exports", ...READ },
       input: z.object({
-        package: z.string().optional().describe("e.g. server, kit-server or @dobbykit/server"),
+        package: z.string().optional().describe("e.g. server or @dobbykit/server"),
       }),
       handler: ({ package: pkg }) => {
         const name = pkg ? `@dobbykit/${packageKey(pkg)}` : undefined
