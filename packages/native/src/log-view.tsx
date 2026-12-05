@@ -1,12 +1,12 @@
 // LogView for React Native: draws the same `logView` definition the web LogView
-// draws (kit-ui behaviors/log-view). FlatList renders the rows, onScroll feeds
+// draws (ui behaviors/log-view). FlatList renders the rows, onScroll feeds
 // api.measure(), and a new line scrolls to the end while the view is following.
 // Search marks every match with a count. Colours, radii and sizes come from
 // kit-tokens/native, text is monospace. Reduced motion (AccessibilityInfo) stops
 // the live dot's pulse and the jump button's fade and scroll animation.
 // Copy-all needs a clipboard, which React Native does not ship: pass `onCopy`
 // (for example `Clipboard.setString` from expo-clipboard) to show the button.
-import { nativeTheme, type ThemeName } from "@dobby-ai/kit-tokens/native"
+import { nativeTheme, type ThemeName } from "@dobbykit/tokens/native"
 import {
   countMatches,
   isFollowing,
@@ -18,7 +18,7 @@ import {
   queryRegex,
   splitMatches,
   toLine,
-} from "@dobby-ai/kit-ui/behaviors/log-view"
+} from "@dobbykit/ui/behaviors/log-view"
 import * as React from "react"
 import {
   AccessibilityInfo,
@@ -99,7 +99,17 @@ function useFade(visible: boolean, reduced: boolean) {
   return v
 }
 
-function LiveDot({ on, reduced, live, idle }: { on: boolean; reduced: boolean; live: string; idle: string }) {
+function LiveDot({
+  on,
+  reduced,
+  live,
+  idle,
+}: {
+  on: boolean
+  reduced: boolean
+  live: string
+  idle: string
+}) {
   const ping = React.useRef(new Animated.Value(0)).current
   React.useEffect(() => {
     if (!on || reduced) return ping.setValue(0)
@@ -244,7 +254,11 @@ export function LogView({
             >
               <Text
                 accessibilityLiveRegion="polite"
-                style={{ fontSize: 12, color: matches ? c.textMuted : c.accentRed, fontVariant: ["tabular-nums"] }}
+                style={{
+                  fontSize: 12,
+                  color: matches ? c.textMuted : c.accentRed,
+                  fontVariant: ["tabular-nums"],
+                }}
               >
                 {l.matches(matches)}
               </Text>
@@ -261,7 +275,13 @@ export function LogView({
           )}
         </View>
         <View
-          style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 44, paddingHorizontal: 8 }}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+            height: 44,
+            paddingHorizontal: 8,
+          }}
         >
           <LiveDot on={following} reduced={reduced} live={c.accentGreen} idle={c.borderStrong} />
           <Text style={{ fontSize: 12, color: c.textMuted }}>{following ? l.live : l.paused}</Text>
@@ -300,10 +320,14 @@ export function LogView({
           accessibilityLabel="Log"
           onScroll={onScroll}
           scrollEventThrottle={32}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => following && list.current?.scrollToEnd({ animated: false })}
           contentContainerStyle={{ paddingVertical: 8, flexGrow: 1 }}
           ListEmptyComponent={
-            <Text style={{ textAlign: "center", paddingVertical: 24, fontSize: 12, color: c.textMuted }}>
+            <Text
+              style={{ textAlign: "center", paddingVertical: 24, fontSize: 12, color: c.textMuted }}
+            >
               {l.empty}
             </Text>
           }
@@ -323,13 +347,21 @@ export function LogView({
               >
                 {index + 1}
               </Text>
-              {showTime && item.time && <Text style={[mono, { color: c.textMuted }]}>{item.time}</Text>}
+              {showTime && item.time && (
+                <Text style={[mono, { color: c.textMuted }]}>{item.time}</Text>
+              )}
               <Text
-                style={[mono, { flex: 1, color: item.level === "error" ? c.accentRed : c.textPrimary }]}
+                style={[
+                  mono,
+                  { flex: 1, color: item.level === "error" ? c.accentRed : c.textPrimary },
+                ]}
               >
                 {splitMatches(item.text, re).map((part, i) =>
                   i % 2 ? (
-                    <Text key={i} style={{ backgroundColor: alpha(c.accentAmber, 0.35), color: c.textPrimary }}>
+                    <Text
+                      key={i}
+                      style={{ backgroundColor: alpha(c.accentAmber, 0.35), color: c.textPrimary }}
+                    >
                       {part}
                     </Text>
                   ) : (
@@ -340,6 +372,18 @@ export function LogView({
             </View>
           )}
         />
+        {/* Fades the lines out under the jump button, like the web one. */}
+        <Animated.View
+          pointerEvents="none"
+          style={{ position: "absolute", left: 0, right: 0, bottom: 0, opacity: jumpOpacity }}
+        >
+          {Array.from({ length: 8 }, (_, i) => (
+            <View
+              key={i}
+              style={{ height: 8, backgroundColor: alpha(c.bgSurface, (i + 1) / 8 - 0.1) }}
+            />
+          ))}
+        </Animated.View>
         <Animated.View
           pointerEvents={atBottom ? "none" : "auto"}
           style={{

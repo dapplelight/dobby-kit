@@ -1,7 +1,7 @@
 // HoldButton for React Native: draws the same `holdButton` definition the web
-// HoldButton draws (kit-ui behaviors/hold). Pressable turns touch into
+// HoldButton draws (ui behaviors/hold). Pressable turns touch into
 // api.press() / api.release(); Animated runs the fill over holdMs; colours and
-// radii come from kit-tokens/native. Reduced motion (AccessibilityInfo) keeps
+// radii come from tokens/native. Reduced motion (AccessibilityInfo) keeps
 // the fill, since it says how long to hold, and drops the drain and the pop.
 import { nativeTheme, type ThemeName } from "@dobbykit/tokens/native"
 import { HOLD_MS, holdButton } from "@dobbykit/ui/behaviors/hold"

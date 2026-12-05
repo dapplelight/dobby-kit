@@ -24,7 +24,10 @@ ok("no DOM here", typeof (globalThis as { document?: unknown }).document === "un
 const v = logView({ id: "a" })
 ok("starts following", isFollowing(v.get()) && v.part("root").attrs["data-following"] === "")
 v.api.measure(1000, 100, 200)
-ok("scrolled up: paused", !isFollowing(v.get()) && v.part("root").attrs["data-following"] === undefined)
+ok(
+  "scrolled up: paused",
+  !isFollowing(v.get()) && v.part("root").attrs["data-following"] === undefined,
+)
 v.api.measure(1000, 790, 200)
 ok("near the bottom: following again", isFollowing(v.get()))
 v.setOptions({ id: "a", follow: false })
