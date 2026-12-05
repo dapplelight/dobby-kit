@@ -347,7 +347,8 @@ Demo: `data-edit.html` in the showcase.
 
 ### Run traces and review rows
 
-`stage-rail`, `decision-callout` and `logo-stack` are in the main barrel.
+`stage-rail`, `decision-callout`, `diff-view` and `logo-stack` are in the main
+barrel.
 `action-row` and `fold` are imported from their own paths; `fold` renders
 Markdown, so it needs the optional peers `markdown` needs.
 
@@ -372,6 +373,18 @@ import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
 import { StageRail } from "@dobby-ai/kit-ui"
 
 <StageRail aria-label="Run progress" stages={["Plan", "Build", "Verify"]} current={1} />
+```
+
+`DiffView`: a unified diff, file by file, with notes (and your buttons) under
+any line. Two columns at 834px and up, one on phones.
+
+```tsx
+import { DiffView } from "@dobby-ai/kit-ui"
+
+<DiffView
+  diff={gitDiffText}
+  annotations={[{ file: "src/app.ts", line: 12, tone: "info", content: "Renamed here.", actions: <Button size="sm">OK</Button> }]}
+/>
 ```
 
 `DecisionCallout`: what was decided and why, inside a `TimelineItem`.
