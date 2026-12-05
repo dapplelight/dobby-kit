@@ -18,7 +18,8 @@ export default createApp<Record<string, never>>({
     const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
     const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
     if (!url || !token) return local
-    return (shared ??= upstashRateLimitStore({ url, token }))
+    shared ??= upstashRateLimitStore({ url, token })
+    return shared
   },
   // Vercel overwrites x-forwarded-for with the client's IP and never forwards
   // one a client sent (https://vercel.com/docs/headers/request-headers#x-forwarded-for),

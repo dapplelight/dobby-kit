@@ -2,11 +2,7 @@
 
 import { parseArgs } from "node:util"
 import { createApiClient } from "@dobbykit/lib/api"
-import {
-  createSession,
-  fromTokenResponse,
-  tokenEndpointRefresh,
-} from "@dobbykit/lib/session"
+import { createSession, fromTokenResponse, tokenEndpointRefresh } from "@dobbykit/lib/session"
 import { fileStorage } from "@dobbykit/lib/storage/file"
 import { AUTH_PATH, CLIENT_ID, DEFAULT_API_URL, sessionPath, WHOAMI_PATH } from "./config.ts"
 import { pollDeviceToken } from "./poll.ts"

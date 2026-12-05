@@ -146,7 +146,7 @@ try {
   const installed = readdirSync(join(DIR, "node_modules/@dobbykit"))
   ok(
     "installs the kit packages",
-    ["kit-ui", "kit-lib", "kit-tokens"].every((p) => installed.includes(p)),
+    ["ui", "lib", "tokens"].every((p) => installed.includes(p)),
     installed.join(","),
   )
   const lock = readFileSync(join(DIR, "package.json"), "utf8")
