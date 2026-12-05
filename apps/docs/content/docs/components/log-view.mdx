@@ -1,0 +1,107 @@
+---
+title: "Log view"
+description: "A live log that stays at the bottom as lines arrive, with search and copy."
+---
+
+import { LogViewDemo, LogViewPlainDemo } from "@/components/demos/log-view"
+
+<Preview>
+  <LogViewDemo />
+
+```tsx
+import { type LogLine, LogView } from "@dobbykit/ui/components/log-view"
+
+export function Demo({ lines }: { lines: LogLine[] }) {
+  return <LogView lines={lines} />
+}
+```
+
+</Preview>
+
+## Installation
+
+<Tabs items={["npm", "pnpm", "bun", "copy source"]}>
+<Tab value="npm">
+
+```bash
+npm i @dobbykit/ui
+```
+
+</Tab>
+<Tab value="pnpm">
+
+```bash
+pnpm add @dobbykit/ui
+```
+
+</Tab>
+<Tab value="bun">
+
+```bash
+bun add @dobbykit/ui
+```
+
+</Tab>
+<Tab value="copy source">
+
+```bash
+bun path/to/dobby-kit/packages/cli/src/index.ts add log-view
+```
+
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { type LogEntry, LogView } from "@dobbykit/ui"
+
+const [lines, setLines] = useState<LogEntry[]>([])
+// as output arrives: setLines((ls) => [...ls, { time: "09:00:01", level: "info", text }])
+
+<LogView lines={lines} />
+```
+
+Pass a new, longer array as lines arrive. While the reader is at the bottom, the view follows. Once they scroll up it stops, the status says Paused, and a **Jump to latest** button fades in at the bottom to take them back.
+
+- **Search:** every match in every line is marked, and the toolbar shows how many. `/` focuses search, Esc clears it.
+- **Copy:** copies the whole log (times kept) and shows a check.
+- **Lines:** a plain string, or `{ text, time?, level? }`. The time is shown dim (from 640px up); `level` draws a bar at the line's edge, and `error` also tints the row.
+- Long lines wrap inside the view; they never scroll the page. Buttons are 44px for touch.
+- Under reduced motion nothing fades, slides or pulses, and the jump is instant.
+
+## Examples
+
+### Plain lines, no follow
+
+<Preview>
+  <LogViewPlainDemo />
+
+```tsx
+<LogView
+  lines={["$ bun run build", "Bundled 42 modules in 180ms", "Wrote dist/index.js"]}
+  follow={false}
+  classNames={{ body: "h-40" }}
+/>
+```
+
+</Preview>
+
+## Customising
+
+- **Tokens:** theme utilities only, so a theme change restyles it.
+- **Words:** `logSearch`, `logMatches`, `logLive`, `logPaused`, `logEmpty`, `copyLog`, `logCopied`, `jumpToLatest` and `logLabel` through `LabelsProvider`.
+- **Height:** `classNames.body` (default `h-80`).
+- **Classes and state:** `className`, `classNames` per part (`toolbar`, `search`, `count`, `status`, `copy`, `body`, `line`, `number`, `time`, `text`, `jump`), `data-following` on the root, `data-level` on each line, `data-state="visible|hidden"` on the jump button.
+
+## API Reference
+
+### LogView
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| lines | `readonly LogEntry[]` | - | The lines so far: strings or `{ text, time?, level? }`. |
+| follow | `boolean` | `true` | Stay at the bottom as lines arrive, until the reader scrolls up. |
+| classNames | `Partial<Record<LogViewPart, string>>` | - | Classes per part. |
+
+`level` is `"debug" | "info" | "warn" | "error"`.
