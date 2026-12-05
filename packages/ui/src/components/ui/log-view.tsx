@@ -301,6 +301,14 @@ function LogView({ lines, follow = true, classNames = {}, className, ...props }:
             ))
           )}
         </div>
+        {/* Fades the lines out under the jump button so it reads as floating. */}
+        <div
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-bg-surface to-transparent transition-opacity duration-200 motion-reduce:transition-none",
+            atBottom ? "opacity-0" : "opacity-100",
+          )}
+        />
         <button
           type="button"
           data-slot="log-view-jump"
