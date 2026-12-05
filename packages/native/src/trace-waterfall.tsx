@@ -357,11 +357,11 @@ export function TraceWaterfall({
 
               <View
                 style={{
-                  height: 3,
+                  height: 6,
                   marginTop: 6,
                   marginBottom: 10,
                   marginLeft: BAR_LEFT - GUTTER,
-                  borderRadius: 1.5,
+                  borderRadius: 3,
                   backgroundColor: c.bgElevated,
                 }}
               >
@@ -509,15 +509,22 @@ function Bar({
     <Pulse
       on={status === "running"}
       reduced={reduced}
-      style={{ position: "absolute", top: 0, bottom: 0, left: `${left}%`, width: `${width}%` }}
+      style={{
+        position: "absolute",
+        top: 0,
+        bottom: 0,
+        left: `${left}%`,
+        width: `${width}%`,
+        minWidth: 4,
+      }}
     >
       <Animated.View
         style={{
           height: "100%",
           width: grow.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }),
-          borderRadius: 2,
+          borderRadius: 3,
           backgroundColor: color,
-          opacity: dim ? 0.55 : 1,
+          opacity: dim ? 0.75 : 1,
           overflow: "hidden",
         }}
       />
