@@ -64,10 +64,20 @@ ok(
   )
   {
     const rel = createRelativeTimeFormatter("en-US")
-    // Noon local: 12 hours after local midnight. UTC midnight would be 20 hours
-    // in Los Angeles, and 6.5 in Kolkata.
+    // UTC midnight would be the 24th in Los Angeles, so "yesterday".
     const r = rel("2024-12-25", at(2024, 12, 25, 12))
-    ok("relative: date-only string is local midnight", r === "12 hours ago", r)
+    ok("relative: date-only string is a local calendar date", r === "today", r)
+  }
+  {
+    // 8pm: yesterday's midnight is 44 hours back, which rounded to "2 days ago".
+    const rel = createRelativeTimeFormatter("en-US")
+    const now = at(2024, 12, 25, 20)
+    const got = ["2024-12-24", "2024-12-25", "2024-12-26"].map((d) => rel(d, now)).join(", ")
+    ok(
+      "relative: plain dates at 8pm count calendar days",
+      got === "yesterday, today, tomorrow",
+      got,
+    )
   }
   // A string carrying a time or a zone parses as before.
   const utcMidnight = "2024-12-25T00:00:00Z"
