@@ -1,0 +1,30 @@
+{
+  "name": "@dobby-ai/kit-native",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Dobby Kit for React Native: kit parts drawn from the shared definitions with RN primitives and native tokens. Spike.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun run test/hold-button.tsx"
+  },
+  "dependencies": {
+    "@dobby-ai/kit-tokens": "workspace:*",
+    "@dobby-ai/kit-ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-native": ">=0.80.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "^19.3.0",
+    "react-native": "0.88.1"
+  }
+}

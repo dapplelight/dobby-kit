@@ -34,6 +34,10 @@
       "types": "./dist/behaviors/index.d.ts",
       "import": "./dist/behaviors/index.js"
     },
+    "./behaviors/hold": {
+      "types": "./dist/behaviors/hold.d.ts",
+      "import": "./dist/behaviors/hold.js"
+    },
     "./hooks/use-media-query": {
       "types": "./dist/hooks/use-media-query.d.ts",
       "import": "./dist/hooks/use-media-query.js"
