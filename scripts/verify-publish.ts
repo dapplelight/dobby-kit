@@ -57,7 +57,8 @@ for (const p of PKGS) {
 }
 
 for (const p of PKGS) await $`npm pack ${ROOT}/packages/${p}`.cwd(TMP).quiet()
-await $`sh -c 'npm install ./*.tgz'`.cwd(TMP).quiet()
+// zod 4 goes in with the packs, like a real app has it: on its own npm picks zod 3 for the form peers and clashes with the kit's ^4.6.7.
+await $`sh -c 'npm install zod@^4.6.7 ./*.tgz'`.cwd(TMP).quiet()
 
 // One copy of each Dobby Kit package. ai once listed lib as a dependency, and bun
 // kept a nested old lib for it — two ApiError classes, so instanceof failed
