@@ -11,12 +11,18 @@ import { Minus, Monitor, Moon, Plus, Smartphone, Sun, Tablet, X } from "lucide-r
 import * as React from "react"
 
 import { usePrefersReducedMotion } from "../../behaviors/motion.js"
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  type ScreenDevice,
+  type ScreenTheme,
+  screenTile,
+  zoomPercent,
+} from "../../behaviors/screen-tile.js"
 import { useLabels } from "../../lib/labels.js"
 import { cn } from "../../lib/utils.js"
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "./dialog.js"
 
-type ScreenDevice = "phone" | "tablet" | "desktop"
-type ScreenTheme = "light" | "dark"
 type ScreenTilePart = "card" | "image" | "chips" | "caption" | "viewer" | "bar"
 
 interface ScreenTileProps extends Omit<React.ComponentProps<"div">, "children" | "title"> {
@@ -36,9 +42,6 @@ interface ScreenTileProps extends Omit<React.ComponentProps<"div">, "children" |
 }
 
 const DEVICE_ICON = { phone: Smartphone, tablet: Tablet, desktop: Monitor } as const
-const MIN_ZOOM = 0.5
-const MAX_ZOOM = 4
-const STEP = 0.25
 
 const CHIP =
   "inline-flex h-6 items-center gap-1 rounded-md border border-border-default bg-bg-surface/85 px-1.5 text-xs font-medium text-text-primary backdrop-blur-sm [&_svg]:size-3"
@@ -60,8 +63,10 @@ function ScreenTile({
 }: ScreenTileProps) {
   const l = useLabels()
   const reduced = usePrefersReducedMotion()
-  const [zoom, setZoom] = React.useState(1)
-  const [pan, setPan] = React.useState({ x: 0, y: 0 })
+  const id = React.useId()
+  const [view] = React.useState(() => screenTile({ id }))
+  const { zoom, pan } = React.useSyncExternalStore(view.subscribe, view.get, view.get)
+  React.useEffect(() => () => view.destroy(), [view])
   const drag = React.useRef<{ x: number; y: number; px: number; py: number } | null>(null)
   const Device = DEVICE_ICON[device]
   const Theme = theme === "dark" ? Moon : Sun
@@ -70,13 +75,8 @@ function ScreenTile({
   ]
   const themeLabel = theme === "dark" ? l.themeDark : l.themeLight
 
-  const setZ = (z: number) => {
-    const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z))
-    setZoom(next)
-    if (next <= 1) setPan({ x: 0, y: 0 })
-  }
   const motion = reduced ? "" : "motion-safe:transition-transform motion-safe:duration-150"
-  const percent = Math.round(zoom * 100)
+  const percent = zoomPercent(zoom)
   const barBtn =
     "grid size-11 place-items-center rounded-full text-text-primary outline-none hover:bg-bg-elevated focus-visible:ring-3 focus-visible:ring-ring disabled:text-text-muted disabled:hover:bg-transparent"
 
@@ -87,8 +87,7 @@ function ScreenTile({
         {...(open === undefined ? { defaultOpen } : { open })}
         onOpenChange={(o: boolean) => {
           if (!o) {
-            setZoom(1)
-            setPan({ x: 0, y: 0 })
+            view.api.reset()
           }
           onOpenChange?.(o)
         }}
@@ -139,9 +138,9 @@ function ScreenTile({
         <DialogContent
           showCloseButton={false}
           onKeyDown={(e: React.KeyboardEvent) => {
-            if (e.key === "+" || e.key === "=") setZ(zoom + STEP)
-            else if (e.key === "-") setZ(zoom - STEP)
-            else if (e.key === "0") setZ(1)
+            if (e.key === "+" || e.key === "=") view.api.zoomIn()
+            else if (e.key === "-") view.api.zoomOut()
+            else if (e.key === "0") view.api.reset()
           }}
           className={cn(
             "top-0 left-0 block h-dvh max-h-none w-screen max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none bg-bg-base p-0 ring-0 data-[presentation=sheet]:h-dvh data-[presentation=sheet]:max-h-none data-[presentation=sheet]:rounded-none data-[presentation=sheet]:p-0 sm:max-w-none data-[presentation=sheet]:before:hidden",
@@ -173,7 +172,7 @@ function ScreenTile({
             }}
             onPointerMove={(e) => {
               const d = drag.current
-              if (d) setPan({ x: d.px + e.clientX - d.x, y: d.py + e.clientY - d.y })
+              if (d) view.api.panTo(d.px + e.clientX - d.x, d.py + e.clientY - d.y)
             }}
             onPointerUp={() => {
               drag.current = null
@@ -205,7 +204,7 @@ function ScreenTile({
               type="button"
               aria-label={l.zoomOut}
               disabled={zoom <= MIN_ZOOM}
-              onClick={() => setZ(zoom - STEP)}
+              onClick={() => view.api.zoomOut()}
               className={barBtn}
             >
               <Minus className="size-4" aria-hidden="true" />
@@ -213,7 +212,7 @@ function ScreenTile({
             <button
               type="button"
               aria-label={l.zoomReset(percent)}
-              onClick={() => setZ(1)}
+              onClick={() => view.api.reset()}
               className={cn(barBtn, "w-16 font-mono text-sm tabular-nums rounded-full")}
             >
               {percent}%
@@ -222,7 +221,7 @@ function ScreenTile({
               type="button"
               aria-label={l.zoomIn}
               disabled={zoom >= MAX_ZOOM}
-              onClick={() => setZ(zoom + STEP)}
+              onClick={() => view.api.zoomIn()}
               className={barBtn}
             >
               <Plus className="size-4" aria-hidden="true" />

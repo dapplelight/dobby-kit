@@ -12,7 +12,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts"
+    "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts && bun run test/screen-tile.ts"
   },
   "dependencies": {
     "@dobbykit/tokens": "workspace:*",
