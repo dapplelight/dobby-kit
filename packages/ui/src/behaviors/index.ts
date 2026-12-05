@@ -76,6 +76,7 @@ export function matchScore(text: string, query: string): number {
 }
 
 export * from "./define.js"
+export * from "./diff.js"
 export * from "./hold.js"
 export * from "./log-view.js"
 export * from "./motion.js"

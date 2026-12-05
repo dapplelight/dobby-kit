@@ -38,6 +38,10 @@
       "types": "./dist/behaviors/hold.d.ts",
       "import": "./dist/behaviors/hold.js"
     },
+    "./behaviors/diff": {
+      "types": "./dist/behaviors/diff.d.ts",
+      "import": "./dist/behaviors/diff.js"
+    },
     "./behaviors/log-view": {
       "types": "./dist/behaviors/log-view.d.ts",
       "import": "./dist/behaviors/log-view.js"

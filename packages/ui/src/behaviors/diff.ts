@@ -1,0 +1,245 @@
+// A unified diff, written once for every renderer: the web DiffView (kit-ui)
+// and the React Native one (kit-native) both draw this. It holds the parser
+// (`parseDiff`), the split pairing (`pairLines`), the note lookup, and the
+// `diffView` definition: which files are open and the `onFileToggle` event.
+// A renderer draws files, rows and notes with its own primitives.
+import { type ComponentSlotDefinition, defineComponent } from "./define.js"
+
+export type DiffLineKind = "add" | "del" | "context"
+
+export interface DiffLine {
+  kind: DiffLineKind
+  content: string
+  /** Line number on the old side; absent for added lines. */
+  oldLine?: number
+  /** Line number on the new side; absent for removed lines. */
+  newLine?: number
+  /** The "\ No newline at end of file" marker followed this line. */
+  noNewline?: boolean
+}
+
+export interface DiffHunk {
+  /** The whole "@@ -1,4 +1,5 @@ section" line. */
+  header: string
+  oldStart: number
+  newStart: number
+  lines: DiffLine[]
+}
+
+export interface DiffFile {
+  /** The new path, or the old one when the file was deleted. */
+  path: string
+  oldPath: string | null
+  newPath: string | null
+  status: "added" | "deleted" | "modified" | "renamed"
+  additions: number
+  deletions: number
+  hunks: DiffHunk[]
+}
+
+const HUNK_RE = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/
+
+function stripPrefix(p: string): string | null {
+  const path = p.split("\t")[0]?.trim() ?? ""
+  if (path === "/dev/null") return null
+  return path.replace(/^[ab]\//, "")
+}
+
+/** Parses `git diff` / `diff -u` output into files, hunks and numbered lines. */
+export function parseDiff(text: string): DiffFile[] {
+  const files: DiffFile[] = []
+  let hunk: DiffHunk | undefined
+  let oldLeft = 0
+  let newLeft = 0
+  let oldNo = 0
+  let newNo = 0
+
+  const startFile = (): DiffFile => {
+    const file: DiffFile = {
+      path: "",
+      oldPath: null,
+      newPath: null,
+      status: "modified",
+      additions: 0,
+      deletions: 0,
+      hunks: [],
+    }
+    files.push(file)
+    hunk = undefined
+    return file
+  }
+
+  for (const raw of text.split("\n")) {
+    const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw
+    const file = files.at(-1)
+    // Inside a hunk, its counts decide what a line is ("--- x" can be a removed "-- x").
+    if (hunk && file && (oldLeft > 0 || newLeft > 0)) {
+      const sign = line[0]
+      const content = line.slice(1)
+      if (sign === "+") {
+        hunk.lines.push({ kind: "add", content, newLine: newNo++ })
+        newLeft--
+        file.additions++
+        continue
+      }
+      if (sign === "-") {
+        hunk.lines.push({ kind: "del", content, oldLine: oldNo++ })
+        oldLeft--
+        file.deletions++
+        continue
+      }
+      if (sign === " " || line === "") {
+        hunk.lines.push({ kind: "context", content, oldLine: oldNo++, newLine: newNo++ })
+        oldLeft--
+        newLeft--
+        continue
+      }
+    }
+    if (line.startsWith("\\")) {
+      const last = hunk?.lines.at(-1)
+      if (last) last.noNewline = true
+    } else if (line.startsWith("diff --git ")) {
+      const f = startFile()
+      const m = /^diff --git a\/(.+) b\/(.+)$/.exec(line)
+      f.oldPath = m?.[1] ?? null
+      f.newPath = m?.[2] ?? null
+    } else if (line.startsWith("--- ")) {
+      const f = file && !file.hunks.length ? file : startFile()
+      f.oldPath = stripPrefix(line.slice(4))
+    } else if (line.startsWith("+++ ") && file) {
+      file.newPath = stripPrefix(line.slice(4))
+    } else if (line.startsWith("new file mode") && file) {
+      file.oldPath = null
+    } else if (line.startsWith("deleted file mode") && file) {
+      file.newPath = null
+    } else {
+      const m = HUNK_RE.exec(line)
+      if (!m) continue
+      const f = file ?? startFile()
+      oldNo = Number(m[1])
+      newNo = Number(m[3])
+      oldLeft = m[2] === undefined ? 1 : Number(m[2])
+      newLeft = m[4] === undefined ? 1 : Number(m[4])
+      hunk = { header: line, oldStart: oldNo, newStart: newNo, lines: [] }
+      f.hunks.push(hunk)
+    }
+  }
+
+  for (const f of files) {
+    f.path = f.newPath ?? f.oldPath ?? ""
+    f.status =
+      f.oldPath === null
+        ? "added"
+        : f.newPath === null
+          ? "deleted"
+          : f.oldPath !== f.newPath
+            ? "renamed"
+            : "modified"
+  }
+  return files
+}
+
+export type DiffPair = { left?: DiffLine; right?: DiffLine }
+
+/** Context goes on both sides; a run of removals pairs row by row with the additions after it. */
+export function pairLines(lines: DiffLine[]): DiffPair[] {
+  const out: DiffPair[] = []
+  let i = 0
+  while (i < lines.length) {
+    const line = lines[i] as DiffLine
+    if (line.kind === "context") {
+      out.push({ left: line, right: line })
+      i++
+      continue
+    }
+    const dels: DiffLine[] = []
+    const adds: DiffLine[] = []
+    while (lines[i]?.kind === "del") dels.push(lines[i++] as DiffLine)
+    while (lines[i]?.kind === "add") adds.push(lines[i++] as DiffLine)
+    for (let k = 0; k < Math.max(dels.length, adds.length); k++)
+      out.push({ left: dels[k], right: adds[k] })
+  }
+  return out
+}
+
+export type DiffAnnotationTone = "neutral" | "info" | "good" | "warn" | "danger"
+
+/** A note under a line. `content` and `actions` are whatever the renderer draws. */
+export interface DiffNote<Node = unknown> {
+  /** The file's path, as the diff names it (new path; old path for a deleted file). */
+  file: string
+  /** Line number on `side`. */
+  line: number
+  /** "new" (default) counts lines in the changed file, "old" in the original. */
+  side?: "old" | "new"
+  tone: DiffAnnotationTone
+  content: Node
+  /** The app's own buttons, shown under the text. */
+  actions?: Node
+}
+
+/** The notes about `side` line `n`. */
+export function notesAt<N extends { line: number; side?: "old" | "new" }>(
+  notes: readonly N[],
+  side: "old" | "new",
+  n: number | undefined,
+): N[] {
+  return n === undefined ? [] : notes.filter((a) => (a.side ?? "new") === side && a.line === n)
+}
+
+/** Splits a path into its folder (with the trailing slash) and file name. */
+export function splitPath(path: string): { dir: string; name: string } {
+  const slash = path.lastIndexOf("/")
+  return { dir: slash >= 0 ? path.slice(0, slash + 1) : "", name: path.slice(slash + 1) }
+}
+
+export interface DiffViewOptions {
+  /** Paths of files that start closed. */
+  defaultCollapsed?: readonly string[]
+  /** Called when a file opens or closes. */
+  onFileToggle?: (path: string, open: boolean) => void
+}
+
+export interface DiffViewState {
+  /** Paths of closed files. */
+  collapsed: readonly string[]
+}
+
+export interface DiffViewApi {
+  isOpen(path: string): boolean
+  /** Opens or closes a file; runs `onFileToggle` only when it changes. */
+  setOpen(path: string, open: boolean): void
+  toggle(path: string): void
+}
+
+type Part = ComponentSlotDefinition<DiffViewState, DiffViewApi, never>
+
+export const diffView = defineComponent<DiffViewOptions, DiffViewState, DiffViewApi>({
+  name: "diff-view",
+  options: { defaultCollapsed: "list", onFileToggle: "callback" },
+  state: (o) => ({ collapsed: [...(o.defaultCollapsed ?? [])] }),
+  api: ({ store, options }) => {
+    const isOpen = (path: string) => !store.get().collapsed.includes(path)
+    const setOpen = (path: string, open: boolean) => {
+      if (isOpen(path) === open) return
+      const { collapsed } = store.get()
+      store.set({ collapsed: open ? collapsed.filter((p) => p !== path) : [...collapsed, path] })
+      options().onFileToggle?.(path, open)
+    }
+    return { isOpen, setOpen, toggle: (path) => setOpen(path, !isOpen(path)) }
+  },
+  slots: (slot) => ({
+    // ponytail: `define` types every slot's props as `never`; these two take a path, so cast.
+    file: slot<{ path: string }>({
+      props: { path: "id" },
+      attrs: (s, { props }) => ({ "data-open": s.collapsed.includes(props.path) ? undefined : "" }),
+    }) as unknown as Part,
+    trigger: slot<{ path: string }>({
+      props: { path: "id" },
+      role: "button",
+      attrs: (s, { props }) => ({
+        "aria-expanded": String(!s.collapsed.includes(props.path)),
+      }),
+    }) as unknown as Part,
+  }),
+})

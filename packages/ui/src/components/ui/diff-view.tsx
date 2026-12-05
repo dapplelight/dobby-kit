@@ -10,150 +10,24 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react
 import { Check, ChevronRight, Copy } from "lucide-react"
 import * as React from "react"
 
+import {
+  type DiffAnnotationTone,
+  type DiffFile,
+  type DiffHunk,
+  type DiffLine,
+  type DiffLineKind,
+  diffView,
+  notesAt,
+  pairLines,
+  parseDiff,
+  splitPath,
+} from "../../behaviors/diff.js"
 import { useCopy } from "../../hooks/use-copy.js"
 import { DESKTOP_QUERY, useMediaQuery } from "../../hooks/use-media-query.js"
 import { useLabels } from "../../lib/labels.js"
 import { cn } from "../../lib/utils.js"
 
-// ---------------------------------------------------------------- parser
-
-type DiffLineKind = "add" | "del" | "context"
-
-interface DiffLine {
-  kind: DiffLineKind
-  content: string
-  /** Line number on the old side; absent for added lines. */
-  oldLine?: number
-  /** Line number on the new side; absent for removed lines. */
-  newLine?: number
-  /** The "\ No newline at end of file" marker followed this line. */
-  noNewline?: boolean
-}
-
-interface DiffHunk {
-  /** The whole "@@ -1,4 +1,5 @@ section" line. */
-  header: string
-  oldStart: number
-  newStart: number
-  lines: DiffLine[]
-}
-
-interface DiffFile {
-  /** The new path, or the old one when the file was deleted. */
-  path: string
-  oldPath: string | null
-  newPath: string | null
-  status: "added" | "deleted" | "modified" | "renamed"
-  additions: number
-  deletions: number
-  hunks: DiffHunk[]
-}
-
-const HUNK_RE = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/
-
-function stripPrefix(p: string): string | null {
-  const path = p.split("\t")[0]?.trim() ?? ""
-  if (path === "/dev/null") return null
-  return path.replace(/^[ab]\//, "")
-}
-
-/** Parses `git diff` / `diff -u` output into files, hunks and numbered lines. */
-function parseDiff(text: string): DiffFile[] {
-  const files: DiffFile[] = []
-  let hunk: DiffHunk | undefined
-  let oldLeft = 0
-  let newLeft = 0
-  let oldNo = 0
-  let newNo = 0
-
-  const startFile = (): DiffFile => {
-    const file: DiffFile = {
-      path: "",
-      oldPath: null,
-      newPath: null,
-      status: "modified",
-      additions: 0,
-      deletions: 0,
-      hunks: [],
-    }
-    files.push(file)
-    hunk = undefined
-    return file
-  }
-
-  for (const raw of text.split("\n")) {
-    const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw
-    const file = files.at(-1)
-    // Inside a hunk, its counts decide what a line is ("--- x" can be a removed "-- x").
-    if (hunk && file && (oldLeft > 0 || newLeft > 0)) {
-      const sign = line[0]
-      const content = line.slice(1)
-      if (sign === "+") {
-        hunk.lines.push({ kind: "add", content, newLine: newNo++ })
-        newLeft--
-        file.additions++
-        continue
-      }
-      if (sign === "-") {
-        hunk.lines.push({ kind: "del", content, oldLine: oldNo++ })
-        oldLeft--
-        file.deletions++
-        continue
-      }
-      if (sign === " " || line === "") {
-        hunk.lines.push({ kind: "context", content, oldLine: oldNo++, newLine: newNo++ })
-        oldLeft--
-        newLeft--
-        continue
-      }
-    }
-    if (line.startsWith("\\")) {
-      const last = hunk?.lines.at(-1)
-      if (last) last.noNewline = true
-    } else if (line.startsWith("diff --git ")) {
-      const f = startFile()
-      const m = /^diff --git a\/(.+) b\/(.+)$/.exec(line)
-      f.oldPath = m?.[1] ?? null
-      f.newPath = m?.[2] ?? null
-    } else if (line.startsWith("--- ")) {
-      const f = file && !file.hunks.length ? file : startFile()
-      f.oldPath = stripPrefix(line.slice(4))
-    } else if (line.startsWith("+++ ") && file) {
-      file.newPath = stripPrefix(line.slice(4))
-    } else if (line.startsWith("new file mode") && file) {
-      file.oldPath = null
-    } else if (line.startsWith("deleted file mode") && file) {
-      file.newPath = null
-    } else {
-      const m = HUNK_RE.exec(line)
-      if (!m) continue
-      const f = file ?? startFile()
-      oldNo = Number(m[1])
-      newNo = Number(m[3])
-      oldLeft = m[2] === undefined ? 1 : Number(m[2])
-      newLeft = m[4] === undefined ? 1 : Number(m[4])
-      hunk = { header: line, oldStart: oldNo, newStart: newNo, lines: [] }
-      f.hunks.push(hunk)
-    }
-  }
-
-  for (const f of files) {
-    f.path = f.newPath ?? f.oldPath ?? ""
-    f.status =
-      f.oldPath === null
-        ? "added"
-        : f.newPath === null
-          ? "deleted"
-          : f.oldPath !== f.newPath
-            ? "renamed"
-            : "modified"
-  }
-  return files
-}
-
 // ---------------------------------------------------------------- component
-
-type DiffAnnotationTone = "neutral" | "info" | "good" | "warn" | "danger"
 
 interface DiffAnnotation {
   /** The file's path, as the diff names it (new path; old path for a deleted file). */
@@ -241,6 +115,13 @@ function DiffView({
 }: DiffViewProps) {
   const l = useLabels()
   const files = React.useMemo(() => parseDiff(diff), [diff])
+  const id = React.useId()
+  const [view] = React.useState(() => diffView({ id, defaultCollapsed, onFileToggle }))
+  React.useLayoutEffect(() => {
+    view.setOptions({ id, defaultCollapsed, onFileToggle })
+  })
+  React.useEffect(() => () => view.destroy(), [view])
+  const { collapsed } = React.useSyncExternalStore(view.subscribe, view.get, view.get)
   const wide = useMediaQuery(SPLIT_QUERY)
   const notPhone = useMediaQuery(DESKTOP_QUERY)
   const split = notPhone && (layout === "split" || (layout === "auto" && wide))
@@ -267,8 +148,8 @@ function DiffView({
           split={split}
           wrap={split || !notPhone}
           annotations={annotations.filter((a) => a.file === file.path)}
-          defaultOpen={!defaultCollapsed.includes(file.path)}
-          onFileToggle={onFileToggle}
+          open={!collapsed.includes(file.path)}
+          onOpenChange={(open) => view.api.setOpen(file.path, open)}
           classNames={classNames}
         />
       ))}
@@ -292,8 +173,8 @@ function DiffFileCard({
   split,
   wrap,
   annotations,
-  defaultOpen,
-  onFileToggle,
+  open,
+  onOpenChange,
   classNames,
 }: {
   file: DiffFile
@@ -301,20 +182,18 @@ function DiffFileCard({
   /** Long lines wrap (split and phones) instead of scrolling sideways. */
   wrap: boolean
   annotations: DiffAnnotation[]
-  defaultOpen: boolean
-  onFileToggle?: (path: string, open: boolean) => void
+  open: boolean
+  onOpenChange: (open: boolean) => void
   classNames: Partial<Record<DiffViewPart, string>>
 }) {
   const l = useLabels()
   const { copy, copied } = useCopy()
-  const slash = file.path.lastIndexOf("/")
-  const dir = slash >= 0 ? file.path.slice(0, slash + 1) : ""
-  const name = file.path.slice(slash + 1)
+  const { dir, name } = splitPath(file.path)
 
   return (
     <Collapsible
-      defaultOpen={defaultOpen}
-      onOpenChange={(open: boolean) => onFileToggle?.(file.path, open)}
+      open={open}
+      onOpenChange={onOpenChange}
       render={(p) => (
         <section
           {...p}
@@ -434,29 +313,6 @@ function DiffFileCard({
   )
 }
 
-type Pair = { left?: DiffLine; right?: DiffLine }
-
-/** Context goes on both sides; a run of removals pairs row by row with the additions after it. */
-function pairLines(lines: DiffLine[]): Pair[] {
-  const out: Pair[] = []
-  let i = 0
-  while (i < lines.length) {
-    const line = lines[i] as DiffLine
-    if (line.kind === "context") {
-      out.push({ left: line, right: line })
-      i++
-      continue
-    }
-    const dels: DiffLine[] = []
-    const adds: DiffLine[] = []
-    while (lines[i]?.kind === "del") dels.push(lines[i++] as DiffLine)
-    while (lines[i]?.kind === "add") adds.push(lines[i++] as DiffLine)
-    for (let k = 0; k < Math.max(dels.length, adds.length); k++)
-      out.push({ left: dels[k], right: adds[k] })
-  }
-  return out
-}
-
 function HunkRows({
   hunk,
   split,
@@ -469,8 +325,7 @@ function HunkRows({
   classNames: Partial<Record<DiffViewPart, string>>
 }) {
   const cols = split ? 4 : 3
-  const notesFor = (side: "old" | "new", n: number | undefined) =>
-    n === undefined ? [] : annotations.filter((a) => (a.side ?? "new") === side && a.line === n)
+  const notesFor = (side: "old" | "new", n: number | undefined) => notesAt(annotations, side, n)
 
   const hunkRow = (
     <tr data-slot="diff-view-hunk">
