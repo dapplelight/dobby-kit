@@ -58,7 +58,11 @@ export type PaymentsConfig = {
   db?: PaymentsStore
   /** Runs each charge and refund once per key. Gateways that take a key get it too. */
   idempotency?: IdempotencyRunner
-  /** Called once per newly applied event (after the ledger), from inline processing or `processInbox`. */
+  /**
+   * Called for each newly stored event (after the ledger), from inline processing
+   * or `processInbox`. If it throws, `processInbox` calls it again later, so it
+   * must be safe to repeat.
+   */
   onEvent?: (event: Event) => void | Promise<void>
   /** Apply events as they arrive. false: store only, and run `processInbox` from a job. Default true. */
   inline?: boolean
@@ -554,7 +558,12 @@ export function createPayments(config: PaymentsConfig) {
     }
   }
 
-  /** The inbox job: apply pending events, oldest first. Schedule it (cron, queue, the kit's outbox drain). */
+  /**
+   * The inbox job: apply pending events, oldest first, then retry failed ones.
+   * Schedule it (cron, queue, the kit's outbox drain), with `inline` on too:
+   * nothing else retries a failed event.
+   */
+  // ponytail: no backoff or give-up; a permanently broken event is tried every run. Add a cap if that gets noisy.
   async function processInbox(
     options: { limit?: number } = {},
   ): Promise<{ processed: number; failed: number }> {

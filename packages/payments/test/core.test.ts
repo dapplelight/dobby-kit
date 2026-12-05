@@ -316,6 +316,43 @@ for (const [name, make] of [
       expect(await payments.processInbox()).toEqual({ processed: 0, failed: 0 })
     })
 
+    test("processInbox retries failed events, behind ones tried fewer times", async () => {
+      const db = make()
+      const tried: string[] = []
+      const broken = new Set(["old"])
+      const payments = createPayments({
+        gateways: [
+          razorpay({
+            keyId: "k",
+            keySecret: "s",
+            webhookSecret: SECRET,
+            fetch: fakeFetch({}).fetch,
+          }),
+        ],
+        db,
+        inline: false,
+        onEvent: (e) => {
+          tried.push(e.id)
+          if (broken.has(e.id)) throw new Error("not yet")
+        },
+      })
+      const pay = { id: "pay_C", amount: 1000, currency: "INR" }
+      await payments.receive("razorpay", rzpHook("payment.captured", pay, "old", 100))
+      expect(await payments.processInbox()).toEqual({ processed: 0, failed: 1 })
+      await payments.receive("razorpay", rzpHook("payment.captured", pay, "new", 200))
+      // A failed event, though older, does not take a new one's place.
+      expect(await payments.processInbox({ limit: 1 })).toEqual({ processed: 1, failed: 0 })
+      broken.clear()
+      expect(await payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+      expect(await payments.processInbox()).toEqual({ processed: 0, failed: 0 })
+      expect(tried).toEqual(["old", "new", "old"])
+      expect(await db.getEvent("razorpay", "old")).toMatchObject({
+        status: "processed",
+        attempts: 2,
+      })
+      expect((await db.getEvent("razorpay", "old"))?.error).toBeUndefined()
+    })
+
     test("a stale read cannot write a lower status over a higher one", async () => {
       const db = make()
       const at = new Date(1000)

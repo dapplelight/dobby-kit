@@ -288,6 +288,28 @@ describe("subscriptions: renewals, failures and cancels, with entitlements", () 
       expect(await b.plan()).toBe("free")
     })
 
+    test(`${shape}: a payment step that throws once is finished by processInbox`, async () => {
+      const b = gwBooks(shape)
+      const { webhooks } = await b.gw.subscribe({ plan })
+      const message = webhooks[0] as Request // the activation: it carries the plan
+      const apply = b.ent.applyBillingEvent
+      b.ent.applyBillingEvent = async () => {
+        b.ent.applyBillingEvent = apply
+        throw new Error("database is busy")
+      }
+      await b.deliver(shape, message.clone())
+      expect(await b.plan()).toBe("free")
+
+      // The gateway sends the same message again: a duplicate, applies nothing.
+      const [again] = await b.deliver(shape, message.clone())
+      expect(again?.duplicate).toBe(true)
+      expect(await b.plan()).toBe("free")
+
+      expect(await b.payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+      expect(await b.plan()).toBe("pro")
+      expect(await b.payments.processInbox()).toEqual({ processed: 0, failed: 0 })
+    })
+
     test(`${shape}: cancel through the API ends access, and the webhook is queued`, async () => {
       const b = gwBooks(shape)
       const gw = b.gw

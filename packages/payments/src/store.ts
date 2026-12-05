@@ -91,7 +91,10 @@ export type PaymentsStore = {
   /** Insert unless (gateway, id) exists. Returns false for a duplicate. */
   addEvent(event: Event, extra?: { actor?: Actor }): Promise<boolean>
   getEvent(gateway: string, id: string): Promise<StoredEvent | undefined>
-  /** Pending events, oldest occurredAt first. */
+  /**
+   * Events still to apply: pending and failed ones. Fewest attempts first, then
+   * oldest occurredAt, so events that keep failing never crowd out new ones.
+   */
   pendingEvents(limit: number): Promise<StoredEvent[]>
   setEventStatus(
     gateway: string,
@@ -162,8 +165,8 @@ export function memoryStore(): PaymentsStore {
     },
     async pendingEvents(limit) {
       return [...events.values()]
-        .filter((e) => e.status === "pending")
-        .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())
+        .filter((e) => e.status !== "processed")
+        .sort((a, b) => a.attempts - b.attempts || a.occurredAt.getTime() - b.occurredAt.getTime())
         .slice(0, limit)
         .map(clone)
     },
@@ -411,7 +414,7 @@ export function sqlStore(client: SqlClient, options: { dialect: Dialect }): Paym
     async pendingEvents(limit) {
       return (
         await q(
-          "SELECT * FROM pay_events WHERE status = 'pending' ORDER BY occurred_at, id LIMIT ?",
+          "SELECT * FROM pay_events WHERE status IN ('pending', 'failed') ORDER BY attempts, occurred_at, id LIMIT ?",
           [limit],
         )
       ).map(reviveEvent)

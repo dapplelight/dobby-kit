@@ -142,8 +142,8 @@ Routes each charge, fails over only on an outage, runs charges and refunds under
 | `fallback` | `boolean \| string[]` | off | Try others on outage (network, 429, 5xx). Never on a decline |
 | `db` | `PaymentsStore` | | Inbox, payment records, ledger. Without it webhooks verify and call `onEvent` only |
 | `idempotency` | `(key, scope, fn) => Promise` | | e.g. kit-db's `withIdempotency` |
-| `onEvent` | `(event) => void` | | Once per newly applied event |
-| `inline` | `boolean` | `true` | `false`: store only, run `processInbox` from a job |
+| `onEvent` | `(event) => void` | | For each newly stored event. Called again if it throws, so make it safe to repeat |
+| `inline` | `boolean` | `true` | `false`: store only, leave applying to `processInbox` |
 
 | Method | What it does |
 | --- | --- |
@@ -154,7 +154,7 @@ Routes each charge, fails over only on an outage, runs charges and refunds under
 | `restorePurchases({ userId, purchases })` | Re-verify what a device holds. Returns `{ restored, refused }` |
 | `handleWebhook(name, request)` | Verify, store, apply. 200 once stored, 400 bad signature, 404 unknown gateway, 500 otherwise |
 | `receive(name, request)` | Same without the `Response` |
-| `processInbox({ limit? })` | Apply pending events, oldest first |
+| `processInbox({ limit? })` | Apply pending events, oldest first, then retry failed ones |
 | `replay(gateway, eventId)` | Apply one stored event again |
 | `timeline(gateway, paymentId)` | Stored events for a payment |
 | `gateway(name)`, `gateways`, `db`, `route(intent)` | Look up |
@@ -165,6 +165,7 @@ Routes each charge, fails over only on an outage, runs charges and refunds under
 
 - Events apply in `occurredAt` order. An older or lower event never undoes a newer state.
 - Captures, fees, refunds and payouts post to the ledger under keys derived from the object, so replays never double-post.
+- Schedule `processInbox`. It retries events whose apply failed; a gateway redelivery is only a duplicate.
 - Mount it on the raw request. Do not parse the body first.
 
 ```ts

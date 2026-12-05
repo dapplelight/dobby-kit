@@ -15,6 +15,8 @@ agent acting on payments** through the tools it generates.
   call rejects with `UNSUPPORTED` and never reaches the network.
 - Mount `payments.handleWebhook(name, request)` on the raw request. Do not
   parse the body first; verification needs the exact bytes.
+- Schedule `payments.processInbox()`: it is what retries a webhook whose apply
+  failed. Keep `onEvent` safe to repeat.
 - Fallback happens only on `GATEWAY_UNAVAILABLE`. Never retry a `DECLINED`
   charge on another gateway.
 - Read balances from the ledger (`balance(store, account, currency)`), never by

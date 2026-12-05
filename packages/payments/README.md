@@ -395,10 +395,13 @@ stores the event deduped on (gateway, event id), then applies it:
   event never undoes a newer state (a late `authorized` cannot un-capture).
 - Captures, fees, refunds and payouts post to the ledger under keys derived
   from the object, so duplicates and replays never double-post.
-- `inline: false` stores only; run `payments.processInbox()` from a cron
-  or queue consumer. `payments.replay(gateway, eventId)` re-applies one.
-- Answers 200 once stored, 400 for a bad signature (nothing is kept), 500
-  otherwise so the gateway retries.
+- Run `payments.processInbox()` from a cron or queue consumer. It retries
+  events whose apply failed (your `onEvent` threw, say), so `onEvent` must be
+  safe to repeat. Nothing else retries them: a redelivery is a duplicate.
+- `inline: false` stores only and leaves all applying to that job.
+  `payments.replay(gateway, eventId)` re-applies one.
+- Answers 200 once stored (even if applying then failed), 400 for a bad
+  signature (nothing is kept), 500 otherwise so the gateway retries.
 
 ## Storage
 
