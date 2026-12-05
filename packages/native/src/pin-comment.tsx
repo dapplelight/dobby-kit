@@ -16,12 +16,8 @@ import {
 } from "@dobbykit/ui/behaviors/pin-comment"
 import * as React from "react"
 import {
-  AccessibilityInfo,
   Image,
   type ImageSourcePropType,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
   Pressable,
   ScrollView,
   type StyleProp,
@@ -32,6 +28,7 @@ import {
   type ViewStyle,
 } from "react-native"
 import { toNativeProps } from "./native-props"
+import { SheetFrame } from "./sheet"
 
 export type { PinPoint }
 
@@ -131,16 +128,6 @@ const LABELS = {
 
 const PIN = 28
 
-function useReducedMotion() {
-  const [reduced, setReduced] = React.useState(false)
-  React.useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduced)
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced)
-    return () => sub.remove()
-  }, [])
-  return reduced
-}
-
 /** Controlled when `value` is given, else kept here; `onChange` hears every change. */
 function useControlled<T>(value: T | undefined, initial: T, onChange?: (v: T) => void) {
   const [own, setOwn] = React.useState(initial)
@@ -187,7 +174,6 @@ export function PinComment({
   const t = nativeTheme(kitTheme, scheme ?? os)
   const c = t.colors
   const accent = pinColor ?? c.primary
-  const reduced = useReducedMotion()
   const [open, setOpen] = useControlled<string | null>(selectedId, null, onSelectPin)
   const [adding, setAdding] = useControlled(addingProp, defaultAdding, onAddingChange)
   const [size, setSize] = React.useState({ w: 0, h: 0 })
@@ -367,157 +353,118 @@ export function PinComment({
           button(adding ? l.done : l.addPin, () => setAdding(!adding), { primary: !adding })}
       </View>
 
-      <Modal
-        visible={!!pin}
-        transparent
-        animationType={reduced ? "none" : "slide"}
-        onRequestClose={() => setOpen(null)}
-        statusBarTranslucent
-        navigationBarTranslucent
+      <SheetFrame
+        open={!!pin}
+        onOpenChange={() => setOpen(null)}
+        theme={kitTheme}
+        scheme={scheme}
+        style={sheetStyle}
+        labels={{ close: l.close }}
+        backdropStyle={{ backgroundColor: "rgba(0,0,0,0.45)", opacity: 1 }}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.45)" }}
-        >
-          <Pressable
-            accessibilityLabel={l.close}
-            accessibilityRole="button"
-            onPress={() => setOpen(null)}
-            style={{ flex: 1 }}
-          />
-          {shown && (
-            <View
-              accessibilityViewIsModal
-              style={[
-                {
-                  maxHeight: "75%",
-                  backgroundColor: c.bgSurface,
-                  borderTopLeftRadius: t.radius.xl,
-                  borderTopRightRadius: t.radius.xl,
-                  borderWidth: 1,
-                  borderBottomWidth: 0,
-                  borderColor: c.borderDefault,
-                  paddingHorizontal: 20,
-                  paddingTop: 10,
-                  paddingBottom: 24,
-                },
-                sheetStyle,
-              ]}
-            >
+        {shown && (
+          <>
+            {renderSheetHeader ? (
+              renderSheetHeader(shown.pin, {
+                index: shown.n - 1,
+                open: true,
+                resolved: !!shown.pin.resolved,
+                close: () => setOpen(null),
+              })
+            ) : (
               <View
-                style={{
-                  alignSelf: "center",
-                  width: 36,
-                  height: 4,
-                  borderRadius: 2,
-                  backgroundColor: c.borderStrong,
-                  marginBottom: 14,
-                }}
-              />
-              {renderSheetHeader ? (
-                renderSheetHeader(shown.pin, {
-                  index: shown.n - 1,
-                  open: true,
-                  resolved: !!shown.pin.resolved,
-                  close: () => setOpen(null),
-                })
-              ) : (
+                style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 }}
+              >
                 <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 }}
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 14,
+                    backgroundColor: shown.pin.resolved ? c.bgElevated : accent,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                 >
-                  <View
+                  <Text
                     style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: 14,
-                      backgroundColor: shown.pin.resolved ? c.bgElevated : accent,
-                      alignItems: "center",
-                      justifyContent: "center",
+                      fontSize: 12,
+                      fontWeight: "700",
+                      color: shown.pin.resolved ? c.textMuted : c.primaryForeground,
                     }}
                   >
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: "700",
-                        color: shown.pin.resolved ? c.textMuted : c.primaryForeground,
-                      }}
-                    >
-                      {shown.pin.resolved ? "✓" : shown.n}
-                    </Text>
-                  </View>
-                  <Text
-                    accessibilityRole="header"
-                    style={{ flex: 1, fontSize: 16, fontWeight: "600", color: c.textPrimary }}
-                  >
-                    {l.pinTitle(shown.n)}
-                    {shown.pin.resolved ? ` · ${l.resolved}` : ""}
+                    {shown.pin.resolved ? "✓" : shown.n}
                   </Text>
-                  {button(l.close, () => setOpen(null))}
                 </View>
+                <Text
+                  accessibilityRole="header"
+                  style={{ flex: 1, fontSize: 16, fontWeight: "600", color: c.textPrimary }}
+                >
+                  {l.pinTitle(shown.n)}
+                  {shown.pin.resolved ? ` · ${l.resolved}` : ""}
+                </Text>
+                {button(l.close, () => setOpen(null))}
+              </View>
+            )}
+            <ScrollView
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={{ gap: 14, paddingBottom: 16 }}
+              keyboardShouldPersistTaps="handled"
+            >
+              {shown.pin.comments?.length ? (
+                shown.pin.comments.map((m) =>
+                  renderComment ? (
+                    <React.Fragment key={m.id}>{renderComment(m, shown.pin)}</React.Fragment>
+                  ) : (
+                    <View key={m.id} style={{ gap: 2 }}>
+                      <Text style={{ fontSize: 12, color: c.textMuted }}>
+                        <Text style={{ fontWeight: "600", color: c.textPrimary }}>{m.author}</Text>
+                        {m.time ? `  ${m.time}` : ""}
+                      </Text>
+                      <Text style={{ fontSize: 15, lineHeight: 21, color: c.textPrimary }}>
+                        {m.text}
+                      </Text>
+                    </View>
+                  ),
+                )
+              ) : (
+                <Text style={{ fontSize: 15, color: c.textMuted }}>
+                  {shown.pin.note || l.noNote}
+                </Text>
               )}
-              <ScrollView
-                style={{ flexGrow: 0 }}
-                contentContainerStyle={{ gap: 14, paddingBottom: 16 }}
-                keyboardShouldPersistTaps="handled"
-              >
-                {shown.pin.comments?.length ? (
-                  shown.pin.comments.map((m) =>
-                    renderComment ? (
-                      <React.Fragment key={m.id}>{renderComment(m, shown.pin)}</React.Fragment>
-                    ) : (
-                      <View key={m.id} style={{ gap: 2 }}>
-                        <Text style={{ fontSize: 12, color: c.textMuted }}>
-                          <Text style={{ fontWeight: "600", color: c.textPrimary }}>
-                            {m.author}
-                          </Text>
-                          {m.time ? `  ${m.time}` : ""}
-                        </Text>
-                        <Text style={{ fontSize: 15, lineHeight: 21, color: c.textPrimary }}>
-                          {m.text}
-                        </Text>
-                      </View>
-                    ),
-                  )
-                ) : (
-                  <Text style={{ fontSize: 15, color: c.textMuted }}>
-                    {shown.pin.note || l.noNote}
-                  </Text>
+            </ScrollView>
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              placeholder={l.placeholder}
+              placeholderTextColor={c.textMuted}
+              accessibilityLabel={l.placeholder}
+              multiline
+              style={{
+                minHeight: 48,
+                maxHeight: 110,
+                paddingHorizontal: 14,
+                paddingVertical: 12,
+                borderRadius: t.radius.lg,
+                borderWidth: 1,
+                borderColor: c.borderDefault,
+                backgroundColor: c.bgElevated,
+                color: c.textPrimary,
+                fontSize: 15,
+              }}
+            />
+            <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+              <View style={{ flex: 1 }}>
+                {button(shown.pin.resolved ? l.reopen : l.resolve, () =>
+                  onResolve?.(shown.pin.id, !shown.pin.resolved),
                 )}
-              </ScrollView>
-              <TextInput
-                value={draft}
-                onChangeText={setDraft}
-                placeholder={l.placeholder}
-                placeholderTextColor={c.textMuted}
-                accessibilityLabel={l.placeholder}
-                multiline
-                style={{
-                  minHeight: 48,
-                  maxHeight: 110,
-                  paddingHorizontal: 14,
-                  paddingVertical: 12,
-                  borderRadius: t.radius.lg,
-                  borderWidth: 1,
-                  borderColor: c.borderDefault,
-                  backgroundColor: c.bgElevated,
-                  color: c.textPrimary,
-                  fontSize: 15,
-                }}
-              />
-              <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-                <View style={{ flex: 1 }}>
-                  {button(shown.pin.resolved ? l.reopen : l.resolve, () =>
-                    onResolve?.(shown.pin.id, !shown.pin.resolved),
-                  )}
-                </View>
-                <View style={{ flex: 1 }}>
-                  {button(l.post, post, { primary: true, disabled: !draft.trim() })}
-                </View>
+              </View>
+              <View style={{ flex: 1 }}>
+                {button(l.post, post, { primary: true, disabled: !draft.trim() })}
               </View>
             </View>
-          )}
-        </KeyboardAvoidingView>
-      </Modal>
+          </>
+        )}
+      </SheetFrame>
     </View>
   )
 }

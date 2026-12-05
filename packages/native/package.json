@@ -13,7 +13,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts && bun run test/screen-tile.ts && bun run test/compare-slider.ts && bun run test/pin-comment.ts && bun run test/pin-comment-render.tsx && bun run test/custom-parts.tsx"
+    "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts && bun run test/screen-tile.ts && bun run test/compare-slider.ts && bun run test/pin-comment.ts && bun run test/pin-comment-render.tsx && bun run test/custom-parts.tsx && bun run test/basics-2.tsx"
   },
   "dependencies": {
     "@dobbykit/tokens": "workspace:*",
@@ -22,7 +22,7 @@
   },
   "peerDependencies": {
     "react": ">=19.0.0",
-    "react-native": ">=0.80.0"
+    "react-native": ">=0.86"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
