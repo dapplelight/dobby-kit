@@ -72,6 +72,7 @@ const LABELS = {
   done: "done",
   failed: "failed",
   underFloor: "< 0.1s",
+  spans: (n: number) => (n === 1 ? "1 span" : `${n} spans`),
   hidden: (n: number) => (n === 1 ? "1 step hidden" : `${n} steps hidden`),
   empty: "No steps yet",
   expand: "Expand",
@@ -79,8 +80,8 @@ const LABELS = {
 }
 
 const MONO = Platform.select({ ios: "Menlo", default: "monospace" })
-/** Per level. Every row's bar starts at BAR_LEFT whatever its depth: one shared time axis. */
-const INDENT = 16
+/** Per level, up to three levels. Every row's bar starts at BAR_LEFT whatever its depth: one shared time axis. */
+const INDENT = 14
 const GUTTER = 12
 const BAR_LEFT = GUTTER + 56
 
@@ -156,7 +157,7 @@ export function TraceWaterfall({
   onSelect,
   selectedId,
   now,
-  defaultCollapsed = [],
+  defaultCollapsed,
   theme = "editorial",
   scheme,
   style,
@@ -164,7 +165,21 @@ export function TraceWaterfall({
 }: TraceWaterfallProps) {
   const l = { ...LABELS, ...labels }
   const id = React.useId()
-  const [view] = React.useState(() => traceWaterfall({ id, defaultCollapsed }))
+  const tree = React.useMemo(() => buildTraceTree(spans), [spans])
+  // Parents below the second level start folded, unless the caller says which.
+  const [view] = React.useState(() =>
+    traceWaterfall({
+      id,
+      defaultCollapsed:
+        defaultCollapsed ??
+        (function deep(ns: typeof tree): string[] {
+          return ns.flatMap((n) => [
+            ...(n.depth >= 2 && n.children.length ? [n.span.id] : []),
+            ...deep(n.children),
+          ])
+        })(tree),
+    }),
+  )
   const { collapsed, open } = React.useSyncExternalStore(view.subscribe, view.get, view.get)
   React.useEffect(() => () => view.destroy(), [view])
 
@@ -173,7 +188,6 @@ export function TraceWaterfall({
   const c = t.colors
   const reduced = useReducedMotion()
 
-  const tree = React.useMemo(() => buildTraceTree(spans), [spans])
   const timing = React.useMemo(() => traceTiming(spans, now), [spans, now])
   const rows = React.useMemo(() => visibleRows(tree, collapsed), [tree, collapsed])
   const drawn = React.useRef(new Set<string>())
@@ -199,7 +213,7 @@ export function TraceWaterfall({
           borderWidth: 1,
           borderColor: c.borderDefault,
           borderRadius: t.radius.xl,
-          backgroundColor: c.bgSurface,
+          backgroundColor: c.bgBase,
           overflow: "hidden",
         },
         style,
@@ -222,7 +236,7 @@ export function TraceWaterfall({
         )}
       </View>
 
-      <View accessibilityRole="list" style={{ paddingVertical: 4 }}>
+      <View accessibilityRole="list">
         {rows.map(({ node }, i) => {
           const s = node.span
           const ms = timing.endOf(s) - s.start
@@ -230,11 +244,10 @@ export function TraceWaterfall({
           const isCollapsed = hasKids && collapsed.has(s.id)
           const isOpen = open === s.id
           const selected = selectedId === s.id
-          const hidden = isCollapsed ? descendants(node) : []
           const { left, width } = timing.place(s)
-          const pad = node.depth * INDENT
+          const pad = Math.min(node.depth, 3) * INDENT
           const label = `${s.name}, ${dur(ms)}, ${words[s.status]}${
-            isCollapsed ? `, ${l.hidden(hidden.length)}` : ""
+            isCollapsed ? `, ${l.hidden(descendants(node).length)}` : ""
           }`
           const attrs = view.part("row", {
             id: s.id,
@@ -243,6 +256,14 @@ export function TraceWaterfall({
             selected,
             label,
           }).attrs
+          // Type steps down a level at a time; the name's colour and weight carry to its duration.
+          const type =
+            node.depth === 0
+              ? { fontSize: 15, fontWeight: "600" as const, color: c.textPrimary }
+              : node.depth === 1
+                ? { fontSize: 14, fontWeight: "500" as const, color: c.textPrimary }
+                : { fontSize: 13, fontWeight: "400" as const, color: c.textMuted }
+          const tint = node.depth === 0 && hasKids ? c.bgSurface : c.bgBase
 
           return (
             <Pressable
@@ -260,33 +281,34 @@ export function TraceWaterfall({
               }
               onAccessibilityAction={() => view.api.toggle(s.id)}
               onPress={() => {
-                view.api.choose(s.id, true)
+                if (hasKids) {
+                  view.api.setActive(s.id)
+                  view.api.toggle(s.id)
+                } else view.api.choose(s.id, true)
                 onSelect?.(s)
               }}
               style={({ pressed }) => ({
-                paddingHorizontal: 12,
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: c.borderSubtle,
-                backgroundColor:
-                  pressed || selected || isOpen
-                    ? alpha(c.bgElevated, pressed ? 1 : 0.6)
-                    : "transparent",
+                paddingHorizontal: GUTTER,
+                backgroundColor: pressed
+                  ? c.bgElevated
+                  : selected || isOpen
+                    ? alpha(c.bgElevated, 0.6)
+                    : tint,
               })}
             >
-              {Array.from({ length: node.depth }, (_, k) => (
+              {i > 0 && (
                 <View
-                  key={k}
                   pointerEvents="none"
                   style={{
                     position: "absolute",
                     top: 0,
-                    bottom: 0,
-                    left: GUTTER + k * INDENT + 10,
-                    width: 1,
-                    backgroundColor: c.borderStrong,
+                    right: 0,
+                    left: GUTTER + pad,
+                    height: 1,
+                    backgroundColor: c.borderSubtle,
                   }}
                 />
-              ))}
+              )}
               <View
                 style={{
                   minHeight: 44,
@@ -297,79 +319,49 @@ export function TraceWaterfall({
                   paddingLeft: pad,
                 }}
               >
+                <View style={{ width: 16, alignItems: "center", justifyContent: "center" }}>
+                  {hasKids ? (
+                    <Chevron open={!isCollapsed} reduced={reduced} color={c.textMuted} />
+                  ) : (
+                    <View
+                      style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: c.textHint }}
+                    />
+                  )}
+                </View>
                 <StatusMark status={s.status} color={color[s.status]} reduced={reduced} />
-                {hasKids ? (
-                  <Pressable
-                    accessible={false}
-                    importantForAccessibility="no"
-                    onPress={() => view.api.toggle(s.id)}
-                    hitSlop={{ top: 12, bottom: 12, left: 4, right: 4 }}
-                    style={{
-                      width: 20,
-                      height: 24,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Chevron open={!isCollapsed} reduced={reduced} color={c.textSecondary} />
-                  </Pressable>
-                ) : (
-                  <View style={{ width: 20 }} />
-                )}
                 <Text
                   numberOfLines={1}
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    fontSize: 14,
-                    fontWeight: hasKids ? "600" : "400",
-                    color:
-                      s.status === "failed"
-                        ? c.accentRed
-                        : hasKids
-                          ? c.textPrimary
-                          : c.textSecondary,
-                  }}
+                  style={[
+                    type,
+                    {
+                      flex: 1,
+                      minWidth: 0,
+                      color: s.status === "failed" ? c.accentRed : type.color,
+                    },
+                  ]}
                 >
                   {s.name}
                 </Text>
-                {hasKids && (
-                  <View
-                    style={{
-                      paddingHorizontal: 6,
-                      borderRadius: t.radius.full,
-                      borderWidth: 1,
-                      borderColor: c.borderSubtle,
-                      backgroundColor: c.bgElevated,
-                    }}
-                  >
-                    <Text
-                      style={[mono, { fontSize: 10.5, lineHeight: 16, color: c.textSecondary }]}
-                    >
-                      {node.children.length}
-                    </Text>
-                  </View>
+                {isCollapsed && (
+                  <Text style={{ fontSize: 12, color: c.textMuted }}>
+                    {l.spans(node.children.length)}
+                  </Text>
                 )}
                 {s.meta != null && (
                   <Text style={[mono, { fontSize: 11.5, color: c.textMuted }]}>{s.meta}</Text>
                 )}
-                <Text
-                  style={[
-                    mono,
-                    { width: 56, textAlign: "right", fontSize: 12, color: c.textSecondary },
-                  ]}
-                >
+                <Text style={[mono, type, { width: 56, textAlign: "right", fontSize: 12.5 }]}>
                   {dur(ms)}
                 </Text>
               </View>
 
               <View
                 style={{
-                  height: 4,
+                  height: 3,
                   marginTop: 6,
                   marginBottom: 10,
                   marginLeft: BAR_LEFT - GUTTER,
-                  borderRadius: 2,
+                  borderRadius: 1.5,
                   backgroundColor: c.bgElevated,
                 }}
               >
@@ -380,7 +372,7 @@ export function TraceWaterfall({
                   left={left}
                   width={width}
                   color={color[s.status]}
-                  dim={hasKids && !isCollapsed}
+                  dim={node.depth > 0}
                   reduced={reduced}
                 />
               </View>
@@ -388,14 +380,14 @@ export function TraceWaterfall({
               {isOpen && (
                 <View
                   style={{
-                    marginLeft: pad + 56,
+                    marginLeft: pad + 52,
                     marginBottom: 12,
                     padding: 12,
                     gap: 8,
                     borderRadius: t.radius.lg,
                     borderWidth: 1,
                     borderColor: c.borderSubtle,
-                    backgroundColor: c.bgBase,
+                    backgroundColor: c.bgSurface,
                   }}
                 >
                   <View style={{ flexDirection: "row", gap: 20 }}>
@@ -525,7 +517,7 @@ function Bar({
           width: grow.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }),
           borderRadius: 2,
           backgroundColor: color,
-          opacity: dim ? 0.35 : 1,
+          opacity: dim ? 0.55 : 1,
           overflow: "hidden",
         }}
       />
