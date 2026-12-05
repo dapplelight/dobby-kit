@@ -292,7 +292,9 @@ or false rather than throwing.
 shape or for an impossible date. `toDateOnly` gives "" for an invalid date. The
 date formatters (`createDateFormatter`, `createDateShortFormatter`,
 `createDateTimeFormatter`, `createRelativeTimeFormatter`) read a date-only
-string the same way; a string with a time or zone parses as before.
+string the same way; a string with a time or zone parses as before. The relative
+formatter counts a date-only string in calendar days ("yesterday", "today",
+"tomorrow"), whatever the time of day.
 
 ## Crypto: fail-closed field decryption
 
