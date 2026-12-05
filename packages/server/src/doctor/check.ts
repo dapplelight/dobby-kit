@@ -32,7 +32,7 @@ const LEGACY_SERVER = "@dapplelight/signet-server" // legacy-name
 const CLASS = "RateLimitCounter"
 /** hono-rate-limiter's class, the usual thing being replaced. */
 const LEGACY_CLASS = "DurableObjectRateLimiter"
-const EXPORT_LINE = `export { ${CLASS} } from "@dobbykit/kit-server/middleware/rate-limit-do"`
+const EXPORT_LINE = `export { ${CLASS} } from "@dobbykit/server/middleware/rate-limit-do"`
 
 type Migration = {
   tag?: string

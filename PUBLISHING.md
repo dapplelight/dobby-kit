@@ -92,9 +92,9 @@ extensionless imports and would have hidden the third bug.
 ## Consumers
 
 The packages are public, so a consuming repo or CI job needs no npm token and no
-`.npmrc`: `bun add @dobbykit/kit-ui` works on a machine with no npm login,
+`.npmrc`: `bun add @dobbykit/ui` works on a machine with no npm login,
 and so do Wrangler deploys. The one unscoped package is `create-dobby-kit`.
-`@dobbykit/kit-cli` and `@dobbykit/kit-test` are `private` and are
+`@dobbykit/cli` and `@dobbykit/test` are `private` and are
 not published.
 
 ## Verified
@@ -117,7 +117,7 @@ it for a short-lived publish credential. No npm token is stored anywhere, and
 
 One-off setup, per package, on npmjs.com (signed in as the owner):
 Settings → Trusted Publisher → GitHub Actions → repository `dapplelight/dobby-kit`,
-workflow `release.yml`. Do it for every `@dobbykit/kit-*` package.
+workflow `release.yml`. Do it for every `@dobbykit/*` package.
 
 **A package that is not on npm yet has no settings page**, so CI has no
 credential for it until one is set up (see
@@ -133,7 +133,7 @@ package.json and publishes only versions npm does not have yet, so a push that
 bumps nothing publishes nothing. A `release-*` tag or a manual run still works.
 
 The apps pick releases up through Dependabot (`.github/dependabot.yml` in each
-app repo), which opens one grouped PR for the `@dobbykit/kit-*` bumps.
+app repo), which opens one grouped PR for the `@dobbykit/*` bumps.
 
 The workflow runs lint, every package's tests and typecheck, then
 `bun run release`, which in CI skips the `npm whoami` check (there is no

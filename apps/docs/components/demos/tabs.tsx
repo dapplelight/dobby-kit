@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobbykit/kit-ui/components/tabs"
+import { Button } from "@dobbykit/ui/components/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobbykit/ui/components/tabs"
 import { useState } from "react"
 
 export function TabsDemo() {

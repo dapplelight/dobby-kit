@@ -2,9 +2,9 @@ import { Database } from "bun:sqlite" // @bun
 import { mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { DatabaseSync } from "node:sqlite" // @!bun
-import { fromDrizzle } from "@dobbykit/kit-db" // @!bun
-import { createDb } from "@dobbykit/kit-db/sqlite" // @bun
-import { paymentsSchema } from "@dobbykit/kit-payments" // @payments
+import { fromDrizzle } from "@dobbykit/db" // @!bun
+import { createDb } from "@dobbykit/db/sqlite" // @bun
+import { paymentsSchema } from "@dobbykit/payments" // @payments
 // !bun:begin
 import { createTableRelationsHelpers, extractTablesRelationalConfig } from "drizzle-orm"
 import { migrate } from "drizzle-orm/better-sqlite3/migrator"

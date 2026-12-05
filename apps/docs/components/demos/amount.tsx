@@ -1,5 +1,5 @@
 "use client"
-import { Amount } from "@dobbykit/kit-ui/domain/amount"
+import { Amount } from "@dobbykit/ui/domain/amount"
 
 export function AmountDemo() {
   return (

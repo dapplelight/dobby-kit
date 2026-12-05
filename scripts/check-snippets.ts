@@ -98,7 +98,7 @@ const MESSAGE = (name: string) =>
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 
 /**
- * tsconfig `paths` that send every `@dobbykit/kit-*` import to the workspace source
+ * tsconfig `paths` that send every `@dobbykit/*` import to the workspace source
  * (exports point at dist/, which CI has not built yet), so a name or subpath that does not exist fails.
  */
 function workspacePaths(): Record<string, string[]> {

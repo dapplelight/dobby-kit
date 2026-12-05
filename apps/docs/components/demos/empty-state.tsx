@@ -1,6 +1,6 @@
 "use client"
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { EmptyState } from "@dobbykit/kit-ui/components/empty-state"
+import { Button } from "@dobbykit/ui/components/button"
+import { EmptyState } from "@dobbykit/ui/components/empty-state"
 import { InboxIcon, ReceiptIcon } from "lucide-react"
 
 export function EmptyStateDemo() {

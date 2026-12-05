@@ -3,7 +3,7 @@
  * file. Added by `dobby-kit add db`; replace `notes` with your own.
  */
 
-import { auditLog, id, softDelete, timestamps } from "@dobbykit/kit-db/columns/sqlite"
+import { auditLog, id, softDelete, timestamps } from "@dobbykit/db/columns/sqlite"
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 export const notes = sqliteTable("notes", {

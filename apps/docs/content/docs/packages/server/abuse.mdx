@@ -7,9 +7,9 @@ description: "Bot checks and disposable-email blocking for sign-up and reset rou
 
 ```ts
 import { Hono } from "hono"
-import { captchaVerifier, requireCaptcha } from "@dobbykit/kit-server/abuse/captcha"
-import { blockDisposableEmail } from "@dobbykit/kit-server/abuse/email"
-import type { ClientIpTrust } from "@dobbykit/kit-server/middleware/rate-limit"
+import { captchaVerifier, requireCaptcha } from "@dobbykit/server/abuse/captcha"
+import { blockDisposableEmail } from "@dobbykit/server/abuse/email"
+import type { ClientIpTrust } from "@dobbykit/server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
 const TRUST: ClientIpTrust = "none"
@@ -105,7 +105,7 @@ A blocked address answers 400 `DISPOSABLE_EMAIL` with `details.fieldErrors.email
 ### One account per inbox
 
 ```ts
-import { normalizeEmail } from "@dobbykit/kit-server/abuse/email"
+import { normalizeEmail } from "@dobbykit/server/abuse/email"
 
 const key = normalizeEmail("M.E+promo@Gmail.com") // "me@gmail.com"
 // Store and look up `key`. Send mail to what the person typed.

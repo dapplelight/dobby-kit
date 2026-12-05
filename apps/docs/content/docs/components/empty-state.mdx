@@ -10,8 +10,8 @@ import { EmptyStateDemo, EmptyStateMinimalDemo, EmptyStateDescriptionDemo } from
 
 ```tsx
 import { InboxIcon } from "lucide-react"
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { EmptyState } from "@dobbykit/kit-ui/components/empty-state"
+import { Button } from "@dobbykit/ui/components/button"
+import { EmptyState } from "@dobbykit/ui/components/empty-state"
 
 export function Demo() {
   return (
@@ -33,21 +33,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -63,7 +63,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add empty-state
 ## Usage
 
 ```tsx
-import { EmptyState } from "@dobbykit/kit-ui/components/empty-state"
+import { EmptyState } from "@dobbykit/ui/components/empty-state"
 
 <EmptyState title="No invoices yet" description="Create your first invoice." />
 ```
@@ -76,7 +76,7 @@ import { EmptyState } from "@dobbykit/kit-ui/components/empty-state"
   <EmptyStateMinimalDemo />
 
 ```tsx
-import { EmptyState } from "@dobbykit/kit-ui/components/empty-state"
+import { EmptyState } from "@dobbykit/ui/components/empty-state"
 
 export function Demo() {
   return <EmptyState title="No results" />
@@ -92,7 +92,7 @@ export function Demo() {
 
 ```tsx
 import { ReceiptIcon } from "lucide-react"
-import { EmptyState } from "@dobbykit/kit-ui/components/empty-state"
+import { EmptyState } from "@dobbykit/ui/components/empty-state"
 
 export function Demo() {
   return (
@@ -128,7 +128,7 @@ export function Demo() {
 Parts for your own layout: `EmptyStateRoot`, `EmptyStateIcon`, `EmptyStateTitle`, `EmptyStateDescription`, `EmptyStateActions`, `EmptyStateHint`, `EmptyStateFilterBar`. Each has a `data-slot`.
 
 ```tsx
-import { EmptyState } from "@dobbykit/kit-ui/components/empty-state"
+import { EmptyState } from "@dobbykit/ui/components/empty-state"
 
 export function Inbox({ clearFilters }: { clearFilters: () => void }) {
   return (

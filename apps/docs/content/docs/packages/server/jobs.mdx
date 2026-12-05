@@ -7,8 +7,8 @@ description: "Background jobs with retries, schedules, durable steps and agent t
 
 ```ts
 import { z } from "zod"
-import { cloudflareKv, cloudflareQueue } from "@dobbykit/kit-server/adapters/cloudflare"
-import { cloudflareConsumer, cloudflareScheduled, createJobs, defineJob, defineSchedule } from "@dobbykit/kit-server/jobs"
+import { cloudflareKv, cloudflareQueue } from "@dobbykit/server/adapters/cloudflare"
+import { cloudflareConsumer, cloudflareScheduled, createJobs, defineJob, defineSchedule } from "@dobbykit/server/jobs"
 import { app } from "./app"
 import type { Env } from "./env"
 import { mailer } from "./mailer"
@@ -151,8 +151,8 @@ Delivery is at least once. Make `run` safe to repeat, or key it. For long, multi
 ### Docker, Node or Bun in one container
 
 ```ts
-import { inProcessJobs, startScheduler } from "@dobbykit/kit-server/jobs"
-import { upstashKv } from "@dobbykit/kit-server/adapters/upstash"
+import { inProcessJobs, startScheduler } from "@dobbykit/server/jobs"
+import { upstashKv } from "@dobbykit/server/adapters/upstash"
 import { env } from "./env"
 import { nightly, sendReceipt } from "./jobs"
 
@@ -168,8 +168,8 @@ process.on("SIGTERM", stop)
 ### QStash on any fetch runtime
 
 ```ts
-import { qstashQueue, upstashKv } from "@dobbykit/kit-server/adapters/upstash"
-import { createJobs, qstashReceiver } from "@dobbykit/kit-server/jobs"
+import { qstashQueue, upstashKv } from "@dobbykit/server/adapters/upstash"
+import { createJobs, qstashReceiver } from "@dobbykit/server/jobs"
 import { app } from "./app"
 import type { Env } from "./env"
 import { sendReceipt } from "./jobs"
@@ -191,7 +191,7 @@ app.post("/api/jobs", (c) =>
 ### A durable approval step
 
 ```ts
-import { defineJob } from "@dobbykit/kit-server/jobs"
+import { defineJob } from "@dobbykit/server/jobs"
 import { z } from "zod"
 import { payments } from "./payments"
 
@@ -211,7 +211,7 @@ const refund = defineJob({
 ### Test retries and sleeps
 
 ```ts
-import { createTestJobs } from "@dobbykit/kit-server/jobs"
+import { createTestJobs } from "@dobbykit/server/jobs"
 import { sendReceipt } from "./jobs"
 
 const jobs = createTestJobs({ jobs: [sendReceipt] })
@@ -222,7 +222,7 @@ const results = await jobs.runAll() // retries and sleeps included, on a virtual
 ### Enqueue in the same write as your data
 
 ```ts
-import { drainOutbox, enqueue } from "@dobbykit/kit-db"
+import { drainOutbox, enqueue } from "@dobbykit/db"
 import { db } from "./db"
 import { jobs, sendReceipt } from "./jobs"
 import { orders } from "./schema"

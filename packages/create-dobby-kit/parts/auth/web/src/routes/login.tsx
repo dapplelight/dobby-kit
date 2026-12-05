@@ -1,4 +1,4 @@
-import { AuthScreen } from "@dobbykit/kit-ui/screens/auth-screens"
+import { AuthScreen } from "@dobbykit/ui/screens/auth-screens"
 import { createFileRoute } from "@tanstack/react-router"
 import { api } from "../lib/api"
 

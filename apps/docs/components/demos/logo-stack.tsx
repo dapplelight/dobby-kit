@@ -1,5 +1,5 @@
 "use client"
-import { LogoStack } from "@dobbykit/kit-ui/components/logo-stack"
+import { LogoStack } from "@dobbykit/ui/components/logo-stack"
 
 /** A small SVG mark as a data URI, so the demos need no network. A real app passes its own URLs. */
 function mark(letter: string, fill: string, glyph = "#ffffff") {

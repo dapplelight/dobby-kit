@@ -1,4 +1,4 @@
-import { fromTokenResponse } from "@dobbykit/kit-lib/session"
+import { fromTokenResponse } from "@dobbykit/lib/session"
 import { analytics } from "./analytics"
 import { api, queryClient, type User } from "./api"
 import { outbox } from "./outbox"

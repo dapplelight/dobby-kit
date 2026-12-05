@@ -3,7 +3,7 @@
  * xterm 256-colour index. Translucent tokens (`rgba`) are flattened onto the
  * mode's `background`, since a terminal has no alpha.
  *
- *   import { ansi } from "@dobbykit/kit-tokens/ansi"
+ *   import { ansi } from "@dobbykit/tokens/ansi"
  *   const c = ansi("editorial", { mode: "dark", depth: process.env.COLORTERM ? "truecolor" : "256" })
  *   console.log(c.fg.primary("ok"), c.fg.textMuted("3 files"))
  *

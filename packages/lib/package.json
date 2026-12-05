@@ -1,5 +1,5 @@
 {
-  "name": "@dobbykit/kit-lib",
+  "name": "@dobbykit/lib",
   "version": "0.4.12",
   "license": "MIT",
   "description": "Dobby Kit client primitives. API client, the wire contract, and search.",

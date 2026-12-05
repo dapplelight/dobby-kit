@@ -1,5 +1,5 @@
 "use client"
-import { PillGroup } from "@dobbykit/kit-ui/components/pill-group"
+import { PillGroup } from "@dobbykit/ui/components/pill-group"
 import { useState } from "react"
 
 const statuses = [

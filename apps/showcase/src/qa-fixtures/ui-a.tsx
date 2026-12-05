@@ -1,5 +1,5 @@
-import { ActionRow } from "@dobbykit/kit-ui/components/action-row"
-import { Alert, AlertDescription, AlertTitle } from "@dobbykit/kit-ui/components/alert"
+import { ActionRow } from "@dobbykit/ui/components/action-row"
+import { Alert, AlertDescription, AlertTitle } from "@dobbykit/ui/components/alert"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,13 +10,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@dobbykit/kit-ui/components/alert-dialog"
+} from "@dobbykit/ui/components/alert-dialog"
 import {
   AnswerHeadline,
   type AnswerHeadlineData,
-} from "@dobbykit/kit-ui/components/answer-headline"
-import { Avatar, AvatarFallback, AvatarImage, initials } from "@dobbykit/kit-ui/components/avatar"
-import { Badge } from "@dobbykit/kit-ui/components/badge"
+} from "@dobbykit/ui/components/answer-headline"
+import { Avatar, AvatarFallback, AvatarImage, initials } from "@dobbykit/ui/components/avatar"
+import { Badge } from "@dobbykit/ui/components/badge"
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -25,9 +25,9 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@dobbykit/kit-ui/components/breadcrumb"
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { Calendar } from "@dobbykit/kit-ui/components/calendar"
+} from "@dobbykit/ui/components/breadcrumb"
+import { Button } from "@dobbykit/ui/components/button"
+import { Calendar } from "@dobbykit/ui/components/calendar"
 import {
   Card,
   CardAction,
@@ -36,7 +36,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@dobbykit/kit-ui/components/card"
+} from "@dobbykit/ui/components/card"
 import {
   type ChartConfig,
   ChartContainer,
@@ -45,8 +45,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   PaceChart,
-} from "@dobbykit/kit-ui/components/chart"
-import { Checkbox } from "@dobbykit/kit-ui/components/checkbox"
+} from "@dobbykit/ui/components/chart"
+import { Checkbox } from "@dobbykit/ui/components/checkbox"
 import {
   Combobox,
   ComboboxChip,
@@ -63,7 +63,7 @@ import {
   ComboboxSeparator,
   ComboboxValue,
   useComboboxAnchor,
-} from "@dobbykit/kit-ui/components/combobox"
+} from "@dobbykit/ui/components/combobox"
 import {
   Command,
   CommandEmpty,
@@ -73,13 +73,13 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from "@dobbykit/kit-ui/components/command"
-import { DataGrid, type DataGridColumn } from "@dobbykit/kit-ui/components/data-grid"
+} from "@dobbykit/ui/components/command"
+import { DataGrid, type DataGridColumn } from "@dobbykit/ui/components/data-grid"
 import {
   DataTable,
   type DataTableProps,
   TruncatedCell,
-} from "@dobbykit/kit-ui/components/data-table"
+} from "@dobbykit/ui/components/data-table"
 import {
   ArrowRightIcon,
   CircleAlertIcon,

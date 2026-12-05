@@ -3,7 +3,7 @@
  * a table's `encrypted()` columns.
  */
 
-import { decryptFields } from "@dobbykit/kit-lib/crypto"
+import { decryptFields } from "@dobbykit/lib/crypto"
 import { getTableName, type Table } from "drizzle-orm"
 import { encryptedKeys, type SignetDb } from "./db.js"
 import { SignetDbError } from "./errors.js"

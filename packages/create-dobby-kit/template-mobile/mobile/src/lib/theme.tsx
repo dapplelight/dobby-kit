@@ -1,4 +1,4 @@
-import { nativeTheme, THEME_NAMES, type ThemeName } from "@dobbykit/kit-tokens/native"
+import { nativeTheme, THEME_NAMES, type ThemeName } from "@dobbykit/tokens/native"
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react"
 import { useColorScheme } from "react-native"
 import { appStorage } from "./storage"

@@ -1,21 +1,21 @@
-import { signInClient } from "@dobbykit/kit-server/auth/client-login" // @mobile
-import { requireStoredSession } from "@dobbykit/kit-server/auth/hono"
+import { signInClient } from "@dobbykit/server/auth/client-login" // @mobile
+import { requireStoredSession } from "@dobbykit/server/auth/hono"
 import {
   maskPhone,
   type OtpVerifyResult,
   requestPhoneOtp,
   verifyPhoneOtp,
-} from "@dobbykit/kit-server/auth/otp"
-import { clearCookie, readSessionCookie, sessionCookie } from "@dobbykit/kit-server/auth/session"
+} from "@dobbykit/server/auth/otp"
+import { clearCookie, readSessionCookie, sessionCookie } from "@dobbykit/server/auth/session"
 import {
   startSession,
   type ValidSession,
   validateSession,
-} from "@dobbykit/kit-server/auth/sessions"
-import { ApiException } from "@dobbykit/kit-server/http"
-import { orgCookie } from "@dobbykit/kit-server/http/orgs" // @orgs
-import { zValidator } from "@dobbykit/kit-server/http/validate"
-import { clientIp } from "@dobbykit/kit-server/middleware/rate-limit"
+} from "@dobbykit/server/auth/sessions"
+import { ApiException } from "@dobbykit/server/http"
+import { orgCookie } from "@dobbykit/server/http/orgs" // @orgs
+import { zValidator } from "@dobbykit/server/http/validate"
+import { clientIp } from "@dobbykit/server/middleware/rate-limit"
 import { eq } from "drizzle-orm"
 import { Hono, type MiddlewareHandler } from "hono"
 import { z } from "zod"

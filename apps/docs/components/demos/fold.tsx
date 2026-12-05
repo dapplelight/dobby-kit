@@ -1,5 +1,5 @@
 "use client"
-import { Fold } from "@dobbykit/kit-ui/components/fold"
+import { Fold } from "@dobbykit/ui/components/fold"
 
 export const BUILDER_NOTES = `Changed \`packages/ui\` only.
 

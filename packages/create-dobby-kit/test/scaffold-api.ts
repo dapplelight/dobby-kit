@@ -56,7 +56,7 @@ const PUSH_CHECK = `import {
   b64urlEncode,
   encryptAes128gcm,
   webCryptoPushSender,
-} from "@dobbykit/kit-server/notify/push"
+} from "@dobbykit/server/notify/push"
 
 const RFC = ${JSON.stringify(RFC)}
 const ENDPOINT = "https://push.example.net/send/abc"
@@ -109,26 +109,26 @@ async function installLocal(dir: string, withAi = false) {
   const tgz = (await $`npm pack ${ROOT}/packages/server`.cwd(dir).quiet()).text().trim()
   const pkgPath = join(dir, "package.json")
   const pkg = readFileSync(pkgPath, "utf8")
-  writeFileSync(pkgPath, pkg.replace(/("@dobbykit\/kit-server": )"[^"]+"/, `$1"file:./${tgz}"`))
+  writeFileSync(pkgPath, pkg.replace(/("@dobbykit\/server": )"[^"]+"/, `$1"file:./${tgz}"`))
   if (withAi) {
     const ai = (await $`npm pack ${ROOT}/packages/ai`.cwd(dir).quiet()).text().trim()
     const json = JSON.parse(readFileSync(pkgPath, "utf8"))
-    json.dependencies["@dobbykit/kit-ai"] = `file:./${ai}`
-    json.dependencies["@dobbykit/kit-lib"] = "^0.4.0" // kit-ai's peer
+    json.dependencies["@dobbykit/ai"] = `file:./${ai}`
+    json.dependencies["@dobbykit/lib"] = "^0.4.0" // kit-ai's peer
     writeFileSync(pkgPath, JSON.stringify(json, null, 2))
   }
   await $`bun install`.cwd(dir).quiet()
 }
 
 /** A Worker entry that adds the AI budget Durable Object and one budgeted call on top of the app. */
-const BUDGET_PROBE = `import { createBudgetLedger } from "@dobbykit/kit-ai/budget"
-import { durableObjectBudgetStore } from "@dobbykit/kit-ai/budget-do"
-import { BUDGET_EXCEEDED } from "@dobbykit/kit-ai/errors"
-import { createExtractor } from "@dobbykit/kit-ai/extract"
+const BUDGET_PROBE = `import { createBudgetLedger } from "@dobbykit/ai/budget"
+import { durableObjectBudgetStore } from "@dobbykit/ai/budget-do"
+import { BUDGET_EXCEEDED } from "@dobbykit/ai/errors"
+import { createExtractor } from "@dobbykit/ai/extract"
 import { z } from "zod"
 import app from "./index.ts"
 
-export { BudgetCounter } from "@dobbykit/kit-ai/budget-do"
+export { BudgetCounter } from "@dobbykit/ai/budget-do"
 export { RateLimitCounter } from "./index.ts"
 
 // A fake provider: no network, every call costs 1 unit.
@@ -178,7 +178,7 @@ try {
   const pkg = JSON.parse(readFileSync(join(DIR, "package.json"), "utf8"))
   ok(
     "api deps, not the web ones",
-    !!pkg.dependencies["@dobbykit/kit-server"] && !pkg.dependencies.react,
+    !!pkg.dependencies["@dobbykit/server"] && !pkg.dependencies.react,
   )
   const wrangler = readFileSync(join(DIR, "wrangler.jsonc"), "utf8")
   ok("app name substituted", wrangler.includes('"name": "__scaffold_api_test__"'))

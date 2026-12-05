@@ -2,7 +2,7 @@
  * Playwright helpers for Dobby Kit apps. `@playwright/test` is an optional peer:
  * install it in the app that runs the browser tests.
  *
- *   import { expectAcrossThemes, seed, signInAs } from "@dobbykit/kit-test/playwright"
+ *   import { expectAcrossThemes, seed, signInAs } from "@dobbykit/test/playwright"
  *
  *   test("dashboard", async ({ page }) => {
  *     await signInAs(page, "user_1", { session: { cookieName: "app_session", secret } })
@@ -16,11 +16,11 @@
  * Screenshots differ by OS and browser build, so make baselines on the
  * machine (or CI image) that checks them.
  */
-import type { SessionOptions } from "@dobbykit/kit-server/auth/session"
-import { issueSession } from "@dobbykit/kit-server/auth/session"
+import type { SessionOptions } from "@dobbykit/server/auth/session"
+import { issueSession } from "@dobbykit/server/auth/session"
 import { expect, type Page, type PageAssertionsToHaveScreenshotOptions } from "@playwright/test"
 
-/** The themes in `@dobbykit/kit-tokens`, the default first. */
+/** The themes in `@dobbykit/tokens`, the default first. */
 export const THEMES = ["dobby", "editorial", "cinematic", "finance"] as const
 export const MODES = ["light", "dark"] as const
 export type Mode = (typeof MODES)[number]
@@ -121,7 +121,7 @@ export async function signInAs(
 
 /**
  * Load test data through the app's seed endpoint: demo mode's
- * `/__signet/seed` by default (see `@dobbykit/kit-test/demo`). Returns
+ * `/__signet/seed` by default (see `@dobbykit/test/demo`). Returns
  * the endpoint's JSON. Throws on a non-2xx answer.
  */
 export async function seed<T = unknown>(

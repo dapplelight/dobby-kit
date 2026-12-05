@@ -5,7 +5,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@dobbykit/kit-ui/components/field"
+} from "@dobbykit/ui/components/field"
 import { useState } from "react"
 
 export function FieldDemo() {

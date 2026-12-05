@@ -1,4 +1,4 @@
-import { createRpcClient } from "@dobbykit/kit-lib/api"
+import { createRpcClient } from "@dobbykit/lib/api"
 // api:begin
 import { hc } from "hono/client"
 // Types only: no server code reaches the browser bundle.
@@ -64,4 +64,4 @@ export async function switchOrg(orgId: string, to = "/") {
 }
 // orgs:end
 
-export { ApiError, AuthError } from "@dobbykit/kit-lib/api"
+export { ApiError, AuthError } from "@dobbykit/lib/api"

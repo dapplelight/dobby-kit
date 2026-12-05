@@ -1,5 +1,5 @@
 {
-  "name": "@dobbykit/kit-test",
+  "name": "@dobbykit/test",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -70,21 +70,21 @@
     "test:e2e:update": "playwright test -c test/e2e --update-snapshots=missing"
   },
   "peerDependencies": {
-    "@dobbykit/kit-payments": "^0.1.0",
-    "@dobbykit/kit-server": "^0.5.0 || ^0.6.0 || ^0.7.0",
-    "@dobbykit/kit-ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0",
+    "@dobbykit/payments": "^0.1.0",
+    "@dobbykit/server": "^0.5.0 || ^0.6.0 || ^0.7.0",
+    "@dobbykit/ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0",
     "@playwright/test": ">=1.50.0",
     "ai": ">=7.0.0",
     "react": ">=19.0.0"
   },
   "peerDependenciesMeta": {
-    "@dobbykit/kit-payments": {
+    "@dobbykit/payments": {
       "optional": true
     },
-    "@dobbykit/kit-server": {
+    "@dobbykit/server": {
       "optional": true
     },
-    "@dobbykit/kit-ui": {
+    "@dobbykit/ui": {
       "optional": true
     },
     "@playwright/test": {
@@ -98,10 +98,10 @@
     }
   },
   "devDependencies": {
-    "@dobbykit/kit-db": "^0.3.0",
-    "@dobbykit/kit-payments": "^0.1.0",
-    "@dobbykit/kit-server": "^0.7.0",
-    "@dobbykit/kit-ui": "workspace:*",
+    "@dobbykit/db": "^0.3.0",
+    "@dobbykit/payments": "^0.1.0",
+    "@dobbykit/server": "^0.7.0",
+    "@dobbykit/ui": "workspace:*",
     "@happy-dom/global-registrator": "^21.0.4",
     "@playwright/test": "1.65.1",
     "@testing-library/react": "^16.3.3",

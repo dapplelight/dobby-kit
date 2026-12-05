@@ -8,7 +8,7 @@ import {
   TimelineMarker,
   TimelineTime,
   TimelineTitle,
-} from "@dobbykit/kit-ui/components/timeline"
+} from "@dobbykit/ui/components/timeline"
 import { PackageIcon, TruckIcon } from "lucide-react"
 
 export function TimelineDemo() {

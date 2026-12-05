@@ -1,5 +1,5 @@
 {
-  "name": "@dobbykit/kit-spec",
+  "name": "@dobbykit/spec",
   "version": "0.1.0",
   "license": "MIT",
   "description": "Dobby Kit's wire contract as Zod: the error envelope and every error code with its HTTP status, plus versioned JSON Schema files.",

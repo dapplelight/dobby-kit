@@ -5,9 +5,9 @@ description: "Comments, @mentions, activity timeline and version history for org
 
 ## Usage
 ```ts
-import { collabTables } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
-import { createCollab } from "@dobbykit/kit-db/collab"
-import { createDb } from "@dobbykit/kit-db/d1"
+import { collabTables } from "@dobbykit/db/columns/sqlite" // or /columns/pg
+import { createCollab } from "@dobbykit/db/collab"
+import { createDb } from "@dobbykit/db/d1"
 import { audit, tasks } from "../schema"
 import { env } from "../env"
 import { namesById } from "../people"
@@ -98,7 +98,7 @@ const { changes } = await collab.diff(who, ref, 2, 5) // [{ field, from, to }]
 
 ### Mention someone from a picker
 ```ts
-import { mentionToken } from "@dobbykit/kit-db/collab"
+import { mentionToken } from "@dobbykit/db/collab"
 import { collab } from "../collab"
 
 const who = { orgId: "org_1", userId: "u_1" }

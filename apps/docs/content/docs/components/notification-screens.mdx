@@ -10,7 +10,7 @@ import { NotificationInboxDemo, NotificationInboxEmptyDemo, InboxItemDemo, Notif
 
 ```tsx
 import { useState } from "react"
-import { NotificationInbox } from "@dobbykit/kit-ui/screens/notification-screens"
+import { NotificationInbox } from "@dobbykit/ui/screens/notification-screens"
 import { initial } from "./notifications"
 
 function NotificationInboxDemo() {
@@ -38,21 +38,21 @@ function NotificationInboxDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -71,13 +71,13 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add notification-screens
 import {
   NotificationInbox,
   NotificationPreferences,
-} from "@dobbykit/kit-ui/screens/notification-screens"
+} from "@dobbykit/ui/screens/notification-screens"
 ```
 
 Shapes match kit-server's notifier: `InboxEntry` from `inbox.list`, `ChannelPrefs` from `getPrefs` and `updatePrefs`.
 
 ```tsx
-import { NotificationInbox } from "@dobbykit/kit-ui/screens/notification-screens"
+import { NotificationInbox } from "@dobbykit/ui/screens/notification-screens"
 import { items, markRead } from "./notifications"
 
 <NotificationInbox items={items} onMarkRead={markRead} />
@@ -92,7 +92,7 @@ import { items, markRead } from "./notifications"
 
 ```tsx
 import { useState } from "react"
-import { NotificationInbox } from "@dobbykit/kit-ui/screens/notification-screens"
+import { NotificationInbox } from "@dobbykit/ui/screens/notification-screens"
 import { initial } from "./notifications"
 
 function NotificationInboxDemo() {
@@ -120,7 +120,7 @@ An empty inbox shows the all-caught-up state.
   <NotificationInboxEmptyDemo />
 
 ```tsx
-import { NotificationInbox } from "@dobbykit/kit-ui/screens/notification-screens"
+import { NotificationInbox } from "@dobbykit/ui/screens/notification-screens"
 
 function NotificationInboxEmptyDemo() {
   return <NotificationInbox className="w-full max-w-lg" items={[]} />
@@ -137,7 +137,7 @@ One row, on its own. It is a button; pass `render={<a href={item.link} />}` to m
   <InboxItemDemo />
 
 ```tsx
-import { InboxItem } from "@dobbykit/kit-ui/screens/notification-screens"
+import { InboxItem } from "@dobbykit/ui/screens/notification-screens"
 import { initial } from "./notifications"
 
 function InboxItemDemo() {
@@ -159,7 +159,7 @@ function InboxItemDemo() {
 
 ```tsx
 import { useState } from "react"
-import { NotificationPreferences, type ChannelPrefs } from "@dobbykit/kit-ui/screens/notification-screens"
+import { NotificationPreferences, type ChannelPrefs } from "@dobbykit/ui/screens/notification-screens"
 
 function NotificationPreferencesDemo() {
   const [value, setValue] = useState<ChannelPrefs>({ marketing: { email: false } })

@@ -1,5 +1,5 @@
 /**
- * What a production build gets for `@dobbykit/kit-test/overlay` (the
+ * What a production build gets for `@dobbykit/test/overlay` (the
  * `production` export condition): the same API, rendering nothing, with
  * none of the panel's code.
  */

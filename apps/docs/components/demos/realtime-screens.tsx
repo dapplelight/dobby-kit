@@ -5,7 +5,7 @@ import {
   type PresenceMemberView,
   RecordChangedBanner,
   TypingIndicator,
-} from "@dobbykit/kit-ui/screens/realtime-screens"
+} from "@dobbykit/ui/screens/realtime-screens"
 import { useState } from "react"
 
 const members: PresenceMemberView[] = [

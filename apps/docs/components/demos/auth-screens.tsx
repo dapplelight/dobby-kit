@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   AuthCard,
   AuthDivider,
@@ -11,7 +11,7 @@ import {
   SessionExpiredScreen,
   VerifyCodeForm,
   VerifyCodeScreen,
-} from "@dobbykit/kit-ui/screens/auth-screens"
+} from "@dobbykit/ui/screens/auth-screens"
 import { useState } from "react"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

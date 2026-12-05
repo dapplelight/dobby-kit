@@ -1,10 +1,10 @@
 /**
- * A persistent cache for `createExtractor` from `@dobbykit/kit-ai`, on an
+ * A persistent cache for `createExtractor` from `@dobbykit/ai`, on an
  * `aiCache()` table (SQLite, D1 or Postgres), so answers survive restarts and
  * are shared by every process on the database.
  *
  * ```ts
- * import { dbCache } from "@dobbykit/kit-db"
+ * import { dbCache } from "@dobbykit/db"
  * const extractor = createExtractor({ providers, cache: dbCache(db, schema.aiCache) })
  * ```
  *

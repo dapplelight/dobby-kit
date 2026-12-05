@@ -5,9 +5,9 @@ description: "Put AI token usage and cost on the active OpenTelemetry span, and 
 
 ## Usage
 ```ts
-import { createExtractor } from "@dobbykit/kit-ai"
-import { onUsageAll, otelUsage, spendUsage } from "@dobbykit/kit-ai/otel"
-import { createAiSpend } from "@dobbykit/kit-db/ai-spend"
+import { createExtractor } from "@dobbykit/ai"
+import { onUsageAll, otelUsage, spendUsage } from "@dobbykit/ai/otel"
+import { createAiSpend } from "@dobbykit/db/ai-spend"
 import { db, usageCounters, aiSpendCaps } from "./db"
 import { providers, schema, instructions } from "./ai"
 
@@ -82,7 +82,7 @@ Do not pass `spendUsage` to an extractor that also has `ledger`, or spend counts
 ## Examples
 ### Adding your own attributes
 ```ts
-import { otelUsage } from "@dobbykit/kit-ai/otel"
+import { otelUsage } from "@dobbykit/ai/otel"
 
 const onUsage = otelUsage({
   attributes: (r) => ({ "app.operation": r.operation, "app.duration_ms": r.durationMs }),
@@ -91,7 +91,7 @@ const onUsage = otelUsage({
 
 ### One hook throws, the others still run
 ```ts
-import { onUsageAll } from "@dobbykit/kit-ai/otel"
+import { onUsageAll } from "@dobbykit/ai/otel"
 
 const onUsage = onUsageAll(
   () => {

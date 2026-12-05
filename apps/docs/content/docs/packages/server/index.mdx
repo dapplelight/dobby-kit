@@ -5,27 +5,27 @@ maturity: "stable"
 ---
 
 ```bash
-npm i @dobbykit/kit-server
+npm i @dobbykit/server
 ```
 
 `hono`, `zod` and `@modelcontextprotocol/server` are optional peers, needed only by the modules that use them. Every module takes a config object and never reads env at import, so it runs on Workers, Node and Bun.
 
 <AgentPrompt title="Add Dobby Kit's server kit to this API">
-Add the Dobby Kit MCP server so you can read Dobby Kit's docs: run `claude mcp add dobby-kit -- bunx @dobbykit/kit-mcp`, or add it to .cursor/mcp.json with command "bunx" and args ["@dobbykit/kit-mcp"].
+Add the Dobby Kit MCP server so you can read Dobby Kit's docs: run `claude mcp add dobby-kit -- bunx @dobbykit/mcp`, or add it to .cursor/mcp.json with command "bunx" and args ["@dobbykit/mcp"].
 
-Then install `@dobbykit/kit-server` along with `hono` and `zod`, and wire it into my Hono app: requestId() on "*", rateLimit() on "/api/*", errorHandler() through app.onError, and zValidator("json", schema) on every route that reads a body.
+Then install `@dobbykit/server` along with `hono` and `zod`, and wire it into my Hono app: requestId() on "*", rateLimit() on "/api/*", errorHandler() through app.onError, and zValidator("json", schema) on every route that reads a body.
 
-Throw ApiException for expected errors instead of returning ad-hoc JSON. Import from the subpath modules, such as `@dobbykit/kit-server/http`. Look up each module's options with the MCP tools before using it, then run my typecheck and tests.
+Throw ApiException for expected errors instead of returning ad-hoc JSON. Import from the subpath modules, such as `@dobbykit/server/http`. Look up each module's options with the MCP tools before using it, then run my typecheck and tests.
 </AgentPrompt>
 
 ## Quick start
 
 ```ts
 import { Hono } from "hono"
-import { ApiException, errorHandler } from "@dobbykit/kit-server/http"
-import { zValidator } from "@dobbykit/kit-server/http/validate"
-import { requestId } from "@dobbykit/kit-server/middleware/request-id"
-import { type ClientIpTrust, rateLimit } from "@dobbykit/kit-server/middleware/rate-limit"
+import { ApiException, errorHandler } from "@dobbykit/server/http"
+import { zValidator } from "@dobbykit/server/http/validate"
+import { requestId } from "@dobbykit/server/middleware/request-id"
+import { type ClientIpTrust, rateLimit } from "@dobbykit/server/middleware/rate-limit"
 import { z } from "zod"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket

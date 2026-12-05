@@ -8,7 +8,7 @@ GlobalRegistrator.register()
 
 const { act, cleanup, fireEvent, render, screen } = await import("@testing-library/react")
 await import("react")
-await import("@dobbykit/kit-ui/components/theme-provider")
+await import("@dobbykit/ui/components/theme-provider")
 // Load the overlay the way an unbundled browser would: no `process` global.
 const savedProcess = globalThis.process
 delete (globalThis as { process?: unknown }).process
@@ -204,7 +204,7 @@ const bundle = async (conditions: string[], define?: Record<string, string>) => 
     define,
     minify: true,
     target: "browser",
-    external: ["react", "react/jsx-runtime", "@dobbykit/kit-ui/*"],
+    external: ["react", "react/jsx-runtime", "@dobbykit/ui/*"],
   })
   if (!out.success) throw new AggregateError(out.logs)
   return (await out.outputs[0]?.text()) ?? ""

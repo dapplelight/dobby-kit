@@ -1,4 +1,4 @@
-import type { SignetDb } from "@dobbykit/kit-db"
+import type { SignetDb } from "@dobbykit/db"
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core"
 import type * as schema from "./schema.ts"
 

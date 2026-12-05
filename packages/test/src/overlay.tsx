@@ -18,7 +18,7 @@
  * build does not need to scan this package). Light/dark goes through
  * kit-ui's ThemeProvider when there is one, and the `.dark` class either way.
  */
-import { useTheme } from "@dobbykit/kit-ui/components/theme-provider"
+import { useTheme } from "@dobbykit/ui/components/theme-provider"
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useState } from "react"
 import type { DevState } from "./demo.js"
 

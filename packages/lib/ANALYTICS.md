@@ -23,7 +23,7 @@ SQL API. No third party, no database to operate.
 
 ```ts
 // client
-import { createAnalytics, beaconTransport } from "@dobbykit/kit-lib/analytics"
+import { createAnalytics, beaconTransport } from "@dobbykit/lib/analytics"
 export const analytics = createAnalytics({ transport: beaconTransport("/api/events") })
 analytics.pageview()
 analytics.track("rsvp_submitted", { guests: 4 })
@@ -31,9 +31,9 @@ analytics.track("rsvp_submitted", { guests: 4 })
 
 ```ts
 // worker
-import { createAnalyticsEngine } from "@dobbykit/kit-server/analytics/engine"
-import { registerIngest, cloudflareEnrichment } from "@dobbykit/kit-server/analytics/ingest"
-import { type ClientIpTrust, rateLimit } from "@dobbykit/kit-server/middleware/rate-limit"
+import { createAnalyticsEngine } from "@dobbykit/server/analytics/engine"
+import { registerIngest, cloudflareEnrichment } from "@dobbykit/server/analytics/ingest"
+import { type ClientIpTrust, rateLimit } from "@dobbykit/server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
 const TRUST: ClientIpTrust = "none"
@@ -55,7 +55,7 @@ dataset = "app_events"
 ### Off Cloudflare: any `AnalyticsSink`
 
 `registerIngest`'s `engine` takes any `AnalyticsSink` from
-`@dobbykit/kit-server/analytics/sinks`. `createAnalyticsEngine` is one;
+`@dobbykit/server/analytics/sinks`. `createAnalyticsEngine` is one;
 the others run anywhere fetch does:
 
 | Sink | Use |
@@ -114,7 +114,7 @@ For events the server records itself, `serverTracker` stamps the visit's ids
 from the request headers:
 
 ```ts
-import { analyticsContext, serverTracker } from "@dobbykit/kit-server/analytics/session"
+import { analyticsContext, serverTracker } from "@dobbykit/server/analytics/session"
 
 const t = serverTracker(store, analyticsContext(c.req.raw.headers))
 await t.identify(user.id)              // just signed up
@@ -123,13 +123,13 @@ await t.track("signup", { plan: "free" })
 
 ## Store events in your database
 
-`@dobbykit/kit-db/analytics` stores events in a table of your own
+`@dobbykit/db/analytics` stores events in a table of your own
 database (D1, SQLite or Postgres) and answers questions over them. The store
 is an `AnalyticsSink`, so `registerIngest` and `serverTracker` write to it.
 
 ```ts
-import { analyticsEvents } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
-import { createAnalyticsStore } from "@dobbykit/kit-db/analytics"
+import { analyticsEvents } from "@dobbykit/db/columns/sqlite" // or /columns/pg
+import { createAnalyticsStore } from "@dobbykit/db/analytics"
 
 export const events = analyticsEvents()  // in your schema; migrate as usual
 const store = createAnalyticsStore(db, {
@@ -175,11 +175,11 @@ events, but they cover every user: mount them on a staff MCP server.
 ## Answers, not dashboards
 
 A screen should lead with the answer, not a chart to interpret.
-`@dobbykit/kit-ui/components/metric-headline` turns a trend into one
+`@dobbykit/ui/components/metric-headline` turns a trend into one
 sentence, its number and an arrow:
 
 ```tsx
-import { MetricHeadline } from "@dobbykit/kit-ui/components/metric-headline"
+import { MetricHeadline } from "@dobbykit/ui/components/metric-headline"
 
 const signups = await store.trend({ event: "signup", period: "week" })
 <MetricHeadline result={signups} label="Signups" />           // 1,240 · Signups up 18% this week ↑ 18%
@@ -200,13 +200,13 @@ a sentence your app composes itself, use `answer-headline`.
 
 ## Tier 2b — CLIs and desktop apps (opt-in, allowlisted)
 
-`@dobbykit/kit-lib/telemetry`, Node/Bun only (its own path, like `storage/file`).
+`@dobbykit/lib/telemetry`, Node/Bun only (its own path, like `storage/file`).
 For a program with no browser and no sign-in, where the person must know and
 agree. The app declares every event and field it may send; anything else is
 dropped before it is written or sent.
 
 ```ts
-import { createTelemetry } from "@dobbykit/kit-lib/telemetry"
+import { createTelemetry } from "@dobbykit/lib/telemetry"
 
 const t = createTelemetry({
   app: "mycli", version: "1.2.0", dir: join(homedir(), ".config", "mycli"),

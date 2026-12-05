@@ -1,5 +1,5 @@
 {
-  "name": "@dobbykit/kit-db",
+  "name": "@dobbykit/db",
   "version": "0.3.3",
   "license": "MIT",
   "description": "Drizzle helpers: sortable ids, money, encrypted fields, per-user scoping, audit trail, migration checks.",
@@ -175,7 +175,7 @@
     "prepublishOnly": "bun run build"
   },
   "peerDependencies": {
-    "@dobbykit/kit-lib": "^0.4.0",
+    "@dobbykit/lib": "^0.4.0",
     "drizzle-orm": "^0.45.0",
     "postgres": ">=3.4.0",
     "zod": "^4.6.7"
@@ -189,7 +189,7 @@
     }
   },
   "devDependencies": {
-    "@dobbykit/kit-lib": "^0.4.0",
+    "@dobbykit/lib": "^0.4.0",
     "@electric-sql/pglite": "^0.5.16",
     "@types/bun": "^1.4.4",
     "@types/node": "^26.6.6",

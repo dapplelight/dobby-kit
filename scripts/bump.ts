@@ -17,7 +17,7 @@
  *   bun run scripts/bump.ts          bump (post-merge, on main)
  *   bun run scripts/bump.ts --check  every fragment names known packages (CI)
  *
- * BUMP_PUBLISHED='{"@dobbykit/kit-db":["0.2.0"]}' replaces the npm
+ * BUMP_PUBLISHED='{"@dobbykit/db":["0.2.0"]}' replaces the npm
  * lookup (tests). Tested by bump.test.ts.
  */
 

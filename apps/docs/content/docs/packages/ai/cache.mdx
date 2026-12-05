@@ -5,7 +5,7 @@ description: "Answer caches keyed by schema, instructions, input and model."
 
 ## Usage
 ```ts
-import { createExtractor, kvCache, memoryCache } from "@dobbykit/kit-ai"
+import { createExtractor, kvCache, memoryCache } from "@dobbykit/ai"
 import { env } from "./env"
 import { providers, schema, instructions } from "./ai"
 
@@ -34,7 +34,7 @@ Entries carry their own expiry, checked on read. A Workers KV key shorter than 6
 ## Examples
 ### A custom cache
 ```ts
-import type { Cache } from "@dobbykit/kit-ai"
+import type { Cache } from "@dobbykit/ai"
 import { redis } from "./redis"
 
 const redisCache: Cache = {

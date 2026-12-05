@@ -1,9 +1,9 @@
-# @dobbykit/kit-spec
+# @dobbykit/spec
 
 The wire contract of [Dobby Kit](https://github.com/dapplelight/dobby-kit) as Zod: the error envelope and every error code with its HTTP status.
 
 ```bash
-bun add @dobbykit/kit-spec
+bun add @dobbykit/spec
 ```
 
 Generated, versioned JSON files in `schemas/`:

@@ -5,8 +5,8 @@ description: "Feature flags defined in code, with stored overrides per subject."
 
 ## Usage
 ```ts
-import { flagOverrides } from "@dobbykit/kit-db/columns/sqlite"
-import { createFlags, defineFlags } from "@dobbykit/kit-db/flags"
+import { flagOverrides } from "@dobbykit/db/columns/sqlite"
+import { createFlags, defineFlags } from "@dobbykit/db/flags"
 import { db } from "./db"
 import { ent } from "./entitlements"
 import { actor, country, userId } from "./session"
@@ -63,7 +63,7 @@ Store methods: `get(key, subject)`, `all(subject)`, `overrides(subjectId?)`, `se
 
 ### Hand an agent the flags
 ```ts
-import { entitlementTools } from "@dobbykit/kit-db/entitlements"
+import { entitlementTools } from "@dobbykit/db/entitlements"
 import { ent, ff } from "./flags"
 import { orgId } from "./session"
 
@@ -73,7 +73,7 @@ const tools = entitlementTools({ entitlements: ent, flags: ff, subject: orgId })
 
 ### Test a rule without a database
 ```ts
-import { evaluateFlag } from "@dobbykit/kit-db/flags"
+import { evaluateFlag } from "@dobbykit/db/flags"
 import { flags } from "./flags"
 
 evaluateFlag("newEditor", flags.newEditor, { id: "u_1", plan: "team" }) // { value: true, reason: "rule", rule: 0 }

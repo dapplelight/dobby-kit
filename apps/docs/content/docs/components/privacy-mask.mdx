@@ -14,7 +14,7 @@ import {
   MaskToggle,
   PrivacyMaskProvider,
   usePrivacyMask,
-} from "@dobbykit/kit-ui/components/privacy-mask"
+} from "@dobbykit/ui/components/privacy-mask"
 
 function Balance({ amount }: { amount: number }) {
   const { masked } = usePrivacyMask()
@@ -41,21 +41,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -78,7 +78,7 @@ import {
   RatioProgress,
   RatioText,
   usePrivacyMask,
-} from "@dobbykit/kit-ui/components/privacy-mask"
+} from "@dobbykit/ui/components/privacy-mask"
 import { YourScreen } from "./your-screen"
 
 <PrivacyMaskProvider>
@@ -103,7 +103,7 @@ import {
   RatioFill,
   RatioProgress,
   RatioText,
-} from "@dobbykit/kit-ui/components/privacy-mask"
+} from "@dobbykit/ui/components/privacy-mask"
 
 <PrivacyMaskProvider defaultMasked>
   <MaskToggle />
@@ -124,8 +124,8 @@ import {
 
 ```tsx
 import { useState } from "react"
-import { PrivacyMaskProvider } from "@dobbykit/kit-ui/components/privacy-mask"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { PrivacyMaskProvider } from "@dobbykit/ui/components/privacy-mask"
+import { Button } from "@dobbykit/ui/components/button"
 import { Balance } from "./balance"
 
 const [masked, setMasked] = useState(false)
@@ -146,7 +146,7 @@ const [masked, setMasked] = useState(false)
   <MaskToggleLabelsDemo />
 
 ```tsx
-import { MaskToggle } from "@dobbykit/kit-ui/components/privacy-mask"
+import { MaskToggle } from "@dobbykit/ui/components/privacy-mask"
 
 <MaskToggle hideLabel="Hide revenue" showLabel="Show revenue" shortcut="H" />
 ```

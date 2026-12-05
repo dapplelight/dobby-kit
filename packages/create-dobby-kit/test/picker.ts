@@ -288,7 +288,7 @@ try {
   bun install
   bun run dev
 
-  Switch themes by editing the @dobbykit/kit-tokens import in src/app.css.
+  Switch themes by editing the @dobbykit/tokens import in src/app.css.
 
 `,
     JSON.stringify(web.out),

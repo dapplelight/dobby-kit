@@ -1,16 +1,16 @@
 // QA fixtures: the page blocks, as whole pages. `?load=` is a block's own `state` prop and
 // `?variant=` any other page its props can make; the rest is reached by pressing
 // (scripts/qa/states.ts).
-import { AnalyticsDashboard, SAMPLE_DASHBOARD } from "@dobbykit/kit-ui/blocks/analytics-dashboard"
-import { Auth, SAMPLE_PROVIDERS } from "@dobbykit/kit-ui/blocks/auth-page"
-import { CheckoutSummary } from "@dobbykit/kit-ui/blocks/checkout-summary"
-import { EmptyPage } from "@dobbykit/kit-ui/blocks/empty-page"
-import { ErrorPage } from "@dobbykit/kit-ui/blocks/error-page"
-import { ListDetail, SAMPLE_ITEMS } from "@dobbykit/kit-ui/blocks/list-detail"
-import { Onboarding } from "@dobbykit/kit-ui/blocks/onboarding"
-import { Pricing } from "@dobbykit/kit-ui/blocks/pricing"
-import { Settings } from "@dobbykit/kit-ui/blocks/settings"
-import { Toaster } from "@dobbykit/kit-ui/components/toast"
+import { AnalyticsDashboard, SAMPLE_DASHBOARD } from "@dobbykit/ui/blocks/analytics-dashboard"
+import { Auth, SAMPLE_PROVIDERS } from "@dobbykit/ui/blocks/auth-page"
+import { CheckoutSummary } from "@dobbykit/ui/blocks/checkout-summary"
+import { EmptyPage } from "@dobbykit/ui/blocks/empty-page"
+import { ErrorPage } from "@dobbykit/ui/blocks/error-page"
+import { ListDetail, SAMPLE_ITEMS } from "@dobbykit/ui/blocks/list-detail"
+import { Onboarding } from "@dobbykit/ui/blocks/onboarding"
+import { Pricing } from "@dobbykit/ui/blocks/pricing"
+import { Settings } from "@dobbykit/ui/blocks/settings"
+import { Toaster } from "@dobbykit/ui/components/toast"
 import { answer, type Fixtures, QA_LOAD, QA_VARIANT } from "./shared"
 
 const noop = () => {}

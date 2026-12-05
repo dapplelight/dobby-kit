@@ -10,7 +10,7 @@ import {
   type OrgMember,
   OrgSettings,
   OrgSwitcher,
-} from "@dobbykit/kit-ui/screens/org-screens"
+} from "@dobbykit/ui/screens/org-screens"
 import { type ReactNode, StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme } from "./themes"

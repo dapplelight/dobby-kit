@@ -15,8 +15,8 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add auth payments
 ```ts title="src/app.ts"
 import { authRoutes } from "./server/auth.ts"
 import { paymentsRoutes } from "./server/payments.ts"
-import { getRuntimeEnv } from "@dobbykit/kit-server/env"
-import { errorHandler } from "@dobbykit/kit-server/http"
+import { getRuntimeEnv } from "@dobbykit/server/env"
+import { errorHandler } from "@dobbykit/server/http"
 import { Hono } from "hono"
 
 const isProduction = () => getRuntimeEnv().NODE_ENV === "production"

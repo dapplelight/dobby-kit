@@ -9,7 +9,7 @@ import { StepperDemo, StepperVerticalDemo, StepperControlledDemo, StepperIndicat
   <StepperDemo />
 
 ```tsx
-import { Stepper } from "@dobbykit/kit-ui/components/stepper"
+import { Stepper } from "@dobbykit/ui/components/stepper"
 const steps = [
   { title: "Cart", description: "3 items" },
   { title: "Shipping", description: "Address" },
@@ -32,21 +32,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -62,7 +62,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add stepper
 ## Usage
 
 ```tsx
-import { Stepper } from "@dobbykit/kit-ui/components/stepper"
+import { Stepper } from "@dobbykit/ui/components/stepper"
 
 <Stepper aria-label="Checkout" steps={[{ title: "Cart" }, { title: "Payment" }]} current={0} />
 ```
@@ -75,7 +75,7 @@ import { Stepper } from "@dobbykit/kit-ui/components/stepper"
   <StepperVerticalDemo />
 
 ```tsx
-import { Stepper } from "@dobbykit/kit-ui/components/stepper"
+import { Stepper } from "@dobbykit/ui/components/stepper"
 const steps = [
   { title: "Cart", description: "3 items" },
   { title: "Shipping", description: "Address" },
@@ -99,8 +99,8 @@ export function Demo() {
 
 ```tsx
 import { useState } from "react"
-import { Stepper } from "@dobbykit/kit-ui/components/stepper"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Stepper } from "@dobbykit/ui/components/stepper"
+import { Button } from "@dobbykit/ui/components/button"
 const steps = [
   { title: "Cart", description: "3 items" },
   { title: "Shipping", description: "Address" },
@@ -134,7 +134,7 @@ export function Demo() {
   <StepperIndicatorDemo />
 
 ```tsx
-import { Stepper } from "@dobbykit/kit-ui/components/stepper"
+import { Stepper } from "@dobbykit/ui/components/stepper"
 const steps = [
   { title: "Cart", description: "3 items" },
   { title: "Shipping", description: "Address" },

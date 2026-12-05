@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test"
-import { verifyWebhook } from "@dobbykit/kit-lib/webhooks"
+import { verifyWebhook } from "@dobbykit/lib/webhooks"
 import { eq } from "drizzle-orm"
 import { createCipher, generateKey, isCiphertext } from "../src/cipher"
 import * as pgc from "../src/columns/pg"

@@ -1,6 +1,6 @@
 "use client"
 
-import { buildTheme } from "@dobbykit/kit-tokens/theme"
+import { buildTheme } from "@dobbykit/tokens/theme"
 import { Building2, Check, ChevronsUpDown, Copy, Plus, Trash2, UserPlus } from "lucide-react"
 import * as React from "react"
 // Org screens on kit-db's orgs module and kit-server's `orgRoutes`: an

@@ -7,14 +7,14 @@ description: "A fetch client with structured errors, end-to-end route types from
 <Step>
 ### Install
 ```bash
-npm i @dobbykit/kit-lib @tanstack/react-query
+npm i @dobbykit/lib @tanstack/react-query
 ```
 </Step>
 <Step>
 ### Create a plain client
 ```ts title="src/web/api.ts"
-import { createApiClient } from "@dobbykit/kit-lib/api"
-import { Transaction } from "@dobbykit/kit-payments"
+import { createApiClient } from "@dobbykit/lib/api"
+import { Transaction } from "@dobbykit/payments"
 
 export const api = createApiClient({
   baseUrl: "/api",
@@ -27,7 +27,7 @@ const rows = await api.get<Transaction[]>("/transactions")
 <Step>
 ### Or type it from the server
 ```ts title="src/server/app.ts"
-import { zValidator } from "@dobbykit/kit-server/http/validate"
+import { zValidator } from "@dobbykit/server/http/validate"
 import { Hono } from "hono"
 import { NoteInput, save } from "./notes"
 
@@ -37,7 +37,7 @@ export type AppType = typeof app
 ```
 ```ts title="src/web/api.ts"
 import { hc } from "hono/client"
-import { createRpcClient } from "@dobbykit/kit-lib/api"
+import { createRpcClient } from "@dobbykit/lib/api"
 import type { AppType } from "../server/app"
 
 export const api = createRpcClient(hc<AppType>, {
@@ -52,7 +52,7 @@ const note = await (await api.api.notes.$post({ json: { title: "Hi" } })).json()
 <Step>
 ### Show field errors
 ```ts title="src/web/note-form.tsx"
-import { ApiError } from "@dobbykit/kit-lib/api"
+import { ApiError } from "@dobbykit/lib/api"
 import { api } from "./api"
 
 export async function submit(
@@ -70,7 +70,7 @@ export async function submit(
 <Step>
 ### Map error codes to copy
 ```ts title="src/web/error-copy.ts"
-import { DEFAULT_ERROR_COPY, errorCopy, type ErrorCode, type ErrorCopy } from "@dobbykit/kit-lib/api"
+import { DEFAULT_ERROR_COPY, errorCopy, type ErrorCode, type ErrorCopy } from "@dobbykit/lib/api"
 import type { AppErrorCode } from "./codes"
 
 export const COPY = {
@@ -87,7 +87,7 @@ export function describe(err: { code: string }) {
 <Step>
 ### Read a stream
 ```ts title="src/web/chat-stream.ts"
-import { readSseJson } from "@dobbykit/kit-lib/api"
+import { readSseJson } from "@dobbykit/lib/api"
 import type { UIMessage, UIMessageChunk } from "ai"
 import { api } from "./api"
 
@@ -103,7 +103,7 @@ export async function send(messages: UIMessage[], append: (delta: string) => voi
 ### Set TanStack Query defaults
 ```ts title="src/web/query.ts"
 import { QueryClient } from "@tanstack/react-query"
-import { queryDefaults, onAuthErrorRedirect } from "@dobbykit/kit-lib/api/query-client"
+import { queryDefaults, onAuthErrorRedirect } from "@dobbykit/lib/api/query-client"
 
 export const client = new QueryClient({ defaultOptions: queryDefaults() })
 onAuthErrorRedirect(client, () => { window.location.href = "/login" })

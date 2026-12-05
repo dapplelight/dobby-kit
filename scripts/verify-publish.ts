@@ -24,7 +24,7 @@ import { $ } from "bun"
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 const TMP = "/tmp/signet-verify-publish"
-// The @dobbykit/kit-* packages. create-dobby-kit (unscoped, a CLI) has
+// The @dobbykit/* packages. create-dobby-kit (unscoped, a CLI) has
 // its own scaffold tests and is not installed here.
 const PKGS = ["config", "lib", "tokens", "db", "payments", "server", "ai", "ui", "spec", "mcp"]
 
@@ -81,11 +81,10 @@ if (nested) {
 // so every oauth-rs import failed for consumers. The probe never touched it.
 const missing: string[] = []
 for (const p of PKGS) {
-  const dir = `${TMP}/node_modules/@dobbykit/kit-${p}`
+  const dir = `${TMP}/node_modules/@dobbykit/${p}`
   const { exports = {}, bin = {} } = await Bun.file(`${dir}/package.json`).json()
   for (const [cmd, f] of Object.entries(bin as Record<string, string>)) {
-    if (!(await Bun.file(`${dir}/${f}`).exists()))
-      missing.push(`@dobbykit/kit-${p} bin ${cmd} -> ${f}`)
+    if (!(await Bun.file(`${dir}/${f}`).exists())) missing.push(`@dobbykit/${p} bin ${cmd} -> ${f}`)
   }
   for (const [sub, target] of Object.entries(exports)) {
     const files =
@@ -95,7 +94,7 @@ for (const p of PKGS) {
       const found = f.includes("*")
         ? (await Array.fromAsync(new Bun.Glob(f.replace(/^\.\//, "")).scan(dir))).length > 0
         : await Bun.file(`${dir}/${f}`).exists()
-      if (!found) missing.push(`@dobbykit/kit-${p} ${sub} -> ${f}`)
+      if (!found) missing.push(`@dobbykit/${p} ${sub} -> ${f}`)
     }
   }
 }
@@ -108,12 +107,12 @@ if (missing.length) {
 
 // Node, not bun — bun is tolerant of extensionless imports and would hide #3.
 const probe = `
-import { createExtractor, fakeProvider } from "@dobbykit/kit-ai"
-import { ApiError, createApiClient } from "@dobbykit/kit-lib/api"
-import { createCompactCurrencyFormatter } from "@dobbykit/kit-lib/format"
-import { issueSession, verifySession } from "@dobbykit/kit-server/auth/session"
-import { createTokenVerifier } from "@dobbykit/kit-server/oauth-rs"
-import { requireToken } from "@dobbykit/kit-server/oauth-rs/hono"
+import { createExtractor, fakeProvider } from "@dobbykit/ai"
+import { ApiError, createApiClient } from "@dobbykit/lib/api"
+import { createCompactCurrencyFormatter } from "@dobbykit/lib/format"
+import { issueSession, verifySession } from "@dobbykit/server/auth/session"
+import { createTokenVerifier } from "@dobbykit/server/oauth-rs"
+import { requireToken } from "@dobbykit/server/oauth-rs/hono"
 import { z } from "zod"
 
 const ai = createExtractor({ providers: [fakeProvider({ ok: true })] })

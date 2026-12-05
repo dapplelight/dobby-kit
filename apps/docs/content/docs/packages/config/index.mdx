@@ -5,7 +5,7 @@ maturity: "stable"
 ---
 
 ```bash
-npm i -D @dobbykit/kit-config @biomejs/biome typescript
+npm i -D @dobbykit/config @biomejs/biome typescript
 ```
 
 ## Quick start
@@ -13,14 +13,14 @@ npm i -D @dobbykit/kit-config @biomejs/biome typescript
 ```json title="biome.json"
 {
   "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
-  "extends": ["@dobbykit/kit-config/biome"],
+  "extends": ["@dobbykit/config/biome"],
   "files": { "includes": ["**", "!**/dist"] }
 }
 ```
 
 ```json title="tsconfig.json"
 {
-  "extends": "@dobbykit/kit-config/tsconfig/react.json",
+  "extends": "@dobbykit/config/tsconfig/react.json",
   "include": ["src"]
 }
 ```

@@ -1,15 +1,15 @@
-import { Badge } from "@dobbykit/kit-ui/components/badge"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Badge } from "@dobbykit/ui/components/badge"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   DecisionCallout,
   DecisionCalloutReason,
   DecisionCalloutTitle,
-} from "@dobbykit/kit-ui/components/decision-callout"
-import { Spinner } from "@dobbykit/kit-ui/components/spinner"
-import { StageRail } from "@dobbykit/kit-ui/components/stage-rail"
-import { StatStrip } from "@dobbykit/kit-ui/components/stat-strip"
-import { Stepper } from "@dobbykit/kit-ui/components/stepper"
-import { Switch } from "@dobbykit/kit-ui/components/switch"
+} from "@dobbykit/ui/components/decision-callout"
+import { Spinner } from "@dobbykit/ui/components/spinner"
+import { StageRail } from "@dobbykit/ui/components/stage-rail"
+import { StatStrip } from "@dobbykit/ui/components/stat-strip"
+import { Stepper } from "@dobbykit/ui/components/stepper"
+import { Switch } from "@dobbykit/ui/components/switch"
 import {
   Table,
   TableBody,
@@ -18,10 +18,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@dobbykit/kit-ui/components/table"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobbykit/kit-ui/components/tabs"
-import { Textarea } from "@dobbykit/kit-ui/components/textarea"
-import { ThemeToggle, ThemeToggleButton } from "@dobbykit/kit-ui/components/theme-toggle"
+} from "@dobbykit/ui/components/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobbykit/ui/components/tabs"
+import { Textarea } from "@dobbykit/ui/components/textarea"
+import { ThemeToggle, ThemeToggleButton } from "@dobbykit/ui/components/theme-toggle"
 import {
   Timeline,
   TimelineConnector,
@@ -30,17 +30,17 @@ import {
   TimelineMarker,
   TimelineTime,
   TimelineTitle,
-} from "@dobbykit/kit-ui/components/timeline"
-import { Toaster, toast } from "@dobbykit/kit-ui/components/toast"
+} from "@dobbykit/ui/components/timeline"
+import { Toaster, toast } from "@dobbykit/ui/components/toast"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@dobbykit/kit-ui/components/tooltip"
-import { Amount } from "@dobbykit/kit-ui/domain/amount"
-import { type CsvField, CsvImport, type CsvSchema } from "@dobbykit/kit-ui/domain/csv-import"
-import { type JobRun, JobRuns } from "@dobbykit/kit-ui/domain/job-runs"
+} from "@dobbykit/ui/components/tooltip"
+import { Amount } from "@dobbykit/ui/domain/amount"
+import { type CsvField, CsvImport, type CsvSchema } from "@dobbykit/ui/domain/csv-import"
+import { type JobRun, JobRuns } from "@dobbykit/ui/domain/job-runs"
 import {
   Kanban,
   type KanbanBoard,
@@ -49,9 +49,9 @@ import {
   KanbanColumnTitle,
   KanbanItem,
   KanbanList,
-} from "@dobbykit/kit-ui/domain/kanban"
-import { TrendChip } from "@dobbykit/kit-ui/domain/trend-chip"
-import { Upload, type UploadTransport } from "@dobbykit/kit-ui/domain/upload"
+} from "@dobbykit/ui/domain/kanban"
+import { TrendChip } from "@dobbykit/ui/domain/trend-chip"
+import { Upload, type UploadTransport } from "@dobbykit/ui/domain/upload"
 import { CheckIcon, InfoIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { answer, type Fixtures, minutesAgo } from "./shared"

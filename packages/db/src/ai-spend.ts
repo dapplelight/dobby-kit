@@ -3,7 +3,7 @@
  * units (1 unit = one millionth of a US dollar, so spend stays an integer).
  *
  * ```ts
- * import { createAiSpend, spendKey } from "@dobbykit/kit-db/ai-spend"
+ * import { createAiSpend, spendKey } from "@dobbykit/db/ai-spend"
  * const spend = createAiSpend(db, {
  *   tables: { usageCounters, aiSpendCaps },
  *   caps: { user: { day: 200_000 }, global: { month: 50_000_000 } }, // $0.20/user/day, $50/month

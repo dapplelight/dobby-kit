@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { errorEnvelopeSchema } from "./error.js"
 
-// Limits match the defaults of `registerIngest` in `@dobbykit/kit-server/analytics/ingest`.
+// Limits match the defaults of `registerIngest` in `@dobbykit/server/analytics/ingest`.
 /** Events per ingest request. */
 export const MAX_EVENTS = 50
 /** Props per event. */

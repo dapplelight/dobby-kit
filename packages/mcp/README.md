@@ -1,4 +1,4 @@
-# @dobbykit/kit-mcp
+# @dobbykit/mcp
 
 An MCP server that gives an AI agent (Claude Code, Cursor, Claude Desktop, any
 MCP client) everything in Dobby Kit: the docs, every export with its signature,
@@ -12,16 +12,16 @@ calls and cannot fall behind the version it was built with.
 
 ## Install
 
-Published on npm as `@dobbykit/kit-mcp`. The server runs on Node 20+ or
+Published on npm as `@dobbykit/mcp`. The server runs on Node 20+ or
 Bun; `bunx` needs Bun installed, `npx` needs only Node. Pick the runner you
 have; each client below shows both.
 
 Claude Code:
 
 ```bash
-claude mcp add dobby-kit -- bunx @dobbykit/kit-mcp
+claude mcp add dobby-kit -- bunx @dobbykit/mcp
 # Node only:
-claude mcp add dobby-kit -- npx -y @dobbykit/kit-mcp
+claude mcp add dobby-kit -- npx -y @dobbykit/mcp
 ```
 
 Cursor, in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
@@ -29,7 +29,7 @@ Cursor, in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 ```json
 {
   "mcpServers": {
-    "dobby-kit": { "command": "bunx", "args": ["@dobbykit/kit-mcp"] }
+    "dobby-kit": { "command": "bunx", "args": ["@dobbykit/mcp"] }
   }
 }
 ```
@@ -39,20 +39,20 @@ Node only, the same file with `npx`:
 ```json
 {
   "mcpServers": {
-    "dobby-kit": { "command": "npx", "args": ["-y", "@dobbykit/kit-mcp"] }
+    "dobby-kit": { "command": "npx", "args": ["-y", "@dobbykit/mcp"] }
   }
 }
 ```
 
 Claude Desktop, in `claude_desktop_config.json` (Settings, Developer, Edit
 Config). Desktop does not always see a shell's `PATH`, so `npx` is the safer
-choice there (use `bunx` with `"args": ["@dobbykit/kit-mcp"]` if Bun is
+choice there (use `bunx` with `"args": ["@dobbykit/mcp"]` if Bun is
 on the `PATH` Desktop sees):
 
 ```json
 {
   "mcpServers": {
-    "dobby-kit": { "command": "npx", "args": ["-y", "@dobbykit/kit-mcp"] }
+    "dobby-kit": { "command": "npx", "args": ["-y", "@dobbykit/mcp"] }
   }
 }
 ```
@@ -70,7 +70,7 @@ All read-only.
 | `read_doc(name, section?)` | A doc, whole or one section; the same text as the `signet://docs/<name>` resource |
 | `list_exports(package?)` | Every import path, its summary and its symbol names |
 | `get_export(path, symbol)` | The symbol's declaration signature, its JSDoc, its source file, and every other path that exports it |
-| `list_components()` | Each `@dobbykit/kit-ui` component, its import path and exports |
+| `list_components()` | Each `@dobbykit/ui` component, its import path and exports |
 | `get_component(name)` | Props (parameter list and `…Props` types), cva variants and defaults, a usage example, the contract variables its classes read |
 | `plan_page({ description, target? })` | Blocks, components, server modules, recipe, data and files to create for a page described in words |
 | `list_themes()` / `get_theme(name, include_css?)` | Shipped themes, how to import one, and the CSS to copy |
@@ -101,7 +101,7 @@ Prompts: `build-signet-app` (idea, template), `review-against-signet`
 On any fetch host (Workers, Bun, Deno):
 
 ```ts
-import { signetMcpFetch } from "@dobbykit/kit-mcp"
+import { signetMcpFetch } from "@dobbykit/mcp"
 
 export default { fetch: signetMcpFetch() }
 ```
@@ -109,8 +109,8 @@ export default { fetch: signetMcpFetch() }
 Or as a route on a Hono app, with Dobby Kit's own MCP kit:
 
 ```ts
-import { signetMcpOptions } from "@dobbykit/kit-mcp"
-import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
+import { signetMcpOptions } from "@dobbykit/mcp"
+import { mountMcp } from "@dobbykit/server/mcp/hono"
 
 mountMcp(app, "/mcp", signetMcpOptions())
 ```
@@ -125,7 +125,7 @@ Pass a kit-db instance and the tables an agent may reach (each needs a
 `<table>_search` after Dobby Kit's own tools:
 
 ```ts
-import { agentTools } from "@dobbykit/kit-db/agent"
+import { agentTools } from "@dobbykit/db/agent"
 
 mountMcp(app, "/mcp", {
   ...signetMcpOptions({ db: { db, agentTools, tables: [orders, notes] } }),
@@ -153,7 +153,7 @@ list depends on the caller, use `mountMcp` or `resolveMcpServer`, not
 
 The server is built with Dobby Kit's own toolkit (`defineTool`,
 `defineResource`, `definePrompt`, `createMcpServer` from
-`@dobbykit/kit-server/mcp`), served over stdio by the SDK's
+`@dobbykit/server/mcp`), served over stdio by the SDK's
 `serveStdio`.
 
 `bun run gen` runs `scripts/build-index.ts`, which writes `src/generated/`:

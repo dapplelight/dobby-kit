@@ -7,12 +7,12 @@ description: "Structured JSON logging with redaction, request tracing and logs, 
 
 ```ts
 import { Hono } from "hono"
-import { errorHandler } from "@dobbykit/kit-server/http"
-import { requestId } from "@dobbykit/kit-server/middleware/request-id"
-import { createLogger, type Logger } from "@dobbykit/kit-server/observability/logger"
-import { requestLog } from "@dobbykit/kit-server/observability/request-log"
-import { createSentry } from "@dobbykit/kit-server/observability/sentry"
-import { traceMiddleware } from "@dobbykit/kit-server/observability/trace"
+import { errorHandler } from "@dobbykit/server/http"
+import { requestId } from "@dobbykit/server/middleware/request-id"
+import { createLogger, type Logger } from "@dobbykit/server/observability/logger"
+import { requestLog } from "@dobbykit/server/observability/request-log"
+import { createSentry } from "@dobbykit/server/observability/sentry"
+import { traceMiddleware } from "@dobbykit/server/observability/trace"
 import { env } from "./env"
 
 export const log = createLogger({ level: "info", base: { service: "api" } })
@@ -144,7 +144,7 @@ Fields are `method`, `route` (the pattern, never the raw path), `status`, `durat
 `/live` always returns 200 and runs nothing. `/ready` runs every check at once. A check that returns false, throws, or takes longer than `timeoutMs` counts as failed. Any failure returns 503. The body holds only true or false per check, never error text. Keys keep the order of `checks`. Responses carry `Cache-Control: no-store`. No other route answers. Takes config and never reads env.
 
 ```ts
-import { healthRoutes } from "@dobbykit/kit-server/observability/health"
+import { healthRoutes } from "@dobbykit/server/observability/health"
 import { app } from "./app"
 import { pingDb, pingKv } from "./checks"
 
@@ -172,7 +172,7 @@ Read-only admin routes for AI cost over time, on kit-db's `createAiSpend` with a
 `days` is a whole number from 1 to 400 (default 30). An empty ledger is a 200 with an empty array or zero totals. Errors use the same envelope as `aiSpendAdminRoutes`: 403 `FORBIDDEN`, 400 `VALIDATION_FAILED` with `details.fieldErrors`, and any other store error goes to your `errorHandler`. Subjects appear only as their hash; no raw id and no prompt is ever in a response.
 
 ```ts
-import { observabilityAdminRoutes } from "@dobbykit/kit-server/http/observability"
+import { observabilityAdminRoutes } from "@dobbykit/server/http/observability"
 import { app } from "./app"
 import { spend } from "./spend"
 
@@ -187,7 +187,7 @@ app.route("/api/admin/observability", observabilityAdminRoutes({
 ### Add your own redaction
 
 ```ts
-import { createLogger } from "@dobbykit/kit-server/observability/logger"
+import { createLogger } from "@dobbykit/server/observability/logger"
 
 const log = createLogger({ redact: ["email", "user.phone", "items.*.card"] })
 log.info({ user: { phone: "+919876543210" }, token: "abc" }, "signed in") // phone and token become "[redacted]"
@@ -196,7 +196,7 @@ log.info({ user: { phone: "+919876543210" }, token: "abc" }, "signed in") // pho
 ### Report with request context on Workers
 
 ```ts
-import { redactFields } from "@dobbykit/kit-server/observability/logger"
+import { redactFields } from "@dobbykit/server/observability/logger"
 import { app } from "./app"
 import { sentry } from "./sentry"
 
@@ -223,7 +223,7 @@ The app installs [@microlabs/otel-cf-workers on npm](https://www.npmjs.com/packa
 ```ts
 import { instrument, type ResolveConfigFn } from "@microlabs/otel-cf-workers"
 import { Hono } from "hono"
-import { traceMiddleware, withSpan } from "@dobbykit/kit-server/observability/trace"
+import { traceMiddleware, withSpan } from "@dobbykit/server/observability/trace"
 
 const app = new Hono<{ Bindings: { OTLP_URL: string; OTLP_AUTH: string } }>()
 app.use("*", traceMiddleware({ serviceName: "api" }))

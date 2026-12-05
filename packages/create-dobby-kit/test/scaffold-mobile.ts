@@ -39,7 +39,7 @@ async function installFromPacks(dir: string) {
   const path = join(dir, "package.json")
   const pkg = JSON.parse(readFileSync(path, "utf8"))
   for (const p of PACKAGES) {
-    const name = `@dobbykit/kit-${p}`
+    const name = `@dobbykit/${p}`
     const field = ["dependencies", "devDependencies"].find((k) => pkg[k]?.[name])
     if (!field) continue
     const tgz = (await $`npm pack ${ROOT}/packages/${p}`.cwd(dir).quiet()).text().trim()

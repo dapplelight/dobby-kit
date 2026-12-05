@@ -5,8 +5,8 @@ description: "MRR, subscribers, churn and trials from the customer timeline."
 
 ## Usage
 ```ts title="src/charts.ts"
-import { chartsCsv, createCharts } from "@dobbykit/kit-db/charts"
-import { monetisationTables } from "@dobbykit/kit-db/columns/sqlite"
+import { chartsCsv, createCharts } from "@dobbykit/db/charts"
+import { monetisationTables } from "@dobbykit/db/columns/sqlite"
 import { db } from "./db"
 
 export const { offerings, customerEvents, chartAudiences } = monetisationTables()

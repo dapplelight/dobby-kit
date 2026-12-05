@@ -5,8 +5,8 @@ description: "Analytics events stored in your own database, with typed questions
 
 ## Usage
 ```ts title="src/analytics.ts"
-import { analyticsEvents } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
-import { createAnalyticsStore } from "@dobbykit/kit-db/analytics"
+import { analyticsEvents } from "@dobbykit/db/columns/sqlite" // or /columns/pg
+import { createAnalyticsStore } from "@dobbykit/db/analytics"
 import { db } from "./db"
 import { privacy } from "./privacy"
 
@@ -72,7 +72,7 @@ const cohorts = await store.retention({ startEvent: "signup", returnEvent: "orde
 
 ### Give an agent the numbers
 ```ts
-import { analyticsTools } from "@dobbykit/kit-db/analytics"
+import { analyticsTools } from "@dobbykit/db/analytics"
 import { store } from "./analytics"
 
 const tools = analyticsTools({ store }) // aggregates only; mount on a staff server

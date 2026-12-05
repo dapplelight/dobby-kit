@@ -8,7 +8,7 @@ import {
   AdminTable,
   AdminToolbar,
   createAdminApi,
-} from "@dobbykit/kit-ui/screens/admin-screens"
+} from "@dobbykit/ui/screens/admin-screens"
 import { createFileRoute } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/_app/admin")({

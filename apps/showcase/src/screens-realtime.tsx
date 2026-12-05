@@ -8,7 +8,7 @@ import {
   type PresenceMemberView,
   RecordChangedBanner,
   TypingIndicator,
-} from "@dobbykit/kit-ui/screens/realtime-screens"
+} from "@dobbykit/ui/screens/realtime-screens"
 import { StrictMode, useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme } from "./themes"

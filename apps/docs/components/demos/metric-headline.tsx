@@ -1,7 +1,7 @@
 "use client"
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { MetricHeadline } from "@dobbykit/kit-ui/components/metric-headline"
-import { MaskToggle, PrivacyMaskProvider } from "@dobbykit/kit-ui/components/privacy-mask"
+import { Button } from "@dobbykit/ui/components/button"
+import { MetricHeadline } from "@dobbykit/ui/components/metric-headline"
+import { MaskToggle, PrivacyMaskProvider } from "@dobbykit/ui/components/privacy-mask"
 
 export function MetricHeadlineDemo() {
   return (

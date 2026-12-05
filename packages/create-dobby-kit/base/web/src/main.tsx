@@ -1,6 +1,6 @@
-import { onAuthErrorRedirect, queryDefaults } from "@dobbykit/kit-lib/api/query-client" // @auth
-import { queryDefaults } from "@dobbykit/kit-lib/api/query-client" // @!auth
-import { ThemeProvider } from "@dobbykit/kit-ui/components/theme-provider"
+import { onAuthErrorRedirect, queryDefaults } from "@dobbykit/lib/api/query-client" // @auth
+import { queryDefaults } from "@dobbykit/lib/api/query-client" // @!auth
+import { ThemeProvider } from "@dobbykit/ui/components/theme-provider"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"

@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   Dialog,
   DialogClose,
@@ -9,9 +9,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@dobbykit/kit-ui/components/dialog"
-import { Input } from "@dobbykit/kit-ui/components/input"
-import { Label } from "@dobbykit/kit-ui/components/label"
+} from "@dobbykit/ui/components/dialog"
+import { Input } from "@dobbykit/ui/components/input"
+import { Label } from "@dobbykit/ui/components/label"
 import { useState } from "react"
 
 export function DialogDemo() {

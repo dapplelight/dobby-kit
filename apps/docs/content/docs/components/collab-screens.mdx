@@ -10,7 +10,7 @@ import { CommentThreadsDemo, MentionTextareaDemo, ActivityFeedDemo, VersionHisto
 
 ```tsx
 import { useState } from "react"
-import { CommentThreads, type CollabThread, type CollabPerson } from "@dobbykit/kit-ui/screens/collab-screens"
+import { CommentThreads, type CollabThread, type CollabPerson } from "@dobbykit/ui/screens/collab-screens"
 
 function CommentThreadsDemo() {
   const people: CollabPerson[] = [
@@ -72,21 +72,21 @@ function CommentThreadsDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -106,13 +106,13 @@ import {
   CommentThreads,
   ActivityFeed,
   VersionHistory,
-} from "@dobbykit/kit-ui/screens/collab-screens"
+} from "@dobbykit/ui/screens/collab-screens"
 ```
 
 Data goes in as props shaped like kit-db's `createCollab` results (or the JSON from `collabRoutes`); actions come out as callbacks.
 
 ```tsx
-import { CommentThreads } from "@dobbykit/kit-ui/screens/collab-screens"
+import { CommentThreads } from "@dobbykit/ui/screens/collab-screens"
 import { addComment, searchPeople, threads } from "./collab"
 
 <CommentThreads threads={threads} onAdd={addComment} onSearchPeople={searchPeople} />
@@ -127,7 +127,7 @@ import { addComment, searchPeople, threads } from "./collab"
 
 ```tsx
 import { useState } from "react"
-import { CommentThreads, type CollabThread, type CollabPerson } from "@dobbykit/kit-ui/screens/collab-screens"
+import { CommentThreads, type CollabThread, type CollabPerson } from "@dobbykit/ui/screens/collab-screens"
 
 function CommentThreadsDemo() {
   const people: CollabPerson[] = [
@@ -190,7 +190,7 @@ function CommentThreadsDemo() {
 
 ```tsx
 import { useState } from "react"
-import { MentionTextarea, CommentBody, type CollabPerson } from "@dobbykit/kit-ui/screens/collab-screens"
+import { MentionTextarea, CommentBody, type CollabPerson } from "@dobbykit/ui/screens/collab-screens"
 
 function MentionTextareaDemo() {
   const [value, setValue] = useState("Thanks @[Asha Rao](user:u1), shipping Friday.")
@@ -221,7 +221,7 @@ function MentionTextareaDemo() {
   <ActivityFeedDemo />
 
 ```tsx
-import { ActivityFeed, type CollabTimelineItem } from "@dobbykit/kit-ui/screens/collab-screens"
+import { ActivityFeed, type CollabTimelineItem } from "@dobbykit/ui/screens/collab-screens"
 
 function ActivityFeedDemo() {
   const items: CollabTimelineItem[] = [
@@ -268,7 +268,7 @@ function ActivityFeedDemo() {
   <VersionHistoryDemo />
 
 ```tsx
-import { VersionHistory } from "@dobbykit/kit-ui/screens/collab-screens"
+import { VersionHistory } from "@dobbykit/ui/screens/collab-screens"
 import { versions } from "./collab"
 
 function VersionHistoryDemo() {
@@ -291,7 +291,7 @@ function VersionHistoryDemo() {
   <VersionDiffDemo />
 
 ```tsx
-import { VersionDiff } from "@dobbykit/kit-ui/screens/collab-screens"
+import { VersionDiff } from "@dobbykit/ui/screens/collab-screens"
 import { versions } from "./collab"
 
 function VersionDiffDemo() {

@@ -45,7 +45,7 @@ try {
   ok("no placeholders remain", !all.includes("__APP_NAME__") && !all.includes("__PM_"))
 
   for (const p of ["lib", "tokens", "ui"]) await $`npm pack ${ROOT}/packages/${p}`.cwd(DIR).quiet()
-  await $`sh -c 'npm install ./dobbykit-kit-*.tgz'`.cwd(DIR).quiet()
+  await $`sh -c 'npm install ./dobbykit-*.tgz'`.cwd(DIR).quiet()
   await $`npm install`.cwd(DIR).quiet()
 
   const tc = await $`bun run typecheck`.cwd(DIR).nothrow().quiet()

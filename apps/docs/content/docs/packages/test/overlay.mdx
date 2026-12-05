@@ -6,8 +6,8 @@ description: "A dev-only panel: current user, plan, theme switcher and the fake 
 ## Usage
 
 ```tsx
-import { DevOverlay } from "@dobbykit/kit-test/overlay"
-import { THEMES } from "@dobbykit/kit-test/playwright"
+import { DevOverlay } from "@dobbykit/test/overlay"
+import { THEMES } from "@dobbykit/test/playwright"
 
 export function Dev({ theme, setTheme }: { theme: string; setTheme: (t: string) => void }) {
   return <DevOverlay themes={THEMES} theme={theme} onThemeChange={setTheme} />
@@ -48,7 +48,7 @@ A small panel in the corner. It reads demo mode's `/__signet/dev` (or the `state
 ### Tie it to demo mode
 
 ```tsx
-import { DevOverlay } from "@dobbykit/kit-test/overlay"
+import { DevOverlay } from "@dobbykit/test/overlay"
 
 export const Dev = ({ isDemo }: { isDemo: boolean }) => <DevOverlay enabled={isDemo} />
 ```

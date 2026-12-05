@@ -5,9 +5,9 @@ description: "Per-user, per-org and global AI spend caps per day and month, and 
 
 ## Usage
 ```ts
-import { aiSpendCaps, entitlementTables } from "@dobbykit/kit-db/columns/sqlite"
-import { createAiSpend, spendKey } from "@dobbykit/kit-db/ai-spend"
-import { createExtractor } from "@dobbykit/kit-ai/extract"
+import { aiSpendCaps, entitlementTables } from "@dobbykit/db/columns/sqlite"
+import { createAiSpend, spendKey } from "@dobbykit/db/ai-spend"
+import { createExtractor } from "@dobbykit/ai/extract"
 import { args, providers } from "../ai"
 import { db } from "../db"
 
@@ -85,8 +85,8 @@ Each row is `{ day, units, calls, cacheSavedUnits }` (`model` or `subject` in pl
 ### Check first, then record a streamed chat
 ```ts
 import { Hono } from "hono"
-import { spendKey } from "@dobbykit/kit-db/ai-spend"
-import { streamChat } from "@dobbykit/kit-ai/chat"
+import { spendKey } from "@dobbykit/db/ai-spend"
+import { streamChat } from "@dobbykit/ai/chat"
 import { args } from "../ai"
 import { spend } from "../spend"
 
@@ -105,9 +105,9 @@ Do not give an extractor both `ledger` and `onUsage`: spend would count twice.
 
 ### Daily spend for one org
 ```ts
-import { aiSpendLedger } from "@dobbykit/kit-db/columns/sqlite"
-import { createAiSpend, spendKey } from "@dobbykit/kit-db/ai-spend"
-import { streamChat } from "@dobbykit/kit-ai/chat"
+import { aiSpendLedger } from "@dobbykit/db/columns/sqlite"
+import { createAiSpend, spendKey } from "@dobbykit/db/ai-spend"
+import { streamChat } from "@dobbykit/ai/chat"
 import { args } from "../ai"
 import { db } from "../db"
 import { spendCaps, usageCounters } from "../schema"

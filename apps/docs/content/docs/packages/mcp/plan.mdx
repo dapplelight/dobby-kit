@@ -6,8 +6,8 @@ description: "planPage: a page described in words to a file plan, without runnin
 The same function behind the `plan_page` tool. It ranks the blocks, components, server modules and recipes in the built index against your words and returns a plan. No LLM call: the same description always gives the same plan.
 
 ```ts
-import { INDEX } from "@dobbykit/kit-mcp/generated"
-import { planPage } from "@dobbykit/kit-mcp/plan"
+import { INDEX } from "@dobbykit/mcp/generated"
+import { planPage } from "@dobbykit/mcp/plan"
 
 const plan = planPage(INDEX, "pricing page with monthly and yearly plans", "web")
 plan.blocks // [{ name: "pricing", why, command: "bun path/to/dobby-kit/packages/cli/src/index.ts add block pricing" }]

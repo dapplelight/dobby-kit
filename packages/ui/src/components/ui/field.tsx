@@ -3,7 +3,7 @@
 // A form field on UI SDK's field behaviour: the label names the control, the
 // description and error describe it, and aria-invalid follows the error.
 // `errors` takes a TanStack Form field's `state.meta.errors` as they are, the
-// same shape `@dobbykit/kit-lib/form`'s `errorMessages` reads.
+// same shape `@dobbykit/lib/form`'s `errorMessages` reads.
 // Recipe: field-wiring
 import {
   FieldControl as FieldControlPrimitive,

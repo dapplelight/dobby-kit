@@ -10,7 +10,7 @@
 TypeScript kit for web apps and their APIs.
 
 Dobby Kit is a set of TypeScript packages, published as
-`@dobbykit/kit-*`, for building web apps and their APIs:
+`@dobbykit/*`, for building web apps and their APIs:
 
 - **UI**: 63 React components on Tailwind v4, in the shadcn style (you read the
   source, it is not a black box), plus hand-built extras such as a virtualised
@@ -49,26 +49,26 @@ Details in [packages/create-dobby-kit](packages/create-dobby-kit/README.md).
 To add Dobby Kit to an existing Vite + React + Tailwind v4 app:
 
 ```bash
-bun add @dobbykit/kit-ui @dobbykit/kit-tokens
+bun add @dobbykit/ui @dobbykit/tokens
 ```
 
 ```css
 /* src/app.css */
 @import "tailwindcss";
-@import "@dobbykit/kit-tokens/dobby.css";
-@import "@dobbykit/kit-tokens/base.css";
+@import "@dobbykit/tokens/dobby.css";
+@import "@dobbykit/tokens/base.css";
 /* Tailwind does not scan node_modules; the kit's class names must be seen. */
-@source "../node_modules/@dobbykit/kit-ui/dist";
+@source "../node_modules/@dobbykit/ui/dist";
 ```
 
 ```tsx
 // src/components/example.tsx
-import { Button, DataTable, EmptyState } from "@dobbykit/kit-ui"
+import { Button, DataTable, EmptyState } from "@dobbykit/ui"
 // or one component at a time, to keep the module graph small:
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 ```
 
-`@dobbykit/kit-ui` lists its peer dependencies (React 19, Base UI,
+`@dobbykit/ui` lists its peer dependencies (React 19, Base UI,
 TanStack Table and a few more); recharts, TanStack Hotkeys and the Markdown
 stack are optional. The full table is in the
 [UI README](packages/ui/README.md#peer-dependencies).
@@ -110,22 +110,22 @@ Every export path and symbol is listed on one page in [API.md](API.md).
 
 | Package | What it is |
 |---|---|
-| `@dobbykit/kit-tokens` | Themes (`dobby`, `editorial`, `cinematic`, `finance`) and base styles |
-| `@dobbykit/kit-ui` | 63 token-driven React components, plus 9 page blocks and 19 screen modules |
-| `@dobbykit/kit-lib` | Client: API client and error envelope, format, form, analytics, crypto |
-| `@dobbykit/kit-server` | Workers/Hono: auth, http, env, middleware, notify, MCP, OAuth resource server, observability |
-| `@dobbykit/kit-ai` | Structured LLM calls: budget, cache, failover, a classifier adapter |
-| `@dobbykit/kit-db` | Drizzle helpers: scoping, money, encrypted fields, audit log, admin, entitlements |
-| `@dobbykit/kit-payments` | Payment gateways (Razorpay, Stripe and more), webhooks, GST |
-| `@dobbykit/kit-spec` | The wire contract as schemas, OpenAPI helpers and the conformance cases |
-| `@dobbykit/kit-config` | Biome preset and tsconfig bases (`react`, `worker`) |
+| `@dobbykit/tokens` | Themes (`dobby`, `editorial`, `cinematic`, `finance`) and base styles |
+| `@dobbykit/ui` | 63 token-driven React components, plus 9 page blocks and 19 screen modules |
+| `@dobbykit/lib` | Client: API client and error envelope, format, form, analytics, crypto |
+| `@dobbykit/server` | Workers/Hono: auth, http, env, middleware, notify, MCP, OAuth resource server, observability |
+| `@dobbykit/ai` | Structured LLM calls: budget, cache, failover, a classifier adapter |
+| `@dobbykit/db` | Drizzle helpers: scoping, money, encrypted fields, audit log, admin, entitlements |
+| `@dobbykit/payments` | Payment gateways (Razorpay, Stripe and more), webhooks, GST |
+| `@dobbykit/spec` | The wire contract as schemas, OpenAPI helpers and the conformance cases |
+| `@dobbykit/config` | Biome preset and tsconfig bases (`react`, `worker`) |
 | `create-dobby-kit` | Scaffolder for a web app, a Worker API or both in one project |
-| `@dobbykit/kit-mcp` | MCP server: gives AI agents Dobby Kit's docs, exports, components, themes, checks and recipes |
+| `@dobbykit/mcp` | MCP server: gives AI agents Dobby Kit's docs, exports, components, themes, checks and recipes |
 
 All of these are public on npm (`create-dobby-kit` unscoped, the rest under
-`@dobbykit`). Two workspace packages are not published: `@dobbykit/kit-cli`
+`@dobbykit`). Two workspace packages are not published: `@dobbykit/cli`
 (`add`, `check`, `conformance`; run it from a clone, see its README) and
-`@dobbykit/kit-test` (internal test helpers).
+`@dobbykit/test` (internal test helpers).
 
 Each package has its own README with design notes.
 

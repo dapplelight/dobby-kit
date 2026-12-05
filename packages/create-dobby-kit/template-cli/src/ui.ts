@@ -1,4 +1,4 @@
-import { ansi } from "@dobbykit/kit-tokens/ansi"
+import { ansi } from "@dobbykit/tokens/ansi"
 
 /** Colour only on a terminal, and never when NO_COLOR is set (https://no-color.org). */
 const on = process.stdout.isTTY === true && !process.env.NO_COLOR

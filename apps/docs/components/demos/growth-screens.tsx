@@ -8,7 +8,7 @@ import {
   ReferralCard,
   WaitlistJoin,
   WhatsNew,
-} from "@dobbykit/kit-ui/screens/growth-screens"
+} from "@dobbykit/ui/screens/growth-screens"
 import { useState } from "react"
 
 export function WaitlistJoinDemo() {

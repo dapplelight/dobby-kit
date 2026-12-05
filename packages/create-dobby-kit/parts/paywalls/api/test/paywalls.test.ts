@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { createOfferings } from "@dobbykit/kit-db/offerings"
+import { createOfferings } from "@dobbykit/db/offerings"
 import { eq } from "drizzle-orm" // @admin
 import * as schema from "../api/db/schema.ts"
 import { app, db, signIn } from "./helpers.ts"

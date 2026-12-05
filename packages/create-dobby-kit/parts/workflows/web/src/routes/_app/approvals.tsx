@@ -1,4 +1,4 @@
-import { ApprovalInboxCard } from "@dobbykit/kit-ui/screens/workflow-screens"
+import { ApprovalInboxCard } from "@dobbykit/ui/screens/workflow-screens"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { api } from "../../lib/api"

@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { Spinner } from "@dobbykit/kit-ui/components/spinner"
+import { Button } from "@dobbykit/ui/components/button"
+import { Spinner } from "@dobbykit/ui/components/spinner"
 
 export function SpinnerDemo() {
   return <Spinner />

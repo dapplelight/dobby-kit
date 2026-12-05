@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   MASKED_VALUE,
   MaskToggle,
@@ -8,7 +8,7 @@ import {
   RatioProgress,
   RatioText,
   usePrivacyMask,
-} from "@dobbykit/kit-ui/components/privacy-mask"
+} from "@dobbykit/ui/components/privacy-mask"
 import { useState } from "react"
 
 function Balance({ amount }: { amount: number }) {

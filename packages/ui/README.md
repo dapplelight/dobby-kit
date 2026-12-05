@@ -1,9 +1,9 @@
 <p align="center"><img src="https://raw.githubusercontent.com/dapplelight/dobby-kit/main/docs/brand/mark-color.svg" width="72" height="72" alt="Dobby Kit"></p>
 
-# @dobbykit/kit-ui
+# @dobbykit/ui
 
 68 React components (62 in `components/ui`, 6 in `domain/`) on Tailwind v4, in the shadcn style, styled only through
-[Dobby Kit theme tokens](https://www.npmjs.com/package/@dobbykit/kit-tokens).
+[Dobby Kit theme tokens](https://www.npmjs.com/package/@dobbykit/tokens).
 Swap the theme file and every component changes; no component is edited.
 
 Part of [Dobby Kit](https://github.com/dapplelight/dobby-kit). Docs:
@@ -12,17 +12,17 @@ https://signet.dapplelight.in/
 ## Install
 
 ```bash
-bun add @dobbykit/kit-ui @dobbykit/kit-tokens
+bun add @dobbykit/ui @dobbykit/tokens
 ```
 
 `src/app.css`:
 
 ```css
 @import "tailwindcss";
-@import "@dobbykit/kit-tokens/dobby.css";
-@import "@dobbykit/kit-tokens/base.css";
+@import "@dobbykit/tokens/dobby.css";
+@import "@dobbykit/tokens/base.css";
 /* Tailwind does not scan node_modules; the kit's class names must be seen. */
-@source "../node_modules/@dobbykit/kit-ui/dist";
+@source "../node_modules/@dobbykit/ui/dist";
 ```
 
 The `@source` path is relative to the CSS file: `../node_modules` is right for
@@ -32,9 +32,9 @@ elsewhere (in a monorepo, point it at wherever `node_modules` is hoisted).
 `src/components/example.tsx`:
 
 ```tsx
-import { Button, DataTable, EmptyState } from "@dobbykit/kit-ui"
+import { Button, DataTable, EmptyState } from "@dobbykit/ui"
 // or one component at a time, to keep the module graph small:
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 ```
 
 ### Peer dependencies
@@ -48,7 +48,7 @@ Required:
 | Package | Range |
 |---|---|
 | `react`, `react-dom` | `>=19.0.0` |
-| `@dobbykit/kit-tokens` | `^0.3.0 \|\| ^0.4.0` |
+| `@dobbykit/tokens` | `^0.3.0 \|\| ^0.4.0` |
 | `@tanstack/react-table` | `>=9.0.0` |
 | `class-variance-authority` | `>=0.0.0` |
 | `clsx` | `>=2.0.0` |
@@ -78,7 +78,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   content"), `theme-provider` and `theme-toggle` (dark mode).
 - Answers as sentences: `answer-headline`, `metric-headline` (one metric with
   its trend; not in the barrel: import it from
-  `@dobbykit/kit-ui/components/metric-headline`) and `privacy-mask` (a
+  `@dobbykit/ui/components/metric-headline`) and `privacy-mask` (a
   one-tap "hide values" display setting, not a security boundary).
 - Run traces and review rows: `action-row`, `stage-rail`, `decision-callout`,
   `fold` and `logo-stack`, see
@@ -86,21 +86,21 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
 - Extras: a virtualised `data-table`, `combobox`, `stat-strip`,
   `markdown` (safe by default), `emoji-picker`. `markdown`
   and `emoji-picker` are not in the barrel: import them from
-  `@dobbykit/kit-ui/components/markdown` and
-  `@dobbykit/kit-ui/components/emoji-picker`.
+  `@dobbykit/ui/components/markdown` and
+  `@dobbykit/ui/components/emoji-picker`.
 - `chart`: the shadcn chart on recharts (`ChartContainer`, tooltip and legend
   parts, series colours from theme tokens) and `PaceChart`, usage against an
   even pace and a limit. Not in the barrel: import it from
-  `@dobbykit/kit-ui/components/chart`.
+  `@dobbykit/ui/components/chart`.
 - `schema-form`: `SchemaForm` draws a form from a zod object schema (or an
   AutoForm `SchemaProvider`) with Dobby Kit's controls; `onSubmitError` gets a
   rejected submit and the form, to put server errors back on fields. Not in the
-  barrel: import it from `@dobbykit/kit-ui/components/schema-form`.
+  barrel: import it from `@dobbykit/ui/components/schema-form`.
 - `shortcuts`: on TanStack Hotkeys. `ShortcutsHelp` is the `?` overlay listing
   every described shortcut, `useListNavigation` moves through a list with j/k
   and opens with Enter, and `ShortcutCommands` offers single-key shortcuts as
   command-palette items. Not in the barrel: import it from
-  `@dobbykit/kit-ui/components/shortcuts`.
+  `@dobbykit/ui/components/shortcuts`.
 - Basics on UI SDK behaviours (see below): `toast`, `alert-dialog`, `field`,
   `avatar`, `radio-group`, `command` (with a ⌘K `CommandDialog`), `timeline`,
   `stepper`, `sidebar`, `breadcrumb`, `spinner`. `toast` has sonner's API
@@ -236,7 +236,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
 
 ### Real-time
 
-On kit-server's realtime hub (`@dobbykit/kit-server/realtime`).
+On kit-server's realtime hub (`@dobbykit/server/realtime`).
 `hooks/use-channel` has `createRealtimeClient` (reconnects with backoff,
 rejoins resuming from the last event, pings on the hub's heartbeat, drops
 duplicate events, applies shared state by version), `useChannel(client,
@@ -355,8 +355,8 @@ Markdown, so it needs the optional peers `markdown` needs.
 `warn`.
 
 ```tsx
-import { Button } from "@dobbykit/kit-ui"
-import { ActionRow } from "@dobbykit/kit-ui/components/action-row"
+import { Button } from "@dobbykit/ui"
+import { ActionRow } from "@dobbykit/ui/components/action-row"
 
 <ActionRow
   tone="ask"
@@ -369,7 +369,7 @@ import { ActionRow } from "@dobbykit/kit-ui/components/action-row"
 `StageRail`: one segment per stage of a run; `current` counts from 0.
 
 ```tsx
-import { StageRail } from "@dobbykit/kit-ui"
+import { StageRail } from "@dobbykit/ui"
 
 <StageRail aria-label="Run progress" stages={["Plan", "Build", "Verify"]} current={1} />
 ```
@@ -380,7 +380,7 @@ import { StageRail } from "@dobbykit/kit-ui"
 import {
   DecisionCallout, DecisionCalloutReason, DecisionCalloutTitle,
   Timeline, TimelineItem, TimelineMarker, TimelineTitle,
-} from "@dobbykit/kit-ui"
+} from "@dobbykit/ui"
 
 <Timeline aria-label="Run trace">
   <TimelineItem status="complete">
@@ -397,7 +397,7 @@ import {
 `Fold`: long Markdown behind one row with a "Show more" link.
 
 ```tsx
-import { Fold } from "@dobbykit/kit-ui/components/fold"
+import { Fold } from "@dobbykit/ui/components/fold"
 
 <Fold title="Builder notes" detail="12 lines">{notes}</Fold>
 ```
@@ -406,7 +406,7 @@ import { Fold } from "@dobbykit/kit-ui/components/fold"
 `lightTile` puts a light tile behind a dark mark on a dark page.
 
 ```tsx
-import { LogoStack } from "@dobbykit/kit-ui"
+import { LogoStack } from "@dobbykit/ui"
 
 <LogoStack
   max={3}
@@ -454,15 +454,15 @@ without an app changing. Each component's source starts with its recipe:
 | `domain/kanban` | controllable-state + live-region + drag + keyboard-move |
 | `screens/admin-screens` | selection + controllable-state + popup + focus-trap + dismiss + roving-focus (tabs) + field-wiring |
 
-`@dobbykit/kit-ui/behaviors` exports the behaviours a new component
+`@dobbykit/ui/behaviors` exports the behaviours a new component
 needs directly, with Dobby Kit's own types: `useShortcut(keys, handler)` and
 `useShortcutLabel(keys)` ("mod+k" is ⌘ on Apple platforms, Ctrl elsewhere),
 `useControllableState({ value, defaultValue, onChange })`, and
 `matchScore(text, query)`, the fuzzy score Command ranks by.
 
 `Field` takes a TanStack Form field's `state.meta.errors` as `errors`, the same
-shape `@dobbykit/kit-lib/form` reads. `Command` takes `filter={false}`
-with your own results, so a `@dobbykit/kit-lib/search` result list can
+shape `@dobbykit/lib/form` reads. `Command` takes `filter={false}`
+with your own results, so a `@dobbykit/lib/search` result list can
 drive it.
 
 ## Customising

@@ -25,7 +25,7 @@ type ModuleSpec = {
 export const MODULES: Record<string, ModuleSpec> = {
   auth: {
     files: ["server/auth.ts"],
-    npm: ["@dobbykit/kit-server", "hono"],
+    npm: ["@dobbykit/server", "hono"],
     wire: {
       imports: ['import { authRoutes } from "./server/auth.ts"'],
       routes: ['.route("/api/sessions", authRoutes())'],
@@ -35,13 +35,13 @@ export const MODULES: Record<string, ModuleSpec> = {
   },
   db: {
     files: ["server/db.ts", "server/schema.ts"],
-    npm: ["@dobbykit/kit-db", "@dobbykit/kit-lib", "drizzle-orm"],
+    npm: ["@dobbykit/db", "@dobbykit/lib", "drizzle-orm"],
     wire: {},
   },
   admin: {
     files: ["server/admin.ts"],
     deps: ["auth", "db"],
-    npm: ["@dobbykit/kit-db", "@dobbykit/kit-server", "hono"],
+    npm: ["@dobbykit/db", "@dobbykit/server", "hono"],
     wire: {
       imports: ['import { adminRoutes } from "./server/admin.ts"'],
       routes: ['.route("/api/admin", adminRoutes())'],
@@ -49,7 +49,7 @@ export const MODULES: Record<string, ModuleSpec> = {
   },
   payments: {
     files: ["server/payments.ts"],
-    npm: ["@dobbykit/kit-payments", "hono"],
+    npm: ["@dobbykit/payments", "hono"],
     wire: {
       imports: ['import { paymentsRoutes } from "./server/payments.ts"'],
       routes: ['.route("/webhooks", paymentsRoutes())'],
@@ -72,7 +72,7 @@ export const MODULES: Record<string, ModuleSpec> = {
   },
   notify: {
     files: ["server/notify.ts"],
-    npm: ["@dobbykit/kit-server", "hono", "zod"],
+    npm: ["@dobbykit/server", "hono", "zod"],
     wire: {
       imports: ['import { notifyRoutes } from "./server/notify.ts"'],
       routes: ['.route("/notify", notifyRoutes())'],

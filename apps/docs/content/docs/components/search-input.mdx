@@ -9,7 +9,7 @@ import { SearchInputDemo, SearchInputFilterDemo, SearchInputWideDemo, SearchInpu
   <SearchInputDemo />
 
 ```tsx
-import { SearchInput } from "@dobbykit/kit-ui/components/search-input"
+import { SearchInput } from "@dobbykit/ui/components/search-input"
 
 export function Demo() {
   return <SearchInput placeholder="Search customers" aria-label="Search customers" />
@@ -24,21 +24,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -54,7 +54,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add search-input
 ## Usage
 
 ```tsx
-import { SearchInput } from "@dobbykit/kit-ui/components/search-input"
+import { SearchInput } from "@dobbykit/ui/components/search-input"
 
 <SearchInput placeholder="Search customers" aria-label="Search customers" />
 ```
@@ -68,7 +68,7 @@ import { SearchInput } from "@dobbykit/kit-ui/components/search-input"
 
 ```tsx
 import { useState } from "react"
-import { SearchInput } from "@dobbykit/kit-ui/components/search-input"
+import { SearchInput } from "@dobbykit/ui/components/search-input"
 
 const customers = ["Acme Corp", "Globex", "Initech", "Umbrella Labs", "Hooli", "Stark Industries"]
 
@@ -92,7 +92,7 @@ export function CustomerFilter() {
   <SearchInputWideDemo />
 
 ```tsx
-import { SearchInput } from "@dobbykit/kit-ui/components/search-input"
+import { SearchInput } from "@dobbykit/ui/components/search-input"
 
 <SearchInput
   containerClassName="w-full max-w-md"
@@ -109,7 +109,7 @@ import { SearchInput } from "@dobbykit/kit-ui/components/search-input"
   <SearchInputDisabledDemo />
 
 ```tsx
-import { SearchInput } from "@dobbykit/kit-ui/components/search-input"
+import { SearchInput } from "@dobbykit/ui/components/search-input"
 
 <SearchInput disabled placeholder="Search is unavailable" aria-label="Search" />
 ```

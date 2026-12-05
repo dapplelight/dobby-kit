@@ -6,11 +6,11 @@ description: "An exact, global AI budget on Cloudflare Workers."
 ## Usage
 ```ts
 // worker entry: export the class so the binding can find it
-export { BudgetCounter } from "@dobbykit/kit-ai/budget-do"
+export { BudgetCounter } from "@dobbykit/ai/budget-do"
 
 // in a handler
-import { createBudgetLedger } from "@dobbykit/kit-ai"
-import { durableObjectBudgetStore } from "@dobbykit/kit-ai/budget-do"
+import { createBudgetLedger } from "@dobbykit/ai"
+import { durableObjectBudgetStore } from "@dobbykit/ai/budget-do"
 import { env } from "./env"
 
 const ledger = createBudgetLedger(5, 86_400, {

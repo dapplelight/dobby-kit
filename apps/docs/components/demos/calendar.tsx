@@ -1,5 +1,5 @@
 "use client"
-import { Calendar } from "@dobbykit/kit-ui/components/calendar"
+import { Calendar } from "@dobbykit/ui/components/calendar"
 import * as React from "react"
 import type { DateRange } from "react-day-picker"
 

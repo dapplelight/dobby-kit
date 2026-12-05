@@ -6,9 +6,9 @@ description: "Fake App Store and Google Play backends with signed payloads, for 
 ## Usage
 
 ```ts
-import { appstore } from "@dobbykit/kit-payments/appstore"
-import { googleplay } from "@dobbykit/kit-payments/googleplay"
-import { fakeAppStore, fakeGooglePlay } from "@dobbykit/kit-test/stores"
+import { appstore } from "@dobbykit/payments/appstore"
+import { googleplay } from "@dobbykit/payments/googleplay"
+import { fakeAppStore, fakeGooglePlay } from "@dobbykit/test/stores"
 
 const apple = fakeAppStore()
 const event = await appstore(apple.config).verifyWebhook(
@@ -82,9 +82,9 @@ await googleplay(play.config).verifyWebhook(play.notification(4, "tok-1")) // 4 
 ### Grace period after a failed renewal
 
 ```ts
-import { appstore } from "@dobbykit/kit-payments/appstore"
-import { DAY, fakeClock } from "@dobbykit/kit-test"
-import { fakeAppStore } from "@dobbykit/kit-test/stores"
+import { appstore } from "@dobbykit/payments/appstore"
+import { DAY, fakeClock } from "@dobbykit/test"
+import { fakeAppStore } from "@dobbykit/test/stores"
 
 const clock = fakeClock("2026-11-01T10:00:00Z")
 const store = fakeAppStore({ now: clock.now })

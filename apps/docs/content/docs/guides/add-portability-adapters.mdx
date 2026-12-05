@@ -7,14 +7,14 @@ description: "Swap the KV, queue, blob and defer adapters so the same server cod
 <Step>
 ### Install
 ```bash
-npm i @dobbykit/kit-server
+npm i @dobbykit/server
 ```
 </Step>
 <Step>
 ### Pick adapters for your runtime
 ```ts title="server/runtime.ts"
-import { memoryKv, processDefer } from "@dobbykit/kit-server/adapters"
-import { fsBlobStore } from "@dobbykit/kit-server/adapters/node"
+import { memoryKv, processDefer } from "@dobbykit/server/adapters"
+import { fsBlobStore } from "@dobbykit/server/adapters/node"
 
 // One container (Node, Bun, Docker): mount a volume at ./data
 export const kv = memoryKv()
@@ -25,9 +25,9 @@ export const defer = processDefer() // runs work after the response, errors caug
 <Step>
 ### Or use hosted services over fetch
 ```ts title="server/runtime.ts"
-import { qstashQueue, upstashKv } from "@dobbykit/kit-server/adapters/upstash"
-import { s3BlobStore } from "@dobbykit/kit-server/adapters/s3"
-import { vercelDefer } from "@dobbykit/kit-server/adapters/vercel"
+import { qstashQueue, upstashKv } from "@dobbykit/server/adapters/upstash"
+import { s3BlobStore } from "@dobbykit/server/adapters/s3"
+import { vercelDefer } from "@dobbykit/server/adapters/vercel"
 import { waitUntil } from "@vercel/functions"
 import type { Env } from "./env"
 
@@ -40,8 +40,8 @@ export const defer = vercelDefer(waitUntil)
 <Step>
 ### Share the rate limit across instances
 ```ts title="server/app.ts"
-import { rateLimit } from "@dobbykit/kit-server/middleware/rate-limit"
-import { upstashRateLimitStore } from "@dobbykit/kit-server/adapters/upstash"
+import { rateLimit } from "@dobbykit/server/middleware/rate-limit"
+import { upstashRateLimitStore } from "@dobbykit/server/adapters/upstash"
 import { Hono } from "hono"
 
 const app = new Hono()

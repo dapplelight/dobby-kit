@@ -1,7 +1,7 @@
 "use client"
 
-import { Label } from "@dobbykit/kit-ui/components/label"
-import { Switch } from "@dobbykit/kit-ui/components/switch"
+import { Label } from "@dobbykit/ui/components/label"
+import { Switch } from "@dobbykit/ui/components/switch"
 import { useState } from "react"
 
 export function SwitchDemo() {

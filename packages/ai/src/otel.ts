@@ -88,7 +88,7 @@ export function onUsageAll(...hooks: OnUsage[]): OnUsage {
 
 export type SpendSubject = { userId?: string | null; orgId?: string | null }
 
-/** Structural match for `createAiSpend(...)` from `@dobbykit/kit-db`, so this package does not import it. */
+/** Structural match for `createAiSpend(...)` from `@dobbykit/db`, so this package does not import it. */
 export type SpendRecorder = {
   record(subject: SpendSubject, units: number): unknown
 }

@@ -539,7 +539,7 @@ export function toCss(theme: Theme, { importBase = true } = {}): string {
   if (theme.dark) blocks.push(`  ${DARK_SELECTOR[theme.base]} {\n${decls(theme.dark)}\n  }`)
   return [
     `/* Dobby Kit theme built from ${theme.brand} on ${theme.base}. Regenerate with (CLI not on npm, path/to/dobby-kit is your clone): bun path/to/dobby-kit/packages/cli/src/index.ts theme ${theme.brand} --base ${theme.base} */`,
-    importBase ? `@import "@dobbykit/kit-tokens/${theme.base}.css";\n` : "",
+    importBase ? `@import "@dobbykit/tokens/${theme.base}.css";\n` : "",
     `@layer base {\n${blocks.join("\n\n")}\n}\n`,
   ]
     .filter(Boolean)

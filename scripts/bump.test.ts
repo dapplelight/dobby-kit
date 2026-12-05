@@ -31,9 +31,9 @@ const run = (...args: string[]) =>
       ...process.env,
       CHANGES_ROOT: tmp,
       BUMP_PUBLISHED: JSON.stringify({
-        "@dobbykit/kit-db": ["0.2.0"],
-        "@dobbykit/kit-ui": ["0.4.0"],
-        "@dobbykit/kit-server": ["0.6.1"],
+        "@dobbykit/db": ["0.2.0"],
+        "@dobbykit/ui": ["0.4.0"],
+        "@dobbykit/server": ["0.6.1"],
         "create-dobby-kit": ["0.5.0"],
         // kit-lib 0.4.3 is not listed: bumped by hand, waiting for release.
       }),
@@ -42,13 +42,13 @@ const run = (...args: string[]) =>
   })
 
 try {
-  pkg("db", "@dobbykit/kit-db", "0.2.0")
-  pkg("ui", "@dobbykit/kit-ui", "0.4.0")
-  pkg("server", "@dobbykit/kit-server", "0.6.1")
-  pkg("lib", "@dobbykit/kit-lib", "0.4.3")
+  pkg("db", "@dobbykit/db", "0.2.0")
+  pkg("ui", "@dobbykit/ui", "0.4.0")
+  pkg("server", "@dobbykit/server", "0.6.1")
+  pkg("lib", "@dobbykit/lib", "0.4.3")
   pkg("create-dobby-kit", "create-dobby-kit", "0.5.0")
-  pkg("test", "@dobbykit/kit-test", "0.0.1", true)
-  pkg("config", "@dobbykit/kit-config", "0.3.0")
+  pkg("test", "@dobbykit/test", "0.0.1", true)
+  pkg("config", "@dobbykit/config", "0.3.0")
   mkdirSync(join(tmp, ".changes"))
   frag("README.md", "# not an entry\n")
 
@@ -62,7 +62,7 @@ try {
   git("add", "-A")
   git("commit", "-q", "-m", "release: hand-set versions")
   // post-merge bumped config 0.3.0 -> 0.3.1; its release is still running, so 0.3.1 is not on npm.
-  pkg("config", "@dobbykit/kit-config", "0.3.1")
+  pkg("config", "@dobbykit/config", "0.3.1")
   git("add", "-A")
   git("commit", "-q", "-m", "chore: release, fold changelog fragments, regenerate API.md [skip ci]")
 
@@ -91,7 +91,7 @@ try {
   ok(
     "only the version line changes",
     readFileSync(join(tmp, "packages/db/package.json"), "utf8") ===
-      '{\n  "name": "@dobbykit/kit-db",\n  "version": "0.2.1",\n  "type": "module"\n}\n',
+      '{\n  "name": "@dobbykit/db",\n  "version": "0.2.1",\n  "type": "module"\n}\n',
   )
 
   frag("f.md", "### Release notes: nothing\n\n- u\n")

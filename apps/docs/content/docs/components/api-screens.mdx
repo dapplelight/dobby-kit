@@ -9,7 +9,7 @@ import { ApiReferenceDemo, WebhookDeliveryLogDemo } from "@/components/demos/api
   <ApiReferenceDemo />
 
 ```tsx
-import { ApiReference, type ApiSpec } from "@dobbykit/kit-ui/screens/api-screens"
+import { ApiReference, type ApiSpec } from "@dobbykit/ui/screens/api-screens"
 
 const spec: ApiSpec = {
   info: { title: "Orders API", version: "1.0.0" },
@@ -65,21 +65,21 @@ export function ApiReferenceDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -95,7 +95,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add api-screens
 ## Usage
 
 ```tsx
-import { ApiReference, WebhookDeliveryLog } from "@dobbykit/kit-ui/screens/api-screens"
+import { ApiReference, WebhookDeliveryLog } from "@dobbykit/ui/screens/api-screens"
 import { spec } from "./spec"
 
 <ApiReference spec={spec} />
@@ -109,7 +109,7 @@ import { spec } from "./spec"
   <ApiReferenceDemo />
 
 ```tsx
-import { ApiReference, type ApiSpec } from "@dobbykit/kit-ui/screens/api-screens"
+import { ApiReference, type ApiSpec } from "@dobbykit/ui/screens/api-screens"
 
 const spec: ApiSpec = {
   info: { title: "Orders API", version: "1.0.0" },
@@ -165,7 +165,7 @@ export function ApiReferenceDemo() {
   <WebhookDeliveryLogDemo />
 
 ```tsx
-import { WebhookDeliveryLog, type WebhookStatusFilter } from "@dobbykit/kit-ui/screens/api-screens"
+import { WebhookDeliveryLog, type WebhookStatusFilter } from "@dobbykit/ui/screens/api-screens"
 import { useState } from "react"
 import { deliveries } from "./deliveries"
 

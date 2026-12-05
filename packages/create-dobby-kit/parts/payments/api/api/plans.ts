@@ -1,4 +1,4 @@
-import { definePlans } from "@dobbykit/kit-db/entitlements"
+import { definePlans } from "@dobbykit/db/entitlements"
 
 // Shared by the API and the billing page, so keep it free of server code.
 

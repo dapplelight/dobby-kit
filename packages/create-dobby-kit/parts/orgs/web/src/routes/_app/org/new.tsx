@@ -1,5 +1,5 @@
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { Field, FieldControl, FieldLabel } from "@dobbykit/kit-ui/components/field"
+import { Button } from "@dobbykit/ui/components/button"
+import { Field, FieldControl, FieldLabel } from "@dobbykit/ui/components/field"
 import { createFileRoute } from "@tanstack/react-router"
 import { useState } from "react"
 import { api, switchOrg } from "../../../lib/api"

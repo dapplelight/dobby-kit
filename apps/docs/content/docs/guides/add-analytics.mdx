@@ -7,13 +7,13 @@ description: "Track events from the browser, store them in your own database, an
 <Step>
 ### Install
 ```bash
-npm i @dobbykit/kit-lib @dobbykit/kit-server @dobbykit/kit-db drizzle-orm
+npm i @dobbykit/lib @dobbykit/server @dobbykit/db drizzle-orm
 ```
 </Step>
 <Step>
 ### Track from the browser
 ```ts title="src/web/analytics.ts"
-import { createAnalytics, beaconTransport } from "@dobbykit/kit-lib/analytics"
+import { createAnalytics, beaconTransport } from "@dobbykit/lib/analytics"
 import { user } from "./session"
 
 export const analytics = createAnalytics({
@@ -31,12 +31,12 @@ Call `analytics.reset()` on sign-out.
 <Step>
 ### Store events in your database
 ```ts title="src/db/schema.ts"
-import { analyticsEvents } from "@dobbykit/kit-db/columns/sqlite"
+import { analyticsEvents } from "@dobbykit/db/columns/sqlite"
 
 export const events = analyticsEvents()
 ```
 ```ts title="src/server/analytics.ts"
-import { createAnalyticsStore } from "@dobbykit/kit-db/analytics"
+import { createAnalyticsStore } from "@dobbykit/db/analytics"
 import { db } from "../db"
 import { events } from "../db/schema"
 import { privacy } from "./privacy"
@@ -48,8 +48,8 @@ Run `await store.prune()` from a daily cron.
 <Step>
 ### Ingest on the server
 ```ts title="src/app.ts"
-import { registerIngest, cloudflareEnrichment } from "@dobbykit/kit-server/analytics/ingest"
-import { type ClientIpTrust, rateLimit } from "@dobbykit/kit-server/middleware/rate-limit"
+import { registerIngest, cloudflareEnrichment } from "@dobbykit/server/analytics/ingest"
+import { type ClientIpTrust, rateLimit } from "@dobbykit/server/middleware/rate-limit"
 import { Hono } from "hono"
 import { store } from "./server/analytics"
 
@@ -70,7 +70,7 @@ The route is public, so the `userId` resolver is the only way a user id gets in.
 <Step>
 ### Record server-side events
 ```ts title="src/server/signup.ts"
-import { analyticsContext, serverTracker } from "@dobbykit/kit-server/analytics/session"
+import { analyticsContext, serverTracker } from "@dobbykit/server/analytics/session"
 import { app } from "../app"
 import { store } from "./analytics"
 
@@ -96,7 +96,7 @@ const byPlan = await store.breakdown({ event: "signup", property: "plan", limit:
 <Step>
 ### Lead with the answer
 ```tsx title="src/web/dashboard.tsx"
-import { MetricHeadline } from "@dobbykit/kit-ui/components/metric-headline"
+import { MetricHeadline } from "@dobbykit/ui/components/metric-headline"
 import { signups } from "../server/reports"
 
 <MetricHeadline result={signups} label="Signups" />

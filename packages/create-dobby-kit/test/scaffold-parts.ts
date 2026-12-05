@@ -61,7 +61,7 @@ const MARKER = new RegExp(
   "m",
 )
 
-/** Imported package names across the app's source, e.g. "hono", "@dobbykit/kit-ui". */
+/** Imported package names across the app's source, e.g. "hono", "@dobbykit/ui". */
 function imported(dir: string, all: string[]): Set<string> {
   const names = new Set<string>()
   for (const f of all.filter((f) => /\.(tsx?|css)$/.test(f))) {

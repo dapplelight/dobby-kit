@@ -7,19 +7,14 @@ import { execFileSync } from "node:child_process"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import {
-  kvRateLimitStore,
-  memoryKv,
-  memoryQueue,
-  processDefer,
-} from "@dobbykit/kit-server/adapters"
-import { cloudflareQueue } from "@dobbykit/kit-server/adapters/cloudflare"
-import { fsBlobStore } from "@dobbykit/kit-server/adapters/node"
-import { upstashKv } from "@dobbykit/kit-server/adapters/upstash"
-import { vercelDefer } from "@dobbykit/kit-server/adapters/vercel"
-import { createAnalyticsEngine } from "@dobbykit/kit-server/analytics/engine"
-import { httpSink, memorySink } from "@dobbykit/kit-server/analytics/sinks"
-import { createTestJobs, defineJob, inProcessJobs } from "@dobbykit/kit-server/jobs"
+import { kvRateLimitStore, memoryKv, memoryQueue, processDefer } from "@dobbykit/server/adapters"
+import { cloudflareQueue } from "@dobbykit/server/adapters/cloudflare"
+import { fsBlobStore } from "@dobbykit/server/adapters/node"
+import { upstashKv } from "@dobbykit/server/adapters/upstash"
+import { vercelDefer } from "@dobbykit/server/adapters/vercel"
+import { createAnalyticsEngine } from "@dobbykit/server/analytics/engine"
+import { httpSink, memorySink } from "@dobbykit/server/analytics/sinks"
+import { createTestJobs, defineJob, inProcessJobs } from "@dobbykit/server/jobs"
 import { z } from "zod"
 
 let pass = 0
@@ -139,8 +134,8 @@ console.log(`node ${process.version}`)
         "export async function resolve(s, c, n) { if (s === '@opentelemetry/api') throw Object.assign(new Error('absent'), { code: 'ERR_MODULE_NOT_FOUND' }); return n(s, c) }"))
     }
     const { Hono } = await import("hono")
-    const { traceMiddleware, withSpan } = await import("@dobbykit/kit-server/observability/trace")
-    const { requestLog } = await import("@dobbykit/kit-server/observability/request-log")
+    const { traceMiddleware, withSpan } = await import("@dobbykit/server/observability/trace")
+    const { requestLog } = await import("@dobbykit/server/observability/request-log")
     const lines = []
     const logger = Object.fromEntries(["trace", "debug", "info", "warn", "error", "fatal"].map((l) => [l, (m, f) => lines.push({ m, ...f })]))
     const app = new Hono()

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { createEnv } from "@dobbykit/kit-server/env"
+import { createEnv } from "@dobbykit/server/env"
 import { envSchema } from "../src/env"
 
 test("APP_ENV defaults to development", () => {

@@ -4,7 +4,7 @@ import {
   type WorkflowApprovalView,
   WorkflowRunTimeline,
   waitingText,
-} from "@dobbykit/kit-ui/screens/workflow-screens"
+} from "@dobbykit/ui/screens/workflow-screens"
 import { useState } from "react"
 
 export function WorkflowRunTimelineDemo() {

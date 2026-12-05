@@ -1,6 +1,6 @@
 // Deno and Docker entry: the app in ./app.ts, served by Deno.serve.
 // Run `deno run -A src/server.ts`, or build the Dockerfile.
-import { memoryStore } from "@dobbykit/kit-server/middleware/rate-limit"
+import { memoryStore } from "@dobbykit/server/middleware/rate-limit"
 import { createApp } from "./app.ts"
 
 /** The slice of Deno's global this file uses (tsc has no Deno types). */
@@ -19,7 +19,7 @@ const hops = Deno.env.get("TRUSTED_PROXY_HOPS")
 
 const app = createApp<Record<string, never>>({
   // The memory store counts per process, so with more than one instance each keeps
-  // its own count. Swap in upstashRateLimitStore from @dobbykit/kit-server/adapters/upstash.
+  // its own count. Swap in upstashRateLimitStore from @dobbykit/server/adapters/upstash.
   store: memoryStore(),
   // Behind proxies of your own (a load balancer, a PaaS router), set
   // TRUSTED_PROXY_HOPS to how many, and the client IP comes from

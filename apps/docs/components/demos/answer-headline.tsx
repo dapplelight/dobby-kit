@@ -1,9 +1,6 @@
 "use client"
-import {
-  AnswerHeadline,
-  type AnswerHeadlineData,
-} from "@dobbykit/kit-ui/components/answer-headline"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { AnswerHeadline, type AnswerHeadlineData } from "@dobbykit/ui/components/answer-headline"
+import { Button } from "@dobbykit/ui/components/button"
 
 const onTrack: AnswerHeadlineData = {
   question: "Are we on track this month?",

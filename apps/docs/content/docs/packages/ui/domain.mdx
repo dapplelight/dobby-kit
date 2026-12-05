@@ -6,7 +6,7 @@ description: "Larger building blocks: money amounts, CSV import, kanban, uploads
 ## Usage
 
 ```tsx
-import { Amount } from "@dobbykit/kit-ui/domain/amount"
+import { Amount } from "@dobbykit/ui/domain/amount"
 
 export function InvoiceTotal({ paise }: { paise: number }) {
   return <Amount value={paise} minorUnits tone="auto" />
@@ -98,7 +98,7 @@ These are not in the barrel import; import each from its own path.
 ### Import customers from a CSV
 
 ```tsx
-import { CsvImport } from "@dobbykit/kit-ui/domain/csv-import"
+import { CsvImport } from "@dobbykit/ui/domain/csv-import"
 import { z } from "zod"
 
 const row = z.object({ name: z.string().min(1), email: z.string().email() })
@@ -123,7 +123,7 @@ export function ImportCustomers() {
 ### Order board
 
 ```tsx
-import { Kanban, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanItem, KanbanList } from "@dobbykit/kit-ui/domain/kanban"
+import { Kanban, KanbanColumn, KanbanColumnHeader, KanbanColumnTitle, KanbanItem, KanbanList } from "@dobbykit/ui/domain/kanban"
 
 export function OrderBoard({ orders }: { orders: Record<string, { id: string; label: string }[]> }) {
   return (
@@ -156,7 +156,7 @@ export function OrderBoard({ orders }: { orders: Record<string, { id: string; la
 ### Upload with a presigned URL
 
 ```tsx
-import { Upload } from "@dobbykit/kit-ui/domain/upload"
+import { Upload } from "@dobbykit/ui/domain/upload"
 
 export function ReceiptUpload() {
   return (
@@ -175,7 +175,7 @@ export function ReceiptUpload() {
 ### Trend chip
 
 ```tsx
-import { TrendChip } from "@dobbykit/kit-ui/domain/trend-chip"
+import { TrendChip } from "@dobbykit/ui/domain/trend-chip"
 
 <TrendChip value={4.2} /> // "+4.2% ↑" in green; negatives are red; NaN shows a dash
 ```

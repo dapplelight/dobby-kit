@@ -9,11 +9,11 @@ Stored sessions with a "your devices" list, behind a guard:
 
 ```ts
 import { Hono } from "hono"
-import { cloudflareKv } from "@dobbykit/kit-server/adapters/cloudflare"
-import { kvSessionStore, startSession } from "@dobbykit/kit-server/auth/sessions"
-import { readSessionCookie, sessionCookie } from "@dobbykit/kit-server/auth/session"
-import { requireStoredSession, sessionRoutes } from "@dobbykit/kit-server/auth/hono"
-import { type ClientIpTrust, clientIp } from "@dobbykit/kit-server/middleware/rate-limit"
+import { cloudflareKv } from "@dobbykit/server/adapters/cloudflare"
+import { kvSessionStore, startSession } from "@dobbykit/server/auth/sessions"
+import { readSessionCookie, sessionCookie } from "@dobbykit/server/auth/session"
+import { requireStoredSession, sessionRoutes } from "@dobbykit/server/auth/hono"
+import { type ClientIpTrust, clientIp } from "@dobbykit/server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
 const TRUST: ClientIpTrust = "none"
@@ -248,8 +248,8 @@ Revokes go through `requireApproval`. No tool returns a secret, hash or code.
 ### Passcode gate for an invite page
 
 ```ts
-import { verifyPasscode } from "@dobbykit/kit-server/auth/passcode"
-import { issueSession, sessionCookie } from "@dobbykit/kit-server/auth/session"
+import { verifyPasscode } from "@dobbykit/server/auth/passcode"
+import { issueSession, sessionCookie } from "@dobbykit/server/auth/session"
 import { app } from "./app"
 import { env } from "./env"
 
@@ -266,8 +266,8 @@ app.post("/api/unlock", async (c) => {
 ### API key for a CI job
 
 ```ts
-import { createApiKey, kvApiKeyStore } from "@dobbykit/kit-server/auth/api-keys"
-import { requireApiKey } from "@dobbykit/kit-server/auth/hono"
+import { createApiKey, kvApiKeyStore } from "@dobbykit/server/auth/api-keys"
+import { requireApiKey } from "@dobbykit/server/auth/hono"
 import { app } from "./app"
 import { kv } from "./kv"
 
@@ -284,9 +284,9 @@ app.use("/api/export/*", requireApiKey({ store: keys, prefix: "app", scopes: ["r
 ### Phone sign-in
 
 ```ts
-import { devSmsSender, requestPhoneOtp, verifyPhoneOtp } from "@dobbykit/kit-server/auth/otp"
-import { upstashRateLimitStore } from "@dobbykit/kit-server/adapters/upstash"
-import { type ClientIpTrust, clientIp } from "@dobbykit/kit-server/middleware/rate-limit"
+import { devSmsSender, requestPhoneOtp, verifyPhoneOtp } from "@dobbykit/server/auth/otp"
+import { upstashRateLimitStore } from "@dobbykit/server/adapters/upstash"
+import { type ClientIpTrust, clientIp } from "@dobbykit/server/middleware/rate-limit"
 import { app } from "./app"
 import { env } from "./env"
 import { kv } from "./kv"

@@ -7,13 +7,13 @@
  * Tokens live in the Tauri store (`auth.json`) behind `createSession`.
  */
 
-import { createApiClient } from "@dobbykit/kit-lib/api"
+import { createApiClient } from "@dobbykit/lib/api"
 import {
   createSession,
   fromTokenResponse,
   tokenEndpointRefresh,
-} from "@dobbykit/kit-lib/session"
-import { tauriStorage } from "@dobbykit/kit-lib/storage"
+} from "@dobbykit/lib/session"
+import { tauriStorage } from "@dobbykit/lib/storage"
 import { invoke } from "@tauri-apps/api/core"
 import { listen } from "@tauri-apps/api/event"
 import { openUrl } from "@tauri-apps/plugin-opener"

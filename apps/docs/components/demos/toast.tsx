@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { Toaster, toast } from "@dobbykit/kit-ui/components/toast"
+import { Button } from "@dobbykit/ui/components/button"
+import { Toaster, toast } from "@dobbykit/ui/components/toast"
 
 export function ToastDemo() {
   return (

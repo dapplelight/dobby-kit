@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   Command,
   CommandDialog,
@@ -10,7 +10,7 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from "@dobbykit/kit-ui/components/command"
+} from "@dobbykit/ui/components/command"
 import { CreditCardIcon, FileTextIcon, PlusIcon, SettingsIcon, UserIcon } from "lucide-react"
 import * as React from "react"
 

@@ -2,7 +2,7 @@
 
 /**
  * The code for an HTTPException thrown without one (auth's 401s, Hono's own).
- * Kept in step with ERROR_CODES in @dobbykit/kit-lib/api by the server test.
+ * Kept in step with ERROR_CODES in @dobbykit/lib/api by the server test.
  */
 export const STATUS_CODES: Record<number, string> = {
   400: "BAD_REQUEST",

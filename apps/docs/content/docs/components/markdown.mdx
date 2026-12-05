@@ -9,7 +9,7 @@ import { MarkdownDemo, MarkdownTocDemo, MarkdownImagesDemo, MarkdownNoAnchorsDem
   <MarkdownDemo />
 
 ```tsx
-import { Markdown } from "@dobbykit/kit-ui/components/markdown"
+import { Markdown } from "@dobbykit/ui/components/markdown"
 
 const changelog = `# Release 2.4
 
@@ -39,21 +39,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -73,7 +73,7 @@ import {
   Markdown,
   MarkdownToc,
   markdownToc,
-} from "@dobbykit/kit-ui/components/markdown"
+} from "@dobbykit/ui/components/markdown"
 import { job } from "./jobs"
 
 <Markdown>{job.description}</Markdown>
@@ -89,7 +89,7 @@ Needs the optional peers `react-markdown`, `remark-gfm`, `remark-parse`, `unifie
   <MarkdownTocDemo />
 
 ```tsx
-import { Markdown, MarkdownToc } from "@dobbykit/kit-ui/components/markdown"
+import { Markdown, MarkdownToc } from "@dobbykit/ui/components/markdown"
 
 export function Release({ changelog }: { changelog: string }) {
   return (
@@ -109,7 +109,7 @@ export function Release({ changelog }: { changelog: string }) {
   <MarkdownImagesDemo />
 
 ```tsx
-import { Markdown } from "@dobbykit/kit-ui/components/markdown"
+import { Markdown } from "@dobbykit/ui/components/markdown"
 
 const source = "![Quarterly revenue chart](https://example.com/revenue.png)"
 
@@ -128,7 +128,7 @@ const source = "![Quarterly revenue chart](https://example.com/revenue.png)"
   <MarkdownNoAnchorsDemo />
 
 ```tsx
-import { Markdown } from "@dobbykit/kit-ui/components/markdown"
+import { Markdown } from "@dobbykit/ui/components/markdown"
 
 <Markdown headingAnchors={false}>{"## Shipping policy\n\nOrders ship within 2 business days."}</Markdown>
 ```

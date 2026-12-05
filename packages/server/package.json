@@ -1,5 +1,5 @@
 {
-  "name": "@dobbykit/kit-server",
+  "name": "@dobbykit/server",
   "version": "0.7.10",
   "license": "MIT",
   "description": "Dobby Kit backend primitives. Auth first.",

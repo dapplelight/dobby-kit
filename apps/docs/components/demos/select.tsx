@@ -8,7 +8,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@dobbykit/kit-ui/components/select"
+} from "@dobbykit/ui/components/select"
 import { useState } from "react"
 
 export function SelectDemo() {

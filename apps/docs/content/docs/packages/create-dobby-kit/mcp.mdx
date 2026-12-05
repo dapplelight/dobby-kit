@@ -18,8 +18,8 @@ bun add @modelcontextprotocol/server
 ```
 
 ```ts title="src/app.ts"
-import { appTools } from "@dobbykit/kit-server/mcp"
-import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
+import { appTools } from "@dobbykit/server/mcp"
+import { mountMcp } from "@dobbykit/server/mcp/hono"
 import { Hono } from "hono"
 
 const app = new Hono() // your app from createApp

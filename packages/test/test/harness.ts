@@ -2,15 +2,10 @@
 // over a memory store (inbox, payment records, ledger) and kit-db's
 // entitlements over in-memory SQLite, both on one fake clock.
 import { Database } from "bun:sqlite"
-import * as sqc from "@dobbykit/kit-db/columns/sqlite"
-import { createEntitlements, definePlans } from "@dobbykit/kit-db/entitlements"
-import { createDb } from "@dobbykit/kit-db/sqlite"
-import {
-  createPayments,
-  type Event,
-  memoryStore,
-  type PaymentGateway,
-} from "@dobbykit/kit-payments"
+import * as sqc from "@dobbykit/db/columns/sqlite"
+import { createEntitlements, definePlans } from "@dobbykit/db/entitlements"
+import { createDb } from "@dobbykit/db/sqlite"
+import { createPayments, type Event, memoryStore, type PaymentGateway } from "@dobbykit/payments"
 import { type Column, getTableColumns, getTableName, is, SQL, type Table } from "drizzle-orm"
 import { getTableConfig, SQLiteSyncDialect } from "drizzle-orm/sqlite-core"
 import { fakeClock } from "../src/clock"

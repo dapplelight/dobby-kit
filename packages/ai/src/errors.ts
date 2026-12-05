@@ -1,4 +1,4 @@
-import { ApiError } from "@dobbykit/kit-lib/api"
+import { ApiError } from "@dobbykit/lib/api"
 
 /**
  * Errors surface through the same envelope as the rest of the kit, so a product

@@ -21,7 +21,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dobbykit/kit-ui/components/sidebar"
+} from "@dobbykit/ui/components/sidebar"
 
 export function Demo() {
   return (
@@ -64,21 +64,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -108,7 +108,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
   useSidebar,
-} from "@dobbykit/kit-ui/components/sidebar"
+} from "@dobbykit/ui/components/sidebar"
 
 <SidebarProvider>
   <Sidebar>
@@ -130,7 +130,7 @@ Press `Ctrl+B` or `Cmd+B` to toggle. The demos turn the shortcut off so it does 
   <SidebarOffcanvasDemo />
 
 ```tsx
-import { Sidebar } from "@dobbykit/kit-ui/components/sidebar"
+import { Sidebar } from "@dobbykit/ui/components/sidebar"
 
 <Sidebar collapsible="offcanvas">
   {/* hidden entirely when collapsed */}
@@ -150,7 +150,7 @@ import {
   SidebarContent,
   SidebarInset,
   SidebarProvider,
-} from "@dobbykit/kit-ui/components/sidebar"
+} from "@dobbykit/ui/components/sidebar"
 
 <SidebarProvider>
   <SidebarInset>{/* page content */}</SidebarInset>

@@ -1,5 +1,5 @@
 /*
- * @dobbykit/kit-tokens — "Cinematic" theme
+ * @dobbykit/tokens — "Cinematic" theme
  *
  * Dark-first, cool neutrals, electric violet accent. Sharp architectural radii,
  * a large editorial type scale, slow deliberate motion.
@@ -10,8 +10,8 @@
  *
  * Usage:
  *   @import "tailwindcss";
- *   @import "@dobbykit/kit-tokens/cinematic.css";
- *   @import "@dobbykit/kit-tokens/base.css";
+ *   @import "@dobbykit/tokens/cinematic.css";
+ *   @import "@dobbykit/tokens/base.css";
  */
 
 @custom-variant dark (&:where(.dark, .dark *));

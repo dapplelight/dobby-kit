@@ -1,5 +1,5 @@
-import { spendKey } from "@dobbykit/kit-db/ai-spend"
-import { zValidator } from "@dobbykit/kit-server/http/validate"
+import { spendKey } from "@dobbykit/db/ai-spend"
+import { zValidator } from "@dobbykit/server/http/validate"
 import { Hono } from "hono"
 import { z } from "zod"
 import type { AppEnv } from "../app.ts"

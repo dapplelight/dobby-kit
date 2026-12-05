@@ -2,8 +2,8 @@
 // Vercel entry. Vercel deploys a Hono app with zero configuration from the
 // default export of a root index.ts (vercel.json pins the "hono" preset).
 // https://vercel.com/docs/frameworks/backend/hono
-import { upstashRateLimitStore } from "@dobbykit/kit-server/adapters/upstash"
-import { memoryStore } from "@dobbykit/kit-server/middleware/rate-limit"
+import { upstashRateLimitStore } from "@dobbykit/server/adapters/upstash"
+import { memoryStore } from "@dobbykit/server/middleware/rate-limit"
 import { createApp } from "./src/app.ts"
 
 const local = memoryStore()

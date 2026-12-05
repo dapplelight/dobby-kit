@@ -7,12 +7,12 @@ description: "Request id, security headers, CORS, CSRF, rate limiting and mainte
 
 ```ts
 import { Hono } from "hono"
-import { requestId } from "@dobbykit/kit-server/middleware/request-id"
-import { secureHeaders } from "@dobbykit/kit-server/middleware/secure-headers"
-import { corsMiddleware } from "@dobbykit/kit-server/middleware/cors"
-import { csrfMiddleware } from "@dobbykit/kit-server/middleware/csrf"
-import { type ClientIpTrust, rateLimit } from "@dobbykit/kit-server/middleware/rate-limit"
-import { durableObjectStore } from "@dobbykit/kit-server/middleware/rate-limit-do"
+import { requestId } from "@dobbykit/server/middleware/request-id"
+import { secureHeaders } from "@dobbykit/server/middleware/secure-headers"
+import { corsMiddleware } from "@dobbykit/server/middleware/cors"
+import { csrfMiddleware } from "@dobbykit/server/middleware/csrf"
+import { type ClientIpTrust, rateLimit } from "@dobbykit/server/middleware/rate-limit"
+import { durableObjectStore } from "@dobbykit/server/middleware/rate-limit-do"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
 const TRUST: ClientIpTrust = "none"
@@ -152,7 +152,7 @@ app.use("/api/auth/login", rateLimit({
 ### Maintenance switch with an admin bypass
 
 ```ts
-import { maintenanceMode } from "@dobbykit/kit-server/middleware/maintenance"
+import { maintenanceMode } from "@dobbykit/server/middleware/maintenance"
 import { app } from "./app"
 import { status } from "./status"
 
@@ -166,7 +166,7 @@ app.use("*", maintenanceMode({
 ### Cookies across origins
 
 ```ts
-import { csrfMiddleware } from "@dobbykit/kit-server/middleware/csrf"
+import { csrfMiddleware } from "@dobbykit/server/middleware/csrf"
 import { app } from "./app"
 
 // A SameSite=None session cookie loses Lax's protection: add CSRF before routes that read it.
@@ -177,7 +177,7 @@ app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL"] }))
 
 ```ts
 // Export from the worker entry so the binding finds it.
-export { RateLimitCounter } from "@dobbykit/kit-server/middleware/rate-limit-do"
+export { RateLimitCounter } from "@dobbykit/server/middleware/rate-limit-do"
 ```
 
 ```jsonc

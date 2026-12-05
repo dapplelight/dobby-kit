@@ -1,5 +1,5 @@
-import { SkipLink } from "@dobbykit/kit-ui/components/skip-link"
-import { ThemeToggle } from "@dobbykit/kit-ui/components/theme-toggle"
+import { SkipLink } from "@dobbykit/ui/components/skip-link"
+import { ThemeToggle } from "@dobbykit/ui/components/theme-toggle"
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router"
 
 export const Route = createRootRoute({

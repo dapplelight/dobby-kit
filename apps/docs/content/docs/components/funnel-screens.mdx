@@ -9,7 +9,7 @@ import { WebFunnelDemo, FunnelQuestionDemo, FunnelRedemptionDemo, ExpressCheckou
   <WebFunnelDemo />
 
 ```tsx
-import { WebFunnel } from "@dobbykit/kit-ui/screens/funnel-screens"
+import { WebFunnel } from "@dobbykit/ui/screens/funnel-screens"
 import { page } from "./funnel"
 
 function WebFunnelDemo() {
@@ -33,21 +33,21 @@ function WebFunnelDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -68,13 +68,13 @@ import {
   FunnelQuestion,
   ExpressCheckout,
   FunnelRedemption,
-} from "@dobbykit/kit-ui/screens/funnel-screens"
+} from "@dobbykit/ui/screens/funnel-screens"
 ```
 
 Props are shaped like kit-server's funnel routes JSON; actions come out as callbacks, so any client fits.
 
 ```tsx
-import { ExpressCheckout, WebFunnel } from "@dobbykit/kit-ui/screens/funnel-screens"
+import { ExpressCheckout, WebFunnel } from "@dobbykit/ui/screens/funnel-screens"
 import { page, startCheckout } from "./funnel"
 
 <WebFunnel page={page} onCheckout={startCheckout} renderCheckout={(r) => <ExpressCheckout {...r} />} />
@@ -88,7 +88,7 @@ import { page, startCheckout } from "./funnel"
   <WebFunnelDemo />
 
 ```tsx
-import { WebFunnel } from "@dobbykit/kit-ui/screens/funnel-screens"
+import { WebFunnel } from "@dobbykit/ui/screens/funnel-screens"
 import { page } from "./funnel"
 
 function WebFunnelDemo() {
@@ -113,7 +113,7 @@ function WebFunnelDemo() {
 
 ```tsx
 import { useState } from "react"
-import { FunnelQuestion } from "@dobbykit/kit-ui/screens/funnel-screens"
+import { FunnelQuestion } from "@dobbykit/ui/screens/funnel-screens"
 import { page } from "./funnel"
 
 function FunnelQuestionDemo() {
@@ -139,7 +139,7 @@ Stripe.js loads from Stripe at runtime; this demo passes a stand-in `loadStripe`
   <ExpressCheckoutDemo />
 
 ```tsx
-import { ExpressCheckout } from "@dobbykit/kit-ui/screens/funnel-screens"
+import { ExpressCheckout } from "@dobbykit/ui/screens/funnel-screens"
 
 function ExpressCheckoutDemo() {
   // A stand-in for Stripe.js so the demo needs no network or keys.
@@ -177,7 +177,7 @@ function ExpressCheckoutDemo() {
   <FunnelRedemptionDemo />
 
 ```tsx
-import { FunnelRedemption } from "@dobbykit/kit-ui/screens/funnel-screens"
+import { FunnelRedemption } from "@dobbykit/ui/screens/funnel-screens"
 
 function FunnelRedemptionDemo() {
   return (

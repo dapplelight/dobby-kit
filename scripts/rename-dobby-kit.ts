@@ -31,8 +31,8 @@ const VERB = "add|upgrade|diff|list|theme|conformance|check"
 
 const RULES: [RegExp, string][] = [
   // Packages, also written inside regular expressions (`@scope\/name`).
-  [/@dapplelight(\\?\/)signet-/g, "@dobbykit$1kit-"],
-  [/dapplelight-signet-/g, "dobbykit-kit-"], // npm pack tarball names
+  [/@dapplelight(\\?\/)signet-/g, "@dobbykit$1"],
+  [/dapplelight-signet-/g, "dobbykit-"], // npm pack tarball names
   // The npm scope on its own, and its tarball prefix. The GitHub org stays.
   [/@dapplelight(?!\w)/g, "@dobbykit"],
   [/\^dapplelight-/g, "^dobbykit-"],

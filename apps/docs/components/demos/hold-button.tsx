@@ -1,5 +1,5 @@
 "use client"
-import { HoldButton } from "@dobbykit/kit-ui/components/hold-button"
+import { HoldButton } from "@dobbykit/ui/components/hold-button"
 import { PauseIcon } from "lucide-react"
 
 export function HoldButtonDemo() {

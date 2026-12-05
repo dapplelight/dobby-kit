@@ -1,4 +1,4 @@
-# Using @dobbykit/kit-payments as an agent
+# Using @dobbykit/payments as an agent
 
 Two cases: you are **writing app code** with the package, or you are **an
 agent acting on payments** through the tools it generates.

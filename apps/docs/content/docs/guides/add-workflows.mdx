@@ -7,13 +7,13 @@ description: "Crash-safe multi-step runs that sleep, wait for events and pause f
 <Step>
 ### Install
 ```bash
-npm i @dobbykit/kit-server @dobbykit/kit-db hono drizzle-orm
+npm i @dobbykit/server @dobbykit/db hono drizzle-orm
 ```
 </Step>
 <Step>
 ### Add the tables
 ```ts title="server/db/schema.ts"
-import { workflowTables } from "@dobbykit/kit-db/columns/sqlite" // or columns/pg
+import { workflowTables } from "@dobbykit/db/columns/sqlite" // or columns/pg
 
 export const { workflowRuns, workflowSteps, workflowEvents } = workflowTables()
 ```
@@ -21,7 +21,7 @@ export const { workflowRuns, workflowSteps, workflowEvents } = workflowTables()
 <Step>
 ### Define a workflow
 ```ts title="server/workflows.ts"
-import { defineWorkflow } from "@dobbykit/kit-db/workflows"
+import { defineWorkflow } from "@dobbykit/db/workflows"
 import { psp } from "./psp"
 import { loadRequest } from "./requests"
 
@@ -43,8 +43,8 @@ Every tick replays from the top. Finished steps return their stored result, so s
 <Step>
 ### Create the engine
 ```ts title="server/workflows.ts"
-import { createWorkflows } from "@dobbykit/kit-db/workflows"
-import { kvApprovals } from "@dobbykit/kit-server/mcp"
+import { createWorkflows } from "@dobbykit/db/workflows"
+import { kvApprovals } from "@dobbykit/server/mcp"
 import { db } from "./db"
 import { workflowEvents, workflowRuns, workflowSteps } from "./db/schema"
 import type { Env } from "./env"
@@ -103,8 +103,8 @@ On Bun or Node use `wf.poll({ intervalMs: 1000, signal })`. Nothing runs until s
 <Step>
 ### Expose it over HTTP
 ```ts title="server/app.ts"
-import { workflowRoutes } from "@dobbykit/kit-server/http/workflows"
-import { requireStoredSession } from "@dobbykit/kit-server/auth/hono"
+import { workflowRoutes } from "@dobbykit/server/http/workflows"
+import { requireStoredSession } from "@dobbykit/server/auth/hono"
 import { Hono } from "hono"
 import { env } from "./env"
 import { sessionOpts } from "./session"

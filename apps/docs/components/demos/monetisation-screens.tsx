@@ -5,7 +5,7 @@ import {
   PromotionalGrantForm,
   type RemoteOffering,
   RemotePaywall,
-} from "@dobbykit/kit-ui/screens/monetisation-screens"
+} from "@dobbykit/ui/screens/monetisation-screens"
 
 const offering: RemoteOffering = {
   key: "main",

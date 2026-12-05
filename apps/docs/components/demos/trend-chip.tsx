@@ -1,5 +1,5 @@
 "use client"
-import { TrendChip } from "@dobbykit/kit-ui/domain/trend-chip"
+import { TrendChip } from "@dobbykit/ui/domain/trend-chip"
 
 export function TrendChipDemo() {
   return (

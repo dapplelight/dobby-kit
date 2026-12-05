@@ -1,10 +1,10 @@
 /**
  * dobby-kit conformance <baseUrl>: run the Dobby Kit wire-contract cases from
- * `@dobbykit/kit-spec/conformance` against a live backend. One line per
+ * `@dobbykit/spec/conformance` against a live backend. One line per
  * case, exit 1 when any fails.
  */
 
-import type { ConformanceReport } from "@dobbykit/kit-spec/conformance"
+import type { ConformanceReport } from "@dobbykit/spec/conformance"
 import { SignetCliError } from "./core.js"
 import { interactive, spinner } from "./prompt.js"
 
@@ -53,7 +53,7 @@ export async function conformance(args: string[]): Promise<number> {
   }
 
   // Lazy, so every other command still runs when this module cannot load.
-  const { runConformance } = await import("@dobbykit/kit-spec/conformance")
+  const { runConformance } = await import("@dobbykit/spec/conformance")
   const spin = interactive(json) ? spinner() : undefined
   spin?.start(`Running the wire contract against ${baseUrl}`)
   const report = await runConformance({

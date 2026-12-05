@@ -1,4 +1,4 @@
 @import "tailwindcss";
-@import "@dobbykit/kit-tokens/finance.css";
-@import "@dobbykit/kit-tokens/base.css";
-@source "../../node_modules/@dobbykit/kit-ui/dist";
+@import "@dobbykit/tokens/finance.css";
+@import "@dobbykit/tokens/base.css";
+@source "../../node_modules/@dobbykit/ui/dist";

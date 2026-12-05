@@ -9,7 +9,7 @@ import { ProgressDemo, ProgressLabelledDemo, ProgressControlledDemo, ProgressRan
   <ProgressDemo />
 
 ```tsx
-import { Progress } from "@dobbykit/kit-ui/components/progress"
+import { Progress } from "@dobbykit/ui/components/progress"
 
 export function Demo() {
   return <Progress value={64} aria-label="Storage used" />
@@ -24,21 +24,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -58,7 +58,7 @@ import {
   Progress,
   ProgressLabel,
   ProgressValue,
-} from "@dobbykit/kit-ui/components/progress"
+} from "@dobbykit/ui/components/progress"
 
 <Progress value={64} aria-label="Storage used" />
 ```
@@ -73,7 +73,7 @@ Built on UI SDK's progress, so the root takes its props.
   <ProgressLabelledDemo />
 
 ```tsx
-import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/kit-ui/components/progress"
+import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/ui/components/progress"
 
 <Progress value={72}>
   <ProgressLabel>Storage used</ProgressLabel>
@@ -90,8 +90,8 @@ import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/kit-ui/compone
 
 ```tsx
 import { useState } from "react"
-import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/kit-ui/components/progress"
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/ui/components/progress"
+import { Button } from "@dobbykit/ui/components/button"
 
 const [value, setValue] = useState(30)
 
@@ -110,7 +110,7 @@ const [value, setValue] = useState(30)
   <ProgressRangeDemo />
 
 ```tsx
-import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/kit-ui/components/progress"
+import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/ui/components/progress"
 
 <Progress value={3} min={0} max={5}>
   <ProgressLabel>Onboarding steps</ProgressLabel>
@@ -126,7 +126,7 @@ import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/kit-ui/compone
   <ProgressIndeterminateDemo />
 
 ```tsx
-import { Progress, ProgressLabel } from "@dobbykit/kit-ui/components/progress"
+import { Progress, ProgressLabel } from "@dobbykit/ui/components/progress"
 
 <Progress value={null} aria-label="Syncing">
   <ProgressLabel>Syncing orders</ProgressLabel>

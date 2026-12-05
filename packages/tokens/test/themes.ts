@@ -1,5 +1,5 @@
 /**
- * Proves the theme contract: compile Tailwind against the real @dobbykit/kit-ui
+ * Proves the theme contract: compile Tailwind against the real @dobbykit/ui
  * components under each theme and assert the same utility classes resolve to
  * different values.
  *

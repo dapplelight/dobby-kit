@@ -5,22 +5,22 @@ maturity: "stable"
 ---
 
 ```bash
-npm i @dobbykit/kit-ui @dobbykit/kit-tokens
+npm i @dobbykit/ui @dobbykit/tokens
 ```
 
 ## Quick start
 
 ```css title="app.css"
 @import "tailwindcss";
-@import "@dobbykit/kit-tokens/dobby.css";
-@import "@dobbykit/kit-tokens/base.css";
+@import "@dobbykit/tokens/dobby.css";
+@import "@dobbykit/tokens/base.css";
 /* Tailwind does not scan node_modules; the kit's class names must be seen. */
-@source "../node_modules/@dobbykit/kit-ui/dist";
+@source "../node_modules/@dobbykit/ui/dist";
 ```
 
 ```tsx
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { Card } from "@dobbykit/kit-ui/components/card"
+import { Button } from "@dobbykit/ui/components/button"
+import { Card } from "@dobbykit/ui/components/card"
 
 export function Invoice() {
   return (
@@ -31,7 +31,7 @@ export function Invoice() {
 }
 ```
 
-The barrel works too: `import { Button, Card } from "@dobbykit/kit-ui"`. Swap the theme file and every component changes.
+The barrel works too: `import { Button, Card } from "@dobbykit/ui"`. Swap the theme file and every component changes.
 
 ## Components
 

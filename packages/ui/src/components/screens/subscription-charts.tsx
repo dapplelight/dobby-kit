@@ -7,7 +7,7 @@
 // saved audiences and CSV export. Data is kit-db's `charts.metrics(...)`
 // result (or the JSON of `GET /charts`); filter changes go out as a callback.
 // recharts is an optional peer, so this screen has its own export path,
-// `@dobbykit/kit-ui/screens/subscription-charts`, never the barrel.
+// `@dobbykit/ui/screens/subscription-charts`, never the barrel.
 import { Download } from "lucide-react"
 import * as React from "react"
 import * as R from "recharts"

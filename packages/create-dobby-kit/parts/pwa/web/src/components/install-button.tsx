@@ -1,4 +1,4 @@
-import { Button } from "@dobbykit/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import { useSyncExternalStore } from "react"
 import { canInstall, install, subscribeInstall } from "../lib/pwa"
 

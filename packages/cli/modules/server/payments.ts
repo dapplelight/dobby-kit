@@ -9,9 +9,9 @@
  * `paymentsSchema("sqlite")`.
  */
 
-import { createPayments, sqlStore } from "@dobbykit/kit-payments"
-import { razorpay } from "@dobbykit/kit-payments/razorpay"
-import { stripe } from "@dobbykit/kit-payments/stripe"
+import { createPayments, sqlStore } from "@dobbykit/payments"
+import { razorpay } from "@dobbykit/payments/razorpay"
+import { stripe } from "@dobbykit/payments/stripe"
 import { type Context, Hono } from "hono"
 import { env } from "../env.ts"
 

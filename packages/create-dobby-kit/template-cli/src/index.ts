@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 
 import { parseArgs } from "node:util"
-import { createApiClient } from "@dobbykit/kit-lib/api"
+import { createApiClient } from "@dobbykit/lib/api"
 import {
   createSession,
   fromTokenResponse,
   tokenEndpointRefresh,
-} from "@dobbykit/kit-lib/session"
-import { fileStorage } from "@dobbykit/kit-lib/storage/file"
+} from "@dobbykit/lib/session"
+import { fileStorage } from "@dobbykit/lib/storage/file"
 import { AUTH_PATH, CLIENT_ID, DEFAULT_API_URL, sessionPath, WHOAMI_PATH } from "./config.ts"
 import { pollDeviceToken } from "./poll.ts"
 import { dim, fail, link, ok } from "./ui.ts"

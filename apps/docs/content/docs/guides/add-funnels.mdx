@@ -7,14 +7,14 @@ description: "A hosted quiz and checkout page with Apple Pay, Google Pay and URL
 <Step>
 ### Install
 ```bash
-npm i @dobbykit/kit-server @dobbykit/kit-payments @dobbykit/kit-db hono drizzle-orm
+npm i @dobbykit/server @dobbykit/payments @dobbykit/db hono drizzle-orm
 ```
 </Step>
 <Step>
 ### Define the funnel
 ```ts title="src/server/funnels.ts"
-import { createFunnels, funnelTables } from "@dobbykit/kit-db/funnels"
-import { redemptionLink } from "@dobbykit/kit-server/http/funnels"
+import { createFunnels, funnelTables } from "@dobbykit/db/funnels"
+import { redemptionLink } from "@dobbykit/server/http/funnels"
 import { sink } from "./analytics"
 import { db } from "./db"
 import { customerEvents } from "./db/schema"
@@ -43,7 +43,7 @@ export const funnels = createFunnels(db, {
 <Step>
 ### Apply gateway events
 ```ts title="src/server/payments.ts"
-import { createPayments } from "@dobbykit/kit-payments"
+import { createPayments } from "@dobbykit/payments"
 import { entitlements } from "./entitlements"
 import { gateways } from "./gateways"
 import { funnels } from "./funnels"
@@ -64,8 +64,8 @@ Nothing is granted until the gateway webhook signature verifies.
 ### Mount the routes
 ```ts title="src/app.ts"
 import { Hono } from "hono"
-import { funnelRoutes } from "@dobbykit/kit-server/http/funnels"
-import { type ClientIpTrust, rateLimit } from "@dobbykit/kit-server/middleware/rate-limit"
+import { funnelRoutes } from "@dobbykit/server/http/funnels"
+import { type ClientIpTrust, rateLimit } from "@dobbykit/server/middleware/rate-limit"
 import { env } from "./server/env"
 import { funnels } from "./server/funnels"
 import { payments } from "./server/payments"
@@ -102,7 +102,7 @@ This moves the anonymous buyer's plan, payments and history to the signed-in acc
 <Step>
 ### Read drop-off
 ```ts title="src/server/reports.ts"
-import { funnelSteps, type FunnelDefinition } from "@dobbykit/kit-db/funnels"
+import { funnelSteps, type FunnelDefinition } from "@dobbykit/db/funnels"
 import { store } from "./analytics"
 
 export async function readDropOff(def: FunnelDefinition) {

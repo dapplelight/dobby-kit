@@ -1,4 +1,4 @@
-import type { KeyValue } from "@dobbykit/kit-server/adapters"
+import type { KeyValue } from "@dobbykit/server/adapters"
 import { and, eq, gt, isNull, lte, or, sql } from "drizzle-orm"
 import type { Orm } from "./index.ts"
 import { kv } from "./schema.ts"
@@ -7,7 +7,7 @@ import { kv } from "./schema.ts"
  * kit-server's `KeyValue` over the kv table. bun:sqlite runs each statement
  * synchronously in one process, so `incr` is exact.
  * ponytail: one process per database file; running several API replicas, move
- * this to Upstash (`upstashKv` from @dobbykit/kit-server/adapters/upstash).
+ * this to Upstash (`upstashKv` from @dobbykit/server/adapters/upstash).
  */
 export function sqlKv(orm: Orm): KeyValue {
   const live = (key: string) =>

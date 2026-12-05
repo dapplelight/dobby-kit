@@ -7,13 +7,13 @@ description: "Send web push from a Worker with VAPID, prune dead subscriptions, 
 <Step>
 ### Install
 ```bash
-npm i @dobbykit/kit-server
+npm i @dobbykit/server
 ```
 </Step>
 <Step>
 ### Create the pusher
 ```ts title="server/push.ts"
-import { createPusher, webCryptoPushSender } from "@dobbykit/kit-server/notify/push"
+import { createPusher, webCryptoPushSender } from "@dobbykit/server/notify/push"
 import { db } from "./db"
 import type { Env } from "./env"
 
@@ -48,8 +48,8 @@ app.post("/orders/ord_1042/ship", async (c) => {
 <Step>
 ### Add email and operator alerts
 ```ts title="server/notify.ts"
-import { createEmailer } from "@dobbykit/kit-server/notify/email"
-import { createTelegram } from "@dobbykit/kit-server/notify/telegram"
+import { createEmailer } from "@dobbykit/server/notify/email"
+import { createTelegram } from "@dobbykit/server/notify/telegram"
 ```
 Telegram is operator-level only: never put user names, amounts or account ids in it.
 </Step>

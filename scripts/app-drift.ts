@@ -2,7 +2,7 @@
 /**
  * Which app is behind on which Dobby Kit fix?
  *
- * Reads the `@dobbykit/kit-*` (and `create-dobby-kit`) versions in each
+ * Reads the `@dobbykit/*` (and `create-dobby-kit`) versions in each
  * app's package.json, compares them with npm `latest`, and lists the
  * security-relevant CHANGELOG entries published in between, apps with the most
  * missed fixes first.
@@ -114,7 +114,7 @@ if (import.meta.main) {
     for (const [name, range] of Object.entries(deps)) {
       // Apps that have not renamed their imports yet are still reported.
       const ours =
-        /^@(?:dobbykit\/kit|dobby-ai\/kit|dapplelight\/signet)-|^create-(?:dobby-kit|signet-app)$/ // legacy-name
+        /^@dobbykit\/|^@(?:dobby-ai\/kit|dapplelight\/signet)-|^create-(?:dobby-kit|signet-app)$/ // legacy-name
       if (!ours.test(name)) continue
       const installed = /^(workspace|file|link):/.test(range) ? undefined : semver(range)
       if (!installed) {

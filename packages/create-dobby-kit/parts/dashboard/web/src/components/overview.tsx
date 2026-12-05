@@ -1,9 +1,9 @@
-import { Badge } from "@dobbykit/kit-ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@dobbykit/kit-ui/components/card"
-import { EmptyState } from "@dobbykit/kit-ui/components/empty-state"
-import { ErrorState } from "@dobbykit/kit-ui/components/error-state"
-import { Skeleton } from "@dobbykit/kit-ui/components/skeleton"
-import { type StatItem, StatStrip } from "@dobbykit/kit-ui/components/stat-strip"
+import { Badge } from "@dobbykit/ui/components/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@dobbykit/ui/components/card"
+import { EmptyState } from "@dobbykit/ui/components/empty-state"
+import { ErrorState } from "@dobbykit/ui/components/error-state"
+import { Skeleton } from "@dobbykit/ui/components/skeleton"
+import { type StatItem, StatStrip } from "@dobbykit/ui/components/stat-strip"
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@dobbykit/kit-ui/components/table"
+} from "@dobbykit/ui/components/table"
 import { useQuery } from "@tanstack/react-query"
 
 export type OverviewData = {

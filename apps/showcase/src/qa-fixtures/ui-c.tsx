@@ -1,8 +1,8 @@
-import { Button } from "@dobbykit/kit-ui/components/button"
-import { Input } from "@dobbykit/kit-ui/components/input"
-import { Label } from "@dobbykit/kit-ui/components/label"
-import { PillGroup } from "@dobbykit/kit-ui/components/pill-group"
-import { Popover, PopoverContent, PopoverTrigger } from "@dobbykit/kit-ui/components/popover"
+import { Button } from "@dobbykit/ui/components/button"
+import { Input } from "@dobbykit/ui/components/input"
+import { Label } from "@dobbykit/ui/components/label"
+import { PillGroup } from "@dobbykit/ui/components/pill-group"
+import { Popover, PopoverContent, PopoverTrigger } from "@dobbykit/ui/components/popover"
 import {
   MASKED_VALUE,
   MaskToggle,
@@ -11,12 +11,12 @@ import {
   RatioProgress,
   RatioText,
   usePrivacyMask,
-} from "@dobbykit/kit-ui/components/privacy-mask"
-import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/kit-ui/components/progress"
-import { RadioGroup, RadioGroupItem } from "@dobbykit/kit-ui/components/radio-group"
-import { RichTextContent, RichTextEditor } from "@dobbykit/kit-ui/components/rich-text-editor"
-import { SchemaForm } from "@dobbykit/kit-ui/components/schema-form"
-import { SearchInput } from "@dobbykit/kit-ui/components/search-input"
+} from "@dobbykit/ui/components/privacy-mask"
+import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/ui/components/progress"
+import { RadioGroup, RadioGroupItem } from "@dobbykit/ui/components/radio-group"
+import { RichTextContent, RichTextEditor } from "@dobbykit/ui/components/rich-text-editor"
+import { SchemaForm } from "@dobbykit/ui/components/schema-form"
+import { SearchInput } from "@dobbykit/ui/components/search-input"
 import {
   Select,
   SelectContent,
@@ -26,8 +26,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@dobbykit/kit-ui/components/select"
-import { ShortcutsHelp, useListNavigation } from "@dobbykit/kit-ui/components/shortcuts"
+} from "@dobbykit/ui/components/select"
+import { ShortcutsHelp, useListNavigation } from "@dobbykit/ui/components/shortcuts"
 import {
   Sidebar,
   SidebarContent,
@@ -41,11 +41,11 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dobbykit/kit-ui/components/sidebar"
-import { Skeleton } from "@dobbykit/kit-ui/components/skeleton"
-import { SkipLink } from "@dobbykit/kit-ui/components/skip-link"
-import { Slider } from "@dobbykit/kit-ui/components/slider"
-import { TooltipProvider } from "@dobbykit/kit-ui/components/tooltip"
+} from "@dobbykit/ui/components/sidebar"
+import { Skeleton } from "@dobbykit/ui/components/skeleton"
+import { SkipLink } from "@dobbykit/ui/components/skip-link"
+import { Slider } from "@dobbykit/ui/components/slider"
+import { TooltipProvider } from "@dobbykit/ui/components/tooltip"
 import {
   BuildingIcon,
   FileTextIcon,

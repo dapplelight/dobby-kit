@@ -1,5 +1,5 @@
 /**
- * DOM rendering checks for @dobbykit/kit-ui: real components mounted in
+ * DOM rendering checks for @dobbykit/ui: real components mounted in
  * happy-dom and driven through testing-library, the way an app uses them.
  * test/ui.tsx stays DOM-free on purpose (it checks the no-window fallbacks),
  * so this file runs in its own process.

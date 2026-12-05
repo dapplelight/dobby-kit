@@ -54,8 +54,8 @@ The device gets the seed with its lease and cannot pick its own; the server keep
 The device runs the same logic version with the seed from its lease, and sends a hash of what it got, so the server can tell a matching replay from a mismatch.
 
 ```ts
-import { createOutbox } from "@dobbykit/kit-lib/offline"
-import { indexedDbStorage } from "@dobbykit/kit-lib/storage"
+import { createOutbox } from "@dobbykit/lib/offline"
+import { indexedDbStorage } from "@dobbykit/lib/storage"
 
 type CheckIn = { resource: string; version: string; inputs: unknown[]; resultHash: string }
 

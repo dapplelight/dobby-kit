@@ -1,5 +1,5 @@
 "use client"
-import { Alert, AlertDescription, AlertTitle } from "@dobbykit/kit-ui/components/alert"
+import { Alert, AlertDescription, AlertTitle } from "@dobbykit/ui/components/alert"
 import { AlertTriangleIcon, CircleAlertIcon, InfoIcon } from "lucide-react"
 
 /** The homepage alerts tile ("Card declined"), also the Alert composition. */

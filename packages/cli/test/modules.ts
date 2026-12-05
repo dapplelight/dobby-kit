@@ -54,7 +54,7 @@ function apiApp(root: string, lockfile?: string): string {
     join(root, "package.json"),
     JSON.stringify({
       name: "api",
-      dependencies: { "@dobbykit/kit-server": "^0.4.0", hono: "^4.13.8", zod: "^4.6.5" },
+      dependencies: { "@dobbykit/server": "^0.4.0", hono: "^4.13.8", zod: "^4.6.5" },
     }),
   )
   if (lockfile) writeFileSync(join(root, lockfile), "")
@@ -80,7 +80,7 @@ try {
   ok(
     "registry: modules are app-root items with npm versions from the workspace",
     MODULES.every((n) => reg.items[n]?.root === "app") &&
-      reg.items.auth?.peers["@dobbykit/kit-server"] ===
+      reg.items.auth?.peers["@dobbykit/server"] ===
         `^${JSON.parse(read(PACKAGES, "server/package.json")).version}` &&
       JSON.stringify(reg.items.admin?.deps) === JSON.stringify(["auth", "db"]) &&
       !reg.items.db?.private?.length &&
@@ -115,10 +115,10 @@ try {
     ok(
       `add (${name}): prints the install for its package manager, public packages only`,
       r1.out.includes(cmd) &&
-        r1.out.includes("@dobbykit/kit-payments@^") &&
+        r1.out.includes("@dobbykit/payments@^") &&
         r1.out.includes("drizzle-orm@") &&
-        r1.out.includes("@dobbykit/kit-db@^") &&
-        !r1.out.includes("@dobbykit/kit-server@") &&
+        r1.out.includes("@dobbykit/db@^") &&
+        !r1.out.includes("@dobbykit/server@") &&
         !r1.out.includes("not on npm yet"),
       r1.out,
     )
@@ -195,10 +195,10 @@ try {
   cli(tc, "add", ...MODULES, "--no-install")
   mkdirSync(join(tc, "node_modules/@dobbykit"), { recursive: true })
   const links: [string, string][] = [
-    ["@dobbykit/kit-server", "server"],
-    ["@dobbykit/kit-db", "db"],
-    ["@dobbykit/kit-payments", "payments"],
-    ["@dobbykit/kit-lib", "lib"],
+    ["@dobbykit/server", "server"],
+    ["@dobbykit/db", "db"],
+    ["@dobbykit/payments", "payments"],
+    ["@dobbykit/lib", "lib"],
     ["hono", "server/node_modules/hono"],
     ["zod", "server/node_modules/zod"],
     ["drizzle-orm", "db/node_modules/drizzle-orm"],
@@ -224,9 +224,9 @@ try {
     JSON.stringify({
       name: "cm",
       dependencies: {
-        "@dobbykit/kit-ai": "^0.4.0",
-        "@dobbykit/kit-db": "^0.1.0",
-        "@dobbykit/kit-server": "^0.5.0",
+        "@dobbykit/ai": "^0.4.0",
+        "@dobbykit/db": "^0.1.0",
+        "@dobbykit/server": "^0.5.0",
         ai: "^6.0.0",
         zod: "^4.0.0",
       },
@@ -341,7 +341,7 @@ registerIngest({}, "/b", { sink: null, userId: () => "u" })
   mkdirSync(nots, { recursive: true })
   writeFileSync(
     join(nots, "package.json"),
-    JSON.stringify({ dependencies: { "@dobbykit/kit-ai": "^0.4.0" } }),
+    JSON.stringify({ dependencies: { "@dobbykit/ai": "^0.4.0" } }),
   )
   const nt = cli(nots, "upgrade")
   ok(

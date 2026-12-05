@@ -1,5 +1,5 @@
-import { ApiException } from "@dobbykit/kit-server/http"
-import { zValidator } from "@dobbykit/kit-server/http/validate"
+import { ApiException } from "@dobbykit/server/http"
+import { zValidator } from "@dobbykit/server/http/validate"
 import { Hono } from "hono"
 import { z } from "zod"
 import type { AppEnv } from "../app.ts"

@@ -7,7 +7,7 @@ description: "Sign in without UI, seed data, and screenshot every theme in light
 
 ```ts
 import { test } from "@playwright/test"
-import { expectAcrossThemes, seed, signInAs } from "@dobbykit/kit-test/playwright"
+import { expectAcrossThemes, seed, signInAs } from "@dobbykit/test/playwright"
 
 const BASE = "http://localhost:5173"
 const secret = process.env.SESSION_SECRET as string
@@ -67,7 +67,7 @@ Baselines differ by OS and browser build. Write them with `--update-snapshots` o
 
 ```ts
 import { test } from "@playwright/test"
-import { expectAcrossThemes } from "@dobbykit/kit-test/playwright"
+import { expectAcrossThemes } from "@dobbykit/test/playwright"
 
 test("invoice list", async ({ page }) => {
   await expectAcrossThemes(page, "invoice-list", {
@@ -82,7 +82,7 @@ test("invoice list", async ({ page }) => {
 
 ```ts
 import { test } from "@playwright/test"
-import { expectAcrossThemes } from "@dobbykit/kit-test/playwright"
+import { expectAcrossThemes } from "@dobbykit/test/playwright"
 
 test("settings", async ({ page }) => {
   await expectAcrossThemes(page, "settings", {

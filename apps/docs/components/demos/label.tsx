@@ -1,7 +1,7 @@
 "use client"
-import { Checkbox } from "@dobbykit/kit-ui/components/checkbox"
-import { Input } from "@dobbykit/kit-ui/components/input"
-import { Label } from "@dobbykit/kit-ui/components/label"
+import { Checkbox } from "@dobbykit/ui/components/checkbox"
+import { Input } from "@dobbykit/ui/components/input"
+import { Label } from "@dobbykit/ui/components/label"
 
 export function LabelDemo() {
   return (

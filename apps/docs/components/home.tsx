@@ -4,7 +4,7 @@ import { useId, useState } from "react"
 
 const COMMANDS = [
   { label: "New app", command: "npx create-dobby-kit@latest my-app" },
-  { label: "MCP server", command: "claude mcp add dobby-kit -- bunx @dobbykit/kit-mcp" },
+  { label: "MCP server", command: "claude mcp add dobby-kit -- bunx @dobbykit/mcp" },
 ] as const
 
 /** Copies `text` and shows a check for two seconds. */

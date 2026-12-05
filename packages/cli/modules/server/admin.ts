@@ -8,9 +8,9 @@
  * list and get.
  */
 
-import { defineAdmin, roles } from "@dobbykit/kit-db/admin"
-import type { ValidSession } from "@dobbykit/kit-server/auth/sessions"
-import { adminRoutes as mountAdmin } from "@dobbykit/kit-server/http/admin"
+import { defineAdmin, roles } from "@dobbykit/db/admin"
+import type { ValidSession } from "@dobbykit/server/auth/sessions"
+import { adminRoutes as mountAdmin } from "@dobbykit/server/http/admin"
 import { Hono } from "hono"
 import { requireAuth } from "./auth.ts"
 import { dbFor, schema } from "./db.ts"

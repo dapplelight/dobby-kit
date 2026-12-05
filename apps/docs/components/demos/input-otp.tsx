@@ -4,7 +4,7 @@ import {
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot,
-} from "@dobbykit/kit-ui/components/input-otp"
+} from "@dobbykit/ui/components/input-otp"
 import { useState } from "react"
 
 export function InputOTPDemo() {

@@ -5,14 +5,14 @@ maturity: "beta"
 ---
 
 ```bash
-npm i @dobbykit/kit-ai
+npm i @dobbykit/ai
 ```
 
 ## Quick start
 ```ts
 import { z } from "zod"
-import { createExtractor, memoryCache, createBudgetLedger } from "@dobbykit/kit-ai"
-import { aiSdkProvider } from "@dobbykit/kit-ai/providers/ai-sdk"
+import { createExtractor, memoryCache, createBudgetLedger } from "@dobbykit/ai"
+import { aiSdkProvider } from "@dobbykit/ai/providers/ai-sdk"
 import { model } from "./model"
 
 const ai = createExtractor({
