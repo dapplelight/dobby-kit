@@ -93,6 +93,22 @@ export const defaultLabels = {
   copyLog: "Copy log",
   logCopied: "Copied",
   jumpToLatest: "Jump to latest",
+  compareBefore: "Before",
+  compareAfter: "After",
+  compareHandle: "Comparison position",
+  compareSlide: "Slide",
+  compareSideBySide: "Side by side",
+  compareView: "View",
+  screenPhone: "Phone",
+  screenTablet: "Tablet",
+  screenDesktop: "Desktop",
+  openScreen: (title: string) => `Open ${title}`,
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  zoomReset: (percent: number) => `Zoom ${percent}%, reset to 100%`,
+  pinHint: "Click the image to add a pin",
+  pinLabel: (n: number) => `Pin ${n}`,
+  pinNoNote: "No note yet",
 }
 
 export type Labels = typeof defaultLabels
