@@ -16,7 +16,7 @@ export function KitLabels({ children }: { children: React.ReactNode }) {
             ? (value: string) => t(`signet.${key}`, { value })
             : t(`signet.${key}`),
         ]),
-      ) as Labels,
+      ) as unknown as Labels,
     [t],
   )
   return <LabelsProvider labels={labels}>{children}</LabelsProvider>

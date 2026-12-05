@@ -24,32 +24,31 @@ import { publicUser } from "./auth.ts"
 // payments:begin
 export const accountRoutes = (s: Services) =>
   // account:begin
-  new Hono<AppEnv>()
-    .get("/me", async (c) => {
-      const user = c.get("user")
-      const { plan } = await s.entitlements.get(user.id)
-      return c.json({ user: publicUser(user), plan })
-    })
-  // account:end
-  // !account:begin
   new Hono<AppEnv>().get("/me", async (c) => {
     const user = c.get("user")
     const { plan } = await s.entitlements.get(user.id)
     return c.json({ user: publicUser(user), plan })
   })
-  // !account:end
+// account:end
+// !account:begin
+new Hono<AppEnv>().get("/me", async (c) => {
+  const user = c.get("user")
+  const { plan } = await s.entitlements.get(user.id)
+  return c.json({ user: publicUser(user), plan })
+})
+// !account:end
 // payments:end
 // !payments:begin
 // account:begin
 export const accountRoutes = (s: Services) =>
-  new Hono<AppEnv>()
-    .get("/me", (c) => c.json({ user: publicUser(c.get("user")) }))
+  new Hono<AppEnv>().get("/me", (c) => c.json({ user: publicUser(c.get("user")) }))
 // account:end
 // !account:begin
 export const accountRoutes = (_s: Services) =>
-  new Hono<AppEnv>().get("/me", (c) => c.json({ user: publicUser(c.get("user")) }))
-// !account:end
-// !payments:end
+  new Hono<AppEnv>()
+    .get("/me", (c) => c.json({ user: publicUser(c.get("user")) }))
+    // !account:end
+    // !payments:end
     // account:begin
     .patch(
       "/me",
@@ -89,4 +88,4 @@ export const accountRoutes = (_s: Services) =>
         throw new ApiException(404, "Key not found.", "NOT_FOUND")
       return c.json({ revoked: 1 })
     })
-    // account:end
+// account:end

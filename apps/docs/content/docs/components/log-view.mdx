@@ -55,6 +55,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add log-view
 
 ```tsx
 import { type LogEntry, LogView } from "@dobbykit/ui"
+import { useState } from "react"
 
 const [lines, setLines] = useState<LogEntry[]>([])
 // as output arrives: setLines((ls) => [...ls, { time: "09:00:01", level: "info", text }])
@@ -78,6 +79,8 @@ Pass a new, longer array as lines arrive. While the reader is at the bottom, the
   <LogViewPlainDemo />
 
 ```tsx
+import { LogView } from "@dobbykit/ui"
+
 <LogView
   lines={["$ bun run build", "Bundled 42 modules in 180ms", "Wrote dist/index.js"]}
   follow={false}
