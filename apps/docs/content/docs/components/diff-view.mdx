@@ -1,0 +1,127 @@
+---
+title: "Diff view"
+description: "A unified diff, file by file, with notes under the lines they are about."
+---
+
+import { DiffViewDemo, DiffViewCollapsedDemo } from "@/components/demos/diff-view"
+
+<Preview>
+  <DiffViewDemo />
+
+```tsx
+import { Button } from "@dobby-ai/kit-ui/components/button"
+import { DiffView } from "@dobby-ai/kit-ui/components/diff-view"
+
+export function Demo({ diff }: { diff: string }) {
+  return (
+    <DiffView
+      diff={diff}
+      annotations={[
+        {
+          file: "src/garden/plant.ts",
+          line: 3,
+          tone: "warn",
+          content: "Four seeds may crowd a small pot.",
+          actions: <Button size="sm">Apply</Button>,
+        },
+      ]}
+    />
+  )
+}
+```
+
+</Preview>
+
+## Installation
+
+<Tabs items={["npm", "pnpm", "bun", "copy source"]}>
+<Tab value="npm">
+
+```bash
+npm i @dobby-ai/kit-ui
+```
+
+</Tab>
+<Tab value="pnpm">
+
+```bash
+pnpm add @dobby-ai/kit-ui
+```
+
+</Tab>
+<Tab value="bun">
+
+```bash
+bun add @dobby-ai/kit-ui
+```
+
+</Tab>
+<Tab value="copy source">
+
+```bash
+bun path/to/dobby-kit/packages/cli/src/index.ts add diff-view
+```
+
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { DiffView } from "@dobby-ai/kit-ui/components/diff-view"
+
+<DiffView diff={gitDiffText} />
+```
+
+Pass the text of `git diff` (or `diff -u`). DiffView parses it itself, with no library: files, hunks, added, removed and unchanged lines, renames, new and deleted files, and the "No newline at end of file" marker. `parseDiff` is exported if you need the files without the view.
+
+Each file is a row with a chevron, its path, `+N −N` and a copy button. Click it, or press Enter or Space, to close or open the file; it slides shut, and does not move at all when the user prefers reduced motion. Added and removed rows get a soft tint with a strong strip in the gutter. Long lines never scroll the page: in one column on a wide screen they scroll sideways inside the file; in two columns and on phones they wrap under the code, so both sides stay in step.
+
+`layout="auto"` (the default) shows two columns, old and new, at 834px wide and up. `"split"` asks for two columns from 768px; phones always get one column. In two columns the empty side of an added or removed line is hatched.
+
+## Examples
+
+### Notes under a line
+
+An annotation names a `file`, a `line` and a `side` (`"new"` by default, `"old"` for the original's numbering), a `tone` (`neutral`, `info`, `good`, `warn`, `danger`), its `content` and optional `actions`: your own buttons, shown under the text. On phones the buttons inside a note are at least 44px tall.
+
+### A file that starts closed
+
+<Preview>
+  <DiffViewCollapsedDemo />
+
+```tsx
+<DiffView diff={diff} layout="unified" defaultCollapsed={["notes/new-idea.md"]} />
+```
+
+</Preview>
+
+## Customising
+
+1. **Tokens.** Rows use `accent-green` and `accent-red`, hunk rows `accent-blue`, note strips the tone's accent; change those in your theme.
+2. **Props.** `layout`, `annotations`, `defaultCollapsed`, `onFileToggle`. The words it says itself (`diffSummary`, `diffLineCounts`, `diffStatus`, `diffAdded`, `diffRemoved`, `diffNoNewline`, `copyPath`, `copied`) come from `LabelsProvider`.
+3. **`className`.** Merged onto the root.
+4. **`classNames`.** One key per part: `summary`, `file`, `header`, `trigger`, `path`, `copy`, `body`, `row`, `gutter`, `code`, `hunk`, `annotation`. Every part also has a `data-slot` (`diff-view-file`, `diff-view-row`, ...); rows carry `data-kind` and notes `data-tone`.
+5. **Own the source.** `bun path/to/dobby-kit/packages/cli/src/index.ts add diff-view` copies the file into your project.
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `diff` | `string` | `-` | The unified diff text. |
+| `annotations` | `DiffAnnotation[]` | `[]` | Notes shown under their line. |
+| `layout` | `"unified" \| "split" \| "auto"` | `"auto"` | One column, two, or two at 834px and up. Phones always get one. |
+| `defaultCollapsed` | `string[]` | `[]` | Paths of files that start closed. |
+| `onFileToggle` | `(path: string, open: boolean) => void` | `-` | Called when a file opens or closes. |
+| `classNames` | `Partial<Record<Part, string>>` | `{}` | Classes per part. |
+
+Plus every native `<div>` prop except `children`.
+
+| `DiffAnnotation` field | Type | Description |
+| --- | --- | --- |
+| `file` | `string` | The file's path (the old path for a deleted file). |
+| `line` | `number` | Line number on `side`. |
+| `side` | `"old" \| "new"` | Defaults to `"new"`. |
+| `tone` | `"neutral" \| "info" \| "good" \| "warn" \| "danger"` | Colours the strip and dot. |
+| `content` | `ReactNode` | The note. |
+| `actions` | `ReactNode` | Your buttons, under the note. |
