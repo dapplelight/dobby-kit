@@ -53,8 +53,31 @@ export interface ScreenTileProps {
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
   style?: StyleProp<ViewStyle>
+  /** Extra style for the screenshot card. */
+  cardStyle?: StyleProp<ViewStyle>
+  /** Extra style for the title and caption block. */
+  captionStyle?: StyleProp<ViewStyle>
+  /** Extra style for the full screen viewer's zoom bar. */
+  controlsStyle?: StyleProp<ViewStyle>
+  /** Replaces the title and caption under the card. */
+  renderCaption?: (info: { title: string; caption?: string }) => React.ReactNode
+  /** Replaces the viewer's minus / % / plus bar. */
+  renderViewerControls?: (controls: ScreenViewerControls) => React.ReactNode
   /** Labels, in your language. */
   labels?: Partial<typeof LABELS>
+}
+
+export interface ScreenViewerControls {
+  /** 1 is fit to screen. */
+  zoom: number
+  /** Zoom as a whole percent, like 125. */
+  percent: number
+  canZoomIn: boolean
+  canZoomOut: boolean
+  zoomIn: () => void
+  zoomOut: () => void
+  reset: () => void
+  close: () => void
 }
 
 const LABELS = {
@@ -103,6 +126,11 @@ export function ScreenTile({
   kitTheme = "editorial",
   scheme,
   style,
+  cardStyle,
+  captionStyle,
+  controlsStyle,
+  renderCaption,
+  renderViewerControls,
   labels,
 }: ScreenTileProps) {
   const l = { ...LABELS, ...labels }
@@ -203,14 +231,17 @@ export function ScreenTile({
         {...toNativeProps({ role: "button", "aria-label": l.open(title) })}
         onPress={() => setOpen(true)}
         onLayout={(e) => setCardW(e.nativeEvent.layout.width)}
-        style={({ pressed }) => ({
-          aspectRatio,
-          overflow: "hidden",
-          borderRadius: t.radius.xl,
-          borderWidth: 1,
-          borderColor: pressed ? c.borderStrong : c.borderDefault,
-          backgroundColor: c.bgElevated,
-        })}
+        style={({ pressed }) => [
+          {
+            aspectRatio,
+            overflow: "hidden",
+            borderRadius: t.radius.xl,
+            borderWidth: 1,
+            borderColor: pressed ? c.borderStrong : c.borderDefault,
+            backgroundColor: c.bgElevated,
+          },
+          cardStyle,
+        ]}
       >
         {/* Top-aligned and as wide as the card, like the web one: the bottom is what gets cropped. */}
         <View style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
@@ -230,16 +261,20 @@ export function ScreenTile({
           {chip(`${theme === "dark" ? "☾" : "☀︎"} ${theme === "dark" ? l.dark : l.light}`)}
         </View>
       </Pressable>
-      <View style={{ marginTop: 8, paddingHorizontal: 2 }}>
-        <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "500", color: c.textPrimary }}>
-          {title}
-        </Text>
-        {caption != null && (
-          <Text numberOfLines={1} style={{ fontSize: 12, color: c.textMuted }}>
-            {caption}
+      {renderCaption ? (
+        renderCaption({ title, caption })
+      ) : (
+        <View style={[{ marginTop: 8, paddingHorizontal: 2 }, captionStyle]}>
+          <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "500", color: c.textPrimary }}>
+            {title}
           </Text>
-        )}
-      </View>
+          {caption != null && (
+            <Text numberOfLines={1} style={{ fontSize: 12, color: c.textMuted }}>
+              {caption}
+            </Text>
+          )}
+        </View>
+      )}
 
       <Modal
         visible={open}
@@ -325,30 +360,44 @@ export function ScreenTile({
               <Text style={{ fontSize: 16, color: c.textPrimary }}>✕</Text>
             </Pressable>
           </View>
-          <View
-            style={[
-              glass,
-              {
-                position: "absolute",
-                bottom: 32,
-                alignSelf: "center",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-                padding: 4,
-                borderRadius: 30,
-                elevation: 4,
-                shadowColor: "#000",
-                shadowOpacity: 0.15,
-                shadowRadius: 8,
-                shadowOffset: { width: 0, height: 2 },
-              },
-            ]}
-          >
-            {barBtn(l.zoomOut, "−", view.api.zoomOut, zoom <= MIN_ZOOM)}
-            {barBtn(l.zoomReset(zoomPercent(zoom)), `${zoomPercent(zoom)}%`, view.api.reset)}
-            {barBtn(l.zoomIn, "+", view.api.zoomIn, zoom >= MAX_ZOOM)}
-          </View>
+          {renderViewerControls ? (
+            renderViewerControls({
+              zoom,
+              percent: zoomPercent(zoom),
+              canZoomIn: zoom < MAX_ZOOM,
+              canZoomOut: zoom > MIN_ZOOM,
+              zoomIn: view.api.zoomIn,
+              zoomOut: view.api.zoomOut,
+              reset: view.api.reset,
+              close: () => setOpen(false),
+            })
+          ) : (
+            <View
+              style={[
+                glass,
+                {
+                  position: "absolute",
+                  bottom: 32,
+                  alignSelf: "center",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: 4,
+                  borderRadius: 30,
+                  elevation: 4,
+                  shadowColor: "#000",
+                  shadowOpacity: 0.15,
+                  shadowRadius: 8,
+                  shadowOffset: { width: 0, height: 2 },
+                },
+                controlsStyle,
+              ]}
+            >
+              {barBtn(l.zoomOut, "−", view.api.zoomOut, zoom <= MIN_ZOOM)}
+              {barBtn(l.zoomReset(zoomPercent(zoom)), `${zoomPercent(zoom)}%`, view.api.reset)}
+              {barBtn(l.zoomIn, "+", view.api.zoomIn, zoom >= MAX_ZOOM)}
+            </View>
+          )}
         </View>
       </Modal>
     </View>

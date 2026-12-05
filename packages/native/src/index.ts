@@ -1,7 +1,13 @@
 export { CompareSlider, type CompareSliderProps } from "./compare-slider"
-export { type DiffAnnotation, DiffView, type DiffViewProps } from "./diff-view"
+export {
+  type DiffAnnotation,
+  type DiffFileState,
+  type DiffLineState,
+  DiffView,
+  type DiffViewProps,
+} from "./diff-view"
 export { HoldButton, type HoldButtonProps } from "./hold-button"
-export { LogView, type LogViewProps } from "./log-view"
+export { type LogRowState, LogView, type LogViewProps } from "./log-view"
 export {
   type Pin,
   PinComment,
@@ -10,5 +16,11 @@ export {
   type PinState,
   type PinThreadComment,
 } from "./pin-comment"
-export { ScreenTile, type ScreenTileProps } from "./screen-tile"
-export { type TraceSpan, TraceWaterfall, type TraceWaterfallProps } from "./trace-waterfall"
+export { ScreenTile, type ScreenTileProps, type ScreenViewerControls } from "./screen-tile"
+export {
+  type TraceBarState,
+  type TraceRowState,
+  type TraceSpan,
+  TraceWaterfall,
+  type TraceWaterfallProps,
+} from "./trace-waterfall"

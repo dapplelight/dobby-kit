@@ -13,6 +13,7 @@ import {
   Pressable,
   type StyleProp,
   Text,
+  type TextStyle,
   useColorScheme,
   View,
   type ViewStyle,
@@ -32,6 +33,17 @@ export interface HoldButtonProps {
   holdingLabel?: React.ReactNode
   doneLabel?: React.ReactNode
   disabled?: boolean
+  /** Replaces the label. `progress` is an Animated.Value from 0 to 1 over the hold. */
+  renderLabel?: (
+    state: { holding: boolean; done: boolean },
+    extra: { progress: Animated.Value; color: string },
+  ) => React.ReactNode
+  /** Extra style for the label text. */
+  labelStyle?: StyleProp<TextStyle>
+  /** Extra style for the fill that grows while holding. */
+  fillStyle?: StyleProp<ViewStyle>
+  /** Text in your language: the screen reader hint, and the holding and done labels. */
+  labels?: { hint?: string; holding?: React.ReactNode; done?: React.ReactNode }
   /** Default "editorial". */
   theme?: ThemeName
   /** Defaults to the OS scheme. */
@@ -74,6 +86,10 @@ export function HoldButton({
   theme = "editorial",
   scheme,
   style,
+  renderLabel,
+  labelStyle,
+  fillStyle,
+  labels,
 }: HoldButtonProps) {
   const id = React.useId()
   const [hold] = React.useState(() => holdButton({ id, holdMs, disabled, onConfirm }))
@@ -132,7 +148,7 @@ export function HoldButton({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint={done ? undefined : "Press and hold to confirm"}
+      accessibilityHint={done ? undefined : (labels?.hint ?? "Press and hold to confirm")}
       accessibilityState={{ disabled: !!disabled, busy: holding }}
       disabled={disabled}
       onPressIn={() => hold.api.press()}
@@ -159,39 +175,50 @@ export function HoldButton({
       {!done && (
         <Animated.View
           pointerEvents="none"
-          style={{
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: alpha(accent, 0.15),
-            transformOrigin: "left",
-            transform: [{ scaleX: fill }],
-          }}
+          style={[
+            {
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: alpha(accent, 0.15),
+              transformOrigin: "left",
+              transform: [{ scaleX: fill }],
+            },
+            fillStyle,
+          ]}
         />
       )}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        {done && (
-          <Animated.Text
-            style={{
-              color: fg,
-              fontSize: s.fontSize + 2,
-              fontWeight: "700",
-              transform: [{ scale: pop }],
-            }}
+      {renderLabel ? (
+        renderLabel({ holding, done }, { progress: fill, color: fg })
+      ) : (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          {done && (
+            <Animated.Text
+              style={{
+                color: fg,
+                fontSize: s.fontSize + 2,
+                fontWeight: "700",
+                transform: [{ scale: pop }],
+              }}
+            >
+              ✓
+            </Animated.Text>
+          )}
+          <Text
+            accessibilityLiveRegion={done ? "polite" : undefined}
+            numberOfLines={1}
+            style={[{ color: fg, fontSize: s.fontSize, fontWeight: "500" }, labelStyle]}
           >
-            ✓
-          </Animated.Text>
-        )}
-        <Text
-          accessibilityLiveRegion={done ? "polite" : undefined}
-          numberOfLines={1}
-          style={{ color: fg, fontSize: s.fontSize, fontWeight: "500" }}
-        >
-          {done ? doneLabel : holding ? holdingLabel : children}
-        </Text>
-      </View>
+            {done
+              ? (labels?.done ?? doneLabel)
+              : holding
+                ? (labels?.holding ?? holdingLabel)
+                : children}
+          </Text>
+        </View>
+      )}
     </Pressable>
   )
 }

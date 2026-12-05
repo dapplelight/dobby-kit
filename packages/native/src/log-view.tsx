@@ -53,8 +53,26 @@ export interface LogViewProps {
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
   style?: StyleProp<ViewStyle>
+  /** Extra style for the toolbar (search, Live, copy). */
+  headerStyle?: StyleProp<ViewStyle>
+  /** Extra style for each default row. */
+  rowStyle?: StyleProp<ViewStyle>
+  /** Extra style for the body that holds the rows. */
+  bodyStyle?: StyleProp<ViewStyle>
+  /** Replaces a row. `match` is true when the search finds the line. */
+  renderRow?: (line: LogLine, state: LogRowState) => React.ReactNode
   /** Labels, in your language. */
   labels?: Partial<typeof LABELS>
+}
+
+export interface LogRowState {
+  /** 0-based position in `lines`. */
+  index: number
+  level?: LogLevel
+  /** True when a search is active and this line contains it. */
+  match: boolean
+  /** The search text split into plain and matched parts (odd indexes match). */
+  parts: string[]
 }
 
 const LABELS = {
@@ -65,6 +83,7 @@ const LABELS = {
   copy: "Copy log",
   copied: "Copied",
   jump: "Jump to latest",
+  list: "Log",
   empty: "No lines yet",
   matches: (n: number) => (n === 1 ? "1 match" : n === 0 ? "No matches" : `${n} matches`),
 }
@@ -146,6 +165,10 @@ export function LogView({
   theme = "editorial",
   scheme,
   style,
+  headerStyle,
+  rowStyle,
+  bodyStyle,
+  renderRow,
   labels,
 }: LogViewProps) {
   const l = { ...LABELS, ...labels }
@@ -212,14 +235,17 @@ export function LogView({
       ]}
     >
       <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 4,
-          padding: 4,
-          borderBottomWidth: 1,
-          borderBottomColor: c.borderSubtle,
-        }}
+        style={[
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 4,
+            padding: 4,
+            borderBottomWidth: 1,
+            borderBottomColor: c.borderSubtle,
+          },
+          headerStyle,
+        ]}
       >
         <View style={{ flex: 1, minWidth: 0, justifyContent: "center" }}>
           <TextInput
@@ -310,14 +336,14 @@ export function LogView({
         )}
       </View>
 
-      <View style={{ height }}>
+      <View style={[{ height }, bodyStyle]}>
         <FlatList
           ref={list}
           data={rows as LogLine[]}
           extraData={query}
           keyExtractor={(_, i) => String(i)}
           accessibilityRole="list"
-          accessibilityLabel="Log"
+          accessibilityLabel={l.list}
           onScroll={onScroll}
           scrollEventThrottle={32}
           keyboardDismissMode="on-drag"
@@ -331,46 +357,60 @@ export function LogView({
               {l.empty}
             </Text>
           }
-          renderItem={({ item, index }) => (
-            <View
-              style={{
-                flexDirection: "row",
-                gap: 12,
-                paddingHorizontal: 12,
-                borderLeftWidth: 2,
-                borderLeftColor: bar(item.level),
-                backgroundColor: item.level === "error" ? alpha(c.accentRed, 0.08) : "transparent",
-              }}
-            >
-              <Text
-                style={[mono, { minWidth: gutter * 7.6, textAlign: "right", color: c.textHint }]}
-              >
-                {index + 1}
-              </Text>
-              {showTime && item.time && (
-                <Text style={[mono, { color: c.textMuted }]}>{item.time}</Text>
-              )}
-              <Text
+          renderItem={({ item, index }) => {
+            const parts = splitMatches(item.text, re)
+            if (renderRow)
+              return (
+                <>{renderRow(item, { index, level: item.level, match: parts.length > 1, parts })}</>
+              )
+            return (
+              <View
                 style={[
-                  mono,
-                  { flex: 1, color: item.level === "error" ? c.accentRed : c.textPrimary },
+                  {
+                    flexDirection: "row",
+                    gap: 12,
+                    paddingHorizontal: 12,
+                    borderLeftWidth: 2,
+                    borderLeftColor: bar(item.level),
+                    backgroundColor:
+                      item.level === "error" ? alpha(c.accentRed, 0.08) : "transparent",
+                  },
+                  rowStyle,
                 ]}
               >
-                {splitMatches(item.text, re).map((part, i) =>
-                  i % 2 ? (
-                    <Text
-                      key={i}
-                      style={{ backgroundColor: alpha(c.accentAmber, 0.35), color: c.textPrimary }}
-                    >
-                      {part}
-                    </Text>
-                  ) : (
-                    part
-                  ),
+                <Text
+                  style={[mono, { minWidth: gutter * 7.6, textAlign: "right", color: c.textHint }]}
+                >
+                  {index + 1}
+                </Text>
+                {showTime && item.time && (
+                  <Text style={[mono, { color: c.textMuted }]}>{item.time}</Text>
                 )}
-              </Text>
-            </View>
-          )}
+                <Text
+                  style={[
+                    mono,
+                    { flex: 1, color: item.level === "error" ? c.accentRed : c.textPrimary },
+                  ]}
+                >
+                  {parts.map((part, i) =>
+                    i % 2 ? (
+                      <Text
+                        key={i}
+                        style={{
+                          backgroundColor: alpha(c.accentAmber, 0.35),
+                          color: c.textPrimary,
+                        }}
+                      >
+                        {part}
+                      </Text>
+                    ) : (
+                      part
+                    ),
+                  )}
+                </Text>
+              </View>
+            )
+          }}
         />
         {/* Fades the lines out under the jump button, like the web one. */}
         <Animated.View

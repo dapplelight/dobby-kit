@@ -50,8 +50,30 @@ export interface DiffViewProps {
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
   style?: StyleProp<ViewStyle>
+  /** Extra style for each file card. */
+  fileStyle?: StyleProp<ViewStyle>
+  /** Extra style for each file header row. */
+  headerStyle?: StyleProp<ViewStyle>
+  /** Extra style for each default code row. */
+  lineStyle?: StyleProp<ViewStyle>
+  /** Replaces a code row. Notes for the line still draw under it. */
+  renderLine?: (line: DiffLine, state: DiffLineState) => React.ReactNode
+  /** Replaces a file's header row (chevron, path, counts, copy). */
+  renderFileHeader?: (file: DiffFile, state: DiffFileState) => React.ReactNode
   /** Labels, in your language. */
   labels?: Partial<typeof LABELS>
+}
+
+export interface DiffLineState {
+  kind: DiffLine["kind"]
+  /** Which file's line numbers the row shows: "old" for a removal, else "new". */
+  side: "old" | "new"
+  file: DiffFile
+}
+
+export interface DiffFileState {
+  open: boolean
+  toggle: () => void
 }
 
 const LABELS = {
@@ -63,6 +85,7 @@ const LABELS = {
   noNewline: "No newline at end of file",
   copyPath: (path: string) => `Copy ${path}`,
   copied: "Copied",
+  counts: (added: number, removed: number) => `${added} added, ${removed} removed`,
 }
 
 const MONO = Platform.select({ ios: "Menlo", default: "monospace" })
@@ -119,6 +142,11 @@ export function DiffView({
   theme = "editorial",
   scheme,
   style,
+  fileStyle,
+  headerStyle,
+  lineStyle,
+  renderLine,
+  renderFileHeader,
   labels,
 }: DiffViewProps) {
   const l = { ...LABELS, ...labels }
@@ -246,95 +274,105 @@ export function DiffView({
         return (
           <View
             key={`${file.path}-${fi}`}
-            style={{
-              overflow: "hidden",
-              borderWidth: 1,
-              borderColor: c.borderDefault,
-              borderRadius: t.radius.xl,
-              backgroundColor: c.bgSurface,
-            }}
+            style={[
+              {
+                overflow: "hidden",
+                borderWidth: 1,
+                borderColor: c.borderDefault,
+                borderRadius: t.radius.xl,
+                backgroundColor: c.bgSurface,
+              },
+              fileStyle,
+            ]}
           >
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-                padding: 4,
-                borderBottomWidth: open ? 1 : 0,
-                borderBottomColor: c.borderSubtle,
-              }}
-            >
-              <Pressable
-                {...toNativeProps(view.part("trigger", { path: file.path }).attrs)}
-                onPress={() => view.api.toggle(file.path)}
-                style={({ pressed }) => ({
-                  flex: 1,
-                  minWidth: 0,
-                  minHeight: 44,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 8,
-                  paddingVertical: 8,
-                  paddingHorizontal: 12,
-                  borderRadius: t.radius.lg,
-                  backgroundColor: pressed ? c.bgElevated : "transparent",
-                })}
-              >
-                <Chevron open={open} reduced={reduced} color={c.textMuted} />
-                <Text
-                  numberOfLines={1}
-                  ellipsizeMode="head"
-                  style={{ flex: 1, fontFamily: MONO, fontSize: 13 }}
-                >
-                  <Text style={{ color: c.textMuted }}>{dir}</Text>
-                  <Text style={{ color: c.textPrimary, fontWeight: "600" }}>{name}</Text>
-                </Text>
-                {file.status !== "modified" && (
-                  <Text
-                    style={{
-                      overflow: "hidden",
-                      borderRadius: t.radius.md,
-                      backgroundColor: c.bgElevated,
-                      paddingHorizontal: 6,
-                      paddingVertical: 2,
-                      fontSize: 11,
-                      color: c.textMuted,
-                    }}
-                  >
-                    {l.status[file.status]}
-                  </Text>
-                )}
-                <Text
-                  accessibilityLabel={`${file.additions} added, ${file.deletions} removed`}
-                  style={{ fontFamily: MONO, fontSize: 12, fontVariant: ["tabular-nums"] }}
-                >
-                  <Text style={{ color: c.accentGreen }}>+{file.additions}</Text>
-                  <Text style={{ color: c.accentRed }}> −{file.deletions}</Text>
-                </Text>
-              </Pressable>
-              {onCopyPath && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={copied ? l.copied : l.copyPath(file.path)}
-                  onPress={() => {
-                    onCopyPath(file.path)
-                    setCopiedPath(file.path)
-                  }}
-                  style={({ pressed }) => ({
-                    width: 44,
-                    height: 44,
-                    borderRadius: t.radius.lg,
+            {renderFileHeader ? (
+              renderFileHeader(file, { open, toggle: () => view.api.toggle(file.path) })
+            ) : (
+              <View
+                style={[
+                  {
+                    flexDirection: "row",
                     alignItems: "center",
-                    justifyContent: "center",
+                    gap: 4,
+                    padding: 4,
+                    borderBottomWidth: open ? 1 : 0,
+                    borderBottomColor: c.borderSubtle,
+                  },
+                  headerStyle,
+                ]}
+              >
+                <Pressable
+                  {...toNativeProps(view.part("trigger", { path: file.path }).attrs)}
+                  onPress={() => view.api.toggle(file.path)}
+                  style={({ pressed }) => ({
+                    flex: 1,
+                    minWidth: 0,
+                    minHeight: 44,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 8,
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    borderRadius: t.radius.lg,
                     backgroundColor: pressed ? c.bgElevated : "transparent",
                   })}
                 >
-                  <Text style={{ fontSize: 16, color: copied ? c.accentGreen : c.textMuted }}>
-                    {copied ? "✓" : "⧉"}
+                  <Chevron open={open} reduced={reduced} color={c.textMuted} />
+                  <Text
+                    numberOfLines={1}
+                    ellipsizeMode="head"
+                    style={{ flex: 1, fontFamily: MONO, fontSize: 13 }}
+                  >
+                    <Text style={{ color: c.textMuted }}>{dir}</Text>
+                    <Text style={{ color: c.textPrimary, fontWeight: "600" }}>{name}</Text>
+                  </Text>
+                  {file.status !== "modified" && (
+                    <Text
+                      style={{
+                        overflow: "hidden",
+                        borderRadius: t.radius.md,
+                        backgroundColor: c.bgElevated,
+                        paddingHorizontal: 6,
+                        paddingVertical: 2,
+                        fontSize: 11,
+                        color: c.textMuted,
+                      }}
+                    >
+                      {l.status[file.status]}
+                    </Text>
+                  )}
+                  <Text
+                    accessibilityLabel={l.counts(file.additions, file.deletions)}
+                    style={{ fontFamily: MONO, fontSize: 12, fontVariant: ["tabular-nums"] }}
+                  >
+                    <Text style={{ color: c.accentGreen }}>+{file.additions}</Text>
+                    <Text style={{ color: c.accentRed }}> −{file.deletions}</Text>
                   </Text>
                 </Pressable>
-              )}
-            </View>
+                {onCopyPath && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={copied ? l.copied : l.copyPath(file.path)}
+                    onPress={() => {
+                      onCopyPath(file.path)
+                      setCopiedPath(file.path)
+                    }}
+                    style={({ pressed }) => ({
+                      width: 44,
+                      height: 44,
+                      borderRadius: t.radius.lg,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: pressed ? c.bgElevated : "transparent",
+                    })}
+                  >
+                    <Text style={{ fontSize: 16, color: copied ? c.accentGreen : c.textMuted }}>
+                      {copied ? "✓" : "⧉"}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
             {open &&
               file.hunks.map((hunk, hi) => (
                 <View key={hi}>
@@ -357,55 +395,66 @@ export function DiffView({
                     const strip = line.kind !== "context"
                     return (
                       <React.Fragment key={li}>
-                        <View
-                          accessible
-                          accessibilityLabel={`${line.kind === "add" ? `${l.added} ` : line.kind === "del" ? `${l.removed} ` : ""}${line.content}`}
-                          style={{ flexDirection: "row", backgroundColor: rowBg(line.kind) }}
-                        >
-                          {[line.oldLine, line.newLine].map((n, gi) => (
+                        {renderLine ? (
+                          renderLine(line, {
+                            kind: line.kind,
+                            side: line.kind === "del" ? "old" : "new",
+                            file,
+                          })
+                        ) : (
+                          <View
+                            accessible
+                            accessibilityLabel={`${line.kind === "add" ? `${l.added} ` : line.kind === "del" ? `${l.removed} ` : ""}${line.content}`}
+                            style={[
+                              { flexDirection: "row", backgroundColor: rowBg(line.kind) },
+                              lineStyle,
+                            ]}
+                          >
+                            {[line.oldLine, line.newLine].map((n, gi) => (
+                              <Text
+                                key={gi}
+                                numberOfLines={1}
+                                style={{
+                                  ...mono,
+                                  width: gw,
+                                  flexShrink: 0,
+                                  paddingHorizontal: 8,
+                                  textAlign: "right",
+                                  fontVariant: ["tabular-nums"],
+                                  color: strip ? kindColor[line.kind] : c.textHint,
+                                  backgroundColor: gutterBg(line.kind),
+                                  borderLeftWidth: gi === 0 && strip ? 3 : 0,
+                                  borderLeftColor: kindColor[line.kind],
+                                }}
+                              >
+                                {n}
+                              </Text>
+                            ))}
                             <Text
-                              key={gi}
-                              numberOfLines={1}
                               style={{
                                 ...mono,
-                                width: gw,
+                                width: 20,
                                 flexShrink: 0,
-                                paddingHorizontal: 8,
-                                textAlign: "right",
-                                fontVariant: ["tabular-nums"],
-                                color: strip ? kindColor[line.kind] : c.textHint,
-                                backgroundColor: gutterBg(line.kind),
-                                borderLeftWidth: gi === 0 && strip ? 3 : 0,
-                                borderLeftColor: kindColor[line.kind],
+                                textAlign: "center",
+                                color: line.kind === "add" ? c.accentGreen : c.accentRed,
                               }}
                             >
-                              {n}
+                              {line.kind === "add" ? "+" : line.kind === "del" ? "−" : ""}
                             </Text>
-                          ))}
-                          <Text
-                            style={{
-                              ...mono,
-                              width: 20,
-                              flexShrink: 0,
-                              textAlign: "center",
-                              color: line.kind === "add" ? c.accentGreen : c.accentRed,
-                            }}
-                          >
-                            {line.kind === "add" ? "+" : line.kind === "del" ? "−" : ""}
-                          </Text>
-                          <Text
-                            style={{
-                              ...mono,
-                              flex: 1,
-                              minWidth: 0,
-                              paddingRight: 12,
-                              color: c.textPrimary,
-                            }}
-                          >
-                            {line.content}
-                            {line.noNewline ? `  ${l.noNewline}` : ""}
-                          </Text>
-                        </View>
+                            <Text
+                              style={{
+                                ...mono,
+                                flex: 1,
+                                minWidth: 0,
+                                paddingRight: 12,
+                                color: c.textPrimary,
+                              }}
+                            >
+                              {line.content}
+                              {line.noNewline ? `  ${l.noNewline}` : ""}
+                            </Text>
+                          </View>
+                        )}
                         {notes.map((a, k) => note(a, `n${li}-${k}`))}
                       </React.Fragment>
                     )
