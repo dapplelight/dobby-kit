@@ -5,6 +5,26 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### db: a billing event cannot step back from a newer one at the same time
+
+- Two events with the same time (Stripe counts whole seconds) applied in
+  whatever order they arrived, so a retried `incomplete` could replace
+  `active` and drop a paying customer to the default plan. At an equal time,
+  `pending` no longer replaces any other status, and a live status no longer
+  replaces `cancelled` or `expired`. Such an event returns `reason: "stale"`.
+
+### payments: processInbox retries failed webhook events
+
+- A webhook whose apply failed (an `onEvent` that threw once, say) stayed
+  `failed` for good: the gateway had its 200, a redelivery counted as a
+  duplicate, and `processInbox` only read pending events. `processInbox` now
+  retries failed events too, after the ones tried fewer times.
+- Schedule `processInbox` even with `inline` on, and keep `onEvent` safe to
+  repeat. The first run after upgrading also retries events that failed
+  earlier.
+- A custom `PaymentsStore` should return `failed` events from `pendingEvents`,
+  fewest attempts first, to get the same retries.
+
 ### signet-lib: relative time for plain dates
 
 - `createRelativeTimeFormatter` counts a date-only "YYYY-MM-DD" string in
