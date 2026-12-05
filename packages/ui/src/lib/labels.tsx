@@ -64,6 +64,17 @@ export const defaultLabels = {
   stageUpcoming: "not started",
   showMore: "Show more",
   showLess: "Show less",
+  traceLabel: "Run timeline",
+  traceStep: "Step",
+  traceDuration: "Duration",
+  traceStarted: "Started",
+  traceMeta: "Details",
+  traceRunning: "running",
+  traceDone: "done",
+  traceFailed: "failed",
+  traceUnderFloor: "< 0.1s",
+  traceHidden: (n: number) => (n === 1 ? "1 step hidden" : `${n} steps hidden`),
+  traceEmpty: "No steps yet",
 }
 
 export type Labels = typeof defaultLabels
