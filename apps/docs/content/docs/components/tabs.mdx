@@ -171,7 +171,7 @@ export function Demo() {
   const [tab, setTab] = useState("overview")
   return (
     <div className="w-full max-w-md space-y-3">
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs value={tab} onValueChange={(value) => value && setTab(value)}>
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
@@ -195,9 +195,9 @@ export function Demo() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `defaultValue` | `string` | `-` | Initially selected tab. |
+| `defaultValue` | `string` | `-` | Initially selected tab. Without it or `value`, the first enabled tab. |
 | `value` | `string` | `-` | Controlled selected tab. |
-| `onValueChange` | `(value: string) => void` | `-` | Called when the selection changes. |
+| `onValueChange` | `(value: string \| null, details) => void` | `-` | Called when the selection changes. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction of the list. |
 
 `TabsList`
@@ -219,4 +219,4 @@ export function Demo() {
 | --- | --- | --- | --- |
 | `value` | `string` | `-` | The tab this panel belongs to. |
 
-The parts come from the Base UI tabs primitive, so its other props apply. `tabsListVariants` is exported for custom lists.
+The parts come from UI SDK's tabs, so their other props apply, such as `activation` and `loop` on `Tabs`. `tabsListVariants` is exported for custom lists.
