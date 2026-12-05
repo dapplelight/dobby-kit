@@ -84,8 +84,7 @@ function ScreenTile({
     <div data-slot="screen-tile" className={cn("min-w-0", className)} {...props}>
       <Dialog
         presentation="auto"
-        open={open}
-        defaultOpen={defaultOpen}
+        {...(open === undefined ? { defaultOpen } : { open })}
         onOpenChange={(o: boolean) => {
           if (!o) {
             setZoom(1)
@@ -121,11 +120,11 @@ function ScreenTile({
           <span className={cn("absolute top-2 left-2 flex gap-1", classNames.chips)}>
             <span className={CHIP}>
               <Device aria-hidden="true" />
-              {deviceLabel}
+              <span className="sr-only min-[834px]:not-sr-only">{deviceLabel}</span>
             </span>
             <span className={CHIP}>
               <Theme aria-hidden="true" />
-              {themeLabel}
+              <span className="sr-only min-[834px]:not-sr-only">{themeLabel}</span>
             </span>
           </span>
         </DialogTrigger>
