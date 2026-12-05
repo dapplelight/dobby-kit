@@ -122,6 +122,11 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   board whose cards move between columns by pointer drag or keyboard (Space
   picks up, arrows move, Space drops, Escape cancels), announced in a live
   region; the board is a plain `{ column: ids[] }` object.
+  `domain/trace-waterfall` is a run timeline: plain spans
+  (`{ id, parentId?, name, start, end?, status, meta?, detail? }`) as bars on
+  a time axis from 768px up, nested under collapsible parents, and as a list
+  with a thin duration bar per row on phones (tap opens the row's detail).
+  Arrow keys move and fold, Enter calls `onSelect`.
 - Hooks, one subpath each: `hooks/use-media-query`, `hooks/use-debounce`,
   `hooks/use-local-storage` (JSON, SSR-safe, synced across tabs),
   `hooks/use-copy` (clipboard with a `copied` flag) and
@@ -472,6 +477,7 @@ without an app changing. Each component's source starts with its recipe:
 | `screens/collab-screens` | combobox (mention picker: aria-activedescendant, arrows, Enter/Tab, Escape) + live-region |
 | `domain/amount` | money-format + tone (colour from the `--money-*` slots) |
 | `domain/kanban` | controllable-state + live-region + drag + keyboard-move |
+| `domain/trace-waterfall` | roving-focus (tree) + tooltip + reduced-motion |
 | `screens/admin-screens` | selection + controllable-state + popup + focus-trap + dismiss + roving-focus (tabs) + field-wiring |
 
 `@dobbykit/ui/behaviors` exports the behaviours a new component

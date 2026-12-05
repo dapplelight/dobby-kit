@@ -1,0 +1,99 @@
+---
+title: "Trace Waterfall"
+description: "A run's steps on one time axis: bars on wide screens, a list on phones."
+---
+
+import { TraceWaterfallDemo } from "@/components/demos/trace-waterfall"
+
+<Preview>
+  <TraceWaterfallDemo />
+
+```tsx
+import { type TraceSpan, TraceWaterfall } from "@dobby-ai/kit-ui/domain/trace-waterfall"
+
+export function Demo({ spans, now }: { spans: TraceSpan[]; now: number }) {
+  return <TraceWaterfall spans={spans} now={now} onSelect={(s) => console.log(s.id)} />
+}
+```
+
+</Preview>
+
+## Installation
+
+<Tabs items={["npm", "pnpm", "bun", "copy source"]}>
+<Tab value="npm">
+
+```bash
+npm i @dobby-ai/kit-ui
+```
+
+</Tab>
+<Tab value="pnpm">
+
+```bash
+pnpm add @dobby-ai/kit-ui
+```
+
+</Tab>
+<Tab value="bun">
+
+```bash
+bun add @dobby-ai/kit-ui
+```
+
+</Tab>
+<Tab value="copy source">
+
+```bash
+bun path/to/dobby-kit/packages/cli/src/index.ts add trace-waterfall
+```
+
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { TraceWaterfall } from "@dobby-ai/kit-ui/domain/trace-waterfall"
+
+<TraceWaterfall
+  spans={[
+    { id: "a", name: "Fetch", start: 0, end: 1200, status: "done" },
+    { id: "b", parentId: "a", name: "Parse", start: 900, end: 1200, status: "done" },
+    { id: "c", name: "Save", start: 1300, status: "running", meta: "3 of 5" },
+  ]}
+  now={2100}
+  onSelect={(span) => openPanel(span.id)}
+/>
+```
+
+Each span is `{ id, parentId?, name, start, end?, status, meta?, detail? }`. `start` and `end` are milliseconds on any clock, as long as every span and `now` share it. A running span has no `end`; its bar reaches `now`, so pass a new `now` as time passes and the bar grows.
+
+- **Wide screens (768px up):** status, name and duration columns, then the bar on a time axis. Nested steps indent under a chevron with a child count. A collapsed parent is one line whose bar marks each hidden step. Hover a bar for a tooltip. Click calls `onSelect`.
+- **Phones:** a list with a thin duration bar under each row. Tapping a row opens its `detail` inline (and calls `onSelect`).
+- **Short steps:** under 0.1s reads "< 0.1s" and the bar keeps a minimum width, so it never vanishes.
+- **Motion:** running bars pulse, finished bars draw in once. Under reduced motion nothing moves.
+- **Keyboard and screen readers:** one tree. Up/Down move, Home/End jump, Right expands (or steps into the first child), Left collapses (or goes to the parent), Enter opens the step. Each row reads its name, duration and status. Rows are 44px tall.
+- `meta` is any short extra (a cost, a count). It sits beside the duration and in the tooltip. The component names no units of its own.
+
+## Customising
+
+- **Tokens:** theme utilities only. Done bars use `primary`, running `accent-blue`, failed `accent-red`.
+- **Words:** `traceLabel`, `traceStep`, `traceDuration`, `traceStarted`, `traceMeta`, `traceRunning`, `traceDone`, `traceFailed`, `traceUnderFloor`, `traceHidden` and `traceEmpty` through `LabelsProvider`.
+- **Layout:** `layout="bars" | "list"` forces one; the default `auto` switches at 768px.
+- **Classes and state:** `className`, `classNames` per part (`axis`, `row`, `icon`, `name`, `badge`, `duration`, `meta`, `track`, `bar`, `detail`), `data-layout` on the root, `data-status` and `data-id` on each row and bar.
+- **Helpers:** `buildTraceTree(spans)` returns the nested tree, `formatTraceDuration(ms)` the duration text.
+
+## API Reference
+
+### TraceWaterfall
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `spans` | `TraceSpan[]` | |
+| `onSelect` | `(span: TraceSpan) => void` | |
+| `selectedId` | `string` | |
+| `now` | `number` | latest start or end |
+| `defaultCollapsed` | `string[]` | `[]` |
+| `layout` | `"auto" \| "bars" \| "list"` | `"auto"` |
+| `classNames` | `Partial<Record<TraceWaterfallPart, string>>` | |
