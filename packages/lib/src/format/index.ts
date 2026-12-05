@@ -8,7 +8,7 @@
  * date-fns for what the platform already does.
  */
 
-import { DATE_ONLY, toDate } from "./date.js"
+import { DATE_ONLY, differenceInCalendarDays, toDate } from "./date.js"
 
 /** A decimal string, a number, or a bigint (exact; use it for minor units). */
 export type Amount = number | string | bigint
@@ -181,6 +181,9 @@ export function createDateTimeFormatter(locale = "en-IN", options: DateFormatOpt
  * "3 days ago", "in 2 hours". Uses Intl.RelativeTimeFormat, no dependency.
  * Where that is missing (Hermes on Android, older engines) it falls back to
  * plain English, so creating one never throws at import time.
+ *
+ * A date-only "YYYY-MM-DD" string has no time of day, so it counts calendar
+ * days from `now`: "today", "yesterday", never hours.
  */
 export function createRelativeTimeFormatter(locale = "en-IN") {
   const rtf: Pick<Intl.RelativeTimeFormat, "format"> =
@@ -199,9 +202,11 @@ export function createRelativeTimeFormatter(locale = "en-IN") {
   return (date: string | Date | number, now: Date = new Date()): string => {
     const d = toDate(date)
     if (Number.isNaN(d.getTime())) return ""
-    const diff = d.getTime() - now.getTime()
+    const plain = typeof date === "string" && DATE_ONLY.test(date)
+    const diff = plain ? differenceInCalendarDays(d, now) * 86_400_000 : d.getTime() - now.getTime()
+    const smallest = plain ? "day" : "second"
     for (const [unit, ms] of units) {
-      if (Math.abs(diff) >= ms || unit === "second") {
+      if (Math.abs(diff) >= ms || unit === smallest) {
         return rtf.format(Math.round(diff / ms), unit)
       }
     }
@@ -210,7 +215,7 @@ export function createRelativeTimeFormatter(locale = "en-IN") {
 }
 
 function englishRelative(n: number, unit: Intl.RelativeTimeFormatUnit): string {
-  if (n === 0) return unit === "second" ? "now" : `this ${unit}`
+  if (n === 0) return unit === "second" ? "now" : unit === "day" ? "today" : `this ${unit}`
   const label = `${Math.abs(n)} ${unit}${Math.abs(n) === 1 ? "" : "s"}`
   return n < 0 ? `${label} ago` : `in ${label}`
 }

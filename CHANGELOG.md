@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### signet-lib: relative time for plain dates
+
+- `createRelativeTimeFormatter` counts a date-only "YYYY-MM-DD" string in
+  calendar days. At 8pm, yesterday's date showed as "2 days ago" and today's as
+  "20 hours ago"; they now show as "yesterday" and "today".
+
 ### ui: npm scope is now @dobbykit
 
 All Dobby Kit packages publish as `@dobbykit/<name>`, for example `@dobbykit/ui` (the `@dobby-ai` scope on npm belongs to another company). Replace `@dobby-ai/kit-` with `@dobbykit/` in imports and package.json.

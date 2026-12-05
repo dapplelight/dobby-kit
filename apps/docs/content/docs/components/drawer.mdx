@@ -158,7 +158,7 @@ export function Demo() {
 
 ## API Reference
 
-Built on Base UI's Drawer. `DrawerTrigger`, `DrawerClose`, `DrawerPortal`, `DrawerOverlay`, `DrawerTitle` and `DrawerDescription` take that primitive's props.
+Built on UI SDK's drawer. `DrawerTrigger`, `DrawerClose`, `DrawerOverlay`, `DrawerTitle` and `DrawerDescription` take the matching part's props (`DrawerOverlay` is its backdrop). `DrawerPortal` only passes its children through: the sheet portals itself.
 
 ### Drawer
 
@@ -174,4 +174,4 @@ Built on Base UI's Drawer. `DrawerTrigger`, `DrawerClose`, `DrawerPortal`, `Draw
 
 ### DrawerContent
 
-Renders the portal, overlay and popup. Takes the popup's props and `className`.
+Renders the sheet, and the overlay when `modal` is `true`. Takes the sheet's props and `className`.

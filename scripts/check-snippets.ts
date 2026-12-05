@@ -10,6 +10,9 @@
  * title="..." as an earlier block on the same page continues it: the earlier
  * blocks are compiled in front of it. An untitled block cannot be a continuation.
  *
+ * With `types` (extra compiler options), every other type error is reported too,
+ * against the workspace source and React's types (scripts/check-guide-props.ts).
+ *
  * Bare JSX is allowed as the end of a block (`<A /><B />`, or statements and then
  * JSX): a block that does not parse is retried with the JSX wrapped in a fragment.
  */
@@ -146,7 +149,10 @@ function tsc(dir: string, files: Map<string, string>) {
   return errors
 }
 
-export function checkSnippets(files: Source[]): Problem[] {
+export function checkSnippets(
+  files: Source[],
+  { types }: { types?: Record<string, boolean> } = {},
+): Problem[] {
   const dir = mkdtempSync(join(tmpdir(), "snippets-"))
   try {
     const config = (paths?: Record<string, string[]>) =>
@@ -157,7 +163,8 @@ export function checkSnippets(files: Source[]): Problem[] {
             target: "esnext",
             module: "esnext",
             moduleResolution: "bundler",
-            jsx: "preserve",
+            jsx: types ? "react-jsx" : "preserve",
+            ...types,
             lib: ["esnext", "dom", "dom.iterable"],
             types: [],
             noEmit: true,
@@ -233,7 +240,9 @@ export function checkSnippets(files: Source[]): Problem[] {
         jobs.push({ file: p.file, first: map.length - b.lines.length, map, name })
       })
     }
-    config(workspacePaths())
+    // One copy of React's types for the blocks and the sources they import.
+    const react = join(ROOT, "packages/ui/node_modules/@types/react")
+    config({ ...workspacePaths(), ...(types && { react: [react], "react/*": [`${react}/*`] }) })
     const seen = new Set<string>()
     for (const e of tsc(dir, out)) {
       const job = jobs.find((j) => j.name === e.file)
@@ -249,7 +258,9 @@ export function checkSnippets(files: Source[]): Problem[] {
       const asValue = /^'([^']+)' only refers to a type, but is being used as a value/.exec(
         e.text,
       )?.[1]
-      if (missing) {
+      if (types) {
+        add(`t ${e.row} ${e.text}`, `TS${e.code} ${e.text}`)
+      } else if (missing) {
         const from = /\bfrom\s+["']([^"']+)["']/.exec(
           (out.get(e.file) ?? "")
             .split("\n")

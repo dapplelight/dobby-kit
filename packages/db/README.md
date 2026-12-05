@@ -590,7 +590,10 @@ cancel-and-recreate upgrade does not touch the new one. Each
 event applies once (`withIdempotency`,
 so the db needs an idempotency table), and an event older than the stored
 state returns `{ applied: false, reason: "stale" }`: a late `cancelled` cannot
-undo a newer upgrade. `no_subject` and `unknown_plan` are not stored as done,
+undo a newer upgrade. At the same time (Stripe counts whole seconds),
+`pending` is also stale against any other status, and nothing but another
+`cancelled` or `expired` replaces those two, so a retried event cannot undo
+them. `no_subject` and `unknown_plan` are not stored as done,
 so a retry after linking the subject or fixing the map applies.
 
 ### App Store, Google Play and restore

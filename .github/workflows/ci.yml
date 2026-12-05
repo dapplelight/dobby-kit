@@ -41,6 +41,9 @@ jobs:
       # Every ts/tsx block in the docs must show its imports.
       - run: bun run scripts/check-snippets.test.ts
       - run: bun run scripts/check-snippets.ts
+      # The settings the UI SDK component guides name must type-check.
+      - run: bun run scripts/check-guide-props.test.ts
+      - run: bun run scripts/check-guide-props.ts
       # Packages import each other through dist/ (see release.yml).
       - run: bun run build:all
       # A PR must not drop a kit-ui option the published package has without
