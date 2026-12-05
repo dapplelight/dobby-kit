@@ -1,4 +1,4 @@
-import { errorCopy } from "@dobby-ai/kit-lib/api"
+import { errorCopy } from "@dobbykit/lib/api"
 import type { ReactNode } from "react"
 import {
   ActivityIndicator,

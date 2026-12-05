@@ -7,13 +7,13 @@ description: "Accept bearer tokens issued elsewhere on an API or MCP endpoint, w
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server hono
+npm i @dobbykit/server hono
 ```
 </Step>
 <Step>
 ### Build a verifier
 ```ts title="server/oauth.ts"
-import { createTokenVerifier } from "@dobby-ai/kit-server/oauth-rs"
+import { createTokenVerifier } from "@dobbykit/server/oauth-rs"
 
 export const RESOURCE = "https://api.example.com"
 export const META = `${RESOURCE}/.well-known/oauth-protected-resource`
@@ -32,7 +32,7 @@ import {
   registerProtectedResourceMetadata,
   requireScopes,
   requireToken,
-} from "@dobby-ai/kit-server/oauth-rs/hono"
+} from "@dobbykit/server/oauth-rs/hono"
 import { Hono } from "hono"
 import { META, RESOURCE, verifier } from "./oauth"
 import { createOrder } from "./orders"

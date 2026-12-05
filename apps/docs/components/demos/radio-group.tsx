@@ -1,7 +1,7 @@
 // biome-ignore-all lint/a11y/noLabelWithoutControl: RadioGroupItem is a form control that biome cannot see
 "use client"
-import { Label } from "@dobby-ai/kit-ui/components/label"
-import { RadioGroup, RadioGroupItem } from "@dobby-ai/kit-ui/components/radio-group"
+import { Label } from "@dobbykit/ui/components/label"
+import { RadioGroup, RadioGroupItem } from "@dobbykit/ui/components/radio-group"
 import { useState } from "react"
 
 const plans = [

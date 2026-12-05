@@ -2,7 +2,7 @@
  * dobby-kit theme <hex>: a whole theme from one brand colour, printed as a CSS
  * file (default), W3C Design Tokens JSON or the Figma Variables API body.
  * `--import tokens.json` turns a token file back into CSS. The builder is
- * kit-tokens' own (`@dobby-ai/kit-tokens/theme`).
+ * tokens' own (`@dobbykit/tokens/theme`).
  */
 
 import { readFileSync, writeFileSync } from "node:fs"

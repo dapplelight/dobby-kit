@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { memoryStore } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { memoryStore } from "@dobbykit/server/middleware/rate-limit"
 import { createApp } from "../src/app.ts"
 
 // trust "cloudflare" is believed only on Workers (a Node or Bun origin can be hit
@@ -16,13 +16,17 @@ test("60 requests without cf-connecting-ip fill the shared bucket; a bystander w
   const app = createApp({ store: memoryStore(), trust: "cloudflare" })
   for (let i = 0; i < 60; i++) expect((await app.request("/api/health")).status).toBe(200)
   expect((await app.request("/api/health")).status).toBe(429)
-  const withIp = await app.request("/api/health", { headers: { "cf-connecting-ip": "203.0.113.9" } })
+  const withIp = await app.request("/api/health", {
+    headers: { "cf-connecting-ip": "203.0.113.9" },
+  })
   expect(withIp.status).toBe(200)
 })
 
 test("onNoIp: reject answers 400 instead of filling the shared bucket", async () => {
   const app = createApp({ store: memoryStore(), trust: "cloudflare", onNoIp: "reject" })
   for (let i = 0; i < 61; i++) expect((await app.request("/api/health")).status).toBe(400)
-  const withIp = await app.request("/api/health", { headers: { "cf-connecting-ip": "203.0.113.9" } })
+  const withIp = await app.request("/api/health", {
+    headers: { "cf-connecting-ip": "203.0.113.9" },
+  })
   expect(withIp.status).toBe(200)
 })

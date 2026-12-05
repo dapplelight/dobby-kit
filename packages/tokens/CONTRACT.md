@@ -1,6 +1,6 @@
 # Theme contract
 
-`@dobby-ai/kit-ui` reads **only** the variables below. Any file that defines all of them is a
+`@dobbykit/ui` reads **only** the variables below. Any file that defines all of them is a
 valid Dobby Kit theme — that is the whole mechanism by which one component kit serves
 products with different design systems.
 
@@ -96,7 +96,7 @@ not use them; do not expect them to reshape anything on their own.
 
 Names for things a brand layer otherwise invents (app-a's Fern layer did, for
 all of these). A theme **may** define any of them; nothing requires them, and
-no component in `@dobby-ai/kit-ui` reads them. They exist so two products that
+no component in `@dobbykit/ui` reads them. They exist so two products that
 want a chart palette or a focus ring call it the same thing.
 
 Each colour slot is a runtime variable `--X`, set in both the light and the
@@ -193,7 +193,7 @@ are what changed.
 
 ## Verified, not asserted
 
-`bun run test` compiles Tailwind against the real `@dobby-ai/kit-ui` components under
+`bun run test` compiles Tailwind against the real `@dobbykit/ui` components under
 every theme and asserts that the same utility class resolves to different
 values. Current results:
 
@@ -223,10 +223,10 @@ The app declares it, after the imports, because CSS requires `@import` first:
 
 ```css
 @import "tailwindcss";
-@import "@dobby-ai/kit-tokens/dobby.css"; /* the default; any theme goes here */
-@import "@dobby-ai/kit-tokens/base.css";
+@import "@dobbykit/tokens/dobby.css"; /* the default; any theme goes here */
+@import "@dobbykit/tokens/base.css";
 
-@source "../node_modules/@dobby-ai/kit-ui/dist";
+@source "../node_modules/@dobbykit/ui/dist";
 ```
 
 `create-dobby-kit` emits this. `create-dobby-kit`'s test asserts the built

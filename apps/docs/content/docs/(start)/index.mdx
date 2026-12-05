@@ -3,7 +3,7 @@ title: Introduction
 description: Write your business logic. Dobby Kit handles the rest.
 ---
 
-Dobby Kit is a design system and backend kit for React apps, published as `@dobby-ai/kit-*` packages. Your app holds only its own business logic.
+Dobby Kit is a design system and backend kit for React apps, published as `@dobbykit/*` packages. Your app holds only its own business logic.
 
 Vite + React + Tailwind v4 on the front, Hono on Cloudflare Workers behind.
 
@@ -14,9 +14,9 @@ Vite + React + Tailwind v4 on the front, Hono on Cloudflare Workers behind.
 
 | Layer | Packages | You get |
 | --- | --- | --- |
-| Frontend | `@dobby-ai/kit-ui`, `@dobby-ai/kit-tokens`, `@dobby-ai/kit-lib` | Components, themes, API client, forms |
-| Backend | `@dobby-ai/kit-server`, `@dobby-ai/kit-db`, `@dobby-ai/kit-payments`, `@dobby-ai/kit-ai` | Auth, middleware, tables, billing, models |
-| Tooling | `create-dobby-kit`, `@dobby-ai/kit-cli`, `@dobby-ai/kit-mcp`, `@dobby-ai/kit-config`, `@dobby-ai/kit-test` | Scaffold, copy-in, agents, presets, fakes |
+| Frontend | `@dobbykit/ui`, `@dobbykit/tokens`, `@dobbykit/lib` | Components, themes, API client, forms |
+| Backend | `@dobbykit/server`, `@dobbykit/db`, `@dobbykit/payments`, `@dobbykit/ai` | Auth, middleware, tables, billing, models |
+| Tooling | `create-dobby-kit`, `@dobbykit/cli`, `@dobbykit/mcp`, `@dobbykit/config`, `@dobbykit/test` | Scaffold, copy-in, agents, presets, fakes |
 
 ## Example
 
@@ -32,8 +32,8 @@ Vite + React + Tailwind v4 on the front, Hono on Cloudflare Workers behind.
 </Files>
 
 ```tsx title="src/routes/index.tsx"
-import { createApiClient } from "@dobby-ai/kit-lib/api"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { createApiClient } from "@dobbykit/lib/api"
+import { Button } from "@dobbykit/ui/components/button"
 import { useState } from "react"
 
 const api = createApiClient({ baseUrl: "/api" })
@@ -46,8 +46,8 @@ export function Home() {
 ```
 
 ```ts title="api/index.ts"
-import { errorHandler } from "@dobby-ai/kit-server/http"
-import { requestId, secureHeaders } from "@dobby-ai/kit-server/middleware"
+import { errorHandler } from "@dobbykit/server/http"
+import { requestId, secureHeaders } from "@dobbykit/server/middleware"
 import { Hono } from "hono"
 
 const app = new Hono()

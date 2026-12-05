@@ -8,14 +8,14 @@
  * the user's devices.
  */
 
-import { memoryKv } from "@dobby-ai/kit-server/adapters"
+import { memoryKv } from "@dobbykit/server/adapters"
 import {
   requireStoredSession,
   type StoredSessionMiddlewareOptions,
   sessionRoutes,
-} from "@dobby-ai/kit-server/auth/hono"
-import { readSessionCookie, sessionCookie } from "@dobby-ai/kit-server/auth/session"
-import { kvSessionStore, startSession } from "@dobby-ai/kit-server/auth/sessions"
+} from "@dobbykit/server/auth/hono"
+import { readSessionCookie, sessionCookie } from "@dobbykit/server/auth/session"
+import { kvSessionStore, startSession } from "@dobbykit/server/auth/sessions"
 import type { Context } from "hono"
 import { env } from "../env.ts"
 
@@ -28,7 +28,7 @@ export const sessions: StoredSessionMiddlewareOptions = {
   },
   // memoryKv keeps sessions in this process only: they are lost on restart and
   // not shared between Workers isolates. Use cloudflareKv or upstashKv from
-  // @dobby-ai/kit-server/adapters in production.
+  // @dobbykit/server/adapters in production.
   store: kvSessionStore(memoryKv()),
 }
 

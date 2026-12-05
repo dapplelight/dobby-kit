@@ -8,7 +8,7 @@ import {
   KanbanItem,
   KanbanList,
   type KanbanMove,
-} from "@dobby-ai/kit-ui/domain/kanban"
+} from "@dobbykit/ui/domain/kanban"
 import { useState } from "react"
 
 const tasks: Record<string, string> = {

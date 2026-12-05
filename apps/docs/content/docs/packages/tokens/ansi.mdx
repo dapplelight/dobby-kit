@@ -6,7 +6,7 @@ description: "Theme colours as terminal escapes, truecolor or 256-colour."
 ## Usage
 
 ```ts
-import { ansi } from "@dobby-ai/kit-tokens/ansi"
+import { ansi } from "@dobbykit/tokens/ansi"
 
 const c = ansi("editorial", {
   mode: "dark",
@@ -44,7 +44,7 @@ Returns `hex` (opaque `#rrggbb` per token), and `fg` / `bg`: one function per to
 ### Respect NO_COLOR
 
 ```ts
-import { ansi } from "@dobby-ai/kit-tokens/ansi"
+import { ansi } from "@dobbykit/tokens/ansi"
 
 const plain = (text: string) => text
 const c = ansi("cinematic")

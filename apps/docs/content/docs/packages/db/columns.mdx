@@ -6,7 +6,7 @@ description: "Column helpers and ready-made tables for SQLite, D1 and Postgres."
 ## Usage
 ```ts
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
-import { id, money, softDelete, timestamps } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { id, money, softDelete, timestamps } from "@dobbykit/db/columns/sqlite" // or /columns/pg
 
 export const orders = sqliteTable("orders", {
   id: id(), // text primary key, newId() on insert
@@ -66,8 +66,8 @@ Add every table to your migrations.
 
 ### Add the audit trail and outbox
 ```ts
-import { auditLog, outbox } from "@dobby-ai/kit-db/columns/sqlite"
-import { createDb } from "@dobby-ai/kit-db/d1"
+import { auditLog, outbox } from "@dobbykit/db/columns/sqlite"
+import { createDb } from "@dobbykit/db/d1"
 import * as schema from "./schema" // exports audit = auditLog(), queue = outbox()
 import { bindings } from "./bindings"
 
@@ -76,7 +76,7 @@ const db = createDb(bindings.DB, { schema, audit: schema.audit, outbox: schema.q
 
 ### Pull in a feature's tables
 ```ts
-import { entitlementTables, experimentTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { entitlementTables, experimentTables } from "@dobbykit/db/columns/sqlite"
 
 export const { subjectPlans, entitlementOverrides, usageCounters } = entitlementTables()
 export const { experiments, experimentExposures } = experimentTables()

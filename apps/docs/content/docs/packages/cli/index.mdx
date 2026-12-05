@@ -4,7 +4,7 @@ description: "Copy components and backend modules into your app as source, then 
 maturity: "source-only"
 ---
 
-`@dobby-ai/kit-cli` is not on npm (`npm view @dobby-ai/kit-cli` is a 404). Run it from a clone of the repo.
+`@dobbykit/cli` is not on npm (`npm view @dobbykit/cli` is a 404). Run it from a clone of the repo.
 
 ## Run from source (today)
 
@@ -41,7 +41,7 @@ Elsewhere in these docs `path/to/dobby-kit` stands for your clone, so `bun path/
 Not available yet. Once the package is published:
 
 ```bash
-npx @dobby-ai/kit-cli add dialog   # not available yet
+npx @dobbykit/cli add dialog   # not available yet
 dobby-kit add dialog                        # after installing it; not available yet
 ```
 
@@ -177,7 +177,7 @@ The verify loop for code an agent wrote. Run it from the app root. It runs five 
     pass  lint
     fail  conventions  (1 error)
       src/server/app.ts:2  env-module-scope  Reads process.env at import time.
-        fix: Declare the key in the createEnv schema (@dobby-ai/kit-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).
+        fix: Declare the key in the createEnv schema (@dobbykit/server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).
     skip  conformance  (no --api)
     skip  pages  (no --pages)
 
@@ -198,7 +198,7 @@ With `--json` the result has the same shape as the MCP `check_app` tool, plus th
       "rule": "env-module-scope",
       "level": "error",
       "message": "Reads process.env at import time.",
-      "fix": "Declare the key in the createEnv schema (@dobby-ai/kit-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env)."
+      "fix": "Declare the key in the createEnv schema (@dobbykit/server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env)."
     }
   ],
   "passed": ["typecheck", "lint"],

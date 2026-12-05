@@ -3,8 +3,8 @@
 @import "fumadocs-ui/css/preset.css";
 /* Dobby Kit's own tokens drive the live previews. Fumadocs' chrome uses its
    --color-fd-* variables, so the two don't collide. */
-@import "@dobby-ai/kit-tokens/editorial.css";
-@import "@dobby-ai/kit-tokens/base.css";
+@import "@dobbykit/tokens/editorial.css";
+@import "@dobbykit/tokens/base.css";
 @source "../../../packages/ui/src";
 
 /* Dobby Kit's editorial theme shifts the type scale down a step (text-sm is

@@ -1,4 +1,4 @@
-# Using @dobby-ai/kit-db as an agent
+# Using @dobbykit/db as an agent
 
 Two cases: you are **writing app code** that uses the package, or you are
 **an agent acting on a user's data** through the tools it generates.

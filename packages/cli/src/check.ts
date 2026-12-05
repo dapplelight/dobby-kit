@@ -160,7 +160,7 @@ async function conformanceStep(
     return unreachable(e)
   }
   try {
-    const { runConformance } = await import("@dobby-ai/kit-spec/conformance")
+    const { runConformance } = await import("@dobbykit/spec/conformance")
     const report = await runConformance({
       baseUrl: api,
       authPrefix: opts.authPrefix ?? "/api/auth",

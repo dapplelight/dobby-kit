@@ -7,9 +7,9 @@ import {
   useReorder,
   useRowSlide,
   useSwipeActions,
-} from "@dobby-ai/kit-ui/behaviors"
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { HoldButton } from "@dobby-ai/kit-ui/components/hold-button"
+} from "@dobbykit/ui/behaviors"
+import { Button } from "@dobbykit/ui/components/button"
+import { HoldButton } from "@dobbykit/ui/components/hold-button"
 import { ArchiveIcon, GripVerticalIcon, PauseIcon, Trash2Icon } from "lucide-react"
 import { type ReactNode, StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"

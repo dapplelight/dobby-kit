@@ -7,14 +7,14 @@ description: "Offerings you publish without an app release, a paywall per placem
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server @dobby-ai/kit-db hono drizzle-orm
+npm i @dobbykit/server @dobbykit/db hono drizzle-orm
 ```
 Plans and entitlements come first: see [Add plans](/docs/guides/add-plans).
 </Step>
 <Step>
 ### Add the tables
 ```ts title="server/db/schema.ts"
-import { monetisationTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { monetisationTables } from "@dobbykit/db/columns/sqlite" // or /columns/pg
 
 export const { offerings, placements, customerIdentities, customerEvents, customerRequests } =
   monetisationTables()
@@ -23,8 +23,8 @@ export const { offerings, placements, customerIdentities, customerEvents, custom
 <Step>
 ### Publish an offering and point a placement at it
 ```ts title="server/monetisation.ts"
-import { createOfferings, plansFromProducts } from "@dobby-ai/kit-db/offerings"
-import { createEntitlements } from "@dobby-ai/kit-db/entitlements"
+import { createOfferings, plansFromProducts } from "@dobbykit/db/offerings"
+import { createEntitlements } from "@dobbykit/db/entitlements"
 import { actor } from "./actor"
 import { db } from "./db"
 import { offerings, placements } from "./db/schema"
@@ -58,9 +58,9 @@ Each publish is an immutable version. Pin one with `version: 1` to roll back.
 <Step>
 ### Record customers and run the Customer Center
 ```ts title="server/monetisation.ts"
-import { createCustomers } from "@dobby-ai/kit-db/customers"
-import { entitlementTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createPayments } from "@dobby-ai/kit-payments"
+import { createCustomers } from "@dobbykit/db/customers"
+import { entitlementTables } from "@dobbykit/db/columns/sqlite"
+import { createPayments } from "@dobbykit/payments"
 import { customerEvents, customerIdentities, customerRequests } from "./db/schema"
 import { gateways, store } from "./gateways"
 import { applyCoupon, ownerOf } from "./billing"
@@ -101,7 +101,7 @@ export async function signIn(orgId: string, userId: string) {
 <Step>
 ### Mount the routes
 ```ts title="server/app.ts"
-import { monetisationAdminRoutes, monetisationRoutes } from "@dobby-ai/kit-server/http/monetisation"
+import { monetisationAdminRoutes, monetisationRoutes } from "@dobbykit/server/http/monetisation"
 import { Hono } from "hono"
 import { customers, off } from "./monetisation"
 
@@ -127,7 +127,7 @@ Put `csrfMiddleware` in front when the session cookie is `SameSite=None`.
 <Step>
 ### Render it
 ```tsx title="app/paywall.tsx"
-import { RemotePaywall } from "@dobby-ai/kit-ui/screens/monetisation-screens"
+import { RemotePaywall } from "@dobbykit/ui/screens/monetisation-screens"
 ```
 </Step>
 </Steps>

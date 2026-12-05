@@ -1,8 +1,4 @@
-import {
-  createSession,
-  type SessionTokens,
-  tokenEndpointRefresh,
-} from "@dobby-ai/kit-lib/session"
+import { createSession, type SessionTokens, tokenEndpointRefresh } from "@dobbykit/lib/session"
 import { useEffect, useState } from "react"
 import { API_URL } from "./config"
 import { secureStorage } from "./storage"

@@ -1,10 +1,10 @@
-import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
-import { Skeleton } from "@dobby-ai/kit-ui/components/skeleton"
+import { ErrorState } from "@dobbykit/ui/components/error-state"
+import { Skeleton } from "@dobbykit/ui/components/skeleton"
 import {
   NotificationInbox,
   NotificationPreferences,
   type NotifyChannel,
-} from "@dobby-ai/kit-ui/screens/notification-screens"
+} from "@dobbykit/ui/screens/notification-screens"
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { ReactNode } from "react"

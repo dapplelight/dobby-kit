@@ -1,5 +1,5 @@
 "use client"
-import { Badge } from "@dobby-ai/kit-ui/components/badge"
+import { Badge } from "@dobbykit/ui/components/badge"
 import { CheckIcon } from "lucide-react"
 
 export function BadgeDemo() {

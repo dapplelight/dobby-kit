@@ -6,10 +6,10 @@ description: "Presence, live updates and shared state per channel, on Bun, Node 
 ## Usage
 
 ```ts
-import { createRealtime, sessionAuth } from "@dobby-ai/kit-server/realtime"
-import { bunRealtime } from "@dobby-ai/kit-server/realtime/bun"
-import { verifySession } from "@dobby-ai/kit-server/auth/session"
-import { grants } from "@dobby-ai/kit-server/http/orgs"
+import { createRealtime, sessionAuth } from "@dobbykit/server/realtime"
+import { bunRealtime } from "@dobbykit/server/realtime/bun"
+import { verifySession } from "@dobbykit/server/auth/session"
+import { grants } from "@dobbykit/server/http/orgs"
 import { serve } from "bun"
 import { app } from "./app"
 import { orgs, sessionOpts } from "./auth"
@@ -124,7 +124,7 @@ A small RFC 6455 server with no dependency: text frames, fragmentation, ping and
 ### Node
 
 ```ts
-import { attachRealtime } from "@dobby-ai/kit-server/realtime/node"
+import { attachRealtime } from "@dobbykit/server/realtime/node"
 import { authenticate, hub, server } from "./realtime"
 
 attachRealtime(server, hub, { path: "/realtime", authenticate })
@@ -138,7 +138,7 @@ import {
   type RealtimeNamespace,
   realtimeRoom,
   roomPublisher,
-} from "@dobby-ai/kit-server/realtime/cloudflare"
+} from "@dobbykit/server/realtime/cloudflare"
 import { app } from "./app"
 import { authenticate } from "./auth"
 
@@ -160,9 +160,9 @@ export async function afterWrite(env: { REALTIME: RealtimeNamespace }, orgId: st
 ### Publish in the same write as the data
 
 ```ts
-import { REALTIME_TOPIC, realtimeOutbox } from "@dobby-ai/kit-server/realtime"
+import { REALTIME_TOPIC, realtimeOutbox } from "@dobbykit/server/realtime"
 import { eq } from "drizzle-orm"
-import { drainOutbox, enqueue } from "@dobby-ai/kit-db"
+import { drainOutbox, enqueue } from "@dobbykit/db"
 import { db } from "./db"
 import { hub } from "./realtime"
 import { queue } from "./queue"

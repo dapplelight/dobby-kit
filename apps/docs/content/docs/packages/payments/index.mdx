@@ -5,15 +5,15 @@ maturity: "beta"
 ---
 
 ```bash
-npm i @dobby-ai/kit-payments
+npm i @dobbykit/payments
 ```
 
 ## Quick start
 
 ```ts
-import { createPayments, sqlStore } from "@dobby-ai/kit-payments"
-import { razorpay } from "@dobby-ai/kit-payments/razorpay"
-import { stripe } from "@dobby-ai/kit-payments/stripe"
+import { createPayments, sqlStore } from "@dobbykit/payments"
+import { razorpay } from "@dobbykit/payments/razorpay"
+import { stripe } from "@dobbykit/payments/stripe"
 import { Hono } from "hono"
 import type { Env } from "./env"
 
@@ -61,7 +61,7 @@ import {
   Refund,
   Settlement,
   Subscription,
-} from "@dobby-ai/kit-payments"
+} from "@dobbykit/payments"
 
 type PaymentGateway = {
   name: string
@@ -184,7 +184,7 @@ app.post("/webhooks/:gateway", (c) => makePayments(c.env).handleWebhook(c.req.pa
 | `store.reassignUser(from, to)` | Move every payment to another user (optional on custom stores) |
 
 ```ts
-import { paymentsSchema, sqlStore } from "@dobby-ai/kit-payments"
+import { paymentsSchema, sqlStore } from "@dobbykit/payments"
 import { sql } from "drizzle-orm"
 
 for (const statement of paymentsSchema("pg")) await sql.unsafe(statement)
@@ -203,7 +203,7 @@ Double entry, integer minor units, balanced per currency or rejected with `UNBAL
 | `receivable(gateway)`, `toEntries(tx)`, `postings` | Helpers behind the inbox |
 
 ```ts
-import { balance, post, transfer } from "@dobby-ai/kit-payments"
+import { balance, post, transfer } from "@dobbykit/payments"
 import { store } from "./store"
 
 await post(store, { txId: "adj-7", kind: "adjustment", legs: transfer("fees", "receivable:razorpay", 250, "INR") })
@@ -213,7 +213,7 @@ await balance(store, "receivable:razorpay", "INR")
 ### Reconciliation
 
 ```ts
-import { reconcile, reconcileJob } from "@dobby-ai/kit-payments"
+import { reconcile, reconcileJob } from "@dobbykit/payments"
 import { env } from "./env"
 import { alert } from "./alerts"
 import { makePayments } from "./payments"
@@ -240,7 +240,7 @@ Works for gateways with `settlements`. `missing` is usually a webhook that never
 | `defineGateway`, `request`, `hmac`, `safeEqual`, `sha512Hex`, `formEncode`, `unsupported` | Build your own adapter |
 
 ```ts
-import { applePayDomainAssociation } from "@dobby-ai/kit-payments"
+import { applePayDomainAssociation } from "@dobbykit/payments"
 import { app } from "./app"
 import { env } from "./env"
 

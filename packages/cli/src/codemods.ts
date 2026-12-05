@@ -120,7 +120,7 @@ const atLeast = (v: string, min: string) => {
 export const CODEMODS: Codemod[] = [
   {
     id: "signet-ai@0.4.0/generate-text-output", // legacy-name: stored in apps' signet.json, never rename
-    pkg: "@dobby-ai/kit-ai",
+    pkg: "@dobbykit/ai",
     since: "0.4.0",
     title: "AI SDK 7: generateObject becomes generateText with output: Output.object({ schema })",
     run(app) {
@@ -228,7 +228,7 @@ export const CODEMODS: Codemod[] = [
   },
   {
     id: "signet-db@0.1.0/set-plan-precedence", // legacy-name: stored in apps' signet.json, never rename
-    pkg: "@dobby-ai/kit-db",
+    pkg: "@dobbykit/db",
     since: "0.1.0",
     title: "kit-db: setPlan no longer overrides a live subscription on a later plan",
     run(app) {
@@ -245,7 +245,7 @@ export const CODEMODS: Codemod[] = [
   {
     // The first kit-server release after 0.4.0 carries the change.
     id: "signet-server@0.4.1/ingest-user-id", // legacy-name: stored in apps' signet.json, never rename
-    pkg: "@dobby-ai/kit-server",
+    pkg: "@dobbykit/server",
     since: "0.4.1",
     title: "Analytics: registerIngest drops a client-sent userId",
     run(app) {

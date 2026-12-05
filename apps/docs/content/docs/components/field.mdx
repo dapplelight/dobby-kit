@@ -9,7 +9,7 @@ import { FieldDemo, FieldErrorDemo, FieldRequiredDemo, FieldDisabledDemo } from 
   <FieldDemo />
 
 ```tsx
-import { Field, FieldControl, FieldDescription, FieldLabel } from "@dobby-ai/kit-ui/components/field"
+import { Field, FieldControl, FieldDescription, FieldLabel } from "@dobbykit/ui/components/field"
 
 export function Demo() {
   return (
@@ -30,21 +30,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -66,7 +66,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@dobby-ai/kit-ui/components/field"
+} from "@dobbykit/ui/components/field"
 
 const errors = [{ message: "Enter a full email address" }]
 
@@ -87,7 +87,7 @@ const errors = [{ message: "Enter a full email address" }]
 
 ```tsx
 import { useState } from "react"
-import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@dobby-ai/kit-ui/components/field"
+import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@dobbykit/ui/components/field"
 
 export function Demo() {
   const [email, setEmail] = useState("billing@acme")
@@ -113,7 +113,7 @@ export function Demo() {
   <FieldRequiredDemo />
 
 ```tsx
-import { Field, FieldControl, FieldError, FieldLabel } from "@dobby-ai/kit-ui/components/field"
+import { Field, FieldControl, FieldError, FieldLabel } from "@dobbykit/ui/components/field"
 
 export function Demo() {
   return (
@@ -134,7 +134,7 @@ export function Demo() {
   <FieldDisabledDemo />
 
 ```tsx
-import { Field, FieldControl, FieldDescription, FieldLabel } from "@dobby-ai/kit-ui/components/field"
+import { Field, FieldControl, FieldDescription, FieldLabel } from "@dobbykit/ui/components/field"
 
 export function Demo() {
   return (

@@ -9,7 +9,7 @@ import { AuthScreenDemo, VerifyCodeScreenDemo, SessionExpiredScreenDemo, CodeReq
   <AuthScreenDemo />
 
 ```tsx
-import { AuthScreen } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { AuthScreen } from "@dobbykit/ui/screens/auth-screens"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const providers = [{ id: "google", label: "Google" }]
@@ -38,21 +38,21 @@ export function AuthScreenDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -68,7 +68,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add auth-screens
 ## Usage
 
 ```tsx
-import { AuthScreen, VerifyCodeScreen, SessionExpiredScreen } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { AuthScreen, VerifyCodeScreen, SessionExpiredScreen } from "@dobbykit/ui/screens/auth-screens"
 import { sendCode, verify } from "./auth"
 
 <AuthScreen onRequestCode={sendCode} onVerify={verify} />
@@ -82,7 +82,7 @@ import { sendCode, verify } from "./auth"
   <AuthScreenDemo />
 
 ```tsx
-import { AuthScreen } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { AuthScreen } from "@dobbykit/ui/screens/auth-screens"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const providers = [{ id: "google", label: "Google" }]
@@ -111,7 +111,7 @@ export function AuthScreenDemo() {
   <VerifyCodeScreenDemo />
 
 ```tsx
-import { VerifyCodeScreen } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { VerifyCodeScreen } from "@dobbykit/ui/screens/auth-screens"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const providers = [{ id: "google", label: "Google" }]
@@ -141,7 +141,7 @@ export function VerifyCodeScreenDemo() {
   <SessionExpiredScreenDemo />
 
 ```tsx
-import { SessionExpiredScreen } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { SessionExpiredScreen } from "@dobbykit/ui/screens/auth-screens"
 import { useState } from "react"
 
 export function SessionExpiredScreenDemo() {
@@ -163,7 +163,7 @@ export function SessionExpiredScreenDemo() {
   <CodeRequestFormDemo />
 
 ```tsx
-import { CodeRequestForm } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { CodeRequestForm } from "@dobbykit/ui/screens/auth-screens"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const providers = [{ id: "google", label: "Google" }]
@@ -185,7 +185,7 @@ export function CodeRequestFormDemo() {
   <VerifyCodeFormDemo />
 
 ```tsx
-import { VerifyCodeForm } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { VerifyCodeForm } from "@dobbykit/ui/screens/auth-screens"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const providers = [{ id: "google", label: "Google" }]
@@ -215,7 +215,7 @@ export function VerifyCodeFormDemo() {
   <OAuthButtonsDemo />
 
 ```tsx
-import { OAuthButtons } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { OAuthButtons } from "@dobbykit/ui/screens/auth-screens"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const providers = [{ id: "google", label: "Google" }]
@@ -243,8 +243,8 @@ export function OAuthButtonsDemo() {
   <AuthPartsDemo />
 
 ```tsx
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { AuthCard, AuthDivider, AuthError, AuthHeader } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { Button } from "@dobbykit/ui/components/button"
+import { AuthCard, AuthDivider, AuthError, AuthHeader } from "@dobbykit/ui/screens/auth-screens"
 
 export function AuthPartsDemo() {
   return (

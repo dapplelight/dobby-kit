@@ -3,7 +3,7 @@ import {
   RichTextContent,
   RichTextEditor,
   type RichTextPerson,
-} from "@dobby-ai/kit-ui/components/rich-text-editor"
+} from "@dobbykit/ui/components/rich-text-editor"
 import { useState } from "react"
 
 const team: RichTextPerson[] = [

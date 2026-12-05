@@ -1,4 +1,4 @@
-import { ThemeProvider } from "@dobby-ai/kit-ui/components/theme-provider"
+import { ThemeProvider } from "@dobbykit/ui/components/theme-provider"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./App"

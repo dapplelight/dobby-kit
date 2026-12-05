@@ -7,13 +7,13 @@ description: "A general API limit plus an exact, durable login limit on Cloudfla
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server hono
+npm i @dobbykit/server hono
 ```
 </Step>
 <Step>
 ### Limit the API
 ```ts title="server/app.ts"
-import { type ClientIpTrust, rateLimit } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { type ClientIpTrust, rateLimit } from "@dobbykit/server/middleware/rate-limit"
 import { Hono } from "hono"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
@@ -28,7 +28,7 @@ The default store is per isolate on Workers, which is fine for general traffic. 
 <Step>
 ### Add an exact limit for login
 ```ts title="server/app.ts"
-import { durableObjectStore } from "@dobby-ai/kit-server/middleware/rate-limit-do"
+import { durableObjectStore } from "@dobbykit/server/middleware/rate-limit-do"
 
 app.use("/api/auth/login", rateLimit({
   scope: "login",
@@ -43,7 +43,7 @@ app.use("/api/auth/login", rateLimit({
 <Step>
 ### Export and bind the Durable Object
 ```ts title="worker/index.ts"
-export { RateLimitCounter } from "@dobby-ai/kit-server/middleware/rate-limit-do"
+export { RateLimitCounter } from "@dobbykit/server/middleware/rate-limit-do"
 ```
 ```jsonc title="wrangler.jsonc"
 {
@@ -61,7 +61,7 @@ It checks the binding, the migration and the export, and exits 1 on a problem, s
 </Step>
 </Steps>
 
-Off Cloudflare, use `upstashRateLimitStore` from `@dobby-ai/kit-server/adapters/upstash` for a shared count.
+Off Cloudflare, use `upstashRateLimitStore` from `@dobbykit/server/adapters/upstash` for a shared count.
 
 ## Next
 <Cards>

@@ -48,7 +48,7 @@ development build (below).
 - **Sign-in**: phone, then the code (`src/app/(auth)`). The API answers
   `POST /api/auth/verify?client_id=mobile` with a token pair instead of a cookie;
   the tokens live in the Keychain / Keystore (`expo-secure-store`) through
-  `@dobby-ai/kit-lib/session`, which refreshes the access token before it
+  `@dobbykit/lib/session`, which refreshes the access token before it
   expires.
 - **The auth gate** (`src/app/_layout.tsx`): signed in shows the tabs, signed out
   shows sign-in. A 401 that a refresh cannot fix clears the session, and the
@@ -59,9 +59,9 @@ development build (below).
   loading, empty and error states, sign a device out) and Settings (theme,
   light or dark, notifications, sign out, the app's version).
 - **Offline writes** (`src/lib/outbox.ts`): a write that cannot reach the API is
-  queued (`@dobby-ai/kit-lib/offline`) and sent when the network returns.
+  queued (`@dobbykit/lib/offline`) and sent when the network returns.
   Send each write with the `Idempotency-Key` it carries, so a retry is harmless.
-- **Theme**: every colour and size comes from `@dobby-ai/kit-tokens/native`.
+- **Theme**: every colour and size comes from `@dobbykit/tokens/native`.
   Light and dark follow the phone unless Settings overrides it. The default
   theme is in `src/lib/theme.tsx`.
 - **Errors**: `ErrorBoundary` in `src/app/_layout.tsx` catches a screen that
@@ -120,7 +120,7 @@ version (`runtimeVersion` follows the version in `app.config.ts`).
 4. Settings, Send a test notification: the API sends one through Expo's push
    service; tapping it opens Devices.
 
-The API sends with `expoPushSender` from `@dobby-ai/kit-server/notify/channels`
+The API sends with `expoPushSender` from `@dobbykit/server/notify/channels`
 (`server/api/services.ts`). With the notifications part, any template with a
 `push` variant reaches the phone. Turn on push security in your Expo project
 and set `EXPO_ACCESS_TOKEN` on the API before you ship. A notification's `url`
@@ -130,7 +130,7 @@ must be one of the screens listed in `src/lib/push.ts` to be opened.
 
 Every screen sends a `screen_view` event (`src/lib/analytics.ts`) when
 `EXPO_PUBLIC_ANALYTICS_URL` is set. The API has no ingest route yet: add one
-with `@dobby-ai/kit-server/analytics`, or point the URL at your own.
+with `@dobbykit/server/analytics`, or point the URL at your own.
 
 ## Checks
 

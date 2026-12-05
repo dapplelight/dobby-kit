@@ -6,10 +6,10 @@ description: "Plug interfaces so server code runs on Cloudflare, Node, Bun, Verc
 ## Usage
 
 ```ts
-import { cloudflareKv, cloudflareQueue, r2BlobStore } from "@dobby-ai/kit-server/adapters/cloudflare"
-import { upstashKv, qstashQueue } from "@dobby-ai/kit-server/adapters/upstash"
-import { fsBlobStore } from "@dobby-ai/kit-server/adapters/node"
-import { memoryKv, waitUntilDefer, kvRateLimitStore } from "@dobby-ai/kit-server/adapters"
+import { cloudflareKv, cloudflareQueue, r2BlobStore } from "@dobbykit/server/adapters/cloudflare"
+import { upstashKv, qstashQueue } from "@dobbykit/server/adapters/upstash"
+import { fsBlobStore } from "@dobbykit/server/adapters/node"
+import { memoryKv, waitUntilDefer, kvRateLimitStore } from "@dobbykit/server/adapters"
 
 type Env = {
   KV: KVNamespace
@@ -127,8 +127,8 @@ Four interfaces: `KeyValue`, `Queue<T>`, `BlobStore` and `Defer`. No adapter add
 
 ```ts
 import { Hono } from "hono"
-import { rateLimit } from "@dobby-ai/kit-server/middleware/rate-limit"
-import { upstashRateLimitStore } from "@dobby-ai/kit-server/adapters/upstash"
+import { rateLimit } from "@dobbykit/server/middleware/rate-limit"
+import { upstashRateLimitStore } from "@dobbykit/server/adapters/upstash"
 
 const app = new Hono<{ Bindings: { UPSTASH_URL: string; UPSTASH_TOKEN: string } }>()
 
@@ -142,7 +142,7 @@ app.use("/api/*", rateLimit({
 
 ```ts
 import { waitUntil } from "@vercel/functions"
-import { vercelDefer } from "@dobby-ai/kit-server/adapters/vercel"
+import { vercelDefer } from "@dobbykit/server/adapters/vercel"
 import { sendReceipt } from "./receipts"
 
 const defer = vercelDefer(waitUntil)

@@ -10,7 +10,7 @@ import { DataGridDemo, DataGridSelectableDemo, DataGridValidationDemo, DataGridR
 
 ```tsx
 import { useState } from "react"
-import { DataGrid, type DataGridColumn } from "@dobby-ai/kit-ui/components/data-grid"
+import { DataGrid, type DataGridColumn } from "@dobbykit/ui/components/data-grid"
 
 type Invoice = {
   id: string
@@ -92,21 +92,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -122,7 +122,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add data-grid
 ## Usage
 
 ```tsx
-import { DataGrid } from "@dobby-ai/kit-ui/components/data-grid"
+import { DataGrid } from "@dobbykit/ui/components/data-grid"
 import { invoices } from "./invoices"
 import { save } from "./actions"
 
@@ -144,7 +144,7 @@ import { save } from "./actions"
 
 ```tsx
 import { useState } from "react"
-import { DataGrid } from "@dobby-ai/kit-ui/components/data-grid"
+import { DataGrid } from "@dobbykit/ui/components/data-grid"
 import { invoices, columns } from "./invoices"
 
 // uses the invoices and columns from the first example
@@ -177,7 +177,7 @@ export function Demo() {
 
 ```tsx
 import { useState } from "react"
-import { DataGrid, type DataGridColumn } from "@dobby-ai/kit-ui/components/data-grid"
+import { DataGrid, type DataGridColumn } from "@dobbykit/ui/components/data-grid"
 import { invoices, type Invoice } from "./invoices"
 
 // uses the invoices and columns from the first example
@@ -224,7 +224,7 @@ export function Demo() {
   <DataGridReadOnlyDemo />
 
 ```tsx
-import { DataGrid } from "@dobby-ai/kit-ui/components/data-grid"
+import { DataGrid } from "@dobbykit/ui/components/data-grid"
 import { invoices, columns } from "./invoices"
 
 // uses the invoices and columns from the first example

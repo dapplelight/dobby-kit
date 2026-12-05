@@ -1,5 +1,5 @@
 "use client"
-import { EmojiPicker } from "@dobby-ai/kit-ui/components/emoji-picker"
+import { EmojiPicker } from "@dobbykit/ui/components/emoji-picker"
 import { useState } from "react"
 
 export function EmojiPickerDemo() {

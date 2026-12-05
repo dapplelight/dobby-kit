@@ -5,7 +5,7 @@ description: "SQLite driver on bun:sqlite for Bun, Docker and self-hosted boxes.
 
 ## Usage
 ```ts
-import { createDb } from "@dobby-ai/kit-db/sqlite"
+import { createDb } from "@dobbykit/db/sqlite"
 import * as schema from "./schema"
 
 export const db = createDb("data.db", {
@@ -35,7 +35,7 @@ Atomic groups run as synchronous transactions.
 ## Examples
 ### In-memory database for tests
 ```ts
-import { createDb } from "@dobby-ai/kit-db/sqlite"
+import { createDb } from "@dobbykit/db/sqlite"
 
 const db = createDb() // ":memory:"
 ```
@@ -45,7 +45,7 @@ const db = createDb() // ":memory:"
 ```ts
 import Database from "better-sqlite3"
 import { drizzle } from "drizzle-orm/better-sqlite3"
-import { fromDrizzle } from "@dobby-ai/kit-db"
+import { fromDrizzle } from "@dobbykit/db"
 
 const db = fromDrizzle(drizzle(new Database("data.db")), {
   dialect: "sqlite",

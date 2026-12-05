@@ -6,9 +6,9 @@ description: "Checked uploads over any blob store: presigned or streamed, with q
 ## Usage
 
 ```ts
-import { createUploads } from "@dobby-ai/kit-server/storage"
-import { s3BlobStore } from "@dobby-ai/kit-server/adapters/s3"
-import { memoryKv } from "@dobby-ai/kit-server/adapters"
+import { createUploads } from "@dobbykit/server/storage"
+import { s3BlobStore } from "@dobbykit/server/adapters/s3"
+import { memoryKv } from "@dobbykit/server/adapters"
 import { env } from "./env"
 import { makeThumbnail } from "./jobs"
 
@@ -99,8 +99,8 @@ Stores that cannot presign (`fsBlobStore`, an R2 binding) throw `PRESIGN_UNSUPPO
 ### Upload through your server (no presigning)
 
 ```ts
-import { fsBlobStore } from "@dobby-ai/kit-server/adapters/node"
-import { createUploads } from "@dobby-ai/kit-server/storage"
+import { fsBlobStore } from "@dobbykit/server/adapters/node"
+import { createUploads } from "@dobbykit/server/storage"
 import { app } from "./app"
 
 const uploads = createUploads({ store: fsBlobStore("/data/uploads"), maxBytes: 2_000_000, allowedTypes: ["application/pdf"] })
@@ -114,7 +114,7 @@ app.put("/api/documents", async (c) => {
 ### Answer upload errors with their status
 
 ```ts
-import { UploadError } from "@dobby-ai/kit-server/storage"
+import { UploadError } from "@dobbykit/server/storage"
 import { app } from "./app"
 
 app.onError((err, c) => {
@@ -126,8 +126,8 @@ app.onError((err, c) => {
 ### Clean up abandoned uploads hourly
 
 ```ts
-import { defineSchedule } from "@dobby-ai/kit-server/jobs"
-import { abandonedUploadsJob } from "@dobby-ai/kit-server/storage"
+import { defineSchedule } from "@dobbykit/server/jobs"
+import { abandonedUploadsJob } from "@dobbykit/server/storage"
 import { uploads } from "./uploads"
 
 const cleanup = abandonedUploadsJob(uploads)
@@ -138,7 +138,7 @@ const hourly = defineSchedule({ name: "uploads-cleanup", cron: "17 * * * *", job
 ### Resize on Workers
 
 ```ts
-import { type ImagesBindingLike, cloudflareImagesResizer, createUploads } from "@dobby-ai/kit-server/storage"
+import { type ImagesBindingLike, cloudflareImagesResizer, createUploads } from "@dobbykit/server/storage"
 import { allowedTypes, maxBytes, store } from "./upload-config"
 
 export async function thumbnail(env: { IMAGES: ImagesBindingLike }, userId: string, key: string) {

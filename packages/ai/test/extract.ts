@@ -1,4 +1,4 @@
-import { ApiError } from "@dobby-ai/kit-lib/api"
+import { ApiError } from "@dobbykit/lib/api"
 import { z } from "zod"
 import {
   type BudgetStore,

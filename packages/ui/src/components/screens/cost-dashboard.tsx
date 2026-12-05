@@ -7,7 +7,7 @@
 // `top`) plus the global caps from kit-db's `usage("global")`; hand it in as
 // `data`, or give a `fetcher(days)` and the screen loads and retries itself.
 // Money is millionths of a USD. recharts is an optional peer, so this screen
-// has its own export path, `@dobby-ai/kit-ui/screens/cost-dashboard`,
+// has its own export path, `@dobbykit/ui/screens/cost-dashboard`,
 // never the barrel.
 import * as React from "react"
 import * as R from "recharts"

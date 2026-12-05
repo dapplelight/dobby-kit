@@ -9,8 +9,8 @@ import { ThemeProviderDemo, ThemeToggleHookDemo } from "@/components/demos/theme
   <ThemeProviderDemo />
 
 ```tsx
-import { ThemeProvider, useTheme } from "@dobby-ai/kit-ui/components/theme-provider"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ThemeProvider, useTheme } from "@dobbykit/ui/components/theme-provider"
+import { Button } from "@dobbykit/ui/components/button"
 function ThemeReadout() {
   const { theme, resolvedTheme, setTheme } = useTheme()
   return (
@@ -46,21 +46,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -76,7 +76,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add theme-provider
 ## Usage
 
 ```tsx
-import { ThemeProvider, useTheme, themeInitScript } from "@dobby-ai/kit-ui/components/theme-provider"
+import { ThemeProvider, useTheme, themeInitScript } from "@dobbykit/ui/components/theme-provider"
 import { App } from "./app"
 
 <ThemeProvider defaultTheme="system" storageKey="signet-theme">
@@ -95,8 +95,8 @@ import { App } from "./app"
   <ThemeToggleHookDemo />
 
 ```tsx
-import { ThemeProvider, useTheme } from "@dobby-ai/kit-ui/components/theme-provider"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ThemeProvider, useTheme } from "@dobbykit/ui/components/theme-provider"
+import { Button } from "@dobbykit/ui/components/button"
 function FlipButton() {
   const { resolvedTheme, toggleTheme } = useTheme()
   return (

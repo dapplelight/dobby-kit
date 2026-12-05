@@ -10,9 +10,9 @@ import { HoldButtonDemo } from "@/components/demos/hold-button"
 
 ```tsx
 import { PauseIcon } from "lucide-react"
-import { HoldButton } from "@dobby-ai/kit-ui/components/hold-button"
+import { HoldButton } from "@dobbykit/ui/components/hold-button"
 
-export function Demo() {
+export function Demo({ deleteProject, pauseAll }: { deleteProject: () => void; pauseAll: () => void }) {
   return (
     <>
       <HoldButton onConfirm={deleteProject}>Hold to delete project</HoldButton>

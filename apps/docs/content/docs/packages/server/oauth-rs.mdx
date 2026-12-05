@@ -7,8 +7,8 @@ description: "Accept access tokens issued elsewhere: JWT verification, scopes an
 
 ```ts
 import { Hono } from "hono"
-import { createTokenVerifier } from "@dobby-ai/kit-server/oauth-rs"
-import { registerProtectedResourceMetadata, requireScopes, requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { createTokenVerifier } from "@dobbykit/server/oauth-rs"
+import { registerProtectedResourceMetadata, requireScopes, requireToken } from "@dobbykit/server/oauth-rs/hono"
 import { createOrder } from "./orders"
 
 const RESOURCE = "https://api.example.com"
@@ -106,7 +106,7 @@ Only the `Authorization` header is advertised as a bearer method. The raw token 
 ### Require a scope on every request
 
 ```ts
-import { requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { requireToken } from "@dobbykit/server/oauth-rs/hono"
 import { META, app, verifier } from "./app"
 
 app.use("/mcp/*", requireToken({ verifier, resourceMetadataUrl: META, scopes: ["orders:read"] }))
@@ -115,7 +115,7 @@ app.use("/mcp/*", requireToken({ verifier, resourceMetadataUrl: META, scopes: ["
 ### Check a token yourself
 
 ```ts
-import { TokenError } from "@dobby-ai/kit-server/oauth-rs"
+import { TokenError } from "@dobbykit/server/oauth-rs"
 import { verifier } from "./app"
 
 export async function check(bearer: string) {

@@ -16,7 +16,7 @@ signet-db-check $(git diff --name-only --diff-filter=A origin/main -- 'drizzle/*
 
 From code:
 ```ts
-import { checkMigrationSql, formatIssues } from "@dobby-ai/kit-db/migrations"
+import { checkMigrationSql, formatIssues } from "@dobbykit/db/migrations"
 import { sql } from "drizzle-orm"
 
 const issues = checkMigrationSql(sql, "drizzle/0007_add_status.sql")

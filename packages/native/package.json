@@ -1,5 +1,5 @@
 {
-  "name": "@dobby-ai/kit-native",
+  "name": "@dobbykit/native",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -15,8 +15,8 @@
     "test": "bun run test/hold-button.tsx && bun run test/log-view.ts"
   },
   "dependencies": {
-    "@dobby-ai/kit-tokens": "workspace:*",
-    "@dobby-ai/kit-ui": "workspace:*"
+    "@dobbykit/tokens": "workspace:*",
+    "@dobbykit/ui": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

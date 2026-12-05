@@ -1,5 +1,5 @@
 "use client"
-import { Avatar, AvatarFallback, AvatarImage, initials } from "@dobby-ai/kit-ui/components/avatar"
+import { Avatar, AvatarFallback, AvatarImage, initials } from "@dobbykit/ui/components/avatar"
 
 const team = ["Priya Nair", "Marcus Chen", "Sofia Alvarez"]
 

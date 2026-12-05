@@ -1,13 +1,13 @@
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@dobby-ai/kit-ui/components/card"
-import { ThemeProvider } from "@dobby-ai/kit-ui/components/theme-provider"
-import { ThemeToggle } from "@dobby-ai/kit-ui/components/theme-toggle"
+} from "@dobbykit/ui/components/card"
+import { ThemeProvider } from "@dobbykit/ui/components/theme-provider"
+import { ThemeToggle } from "@dobbykit/ui/components/theme-toggle"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { useAuth } from "./lib/use-auth"

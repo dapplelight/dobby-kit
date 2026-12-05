@@ -20,12 +20,7 @@
  *   POST /__signet/pay    { gateway, checkoutId, status? }: finish a fake checkout
  *                         and deliver its signed webhook to `payments`
  */
-import {
-  createPayments,
-  memoryStore,
-  type Payments,
-  type PaymentsStore,
-} from "@dobby-ai/kit-payments"
+import { createPayments, memoryStore, type Payments, type PaymentsStore } from "@dobbykit/payments"
 import { type FakeClock, fakeClock } from "./clock.js"
 import {
   createOutbox,

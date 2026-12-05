@@ -6,7 +6,7 @@ description: "A fake language model on the AI SDK's own mock. No network, no spe
 ## Usage
 
 ```ts
-import { fakeModel } from "@dobby-ai/kit-test/ai"
+import { fakeModel } from "@dobbykit/test/ai"
 import { generateText } from "ai"
 
 const model = fakeModel(["first answer", { budget: 8000 }])
@@ -39,7 +39,7 @@ Streams arrive word by word. `prompts()` returns every prompt so far (generate a
 ### Test an extractor
 
 ```ts
-import { fakeModel } from "@dobby-ai/kit-test/ai"
+import { fakeModel } from "@dobbykit/test/ai"
 
 const model = fakeModel({ vendor: "Acme Supplies", total: 1250 })
 // pass `model` to aiSdkProvider({ name: "fake", model, pricing }) in your kit-ai setup
@@ -48,7 +48,7 @@ const model = fakeModel({ vendor: "Acme Supplies", total: 1250 })
 ### Reply based on the prompt
 
 ```ts
-import { fakeModel } from "@dobby-ai/kit-test/ai"
+import { fakeModel } from "@dobbykit/test/ai"
 
 const model = fakeModel((prompt) => (prompt.includes("refund") ? "Refund approved" : "Thanks"))
 ```

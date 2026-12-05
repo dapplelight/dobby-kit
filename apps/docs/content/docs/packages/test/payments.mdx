@@ -6,8 +6,8 @@ description: "Fake Razorpay, Stripe and PayU servers behind the real kit-payment
 ## Usage
 
 ```ts
-import { createPayments, memoryStore } from "@dobby-ai/kit-payments"
-import { fakeGateway } from "@dobby-ai/kit-test/payments"
+import { createPayments, memoryStore } from "@dobbykit/payments"
+import { fakeGateway } from "@dobbykit/test/payments"
 
 const gw = fakeGateway("razorpay")
 const payments = createPayments({ gateways: [gw], db: memoryStore() })
@@ -73,7 +73,7 @@ Webhook `Request`s are single-read: `.clone()` one to deliver it twice.
 ### Failed renewal
 
 ```ts
-import { fakeGateway } from "@dobby-ai/kit-test/payments"
+import { fakeGateway } from "@dobbykit/test/payments"
 
 const gw = fakeGateway("stripe")
 const { id } = await gw.subscribe({ plan: "pro_monthly", amount: 49900, currency: "INR" })
@@ -83,7 +83,7 @@ const hooks = await gw.renew(id, { fail: true }) // subscription goes past_due
 ### Retry after a timeout
 
 ```ts
-import { fakeGateway } from "@dobby-ai/kit-test/payments"
+import { fakeGateway } from "@dobbykit/test/payments"
 
 const gw = fakeGateway("razorpay")
 gw.fail("timeout", { on: "POST /v1/orders" })

@@ -24,7 +24,7 @@ export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>
 
 /**
  * Every error code and the HTTP status it is sent with, in the order of
- * `ERROR_CODES` in `@dobby-ai/kit-lib/api`. A test fails if the two lists
+ * `ERROR_CODES` in `@dobbykit/lib/api`. A test fails if the two lists
  * differ. The codes the server maps from a bare status (`STATUS_CODES`) keep
  * that status. The others take the status of the place that raises them; codes
  * that are thrown at start-up rather than sent to a client are 500.

@@ -7,14 +7,14 @@ description: "Typed background jobs with retries, a dead-letter list, cron sched
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server zod
+npm i @dobbykit/server zod
 ```
 </Step>
 <Step>
 ### Define a job and a schedule
 ```ts title="server/jobs.ts"
 import { z } from "zod"
-import { defineJob, defineSchedule } from "@dobby-ai/kit-server/jobs"
+import { defineJob, defineSchedule } from "@dobbykit/server/jobs"
 import { mailer } from "./mailer"
 import { purgeExpiredSessions } from "./sessions"
 
@@ -38,8 +38,8 @@ export const nightly = defineSchedule({ name: "nightly", cron: "30 2 * * *", job
 <Step>
 ### Wire it to Cloudflare Queues
 ```ts title="worker/index.ts"
-import { cloudflareKv } from "@dobby-ai/kit-server/adapters/cloudflare"
-import { cloudflareConsumer, cloudflareScheduled, createJobs } from "@dobby-ai/kit-server/jobs"
+import { cloudflareKv } from "@dobbykit/server/adapters/cloudflare"
+import { cloudflareConsumer, cloudflareScheduled, createJobs } from "@dobbykit/server/jobs"
 import { app } from "../server/app"
 import type { Env } from "../server/env"
 import { cleanup, nightly, sendReceipt } from "../server/jobs"
@@ -80,8 +80,8 @@ orders.post("/:orderId/receipt", async (c) => {
 <Step>
 ### Or run in one container (Node, Bun, Docker)
 ```ts title="server/main.ts"
-import { upstashKv } from "@dobby-ai/kit-server/adapters/upstash"
-import { inProcessJobs, startScheduler } from "@dobby-ai/kit-server/jobs"
+import { upstashKv } from "@dobbykit/server/adapters/upstash"
+import { inProcessJobs, startScheduler } from "@dobbykit/server/jobs"
 import { UPSTASH_TOKEN, UPSTASH_URL } from "./env"
 import { cleanup, nightly, sendReceipt } from "./jobs"
 

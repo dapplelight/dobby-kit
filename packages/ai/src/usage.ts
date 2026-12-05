@@ -34,7 +34,7 @@ export function reportUsage(onUsage: OnUsage | undefined, report: UsageReport): 
 }
 
 /**
- * Structural match for `AnalyticsSink` from `@dobby-ai/kit-server/analytics`,
+ * Structural match for `AnalyticsSink` from `@dobbykit/server/analytics`,
  * so this package does not depend on the server one.
  */
 export type UsageSink = {

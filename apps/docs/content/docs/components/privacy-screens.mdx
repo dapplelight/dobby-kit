@@ -10,7 +10,7 @@ import { ConsentListDemo, DataRequestsDemo, PrivacySectionDemo } from "@/compone
 
 ```tsx
 import { useState } from "react"
-import { ConsentList, type ConsentRecord } from "@dobby-ai/kit-ui/screens/privacy-screens"
+import { ConsentList, type ConsentRecord } from "@dobbykit/ui/screens/privacy-screens"
 import { purposes } from "./consents"
 
 function ConsentListDemo() {
@@ -43,21 +43,21 @@ function ConsentListDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -76,13 +76,13 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add privacy-screens
 import {
   ConsentList,
   DataRequests,
-} from "@dobby-ai/kit-ui/screens/privacy-screens"
+} from "@dobbykit/ui/screens/privacy-screens"
 ```
 
 Shapes match kit-db's privacy module (`Consent`, `DataRequest`); dates may be `Date` objects or JSON strings.
 
 ```tsx
-import { ConsentList } from "@dobby-ai/kit-ui/screens/privacy-screens"
+import { ConsentList } from "@dobbykit/ui/screens/privacy-screens"
 import { purposes, consents, give, withdraw } from "./consents"
 
 <ConsentList purposes={purposes} consents={consents} onGive={give} onWithdraw={withdraw} />
@@ -99,7 +99,7 @@ Withdrawing is one switch, as easy as giving.
 
 ```tsx
 import { useState } from "react"
-import { ConsentList, type ConsentRecord } from "@dobby-ai/kit-ui/screens/privacy-screens"
+import { ConsentList, type ConsentRecord } from "@dobbykit/ui/screens/privacy-screens"
 import { purposes } from "./consents"
 
 function ConsentListDemo() {
@@ -135,7 +135,7 @@ Erasure asks for confirmation first. Both actions hide while one is pending.
 
 ```tsx
 import { useState } from "react"
-import { DataRequests, type DataRequestRow } from "@dobby-ai/kit-ui/screens/privacy-screens"
+import { DataRequests, type DataRequestRow } from "@dobbykit/ui/screens/privacy-screens"
 
 function DataRequestsDemo() {
   const [requests, setRequests] = useState<DataRequestRow[]>([
@@ -174,7 +174,7 @@ The titled card both screens sit in; use it for your own privacy content.
   <PrivacySectionDemo />
 
 ```tsx
-import { PrivacySection } from "@dobby-ai/kit-ui/screens/privacy-screens"
+import { PrivacySection } from "@dobbykit/ui/screens/privacy-screens"
 
 function PrivacySectionDemo() {
   return (

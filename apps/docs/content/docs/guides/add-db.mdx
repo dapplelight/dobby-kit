@@ -9,14 +9,14 @@ An `orders` table on Cloudflare D1, from schema to a signed-in user's CRUD API.
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-db @dobby-ai/kit-server drizzle-orm hono zod
+npm i @dobbykit/db @dobbykit/server drizzle-orm hono zod
 npm i -D drizzle-kit wrangler
 ```
 </Step>
 <Step>
 ### Schema
 ```ts title="src/db/schema.ts"
-import { id, softDelete, timestamps } from "@dobby-ai/kit-db/columns/sqlite"
+import { id, softDelete, timestamps } from "@dobbykit/db/columns/sqlite"
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 export const orders = sqliteTable("orders", {
@@ -44,17 +44,17 @@ npx wrangler d1 migrations apply app-db --local
 <Step>
 ### Connect
 ```ts title="src/server/db.ts"
-import { createDb } from "@dobby-ai/kit-db/d1"
+import { createDb } from "@dobbykit/db/d1"
 import * as schema from "../db/schema"
 
 export const dbFor = (env: { DB: D1Database }) => createDb(env.DB, { schema })
 ```
-For SQLite on Bun use `@dobby-ai/kit-db/sqlite`, for Postgres `@dobby-ai/kit-db/postgres`.
+For SQLite on Bun use `@dobbykit/db/sqlite`, for Postgres `@dobbykit/db/postgres`.
 </Step>
 <Step>
 ### Scoped query
 ```ts title="src/server/orders.ts"
-import { scoped } from "@dobby-ai/kit-db"
+import { scoped } from "@dobbykit/db"
 import { desc } from "drizzle-orm"
 import { orders } from "../db/schema"
 import { dbFor } from "./db"
@@ -70,10 +70,10 @@ Every select, update and delete adds `user_id = ?` and skips deleted rows. Anoth
 <Step>
 ### CRUD route
 ```ts title="src/server/routes/orders.ts"
-import { type Ops, scoped } from "@dobby-ai/kit-db"
-import { requireSession } from "@dobby-ai/kit-server/auth/hono"
-import type { SessionPayload } from "@dobby-ai/kit-server/auth/session"
-import { ApiException, parseBody } from "@dobby-ai/kit-server/http"
+import { type Ops, scoped } from "@dobbykit/db"
+import { requireSession } from "@dobbykit/server/auth/hono"
+import type { SessionPayload } from "@dobbykit/server/auth/session"
+import { ApiException, parseBody } from "@dobbykit/server/http"
 import { eq } from "drizzle-orm"
 import { Hono } from "hono"
 import { z } from "zod"
@@ -125,13 +125,13 @@ curl -b jar -H 'content-type: application/json' -d '{"item":"Dosa"}' localhost:8
 <Step>
 ### Store money and secrets
 ```ts title="src/db/schema.ts"
-import { encrypted, money } from "@dobby-ai/kit-db/columns/sqlite"
+import { encrypted, money } from "@dobbykit/db/columns/sqlite"
 
 export const items = sqliteTable("items", { id: id(), ...money("price", { currency: "INR" }) })
 export const profiles = sqliteTable("profiles", { id: id(), userId: text("user_id").notNull(), pan: encrypted("pan") })
 ```
 ```ts title="src/server/db.ts"
-import { createCipher } from "@dobby-ai/kit-db"
+import { createCipher } from "@dobbykit/db"
 
 export const dbWithCipher = (env: { DB: D1Database; FIELD_KEY: string }) =>
   createDb(env.DB, { schema, cipher: createCipher({ keys: { k1: env.FIELD_KEY }, current: "k1" }) })
@@ -140,7 +140,7 @@ export const dbWithCipher = (env: { DB: D1Database; FIELD_KEY: string }) =>
 <Step>
 ### Make writes safe to retry
 ```ts title="src/server/routes/orders.ts"
-import { drainOutbox, enqueue, newId, withIdempotency } from "@dobby-ai/kit-db"
+import { drainOutbox, enqueue, newId, withIdempotency } from "@dobbykit/db"
 import { queue } from "../queue"
 
 ordersApi.post("/orders/checkout", async (c) => {

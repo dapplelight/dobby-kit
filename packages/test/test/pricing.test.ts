@@ -6,14 +6,14 @@
 // the winner the placement's offering.
 import { Database } from "bun:sqlite"
 import { expect, test } from "bun:test"
-import * as sqc from "@dobby-ai/kit-db/columns/sqlite"
-import { createCustomers } from "@dobby-ai/kit-db/customers"
-import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
-import { createExperiments } from "@dobby-ai/kit-db/experiments"
-import { createOfferings } from "@dobby-ai/kit-db/offerings"
-import { createPricing } from "@dobby-ai/kit-db/pricing"
-import { createDb } from "@dobby-ai/kit-db/sqlite"
-import { monetisationAdminRoutes, monetisationRoutes } from "@dobby-ai/kit-server/http/monetisation"
+import * as sqc from "@dobbykit/db/columns/sqlite"
+import { createCustomers } from "@dobbykit/db/customers"
+import { createEntitlements, definePlans } from "@dobbykit/db/entitlements"
+import { createExperiments } from "@dobbykit/db/experiments"
+import { createOfferings } from "@dobbykit/db/offerings"
+import { createPricing } from "@dobbykit/db/pricing"
+import { createDb } from "@dobbykit/db/sqlite"
+import { monetisationAdminRoutes, monetisationRoutes } from "@dobbykit/server/http/monetisation"
 import { ddl } from "./harness"
 
 const plans = definePlans({ free: { features: [] }, pro: { features: ["sso"] } })

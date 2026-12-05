@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   AcceptInvitePage,
   InviteDialog,
@@ -8,7 +8,7 @@ import {
   type OrgMember,
   OrgSettings,
   OrgSwitcher,
-} from "@dobby-ai/kit-ui/screens/org-screens"
+} from "@dobbykit/ui/screens/org-screens"
 import { useState } from "react"
 
 const orgs = [
