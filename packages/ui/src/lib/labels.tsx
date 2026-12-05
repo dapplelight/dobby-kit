@@ -64,6 +64,15 @@ export const defaultLabels = {
   stageUpcoming: "not started",
   showMore: "Show more",
   showLess: "Show less",
+  logLabel: "Log",
+  logSearch: "Search log",
+  logMatches: (n: number) => (n === 0 ? "No matches" : n === 1 ? "1 match" : `${n} matches`),
+  logLive: "Live",
+  logPaused: "Paused",
+  logEmpty: "Waiting for output…",
+  copyLog: "Copy log",
+  logCopied: "Copied",
+  jumpToLatest: "Jump to latest",
 }
 
 export type Labels = typeof defaultLabels
