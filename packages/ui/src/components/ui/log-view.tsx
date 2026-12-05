@@ -213,7 +213,7 @@ function LogView({ lines, follow = true, classNames = {}, className, ...props }:
               )}
             />
           </span>
-          <span className="hidden sm:inline">{following ? l.logLive : l.logPaused}</span>
+          <span>{following ? l.logLive : l.logPaused}</span>
         </span>
         <button
           type="button"
