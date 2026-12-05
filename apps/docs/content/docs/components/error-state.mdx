@@ -9,7 +9,7 @@ import { ErrorStateDemo, ErrorStateRetryDemo, ErrorStateMinimalDemo } from "@/co
   <ErrorStateDemo />
 
 ```tsx
-import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
+import { ErrorState } from "@dobbykit/kit-ui/components/error-state"
 
 export function Demo() {
   return <ErrorState message="We couldn't load your invoices." onRetry={() => {}} />
@@ -24,21 +24,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/kit-ui
 ```
 
 </Tab>
@@ -54,7 +54,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add error-state
 ## Usage
 
 ```tsx
-import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
+import { ErrorState } from "@dobbykit/kit-ui/components/error-state"
 import { refetch } from "./actions"
 
 <ErrorState message="Could not load invoices." onRetry={refetch} />
@@ -69,7 +69,7 @@ import { refetch } from "./actions"
 
 ```tsx
 import { useState } from "react"
-import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
+import { ErrorState } from "@dobbykit/kit-ui/components/error-state"
 
 export function Demo() {
   const [tries, setTries] = useState(0)
@@ -90,7 +90,7 @@ export function Demo() {
   <ErrorStateMinimalDemo />
 
 ```tsx
-import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
+import { ErrorState } from "@dobbykit/kit-ui/components/error-state"
 
 export function Demo() {
   return <ErrorState />

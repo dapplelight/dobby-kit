@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { memoryStore } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { memoryStore } from "@dobbykit/kit-server/middleware/rate-limit"
 import { createApp } from "../src/app.ts"
 
 // trust "cloudflare" is believed only on Workers (a Node or Bun origin can be hit

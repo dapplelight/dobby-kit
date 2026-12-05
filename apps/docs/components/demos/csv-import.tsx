@@ -1,5 +1,5 @@
 "use client"
-import { type CsvField, CsvImport } from "@dobby-ai/kit-ui/domain/csv-import"
+import { type CsvField, CsvImport } from "@dobbykit/kit-ui/domain/csv-import"
 import { useState } from "react"
 
 const fields: CsvField[] = [

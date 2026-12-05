@@ -6,7 +6,7 @@
  * Run as a script (not under bun test) because it registers DOM globals.
  */
 
-import { funnelPage } from "@dobby-ai/kit-server/http/funnels"
+import { funnelPage } from "@dobbykit/kit-server/http/funnels"
 import { GlobalRegistrator } from "@happy-dom/global-registrator"
 
 GlobalRegistrator.register({ url: "https://pay.example.test/f/spring?code=TEN" })

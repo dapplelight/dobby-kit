@@ -2,8 +2,8 @@ import {
   createSession,
   fromTokenResponse,
   tokenEndpointRefresh,
-} from "@dobby-ai/kit-lib/session"
-import { chromeStorage } from "@dobby-ai/kit-lib/storage"
+} from "@dobbykit/kit-lib/session"
+import { chromeStorage } from "@dobbykit/kit-lib/storage"
 import { API_BASE, CLIENT_ID } from "../config"
 import { pkceChallenge, randomString } from "./pkce"
 

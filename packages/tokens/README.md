@@ -1,6 +1,6 @@
 <p align="center"><img src="https://raw.githubusercontent.com/dapplelight/dobby-kit/main/docs/brand/mark-color.svg" width="72" height="72" alt="Dobby Kit"></p>
 
-# @dobby-ai/kit-tokens
+# @dobbykit/kit-tokens
 
 Themes for [Dobby Kit](https://github.com/dapplelight/dobby-kit) as plain CSS
 variables: colour, radius, type, shadow and motion. A theme is one CSS file
@@ -24,8 +24,8 @@ and a test checks it.
 
 ```css
 @import "tailwindcss";
-@import "@dobby-ai/kit-tokens/dobby.css"; /* or another theme above, or your own */
-@import "@dobby-ai/kit-tokens/base.css";
+@import "@dobbykit/kit-tokens/dobby.css"; /* or another theme above, or your own */
+@import "@dobbykit/kit-tokens/base.css";
 ```
 
 `base.css` adds the body defaults, focus outline, the overlay animations
@@ -33,13 +33,13 @@ and a test checks it.
 
 ## React Native and Expo
 
-`@dobby-ai/kit-tokens/native` is the same themes as plain JS (hex or
+`@dobbykit/kit-tokens/native` is the same themes as plain JS (hex or
 `rgba()` strings, numbers for radius, spacing and font size), with no React or
 React Native import. `nativeTheme` takes what `useColorScheme()` returns:
 
 ```tsx
 import { useColorScheme, View, Text } from "react-native"
-import { nativeTheme } from "@dobby-ai/kit-tokens/native"
+import { nativeTheme } from "@dobbykit/kit-tokens/native"
 
 export function Card() {
   const t = nativeTheme("dobby", useColorScheme()) // "light" | "dark" | null | "unspecified"
@@ -62,7 +62,7 @@ the call above in your own if you want one.
 From one brand colour:
 
 ```ts
-import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dobby-ai/kit-tokens/theme"
+import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dobbykit/kit-tokens/theme"
 
 const theme = buildTheme({ brand: "#e11d48", base: "cinematic" }) // mode: "light" | "dark" | "both"
 toCss(theme)            // a theme file: imports the base, overrides its colours in light and dark
@@ -78,7 +78,7 @@ surface it sits on, so a pale brand comes back darker in light mode, with the
 change listed.
 
 By hand: copy a theme file, change the values, and keep every variable the
-contract lists. `@dobby-ai/kit-ui` reads only these variables, so the
+contract lists. `@dobbykit/kit-ui` reads only these variables, so the
 components follow.
 
 ### Check a custom theme
@@ -88,7 +88,7 @@ a hand-made theme shows up as a transparent component. `validateTheme` names
 the holes; `@import`s are not followed, so pass the full text:
 
 ```ts
-import { validateTheme } from "@dobby-ai/kit-tokens/theme"
+import { validateTheme } from "@dobbykit/kit-tokens/theme"
 
 const { ok, missing, extra } = validateTheme(css)
 // missing: required variables the CSS never defines. extra: `--color-*` names

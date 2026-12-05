@@ -25,7 +25,7 @@ import {
   memoryStore,
   type Payments,
   type PaymentsStore,
-} from "@dobby-ai/kit-payments"
+} from "@dobbykit/kit-payments"
 import { type FakeClock, fakeClock } from "./clock.js"
 import {
   createOutbox,

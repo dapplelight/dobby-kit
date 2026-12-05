@@ -7,13 +7,13 @@ import {
   type AdminMeta,
   type AdminRow,
   AdminScreen,
-} from "@dobby-ai/kit-ui/screens/admin-screens"
+} from "@dobbykit/kit-ui/screens/admin-screens"
 import {
   BillingScreen,
   Paywall,
   plansFromEntitlements,
-} from "@dobby-ai/kit-ui/screens/billing-screens"
-import { CostDashboard } from "@dobby-ai/kit-ui/screens/cost-dashboard"
+} from "@dobbykit/kit-ui/screens/billing-screens"
+import { CostDashboard } from "@dobbykit/kit-ui/screens/cost-dashboard"
 import {
   FeedbackWidget,
   InviteAccept,
@@ -21,11 +21,11 @@ import {
   ReferralCard,
   WaitlistJoin,
   WhatsNew,
-} from "@dobby-ai/kit-ui/screens/growth-screens"
+} from "@dobbykit/kit-ui/screens/growth-screens"
 import {
   ApprovalInboxCard,
   WorkflowRunTimeline,
-} from "@dobby-ai/kit-ui/screens/workflow-screens"
+} from "@dobbykit/kit-ui/screens/workflow-screens"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme, THEMES } from "./themes"

@@ -1,5 +1,5 @@
 /**
- * Fake notification senders: `Sender<C>` from `@dobby-ai/kit-server/notify/notifier`,
+ * Fake notification senders: `Sender<C>` from `@dobbykit/kit-server/notify/notifier`,
  * the interface `createNotifier` takes, writing to an in-memory outbox instead
  * of Resend, Twilio, MSG91, WhatsApp, web push or Telegram.
  *
@@ -19,7 +19,7 @@ import {
   type Rendered,
   type Sender,
   type SendResult,
-} from "@dobby-ai/kit-server/notify/notifier"
+} from "@dobbykit/kit-server/notify/notifier"
 
 export type SendChannel = Exclude<Channel, "inApp">
 export const SEND_CHANNELS: readonly SendChannel[] = [

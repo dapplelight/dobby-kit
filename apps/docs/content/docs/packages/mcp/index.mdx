@@ -5,7 +5,7 @@ maturity: "beta"
 ---
 
 ```bash
-npx @dobby-ai/kit-mcp
+npx @dobbykit/kit-mcp
 ```
 
 Everything it answers comes from an index built from the repo when the package is built, and it ships inside the package. It makes no network calls. Runs on Node 20+ or Bun.
@@ -15,14 +15,14 @@ Everything it answers comes from an index built from the repo when the package i
 <Tabs items={["Claude Code", "Cursor", "Claude Desktop"]}>
   <Tab value="Claude Code">
 ```bash
-claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp
+claude mcp add dobby-kit -- bunx @dobbykit/kit-mcp
 ```
   </Tab>
   <Tab value="Cursor">
 ```json title=".cursor/mcp.json"
 {
   "mcpServers": {
-    "dobby-kit": { "command": "bunx", "args": ["@dobby-ai/kit-mcp"] }
+    "dobby-kit": { "command": "bunx", "args": ["@dobbykit/kit-mcp"] }
   }
 }
 ```
@@ -33,7 +33,7 @@ Desktop does not always see a shell's `PATH`, so use `npx`.
 ```json title="claude_desktop_config.json"
 {
   "mcpServers": {
-    "dobby-kit": { "command": "npx", "args": ["-y", "@dobby-ai/kit-mcp"] }
+    "dobby-kit": { "command": "npx", "args": ["-y", "@dobbykit/kit-mcp"] }
   }
 }
 ```
@@ -53,8 +53,8 @@ The agent calls four tools. Outputs are trimmed.
 ```json title="search_docs"
 { "query": "pricing plans", "limit": 3 }
 → { "hits": [
-  { "kind": "export", "title": "Pricing (function)", "ref": "@dobby-ai/kit-ui/blocks/pricing" },
-  { "kind": "doc", "title": "@dobby-ai/kit-db › Pricing experiments", "ref": "signet://docs/db#pricing-experiments" }
+  { "kind": "export", "title": "Pricing (function)", "ref": "@dobbykit/kit-ui/blocks/pricing" },
+  { "kind": "doc", "title": "@dobbykit/kit-db › Pricing experiments", "ref": "signet://docs/db#pricing-experiments" }
 ] }
 ```
 
@@ -68,7 +68,7 @@ The agent calls four tools. Outputs are trimmed.
 ```json title="compose_component"
 { "need": "segmented pill choice: monthly or yearly", "limit": 1 }
 → { "matches": [
-  { "name": "pill-group", "importPath": "@dobby-ai/kit-ui/components/pill-group", "parts": ["PillGroup", "PillOption"] }
+  { "name": "pill-group", "importPath": "@dobbykit/kit-ui/components/pill-group", "parts": ["PillGroup", "PillOption"] }
 ] }
 ```
 
@@ -124,7 +124,7 @@ All read-only.
       "command": "bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard"
     }
   ],
-  "components": [{ "name": "card", "importPath": "@dobby-ai/kit-ui/components/card" }],
+  "components": [{ "name": "card", "importPath": "@dobbykit/kit-ui/components/card" }],
   "modules": [],
   "data": ["stats: label, value, meta and tone for each metric"],
   "files": [
@@ -151,7 +151,7 @@ Every doc is a resource at `signet://docs/<name>`: `signet`, `api`, `conventions
 On any fetch host (Workers, Bun, Deno):
 
 ```ts
-import { signetMcpFetch } from "@dobby-ai/kit-mcp"
+import { signetMcpFetch } from "@dobbykit/kit-mcp"
 
 export default { fetch: signetMcpFetch() }
 ```
@@ -159,8 +159,8 @@ export default { fetch: signetMcpFetch() }
 Or as a route on a Hono app:
 
 ```ts
-import { signetMcpOptions } from "@dobby-ai/kit-mcp"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
+import { signetMcpOptions } from "@dobbykit/kit-mcp"
+import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
 import { Hono } from "hono"
 
 const app = new Hono()
@@ -175,10 +175,10 @@ mountMcp(app, "/mcp", signetMcpOptions())
 Pass a kit-db instance and the tables an agent may reach (each needs a `userId` column). The server adds `<table>_list`, `<table>_get` and `<table>_search`.
 
 ```ts
-import { agentTools } from "@dobby-ai/kit-db/agent"
-import { signetMcpOptions } from "@dobby-ai/kit-mcp"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
-import { requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { agentTools } from "@dobbykit/kit-db/agent"
+import { signetMcpOptions } from "@dobbykit/kit-mcp"
+import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
+import { requireToken } from "@dobbykit/kit-server/oauth-rs/hono"
 import { app } from "./app"
 import { db } from "./db"
 import { resourceMetadataUrl, verifier } from "./oauth"

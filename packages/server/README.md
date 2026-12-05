@@ -1,4 +1,4 @@
-# @dobby-ai/kit-server
+# @dobbykit/kit-server
 
 Backend primitives. Auth first, because the audit found it was the most
 duplicated concern with no shared implementation.
@@ -23,39 +23,39 @@ package ships all three rather than forcing them together.
 
 | Import | Deps | Use |
 |---|---|---|
-| `@dobby-ai/kit-server/auth/session` | none | Stateless HMAC cookie session. Workers and Node. |
-| `@dobby-ai/kit-server/auth/passcode` | none | PBKDF2 passcode hash + constant-time verify. |
-| `@dobby-ai/kit-server/auth/bearer` | none | API tokens, prefixed and stored hashed. |
-| `@dobby-ai/kit-server/auth/guards` | none | Config guards that fail loudly. |
-| `@dobby-ai/kit-server/auth/better-auth` | none | Opinionated Better Auth options object. |
-| `@dobby-ai/kit-server/auth/sessions` | none | Stored sessions: devices list, revoke, id rotation. See [Stored sessions](#stored-sessions-devices-and-revocation). |
-| `@dobby-ai/kit-server/auth/otp` | none | Phone one-time codes over a pluggable `SmsSender`. |
-| `@dobby-ai/kit-server/auth/api-keys` | none | API-key manager: scoped, expiring, stored as hashes. |
-| `@dobby-ai/kit-server/auth/mcp` | `@modelcontextprotocol/server`, `zod` (optional peers) | `authTools`: per-user session and API-key tools for agents. |
-| `@dobby-ai/kit-server/auth/hono` | `hono` (optional peer) | `requireAuth`, `requireSession`, `requireStoredSession`, `sessionRoutes`, `requireApiKey`. |
-| `@dobby-ai/kit-server/http/openapi` | `hono`, `zod` >=4.2 (optional peers) | `openApiSpec`, `serveOpenApi`, `apiDoc`, `apiDocsHtml`: OpenAPI 3.1 and HTML docs from `zValidator` routes. See [Public API](#public-api-openapi-docs-webhooks-caching). |
-| `@dobby-ai/kit-server/http/query-list` | `zod` (optional peer) | `queryList`: a list field in a query schema that also takes a lone value. |
-| `@dobby-ai/kit-server/http/cache` | `hono` (optional peer) | `httpCache` (Cache-Control, ETag, 304, Vary), `cachedResponse` (stale-while-revalidate on a `KeyValue`). |
-| `@dobby-ai/kit-server/http/webhooks` | `hono`, `zod` (optional peers) | `webhookRoutes`: admin routes for kit-db's outbound webhooks. |
-| `@dobby-ai/kit-server/http/orgs` | `hono` (optional peer) | `tenant`, `orgGuards` (`requireMember`, `requireRole`, `requirePermission`), `orgRoutes`: multi-tenant orgs on kit-db's `createOrgs`. See [Organisations](#organisations-and-tenants). |
-| `@dobby-ai/kit-server/http/monetisation` | `hono` (optional peer) | `monetisationRoutes` (offerings, anonymous ids, merge, Customer Center) and `monetisationAdminRoutes` (offerings, placements, timelines, requests) on kit-db's `createOfferings` and `createCustomers`. See [Monetisation routes](#monetisation-routes). |
-| `@dobby-ai/kit-server/abuse/captcha` | `hono` (optional peer) | `captchaVerifier` (Cloudflare Turnstile, hCaptcha, test mode) and `requireCaptcha` middleware. See [Bot checks](#bot-checks). |
-| `@dobby-ai/kit-server/abuse/email` | `hono` (optional peer) | `isDisposableEmail`, `disposableEmailChecker`, `normalizeEmail`, `blockDisposableEmail` middleware, with a bundled CC0 domain list. See [Disposable email](#disposable-email). |
-| `@dobby-ai/kit-server/http/ai-spend` | `hono` (optional peer) | `requireAiSpend` middleware and `aiSpendAdminRoutes` on kit-db's `createAiSpend`. See [AI spend routes](#ai-spend-routes). |
-| `@dobby-ai/kit-server/mcp` | `@modelcontextprotocol/server` ^2.1, `zod` >=4.2 (optional peers; not `hono`) | `defineTool`, `createMcpServer`; stdio via the SDK's `serveStdio`. See [MCP servers](#mcp-servers). |
-| `@dobby-ai/kit-server/jobs` | `zod` (optional peer) | `defineJob`, `createJobs`, retries, schedules, Cloudflare/QStash/Node runtimes. See [Jobs](#jobs). |
-| `@dobby-ai/kit-server/http/workflows` | `hono` (optional peer) | `workflowRoutes` for kit-db's durable workflows: start, status, events, approve/reject, cancel, admin list. See [Workflow routes](#workflow-routes). |
-| `@dobby-ai/kit-server/realtime` | none | `createRealtime` hub: channels per resource scoped to the tenant, presence, live updates, shared state; `sessionAuth`, `realtimeOutbox`. `/bun`, `/node` (no dependency) and `/cloudflare` (Durable Object) connect sockets. See [Real-time](#real-time-presence-live-updates-shared-state). |
-| `@dobby-ai/kit-server/storage` | none | `createUploads`: checked presigned or streamed uploads. See [Storage](#storage). |
-| `@dobby-ai/kit-server/mcp/hono` | the above, plus `hono` | `mountMcp`, `mcpHandler`: streamable HTTP through the SDK's `createMcpHandler`, 2026-07-28 and 2025 clients, per request. |
+| `@dobbykit/kit-server/auth/session` | none | Stateless HMAC cookie session. Workers and Node. |
+| `@dobbykit/kit-server/auth/passcode` | none | PBKDF2 passcode hash + constant-time verify. |
+| `@dobbykit/kit-server/auth/bearer` | none | API tokens, prefixed and stored hashed. |
+| `@dobbykit/kit-server/auth/guards` | none | Config guards that fail loudly. |
+| `@dobbykit/kit-server/auth/better-auth` | none | Opinionated Better Auth options object. |
+| `@dobbykit/kit-server/auth/sessions` | none | Stored sessions: devices list, revoke, id rotation. See [Stored sessions](#stored-sessions-devices-and-revocation). |
+| `@dobbykit/kit-server/auth/otp` | none | Phone one-time codes over a pluggable `SmsSender`. |
+| `@dobbykit/kit-server/auth/api-keys` | none | API-key manager: scoped, expiring, stored as hashes. |
+| `@dobbykit/kit-server/auth/mcp` | `@modelcontextprotocol/server`, `zod` (optional peers) | `authTools`: per-user session and API-key tools for agents. |
+| `@dobbykit/kit-server/auth/hono` | `hono` (optional peer) | `requireAuth`, `requireSession`, `requireStoredSession`, `sessionRoutes`, `requireApiKey`. |
+| `@dobbykit/kit-server/http/openapi` | `hono`, `zod` >=4.2 (optional peers) | `openApiSpec`, `serveOpenApi`, `apiDoc`, `apiDocsHtml`: OpenAPI 3.1 and HTML docs from `zValidator` routes. See [Public API](#public-api-openapi-docs-webhooks-caching). |
+| `@dobbykit/kit-server/http/query-list` | `zod` (optional peer) | `queryList`: a list field in a query schema that also takes a lone value. |
+| `@dobbykit/kit-server/http/cache` | `hono` (optional peer) | `httpCache` (Cache-Control, ETag, 304, Vary), `cachedResponse` (stale-while-revalidate on a `KeyValue`). |
+| `@dobbykit/kit-server/http/webhooks` | `hono`, `zod` (optional peers) | `webhookRoutes`: admin routes for kit-db's outbound webhooks. |
+| `@dobbykit/kit-server/http/orgs` | `hono` (optional peer) | `tenant`, `orgGuards` (`requireMember`, `requireRole`, `requirePermission`), `orgRoutes`: multi-tenant orgs on kit-db's `createOrgs`. See [Organisations](#organisations-and-tenants). |
+| `@dobbykit/kit-server/http/monetisation` | `hono` (optional peer) | `monetisationRoutes` (offerings, anonymous ids, merge, Customer Center) and `monetisationAdminRoutes` (offerings, placements, timelines, requests) on kit-db's `createOfferings` and `createCustomers`. See [Monetisation routes](#monetisation-routes). |
+| `@dobbykit/kit-server/abuse/captcha` | `hono` (optional peer) | `captchaVerifier` (Cloudflare Turnstile, hCaptcha, test mode) and `requireCaptcha` middleware. See [Bot checks](#bot-checks). |
+| `@dobbykit/kit-server/abuse/email` | `hono` (optional peer) | `isDisposableEmail`, `disposableEmailChecker`, `normalizeEmail`, `blockDisposableEmail` middleware, with a bundled CC0 domain list. See [Disposable email](#disposable-email). |
+| `@dobbykit/kit-server/http/ai-spend` | `hono` (optional peer) | `requireAiSpend` middleware and `aiSpendAdminRoutes` on kit-db's `createAiSpend`. See [AI spend routes](#ai-spend-routes). |
+| `@dobbykit/kit-server/mcp` | `@modelcontextprotocol/server` ^2.1, `zod` >=4.2 (optional peers; not `hono`) | `defineTool`, `createMcpServer`; stdio via the SDK's `serveStdio`. See [MCP servers](#mcp-servers). |
+| `@dobbykit/kit-server/jobs` | `zod` (optional peer) | `defineJob`, `createJobs`, retries, schedules, Cloudflare/QStash/Node runtimes. See [Jobs](#jobs). |
+| `@dobbykit/kit-server/http/workflows` | `hono` (optional peer) | `workflowRoutes` for kit-db's durable workflows: start, status, events, approve/reject, cancel, admin list. See [Workflow routes](#workflow-routes). |
+| `@dobbykit/kit-server/realtime` | none | `createRealtime` hub: channels per resource scoped to the tenant, presence, live updates, shared state; `sessionAuth`, `realtimeOutbox`. `/bun`, `/node` (no dependency) and `/cloudflare` (Durable Object) connect sockets. See [Real-time](#real-time-presence-live-updates-shared-state). |
+| `@dobbykit/kit-server/storage` | none | `createUploads`: checked presigned or streamed uploads. See [Storage](#storage). |
+| `@dobbykit/kit-server/mcp/hono` | the above, plus `hono` | `mountMcp`, `mcpHandler`: streamable HTTP through the SDK's `createMcpHandler`, 2026-07-28 and 2025 clients, per request. |
 
 Everything but the Hono middleware is dependency-free Web Crypto.
 
 ## Passcode gate
 
 ```ts
-import { verifyPasscode } from "@dobby-ai/kit-server/auth/passcode"
-import { issueSession, sessionCookie } from "@dobby-ai/kit-server/auth/session"
+import { verifyPasscode } from "@dobbykit/kit-server/auth/passcode"
+import { issueSession, sessionCookie } from "@dobbykit/kit-server/auth/session"
 
 const opts = { cookieName: "rsvp_session", secret: env.SESSION_SECRET, sameSite: "none" as const }
 
@@ -71,7 +71,7 @@ await hashPasscode("your-passcode")  // -> "a1b2…:c3d4…"
 ## User system
 
 ```ts
-import { betterAuthDefaults, socialProviders } from "@dobby-ai/kit-server/auth/better-auth"
+import { betterAuthDefaults, socialProviders } from "@dobbykit/kit-server/auth/better-auth"
 
 betterAuth({
   ...betterAuthDefaults(env),
@@ -106,10 +106,10 @@ HMAC-signed token, but it carries a session id (`sid`) and is only valid while
 that id is in a `SessionStore`. Nothing changes for apps that do not opt in.
 
 ```ts
-import { kvSessionStore, startSession, rotateSession } from "@dobby-ai/kit-server/auth/sessions"
-import { requireStoredSession, sessionRoutes } from "@dobby-ai/kit-server/auth/hono"
-import { readSessionCookie, sessionCookie } from "@dobby-ai/kit-server/auth/session"
-import { type ClientIpTrust, clientIp } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { kvSessionStore, startSession, rotateSession } from "@dobbykit/kit-server/auth/sessions"
+import { requireStoredSession, sessionRoutes } from "@dobbykit/kit-server/auth/hono"
+import { readSessionCookie, sessionCookie } from "@dobbykit/kit-server/auth/session"
+import { type ClientIpTrust, clientIp } from "@dobbykit/kit-server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
 const TRUST: ClientIpTrust = "none"
@@ -171,9 +171,9 @@ out. Remove an old key once `ttlSeconds` has passed.
 ## Phone one-time codes
 
 ```ts
-import { requestPhoneOtp, verifyPhoneOtp, devSmsSender } from "@dobby-ai/kit-server/auth/otp"
-import { upstashRateLimitStore } from "@dobby-ai/kit-server/adapters/upstash"
-import { type ClientIpTrust, clientIp } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { requestPhoneOtp, verifyPhoneOtp, devSmsSender } from "@dobbykit/kit-server/auth/otp"
+import { upstashRateLimitStore } from "@dobbykit/kit-server/adapters/upstash"
+import { type ClientIpTrust, clientIp } from "@dobbykit/kit-server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
 const TRUST: ClientIpTrust = "none"
@@ -218,8 +218,8 @@ if (checked.ok) // sign in checked.phone with startSession
 ## API keys
 
 ```ts
-import { createApiKey, kvApiKeyStore, listApiKeys, revokeApiKey } from "@dobby-ai/kit-server/auth/api-keys"
-import { requireApiKey } from "@dobby-ai/kit-server/auth/hono"
+import { createApiKey, kvApiKeyStore, listApiKeys, revokeApiKey } from "@dobbykit/kit-server/auth/api-keys"
+import { requireApiKey } from "@dobbykit/kit-server/auth/hono"
 
 const keys = kvApiKeyStore(kv)
 const { token, key } = await createApiKey(keys, { sub: user.id, name: "CI", prefix: "app", scopes: ["read"], expiresInSeconds: 90 * 86400 })
@@ -262,7 +262,7 @@ Things one product got right that the others lacked:
 app-a's `auth.ts` also contains households, seeded dev users, an email allowlist
 with blind-index hashing, and PII encryption. Those are app-a's domain, not a
 design system's — the same class of leak as the finance-green Badge default that
-`@dobby-ai/kit-ui` had to strip. Expose them via Better Auth's `databaseHooks` in the
+`@dobbykit/kit-ui` had to strip. Expose them via Better Auth's `databaseHooks` in the
 app, not here.
 
 ## Test
@@ -277,11 +277,11 @@ adapters, analytics sinks and jobs. CI runs it on Node 22 and 24.
 
 ## HTTP — error envelope and validation
 
-`@dobby-ai/kit-server/http` is the server half of the contract in `@dobby-ai/kit-lib/api`.
+`@dobbykit/kit-server/http` is the server half of the contract in `@dobbykit/kit-lib/api`.
 
 ```ts
-import { errorHandler, ApiException } from "@dobby-ai/kit-server/http"
-import { parseBody } from "@dobby-ai/kit-server/http/validate"
+import { errorHandler, ApiException } from "@dobbykit/kit-server/http"
+import { parseBody } from "@dobbykit/kit-server/http/validate"
 
 app.onError(errorHandler({
   isProduction: () => getRuntimeEnv().NODE_ENV === "production",
@@ -310,7 +310,7 @@ bare `z.array` rejects a one-item filter with a 400. Declare list fields with
 `queryList`:
 
 ```ts
-import { queryList } from "@dobby-ai/kit-server/http/query-list"
+import { queryList } from "@dobbykit/kit-server/http/query-list"
 
 const Filter = z.object({ tag: queryList(z.string()).default([]) })
 app.get("/things", (c) => c.json(list(parseQuery(c, Filter).tag)))
@@ -326,7 +326,7 @@ typed client calls, use `zValidator`: the same envelope on failure, and the
 schema's input becomes the client's request type.
 
 ```ts
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
+import { zValidator } from "@dobbykit/kit-server/http/validate"
 
 const app = new Hono()
   .post("/api/notes", zValidator("json", NoteInput), (c) => c.json(save(c.req.valid("json")), 201))
@@ -343,7 +343,7 @@ them. `SessionRoutes` (`./auth/hono`), `EntitlementRoutes` and `FlagRoutes`
 server code reaches a browser bundle.
 
 ```ts
-import { entitlementRoutes, flagRoutes } from "@dobby-ai/kit-server/http/routes"
+import { entitlementRoutes, flagRoutes } from "@dobbykit/kit-server/http/routes"
 
 app
   .use("/api/me/*", requireStoredSession(sessionOpts))
@@ -351,14 +351,14 @@ app
   .route("/api/me/flags", flagRoutes({ flags, subject: (c) => ({ id: c.get("session").record.sub }) }))
 ```
 
-The client half is `createRpcClient` in `@dobby-ai/kit-lib/api`.
+The client half is `createRpcClient` in `@dobbykit/kit-lib/api`.
 ### Admin routes
 
-`@dobby-ai/kit-server/http/admin` mounts kit-db's `defineAdmin(...)`
+`@dobbykit/kit-server/http/admin` mounts kit-db's `defineAdmin(...)`
 as Hono routes. Typed by shape, so this package does not depend on kit-db.
 
 ```ts
-import { adminRoutes } from "@dobby-ai/kit-server/http/admin"
+import { adminRoutes } from "@dobbykit/kit-server/http/admin"
 
 app.onError(errorHandler({ isProduction }))
 app.route("/admin", adminRoutes(admin, {
@@ -378,12 +378,12 @@ code, field `details` and the request id.
 
 ### Workflow routes
 
-`@dobby-ai/kit-server/http/workflows` mounts kit-db's
+`@dobbykit/kit-server/http/workflows` mounts kit-db's
 `createWorkflows(...)` (durable runs with approval steps; see kit-db's
 README) over HTTP. Typed by shape, so this package does not depend on kit-db.
 
 ```ts
-import { workflowRoutes } from "@dobby-ai/kit-server/http/workflows"
+import { workflowRoutes } from "@dobbykit/kit-server/http/workflows"
 
 app.use("/api/workflows/*", requireStoredSession(sessionOpts))
 app.route("/api/workflows", workflowRoutes({
@@ -415,11 +415,11 @@ Nothing runs until something calls `wf.tick()`: a cron trigger on Workers,
 
 ### Organisations and tenants
 
-`@dobby-ai/kit-server/http/orgs` puts kit-db's `createOrgs` on Hono,
+`@dobbykit/kit-server/http/orgs` puts kit-db's `createOrgs` on Hono,
 typed by shape. One app serves many orgs, each on its own domain.
 
 ```ts
-import { orgGuards, orgRoutes, tenant, currentTenant } from "@dobby-ai/kit-server/http/orgs"
+import { orgGuards, orgRoutes, tenant, currentTenant } from "@dobbykit/kit-server/http/orgs"
 
 const userId = (c) => c.get("session")?.sub
 app.use("/api/*", tenant({ orgs, rootDomain: "app.example" })) // c.get("tenant")
@@ -448,12 +448,12 @@ app.route("/admin", adminRoutes(admin, { db, ctx: (c) => ({ actor: { type: "user
 
 ### Comments, mentions, activity and history routes
 
-`@dobby-ai/kit-server/http/collab` mounts kit-db's `createCollab`
+`@dobbykit/kit-server/http/collab` mounts kit-db's `createCollab`
 (comments, mentions, timeline, versions) over HTTP, typed by shape. Mount it
 after `tenant()`; every route acts in the request's org.
 
 ```ts
-import { collabRoutes, mentionTemplates, notifyMentions } from "@dobby-ai/kit-server/http/collab"
+import { collabRoutes, mentionTemplates, notifyMentions } from "@dobbykit/kit-server/http/collab"
 
 const templates = { ...appTemplates, ...mentionTemplates({ url: (m) => `https://app.example/${m.table}/${m.rowId}` }) }
 const notifier = createNotifier({ templates, /* channels, store, recipients… */ })
@@ -485,11 +485,11 @@ mention's `key` as the idempotency key, so a person is told once.
 
 ### Monetisation routes
 
-`@dobby-ai/kit-server/http/monetisation` serves kit-db's
+`@dobbykit/kit-server/http/monetisation` serves kit-db's
 `createOfferings` and `createCustomers`, typed by shape.
 
 ```ts
-import { monetisationAdminRoutes, monetisationRoutes } from "@dobby-ai/kit-server/http/monetisation"
+import { monetisationAdminRoutes, monetisationRoutes } from "@dobbykit/kit-server/http/monetisation"
 
 const me = (c) => c.get("session")?.sub
 app.route("/api/billing", monetisationRoutes({
@@ -532,11 +532,11 @@ kit-db errors become the envelope (`BAD_VALUE` is 400 `VALIDATION_FAILED`,
 
 ### Experiment routes
 
-`@dobby-ai/kit-server/http/experiments` serves kit-db's
+`@dobbykit/kit-server/http/experiments` serves kit-db's
 `createExperiments`, typed by shape.
 
 ```ts
-import { experimentAdminRoutes, experimentRoutes } from "@dobby-ai/kit-server/http/experiments"
+import { experimentAdminRoutes, experimentRoutes } from "@dobbykit/kit-server/http/experiments"
 
 app.route("/api/experiments", experimentRoutes({
   experiments,
@@ -561,13 +561,13 @@ Subject plan and attributes come from your `subject(c)`, never the query.
 
 ### Status page and maintenance mode
 
-`@dobby-ai/kit-server/http/status` serves kit-db's `createStatus`;
-`@dobby-ai/kit-server/middleware/maintenance` turns the API off for
+`@dobbykit/kit-server/http/status` serves kit-db's `createStatus`;
+`@dobbykit/kit-server/middleware/maintenance` turns the API off for
 everyone but the allowlist.
 
 ```ts
-import { statusAdminRoutes, statusRoutes } from "@dobby-ai/kit-server/http/status"
-import { maintenanceMode } from "@dobby-ai/kit-server/middleware/maintenance"
+import { statusAdminRoutes, statusRoutes } from "@dobbykit/kit-server/http/status"
+import { maintenanceMode } from "@dobbykit/kit-server/middleware/maintenance"
 
 app.use("*", maintenanceMode({
   state: () => status.maintenance(),
@@ -592,11 +592,11 @@ matches itself and what is under it. The state is read at most once per
 `cacheMs` (5000) per isolate, so a toggle reaches every isolate within that.
 ### Funnel routes
 
-`@dobby-ai/kit-server/http/funnels` serves kit-db's `createFunnels`
+`@dobbykit/kit-server/http/funnels` serves kit-db's `createFunnels`
 as a public hosted checkout and the redemption the app calls after install.
 
 ```ts
-import { funnelRoutes, redemptionLink } from "@dobby-ai/kit-server/http/funnels"
+import { funnelRoutes, redemptionLink } from "@dobbykit/kit-server/http/funnels"
 
 app.route("/f", funnelRoutes({
   funnels,
@@ -652,9 +652,9 @@ One hub, the same protocol on every runtime. The hub owns channels,
 presence and state; an adapter connects real WebSockets to it.
 
 ```ts
-import { createRealtime, sessionAuth, realtimeOutbox, REALTIME_TOPIC } from "@dobby-ai/kit-server/realtime"
-import { verifySession } from "@dobby-ai/kit-server/auth/session"
-import { grants } from "@dobby-ai/kit-server/http/orgs"
+import { createRealtime, sessionAuth, realtimeOutbox, REALTIME_TOPIC } from "@dobbykit/kit-server/realtime"
+import { verifySession } from "@dobbykit/kit-server/auth/session"
+import { grants } from "@dobbykit/kit-server/http/orgs"
 
 const hub = createRealtime({
   // Deny by default: without authorize, every join is refused.
@@ -663,16 +663,16 @@ const hub = createRealtime({
 const authenticate = sessionAuth({ verify: (t) => verifySession(t, sessionOpts), cookieName: "app_session", orgs })
 
 // Bun
-import { bunRealtime } from "@dobby-ai/kit-server/realtime/bun"
+import { bunRealtime } from "@dobbykit/kit-server/realtime/bun"
 const live = bunRealtime(hub, { authenticate })
 Bun.serve({ fetch: (req, srv) => (new URL(req.url).pathname === "/realtime" ? live.upgrade(req, srv) : app.fetch(req)), websocket: live.websocket })
 
 // Node: http.Server, or @hono/node-server's
-import { attachRealtime } from "@dobby-ai/kit-server/realtime/node"
+import { attachRealtime } from "@dobbykit/kit-server/realtime/node"
 attachRealtime(server, hub, { path: "/realtime", authenticate })
 
 // Cloudflare: one Durable Object per org
-import { realtimeRoom, connectRoom, roomPublisher } from "@dobby-ai/kit-server/realtime/cloudflare"
+import { realtimeRoom, connectRoom, roomPublisher } from "@dobbykit/kit-server/realtime/cloudflare"
 export const RealtimeRoom = realtimeRoom({ authorize })      // export from the worker entry; bind as REALTIME
 app.get("/realtime", (c) => connectRoom(c.env.REALTIME, c.req.raw, { authenticate }))
 ```
@@ -738,7 +738,7 @@ route, and stored markdown may later meet a renderer that passes raw HTML
 through.
 
 ```ts
-import { sanitizeMarkdown } from "@dobby-ai/kit-server/http/sanitize"
+import { sanitizeMarkdown } from "@dobbykit/kit-server/http/sanitize"
 
 const body = z.object({ body: z.string().max(20_000).transform(sanitizeMarkdown) })
 ```
@@ -762,13 +762,13 @@ and GET routes get correct cache headers.
 
 ### OpenAPI from the validators
 
-`@dobby-ai/kit-server/http/openapi` reads `app.routes` and the
+`@dobbykit/kit-server/http/openapi` reads `app.routes` and the
 `zValidator` schemas on them, and converts each with zod's own
 `z.toJSONSchema` (zod 4.2+, already a peer). No second schema to keep in step.
 
 ```ts
-import { apiDoc, serveOpenApi } from "@dobby-ai/kit-server/http/openapi"
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
+import { apiDoc, serveOpenApi } from "@dobbykit/kit-server/http/openapi"
+import { zValidator } from "@dobbykit/kit-server/http/validate"
 
 app.get("/notes/:id", apiDoc({ summary: "Get a note", tags: ["Notes"], response: Note }), zValidator("param", Id), get)
 app.post("/notes", apiDoc({ responses: { 201: { description: "Created", schema: Note } } }), zValidator("json", NoteInput), create)
@@ -795,17 +795,17 @@ serveOpenApi(app, {
 build step or a client generator. The spec is built on the first request, so
 routes added after `serveOpenApi` are in it. `apiDocsHtml(spec, { stylesheet })`
 links the app's theme CSS so the page picks up Dobby Kit tokens. In React,
-`ApiReference` from `@dobby-ai/kit-ui/screens/api-screens` renders the
+`ApiReference` from `@dobbykit/kit-ui/screens/api-screens` renders the
 same document on Dobby Kit tokens.
 
 ### Outbound webhooks
 
 Endpoints, secrets, the delivery log and retries live in kit-db
-(`@dobby-ai/kit-db/webhooks`, see its README). This package has the
+(`@dobbykit/kit-db/webhooks`, see its README). This package has the
 admin routes, typed by shape so it does not depend on kit-db:
 
 ```ts
-import { webhookRoutes } from "@dobby-ai/kit-server/http/webhooks"
+import { webhookRoutes } from "@dobbykit/kit-server/http/webhooks"
 
 app.use("/api/webhooks/*", requireStoredSession(sessionOpts))
 app.route("/api/webhooks", webhookRoutes({ webhooks, owner: (c) => c.get("session").payload.sub }))
@@ -817,17 +817,17 @@ app.route("/api/webhooks", webhookRoutes({ webhooks, owner: (c) => c.get("sessio
 and `POST /deliveries/:id/redeliver`. Another owner's ids are 404; a private or
 non-https url is 400 `VALIDATION_FAILED` on `url`; redelivering to a disabled
 endpoint is 409. The routes carry `apiDoc` tags, so they document themselves.
-`WebhookDeliveryLog` in `@dobby-ai/kit-ui/screens/api-screens` is the screen.
+`WebhookDeliveryLog` in `@dobbykit/kit-ui/screens/api-screens` is the screen.
 
 Receivers verify with `verifyWebhook(secret, req.headers, rawBody)` from
-`@dobby-ai/kit-lib/webhooks` and dedupe on `webhook-id`.
+`@dobbykit/kit-lib/webhooks` and dedupe on `webhook-id`.
 
 ### HTTP caching
 
-`@dobby-ai/kit-server/http/cache`:
+`@dobbykit/kit-server/http/cache`:
 
 ```ts
-import { cachedResponse, httpCache } from "@dobby-ai/kit-server/http/cache"
+import { cachedResponse, httpCache } from "@dobbykit/kit-server/http/cache"
 
 app.get("/plans", httpCache({ maxAge: 300, staleWhileRevalidate: 60 }), listPlans)
 app.get("/me/orders", requireStoredSession(sessionOpts), httpCache({ private: true }), myOrders)
@@ -859,13 +859,13 @@ does not count requests itself.
 
 ### Bot checks
 
-`@dobby-ai/kit-server/abuse/captcha` verifies a Cloudflare Turnstile
+`@dobbykit/kit-server/abuse/captcha` verifies a Cloudflare Turnstile
 or hCaptcha token with a plain `fetch` to the provider's siteverify
 endpoint, and `requireCaptcha` refuses a route without a valid one.
 
 ```ts
-import { captchaVerifier, requireCaptcha } from "@dobby-ai/kit-server/abuse/captcha"
-import type { ClientIpTrust } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { captchaVerifier, requireCaptcha } from "@dobbykit/kit-server/abuse/captcha"
+import type { ClientIpTrust } from "@dobbykit/kit-server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, no client IP
 const TRUST: ClientIpTrust = "none"
@@ -889,16 +889,16 @@ the error envelope: 400 `CAPTCHA_REQUIRED` (no token), 403 `CAPTCHA_FAILED`
 Test mode (`provider: "test"`) passes `CAPTCHA_TEST_PASS` and refuses every
 other token, with no network; it throws when `appEnv` is production or
 staging. In the browser, `CaptchaWidget` from
-`@dobby-ai/kit-ui/screens/abuse-screens` loads the provider's script
+`@dobbykit/kit-ui/screens/abuse-screens` loads the provider's script
 and hands you the token; `provider="test"` reports the test token at once.
 
 ### Disposable email
 
-`@dobby-ai/kit-server/abuse/email` blocks sign-ups from throwaway
+`@dobbykit/kit-server/abuse/email` blocks sign-ups from throwaway
 inboxes and gives you one key per inbox.
 
 ```ts
-import { blockDisposableEmail, normalizeEmail } from "@dobby-ai/kit-server/abuse/email"
+import { blockDisposableEmail, normalizeEmail } from "@dobbykit/kit-server/abuse/email"
 
 app.use("/api/auth/sign-up/*", blockDisposableEmail({ add: ["burner.example"], allow: ["partner.example"] }))
 // Store and look up normalizeEmail(email) to catch me+1@ and m.e@gmail.com as the same person.
@@ -918,11 +918,11 @@ dedicated to the public domain (CC0). Refresh it with
 
 ### AI spend routes
 
-`@dobby-ai/kit-server/http/ai-spend` serves kit-db's
+`@dobbykit/kit-server/http/ai-spend` serves kit-db's
 `createAiSpend` (see kit-db's AI spend caps), typed by shape.
 
 ```ts
-import { aiSpendAdminRoutes, requireAiSpend } from "@dobby-ai/kit-server/http/ai-spend"
+import { aiSpendAdminRoutes, requireAiSpend } from "@dobbykit/kit-server/http/ai-spend"
 
 app.use("/api/ai/*", requireAiSpend({ spend, subject: (c) => ({ userId: me(c), orgId: currentTenant(c).id }) }))
 app.route("/api/admin/ai-spend", aiSpendAdminRoutes({
@@ -944,13 +944,13 @@ over. A store error is 503 `AI_SPEND_UNAVAILABLE`: it fails closed.
 | `GET /caps`, `PUT /caps` | Stored caps; `{ scope, subject?, period, units }` sets one (`units: null` is unlimited). |
 | `DELETE /caps/:scope/:subject/:period` | Back to the `*` row or the app's default. |
 
-`AiSpendAdmin` from `@dobby-ai/kit-ui/screens/abuse-screens` is the
+`AiSpendAdmin` from `@dobbykit/kit-ui/screens/abuse-screens` is the
 admin screen for these routes.
 
 ## Env — Workers-safe configuration
 
 ```ts
-import { initRuntimeEnv, createEnv } from "@dobby-ai/kit-server/env"
+import { initRuntimeEnv, createEnv } from "@dobbykit/kit-server/env"
 
 export default {
   fetch(req, env, ctx) {
@@ -994,7 +994,7 @@ app.use("/api/auth/login", rateLimit({
 
 ### CSRF: turn it on with `sameSite: "none"`
 
-`csrfMiddleware` (`@dobby-ai/kit-server/middleware/csrf`) wraps Hono's
+`csrfMiddleware` (`@dobbykit/kit-server/middleware/csrf`) wraps Hono's
 `csrf()`. A POST, PUT, PATCH or DELETE that a browser form could send
 (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`) must
 carry `Sec-Fetch-Site: same-origin` or an `Origin` the app trusts, or it gets a
@@ -1029,7 +1029,7 @@ spreads attempts across POPs.
 
 **For an exact count on Workers, use the Durable Object store.** Cloudflare's
 rate-limit binding is approximate too: app-b saw it allow 300 of 300
-requests on workers.dev. `@dobby-ai/kit-server/middleware/rate-limit-do` has a
+requests on workers.dev. `@dobbykit/kit-server/middleware/rate-limit-do` has a
 `RateLimitCounter` class (one object per `scope:key`, so the count is exact) and
 `durableObjectStore(namespace)`. Export the class from your worker entry and bind
 it; the module's header has the wrangler config. Checked on workerd: 300
@@ -1089,7 +1089,7 @@ path handles them without a special case.
 
 Server pieces default to Cloudflare. These plugs let the same app run on
 Node/Bun (Docker included), Vercel, Upstash, Supabase and Netlify. Four interfaces in
-`@dobby-ai/kit-server/adapters`: `KeyValue`, `Queue<T>`, `BlobStore` and
+`@dobbykit/kit-server/adapters`: `KeyValue`, `Queue<T>`, `BlobStore` and
 `Defer`. No adapter adds a dependency (each is fetch or a structural binding
 type) and each takes its config as an argument, never from env at import.
 
@@ -1117,7 +1117,7 @@ into Cloudflare's 100-message calls. `cloudflareConsumer` in `./jobs` is the
 receiving end.
 Workers KV has no atomic increment, so `kvRateLimitStore(cloudflareKv(ns))` is
 approximate; use the Durable Object store for an exact count there.
-`@dobby-ai/kit-ai`'s `kvCache` and `kvBudgetStore` take any of these
+`@dobbykit/kit-ai`'s `kvCache` and `kvBudgetStore` take any of these
 `KeyValue`s.
 
 **On Vercel**, background work is `vercelDefer(waitUntil)` with `waitUntil`
@@ -1138,7 +1138,7 @@ without that dependency. On Netlify, use Upstash or Supabase for storage, and
 
 ## Jobs
 
-`@dobby-ai/kit-server/jobs`: background work over any `Queue` (Cloudflare
+`@dobbykit/kit-server/jobs`: background work over any `Queue` (Cloudflare
 Queues, QStash, `memoryQueue`). Typed input checked at enqueue, retries with
 backoff, a timeout that aborts `ctx.signal`, a dead-letter list, pause/resume,
 idempotent keys and cron schedules. No dependency: the store is any
@@ -1211,7 +1211,7 @@ await sendReceipt.enqueue({ orderId }, { key: orderId }) // once per key
   returns state, attempt, progress and last error (`trackStatus: false` to
   skip the writes). `jobs.cancel(id)`: the run does not start, stops at its
   next step, and in this process `ctx.signal` aborts. `JobRuns` in
-  `@dobby-ai/kit-ui/domain/job-runs` renders these rows.
+  `@dobbykit/kit-ui/domain/job-runs` renders these rows.
 - **AI budget.** `budget: { key: (i) => i.userId, limitUsd: 1, windowSeconds: 86_400 }`
   plus `budgetStore` (kit-ai's `kvBudgetStore` or `durableObjectBudgetStore`
   fit as-is). Spend comes from `ctx.recordCost(usd)` and shows in `onJobRun`
@@ -1283,7 +1283,7 @@ over a queue you own.
 
 ## Storage
 
-`@dobby-ai/kit-server/storage`: uploads over any `BlobStore`, checked
+`@dobbykit/kit-server/storage`: uploads over any `BlobStore`, checked
 before they land. Size and type are validated before a signed PUT URL is
 issued; `confirmUpload` re-checks what actually arrived (a signed URL cannot
 enforce either) and deletes it if it fails. Stores that cannot presign
@@ -1326,7 +1326,7 @@ await uploads.confirmUpload({ userId }, key)
   through a `resizer`: `cloudflareImagesResizer(env.IMAGES)` on Workers; on
   Node, wrap the image library you already have (Dobby Kit adds none). Call it
   from a job enqueued in `afterUpload`.
-- **UI.** `@dobby-ai/kit-ui/domain/upload` (`Upload`): drag and drop,
+- **UI.** `@dobbykit/kit-ui/domain/upload` (`Upload`): drag and drop,
   per-file XHR progress to the presigned URL, retry, size and type hints.
 
 Keys are `<userId>/<uuid>-<safe name>` by default and pass `assertBlobKey`;
@@ -1337,8 +1337,8 @@ to answer with (413 too large, 415 type, 403 not yours, 501 no presign).
 ## Logging
 
 ```ts
-import { createLogger, type Logger } from "@dobby-ai/kit-server/observability/logger"
-import { requestId } from "@dobby-ai/kit-server/middleware/request-id"
+import { createLogger, type Logger } from "@dobbykit/kit-server/observability/logger"
+import { requestId } from "@dobbykit/kit-server/middleware/request-id"
 
 export const log = createLogger({ level: "info", base: { service: "api" } })
 
@@ -1391,7 +1391,7 @@ app-a deploys with `--external:pino-pretty --external:worker_threads`.
 `lib/logger.ts` (30 lines) becomes:
 
 ```ts
-import { createLogger } from "@dobby-ai/kit-server/observability/logger"
+import { createLogger } from "@dobbykit/kit-server/observability/logger"
 import { getRuntimeEnv } from "./runtime-env"
 
 export const logger = createLogger({ level: getRuntimeEnv().LOG_LEVEL ?? "info" })
@@ -1429,11 +1429,11 @@ becomes a shim that keeps the `event` key and writes every line to
 included:
 
 ```ts
-import { createLogger as create, type Logger } from "@dobby-ai/kit-server/observability/logger"
+import { createLogger as create, type Logger } from "@dobbykit/kit-server/observability/logger"
 import type { RunContext } from "./context"
 
 export type { Logger }
-export { redactFields as redact } from "@dobby-ai/kit-server/observability/logger"
+export { redactFields as redact } from "@dobbykit/kit-server/observability/logger"
 
 export const createLogger = (context: RunContext, write = (line: string) => console.log(line)): Logger =>
   create({ base: context, messageKey: "event", write })
@@ -1452,10 +1452,10 @@ can log the error itself instead of `error.message`.
 ## Notifications and reporting
 
 ```ts
-import { createEmailer } from "@dobby-ai/kit-server/notify/email"
-import { createTelegram } from "@dobby-ai/kit-server/notify/telegram"
-import { createPusher } from "@dobby-ai/kit-server/notify/push"
-import { createSentry } from "@dobby-ai/kit-server/observability/sentry"
+import { createEmailer } from "@dobbykit/kit-server/notify/email"
+import { createTelegram } from "@dobbykit/kit-server/notify/telegram"
+import { createPusher } from "@dobbykit/kit-server/notify/push"
+import { createSentry } from "@dobbykit/kit-server/observability/sentry"
 ```
 
 All plain `fetch` — they run on Workers, where the official Sentry SDK does not.
@@ -1473,7 +1473,7 @@ point you give `pushManager.subscribe`; private: the 32-byte scalar), read from
 your env by the caller:
 
 ```ts
-import { createPusher, webCryptoPushSender } from "@dobby-ai/kit-server/notify/push"
+import { createPusher, webCryptoPushSender } from "@dobbykit/kit-server/notify/push"
 
 const pusher = createPusher({
   send: webCryptoPushSender({
@@ -1544,10 +1544,10 @@ entirely product-specific, so there is nothing general to share.
 ## Notifications: templates, preferences, inbox, delivery tracking
 
 ```ts
-import { createNotifier, defineTemplates, kvNotifyStore, notifyJob } from "@dobby-ai/kit-server/notify/notifier"
-import { resendSender, msg91Sms, twilioSms, whatsappSender, pushSender, smsSenderFor, devSender } from "@dobby-ai/kit-server/notify/channels"
-import { resendWebhook, twilioWebhook, metaWebhook, unsubscribeRoute } from "@dobby-ai/kit-server/notify/webhooks"
-import { notifyTools } from "@dobby-ai/kit-server/notify/tools"
+import { createNotifier, defineTemplates, kvNotifyStore, notifyJob } from "@dobbykit/kit-server/notify/notifier"
+import { resendSender, msg91Sms, twilioSms, whatsappSender, pushSender, smsSenderFor, devSender } from "@dobbykit/kit-server/notify/channels"
+import { resendWebhook, twilioWebhook, metaWebhook, unsubscribeRoute } from "@dobbykit/kit-server/notify/webhooks"
+import { notifyTools } from "@dobbykit/kit-server/notify/tools"
 ```
 
 One call, `notifier.notify(userId, "event.key", data, { channels?, priority?, idempotencyKey? })`,
@@ -1702,9 +1702,9 @@ calls holding a token someone else issued. This is the opposite side from
 `auth/` — that logs users in; this accepts tokens minted elsewhere.
 
 ```ts
-import { createTokenVerifier } from "@dobby-ai/kit-server/oauth-rs"
+import { createTokenVerifier } from "@dobbykit/kit-server/oauth-rs"
 import { registerProtectedResourceMetadata, requireToken, requireScopes }
-  from "@dobby-ai/kit-server/oauth-rs/hono"
+  from "@dobbykit/kit-server/oauth-rs/hono"
 
 const RESOURCE = "https://mcp.example.com"
 const META = `${RESOURCE}/.well-known/oauth-protected-resource`
@@ -1759,7 +1759,7 @@ resource side.
 
 ## MCP servers
 
-`@dobby-ai/kit-server/mcp` and `/mcp/hono`: typed tools on the official MCP
+`@dobbykit/kit-server/mcp` and `/mcp/hono`: typed tools on the official MCP
 TypeScript SDK **v2** (`@modelcontextprotocol/server` `^2.4`), served over
 streamable HTTP from a Hono route or over stdio. One endpoint serves both
 protocol eras, per request:
@@ -1779,10 +1779,10 @@ imports hono for types alone and recognises an `HTTPException` (or
 without hono installed.
 
 ```ts
-import { ApiException } from "@dobby-ai/kit-server/http"
-import { defineTool } from "@dobby-ai/kit-server/mcp"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
-import { registerProtectedResourceMetadata, requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { ApiException } from "@dobbykit/kit-server/http"
+import { defineTool } from "@dobbykit/kit-server/mcp"
+import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
+import { registerProtectedResourceMetadata, requireToken } from "@dobbykit/kit-server/oauth-rs/hono"
 
 const RESOURCE = "https://api.example.com/mcp"
 const META = "https://api.example.com/.well-known/oauth-protected-resource"
@@ -1835,7 +1835,7 @@ list, so the listed tools, their order, and the 2026-07-28 `resultType`,
 takes both, with the same `scopes`, `mapError` and `onError` as tools:
 
 ```ts
-import { definePrompt, defineResource } from "@dobby-ai/kit-server/mcp"
+import { definePrompt, defineResource } from "@dobbykit/kit-server/mcp"
 
 const resources = [
   defineResource({ name: "categories", uri: "app://categories", read: () => api.categories() }),
@@ -1905,7 +1905,7 @@ extension, 2026-07-28 only) get a ticket; every other client gets the ordinary
 result, so one tool serves both.
 
 ```ts
-import { defineTool, memoryTaskStore } from "@dobby-ai/kit-server/mcp"
+import { defineTool, memoryTaskStore } from "@dobbykit/kit-server/mcp"
 
 const tasks = { store: memoryTaskStore() } // once, at module scope: every request shares it
 
@@ -1938,7 +1938,7 @@ mountMcp(app, "/mcp", { name, version, tools, tasks })
 functions a handler calls with its `ToolContext` — no new registration shape:
 
 ```ts
-import { confirm, isConfirmPending, progress } from "@dobby-ai/kit-server/mcp"
+import { confirm, isConfirmPending, progress } from "@dobbykit/kit-server/mcp"
 
 createMcpServer({
   name, version, tools,
@@ -2136,8 +2136,8 @@ ask the person mid-call. Give the server an approvals store and they get a
 pending record the person decides in the app, instead of a refusal:
 
 ```ts
-import { approvalGate, appTools, kvApprovals } from "@dobby-ai/kit-server/mcp"
-import { approvalRoutes } from "@dobby-ai/kit-server/http/routes"
+import { approvalGate, appTools, kvApprovals } from "@dobbykit/kit-server/mcp"
+import { approvalRoutes } from "@dobbykit/kit-server/http/routes"
 
 const approvals = kvApprovals(kv, {         // any KeyValue: memoryKv, Workers KV, Upstash
   ttlSeconds: 86_400,                       // how long it can be approved, then used (default a day)
@@ -2199,11 +2199,11 @@ aborts), and both reach `onToolCall` with their code. `actor` is the token's
 `client_id` (or `azp`) and RFC 8693 `act` claim: which agent acted for the user.
 `principal(caller)` sets the key when auth is not a bearer token.
 
-**Calling another MCP server.** `@dobby-ai/kit-server/mcp/client`,
+**Calling another MCP server.** `@dobbykit/kit-server/mcp/client`,
 fetch only:
 
 ```ts
-import { createMcpClient } from "@dobby-ai/kit-server/mcp/client"
+import { createMcpClient } from "@dobbykit/kit-server/mcp/client"
 
 const remote = createMcpClient({ url: "https://tools.example.com/mcp", token: () => getToken() })
 const tools = await remote.listTools()
@@ -2245,7 +2245,7 @@ also serves both eras — the connection's first message picks one:
 
 ```ts
 import { serveStdio } from "@modelcontextprotocol/server/stdio"
-import { createMcpServer } from "@dobby-ai/kit-server/mcp"
+import { createMcpServer } from "@dobbykit/kit-server/mcp"
 
 serveStdio(() => createMcpServer({ name: "app-a", version: "1.0.0", tools, errorResult, onError }))
 ```
@@ -2316,7 +2316,7 @@ validation error:` and naming the field. That result has no `code`: the SDK's
 validation is private and runs before any hook. **An unknown tool** is a
 JSON-RPC `-32602` error in SDK v2, not an `isError` result as in v1.
 
-A proxy to an API built on `@dobby-ai/kit-lib/api` passes the upstream code
+A proxy to an API built on `@dobbykit/kit-lib/api` passes the upstream code
 through:
 
 ```ts

@@ -1,14 +1,14 @@
 /// <reference types="bun" />
 // Bun and Docker entry: the app in ./app.ts, served by Bun.serve.
 // Run `bun src/server.ts`, or build the Dockerfile.
-import { memoryStore } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { memoryStore } from "@dobbykit/kit-server/middleware/rate-limit"
 import { createApp } from "./app.ts"
 
 const hops = process.env.TRUSTED_PROXY_HOPS
 
 const app = createApp<Record<string, never>>({
   // The memory store counts per process, so with more than one instance each keeps
-  // its own count. Swap in upstashRateLimitStore from @dobby-ai/kit-server/adapters/upstash.
+  // its own count. Swap in upstashRateLimitStore from @dobbykit/kit-server/adapters/upstash.
   store: memoryStore(),
   // Behind proxies of your own (a load balancer, a PaaS router), set
   // TRUSTED_PROXY_HOPS to how many, and the client IP comes from

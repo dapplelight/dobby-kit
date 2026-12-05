@@ -106,7 +106,7 @@ export const outbox = (name = "outbox") =>
   })
 
 /**
- * The tables for `createWebhooks` from `@dobby-ai/kit-db/webhooks`:
+ * The tables for `createWebhooks` from `@dobbykit/kit-db/webhooks`:
  * registered endpoints (per user or org) and the delivery log. Destructure
  * into the schema: `export const { webhookEndpoints, webhookDeliveries } = webhookTables()`.
  */
@@ -172,7 +172,7 @@ export const aiCache = (name = "ai_cache") =>
   })
 
 /**
- * AI spend caps for `createAiSpend` from `@dobby-ai/kit-db/ai-spend`.
+ * AI spend caps for `createAiSpend` from `@dobbykit/kit-db/ai-spend`.
  * Spend itself is counted in the `usageCounters` table of `entitlementTables()`.
  */
 export const aiSpendCaps = (name = "ai_spend_caps") =>
@@ -235,7 +235,7 @@ const ms = (name: string) => integer(name, { mode: "timestamp_ms" })
 
 /**
  * The plan, override and usage tables for `createEntitlements` from
- * `@dobby-ai/kit-db/entitlements`. Spread or destructure into the schema:
+ * `@dobbykit/kit-db/entitlements`. Spread or destructure into the schema:
  * `export const { subjectPlans, entitlementOverrides, usageCounters } = entitlementTables()`.
  */
 export const entitlementTables = (prefix = "") => ({
@@ -290,7 +290,7 @@ export const entitlementTables = (prefix = "") => ({
   ),
 })
 
-/** Stored flag overrides for `createFlags` from `@dobby-ai/kit-db/flags`. */
+/** Stored flag overrides for `createFlags` from `@dobbykit/kit-db/flags`. */
 export const flagOverrides = (name = "flag_overrides") =>
   sqliteTable(name, {
     /** `${flag}|${subject}` */
@@ -304,7 +304,7 @@ export const flagOverrides = (name = "flag_overrides") =>
   })
 
 /**
- * The tables for `createGrowth` from `@dobby-ai/kit-db/growth`:
+ * The tables for `createGrowth` from `@dobbykit/kit-db/growth`:
  * waitlist, invites, referral codes, referrals, per-subject marks (onboarding
  * steps, changelog last seen) and feedback. Destructure into the schema:
  * `export const { waitlist, invites, referralCodes, referrals, marks, feedback } = growthTables()`.
@@ -391,7 +391,7 @@ export const growthTables = (prefix = "") => ({
 
 /**
  * DPDP consent records and data-principal requests for `createPrivacy` from
- * `@dobby-ai/kit-db/privacy`. Destructure into the schema:
+ * `@dobbykit/kit-db/privacy`. Destructure into the schema:
  * `export const { consents, dataRequests } = privacyTables()`.
  */
 export const privacyTables = (prefix = "") => ({
@@ -436,7 +436,7 @@ export const privacyTables = (prefix = "") => ({
 
 /**
  * Stored analytics events for `createAnalyticsStore` from
- * `@dobby-ai/kit-db/analytics`. `ts` is epoch ms; `props` is JSON.
+ * `@dobbykit/kit-db/analytics`. `ts` is epoch ms; `props` is JSON.
  * Has `userId`, so it can go in `deleteUser` / privacy `userTables`.
  */
 export const analyticsEvents = (name = "analytics_events") =>
@@ -467,7 +467,7 @@ export const sequences = (name = "sequences") =>
 
 /**
  * Organisations, memberships, invitations and per-org custom roles for
- * `createOrgs` from `@dobby-ai/kit-db/orgs`. Destructure into the schema:
+ * `createOrgs` from `@dobbykit/kit-db/orgs`. Destructure into the schema:
  * `export const { organizations, memberships, invitations, orgRoles } = orgTables()`.
  * Give an app's own tenant tables an `orgId: text("org_id").notNull()` column
  * and `scoped(db, { orgId })` keeps each org to its own rows.
@@ -545,7 +545,7 @@ export const orgTables = (prefix = "") => ({
 
 /**
  * Runs, steps and events for `createWorkflows` from
- * `@dobby-ai/kit-db/workflows`. Destructure into the schema:
+ * `@dobbykit/kit-db/workflows`. Destructure into the schema:
  * `export const { workflowRuns, workflowSteps, workflowEvents } = workflowTables()`.
  */
 export const workflowTables = (prefix = "") => ({
@@ -614,7 +614,7 @@ export const workflowTables = (prefix = "") => ({
 
 /**
  * Comments on any record and its version history, for `createCollab` from
- * `@dobby-ai/kit-db/collab`. Destructure into the schema:
+ * `@dobbykit/kit-db/collab`. Destructure into the schema:
  * `export const { comments, recordVersions } = collabTables()`, and pass
  * `versions: { table: recordVersions, track: [tasks] }` to `createDb`.
  */
@@ -662,8 +662,8 @@ export const collabTables = (prefix = "") => ({
 })
 
 /**
- * The tables for `createOfferings` (`@dobby-ai/kit-db/offerings`) and
- * `createCustomers` (`@dobby-ai/kit-db/customers`): offering versions,
+ * The tables for `createOfferings` (`@dobbykit/kit-db/offerings`) and
+ * `createCustomers` (`@dobbykit/kit-db/customers`): offering versions,
  * placements, anonymous identities, the customer timeline and Customer Center
  * requests. Destructure into the schema:
  * `export const { offerings, placements, customerIdentities, customerEvents, customerRequests, chartAudiences } = monetisationTables()`.
@@ -765,7 +765,7 @@ export const monetisationTables = (prefix = "") => ({
 })
 
 /**
- * The tables for `createFunnels` (`@dobby-ai/kit-db/funnels`): one row
+ * The tables for `createFunnels` (`@dobbykit/kit-db/funnels`): one row
  * per web checkout started from a funnel (who bought what, at what price,
  * paid and redeemed), and how many times each discount code was used.
  * Destructure into the schema: `export const { funnelSessions, discountUses } = funnelTables()`.
@@ -817,7 +817,7 @@ export const funnelTables = (prefix = "") => ({
 })
 
 /**
- * The tables for `createExperiments` from `@dobby-ai/kit-db/experiments`:
+ * The tables for `createExperiments` from `@dobbykit/kit-db/experiments`:
  * experiment definitions and one exposure row per subject. Destructure into
  * the schema: `export const { experiments, experimentExposures } = experimentTables()`.
  */
@@ -858,7 +858,7 @@ export const experimentTables = (prefix = "") => ({
 })
 
 /**
- * The tables for `createStatus` from `@dobby-ai/kit-db/status`: status
+ * The tables for `createStatus` from `@dobbykit/kit-db/status`: status
  * page components, incidents, and the maintenance switch (one row). Destructure:
  * `export const { statusComponents, statusIncidents, maintenance } = statusTables()`.
  */

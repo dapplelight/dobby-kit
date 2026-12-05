@@ -1,6 +1,6 @@
 "use client"
 
-import { Skeleton } from "@dobby-ai/kit-ui/components/skeleton"
+import { Skeleton } from "@dobbykit/kit-ui/components/skeleton"
 
 export function SkeletonDemo() {
   return (

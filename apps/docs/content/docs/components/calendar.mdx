@@ -9,7 +9,7 @@ import { CalendarDemo, CalendarRangeDemo, CalendarDropdownDemo, CalendarDisabled
   <CalendarDemo />
 
 ```tsx
-import { Calendar } from "@dobby-ai/kit-ui/components/calendar"
+import { Calendar } from "@dobbykit/kit-ui/components/calendar"
 import * as React from "react"
 
 export function Demo() {
@@ -33,21 +33,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/kit-ui
 ```
 
 </Tab>
@@ -63,7 +63,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add calendar
 ## Usage
 
 ```tsx
-import { Calendar } from "@dobby-ai/kit-ui/components/calendar"
+import { Calendar } from "@dobbykit/kit-ui/components/calendar"
 import { useState } from "react"
 
 const [date, setDate] = useState<Date | undefined>(new Date(2026, 10, 17))
@@ -79,8 +79,8 @@ const [date, setDate] = useState<Date | undefined>(new Date(2026, 10, 17))
   <CalendarRangeDemo />
 
 ```tsx
-import { DateRange } from "@dobby-ai/kit-lib/search"
-import { Calendar } from "@dobby-ai/kit-ui/components/calendar"
+import { DateRange } from "@dobbykit/kit-lib/search"
+import { Calendar } from "@dobbykit/kit-ui/components/calendar"
 import { useState } from "react"
 
 const [range, setRange] = useState<DateRange | undefined>({
@@ -99,7 +99,7 @@ const [range, setRange] = useState<DateRange | undefined>({
   <CalendarDropdownDemo />
 
 ```tsx
-import { Calendar } from "@dobby-ai/kit-ui/components/calendar"
+import { Calendar } from "@dobbykit/kit-ui/components/calendar"
 import { useState } from "react"
 
 const [date, setDate] = useState<Date | undefined>(new Date(2026, 10, 17))
@@ -122,7 +122,7 @@ const [date, setDate] = useState<Date | undefined>(new Date(2026, 10, 17))
   <CalendarDisabledDemo />
 
 ```tsx
-import { Calendar } from "@dobby-ai/kit-ui/components/calendar"
+import { Calendar } from "@dobbykit/kit-ui/components/calendar"
 import { useState } from "react"
 
 const [date, setDate] = useState<Date | undefined>(new Date(2026, 10, 17))

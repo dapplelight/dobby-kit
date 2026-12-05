@@ -9,7 +9,7 @@ import { ExperimentListDemo, ExperimentResultsDemo, ExperimentFormDemo, PricingE
   <ExperimentResultsDemo />
 
 ```tsx
-import { ExperimentResults } from "@dobby-ai/kit-ui/screens/experiment-screens"
+import { ExperimentResults } from "@dobbykit/kit-ui/screens/experiment-screens"
 import { experiments, results } from "./experiments"
 
 function ExperimentResultsDemo() {
@@ -33,21 +33,21 @@ function ExperimentResultsDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/kit-ui
 ```
 
 </Tab>
@@ -68,13 +68,13 @@ import {
   ExperimentResults,
   ExperimentForm,
   PricingExperimentResults,
-} from "@dobby-ai/kit-ui/screens/experiment-screens"
+} from "@dobbykit/kit-ui/screens/experiment-screens"
 ```
 
 Data is shaped like kit-db's `createExperiments` results or the `experimentAdminRoutes` JSON; actions come out as callbacks that may be async. An action that throws or resolves `false` shows the failure message.
 
 ```tsx
-import { ExperimentResults } from "@dobby-ai/kit-ui/screens/experiment-screens"
+import { ExperimentResults } from "@dobbykit/kit-ui/screens/experiment-screens"
 import { experiment, results, stop } from "./experiments"
 
 <ExperimentResults experiment={experiment} results={results} onStop={stop} />
@@ -89,7 +89,7 @@ import { experiment, results, stop } from "./experiments"
 
 ```tsx
 import { useState } from "react"
-import { ExperimentList } from "@dobby-ai/kit-ui/screens/experiment-screens"
+import { ExperimentList } from "@dobbykit/kit-ui/screens/experiment-screens"
 import { experiments } from "./experiments"
 
 function ExperimentListDemo() {
@@ -113,7 +113,7 @@ function ExperimentListDemo() {
   <ExperimentResultsDemo />
 
 ```tsx
-import { ExperimentResults } from "@dobby-ai/kit-ui/screens/experiment-screens"
+import { ExperimentResults } from "@dobbykit/kit-ui/screens/experiment-screens"
 import { experiments, results } from "./experiments"
 
 function ExperimentResultsDemo() {
@@ -137,7 +137,7 @@ function ExperimentResultsDemo() {
   <ExperimentFormDemo />
 
 ```tsx
-import { ExperimentForm } from "@dobby-ai/kit-ui/screens/experiment-screens"
+import { ExperimentForm } from "@dobbykit/kit-ui/screens/experiment-screens"
 import { experiments } from "./experiments"
 
 function ExperimentFormDemo() {
@@ -160,7 +160,7 @@ function ExperimentFormDemo() {
   <PricingExperimentResultsDemo />
 
 ```tsx
-import { PricingExperimentResults, type PricingReadoutView } from "@dobby-ai/kit-ui/screens/experiment-screens"
+import { PricingExperimentResults, type PricingReadoutView } from "@dobbykit/kit-ui/screens/experiment-screens"
 import { experiments } from "./experiments"
 
 function PricingExperimentResultsDemo() {

@@ -39,7 +39,7 @@ If no page matched, the plan says so and lists words to try, such as dashboard, 
 `AGENTS.md` is short. It tells the agent to build the pages in the plan's build order, to run each page's check before moving on, and to use only Dobby Kit's components and tokens. Add the Dobby Kit MCP server so the agent can look things up. The steps are on the [MCP server page](/docs/packages/mcp).
 
 ```bash
-claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp
+claude mcp add dobby-kit -- bunx @dobbykit/kit-mcp
 ```
 
 Then tell the agent: "Follow PLAN.md."
@@ -55,7 +55,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add block list-detail
 Replace the sample data with your own, shaped like the page's data lines. Here that is `items` for the inbox, with an id, a title and a status.
 
 ```tsx
-import { ListDetail } from "@dobby-ai/kit-ui/blocks/list-detail"
+import { ListDetail } from "@dobbykit/kit-ui/blocks/list-detail"
 
 <ListDetail
   items={[

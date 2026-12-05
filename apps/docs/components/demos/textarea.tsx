@@ -1,7 +1,7 @@
 "use client"
 
-import { Label } from "@dobby-ai/kit-ui/components/label"
-import { Textarea } from "@dobby-ai/kit-ui/components/textarea"
+import { Label } from "@dobbykit/kit-ui/components/label"
+import { Textarea } from "@dobbykit/kit-ui/components/textarea"
 import { useState } from "react"
 
 export function TextareaDemo() {

@@ -1,12 +1,12 @@
 "use client"
 
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@dobby-ai/kit-ui/components/tooltip"
+} from "@dobbykit/kit-ui/components/tooltip"
 import { TrashIcon } from "lucide-react"
 
 export function TooltipDemo() {

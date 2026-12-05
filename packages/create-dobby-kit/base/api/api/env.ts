@@ -1,4 +1,4 @@
-import { createEnv } from "@dobby-ai/kit-server/env"
+import { createEnv } from "@dobbykit/kit-server/env"
 import { z } from "zod"
 
 // Every var and secret the API reads, declared once. Read them as `env.KEY`,

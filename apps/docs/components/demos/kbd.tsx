@@ -1,5 +1,5 @@
 "use client"
-import { Kbd, KeySequence } from "@dobby-ai/kit-ui/components/kbd"
+import { Kbd, KeySequence } from "@dobbykit/kit-ui/components/kbd"
 
 export function KbdDemo() {
   return <Kbd>⌘K</Kbd>

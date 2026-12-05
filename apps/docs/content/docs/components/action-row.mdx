@@ -9,8 +9,8 @@ import { ActionRowDemo, ActionRowAskDemo, ActionRowWarnDemo } from "@/components
   <ActionRowDemo />
 
 ```tsx
-import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ActionRow } from "@dobbykit/kit-ui/components/action-row"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import { GitMergeIcon } from "lucide-react"
 
 export function Demo() {
@@ -38,21 +38,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/kit-ui
 ```
 
 </Tab>
@@ -68,8 +68,8 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add action-row
 ## Usage
 
 ```tsx
-import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ActionRow } from "@dobbykit/kit-ui/components/action-row"
+import { Button } from "@dobbykit/kit-ui/components/button"
 
 <ActionRow title="Approve deploy" description="Build 9f3c2e1 is ready." actions={<Button>Approve</Button>} />
 ```
@@ -84,8 +84,8 @@ On a screen narrower than `sm` the buttons move under the text, full width, and 
   <ActionRowAskDemo />
 
 ```tsx
-import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ActionRow } from "@dobbykit/kit-ui/components/action-row"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import { MessageCircleQuestionIcon } from "lucide-react"
 
 <ActionRow
@@ -110,8 +110,8 @@ import { MessageCircleQuestionIcon } from "lucide-react"
   <ActionRowWarnDemo />
 
 ```tsx
-import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ActionRow } from "@dobbykit/kit-ui/components/action-row"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import { RocketIcon } from "lucide-react"
 
 <ActionRow
@@ -141,14 +141,14 @@ Five levels, use the lowest that does the job.
 5. **Copy-in.** `bun path/to/dobby-kit/packages/cli/src/index.ts add action-row` copies the file into your app to edit. The CLI is not on npm yet ([run from source](/docs/packages/cli#run-from-source-today)).
 
 ```tsx
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import {
   ActionRowActions,
   ActionRowBody,
   ActionRowDescription,
   ActionRowRoot,
   ActionRowTitle,
-} from "@dobby-ai/kit-ui/components/action-row"
+} from "@dobbykit/kit-ui/components/action-row"
 
 <ActionRowRoot tone="warn" data-testid="deploy-row">
   <ActionRowBody>

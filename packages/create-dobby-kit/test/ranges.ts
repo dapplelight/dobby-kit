@@ -24,7 +24,7 @@ const files = readdirSync(PKG, { recursive: true, encoding: "utf8" }).filter(
 )
 const ranges = files.flatMap((f) =>
   [
-    ...readFileSync(join(PKG, f), "utf8").matchAll(/"(@dobby-ai\/[\w-]+)": "([\^~>=\d][^"]*)"/g),
+    ...readFileSync(join(PKG, f), "utf8").matchAll(/"(@dobbykit\/[\w-]+)": "([\^~>=\d][^"]*)"/g),
   ].map(([, name = "", range = ""]) => ({ f, name, range })),
 )
 const stale = ranges

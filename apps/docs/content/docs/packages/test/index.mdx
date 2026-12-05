@@ -7,16 +7,16 @@ maturity: "source-only"
 Not on npm yet (`private` in its package.json). In a Dobby Kit workspace, depend on it as `workspace:*`:
 
 ```json title="package.json"
-{ "devDependencies": { "@dobby-ai/kit-test": "workspace:*" } }
+{ "devDependencies": { "@dobbykit/kit-test": "workspace:*" } }
 ```
 
-Every peer is optional. Install the one a subpath needs: `@dobby-ai/kit-payments`, `@dobby-ai/kit-server`, `ai`, `@playwright/test`, `react` and `@dobby-ai/kit-ui`.
+Every peer is optional. Install the one a subpath needs: `@dobbykit/kit-payments`, `@dobbykit/kit-server`, `ai`, `@playwright/test`, `react` and `@dobbykit/kit-ui`.
 
 ## Quick start
 
 ```ts
-import { createPayments, memoryStore } from "@dobby-ai/kit-payments"
-import { fakeGateway } from "@dobby-ai/kit-test/payments"
+import { createPayments, memoryStore } from "@dobbykit/kit-payments"
+import { fakeGateway } from "@dobbykit/kit-test/payments"
 
 const gw = fakeGateway("razorpay")
 const payments = createPayments({ gateways: [gw], db: memoryStore() })
@@ -28,7 +28,7 @@ Each fake implements the interface the real module takes, so the code under test
 
 ## Root helpers
 
-Imported from `@dobby-ai/kit-test` itself.
+Imported from `@dobbykit/kit-test` itself.
 
 | Export | What it does |
 | --- | --- |
@@ -39,7 +39,7 @@ Imported from `@dobby-ai/kit-test` itself.
 | `fakeNotifyStore(options?)` | In-memory `NotifyStore` whose TTLs follow the clock. |
 
 ```ts
-import { DAY, fakeClock, fakeFetch } from "@dobby-ai/kit-test"
+import { DAY, fakeClock, fakeFetch } from "@dobbykit/kit-test"
 
 const clock = fakeClock("2026-11-01T10:00:00Z")
 clock.advance(30 * DAY)

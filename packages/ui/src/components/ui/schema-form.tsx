@@ -16,7 +16,7 @@
  * (`.check(fieldConfig({ label, description, inputProps, fieldType: "textarea", order }))`),
  * or replace a control type for the whole form with `formComponents`.
  * Server validation errors (kit-server's 422 envelope) go back onto fields with
- * `@dobby-ai/kit-lib/form`:
+ * `@dobbykit/kit-lib/form`:
  *
  *   <SchemaForm schema={Expense} onSubmit={save}
  *     onSubmitError={(error, form) => applyServerErrors(form, error)} />

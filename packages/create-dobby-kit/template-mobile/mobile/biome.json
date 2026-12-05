@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": ["@dobby-ai/kit-config/biome"],
+  "extends": ["@dobbykit/kit-config/biome"],
   "files": {
     "ignoreUnknown": true,
     "includes": ["**", "!.expo", "!ios", "!android", "!coverage", "!**/*.md"]

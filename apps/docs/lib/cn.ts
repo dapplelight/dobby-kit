@@ -1,1 +1,1 @@
-export { cn } from "@dobby-ai/kit-ui/utils"
+export { cn } from "@dobbykit/kit-ui/utils"

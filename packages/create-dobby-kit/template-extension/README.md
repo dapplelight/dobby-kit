@@ -1,10 +1,10 @@
 # __APP_NAME__
 
 A Chrome (Manifest V3) extension: a popup, an options page and a background
-service worker, built with plain Vite. The UI is `@dobby-ai/kit-ui` on a
-`@dobby-ai/kit-tokens` theme, with dark mode. Sign-in is authorization
+service worker, built with plain Vite. The UI is `@dobbykit/kit-ui` on a
+`@dobbykit/kit-tokens` theme, with dark mode. Sign-in is authorization
 code + PKCE through `chrome.identity.launchWebAuthFlow`, against the routes
-`clientLoginRoutes` mounts in `@dobby-ai/kit-server`.
+`clientLoginRoutes` mounts in `@dobbykit/kit-server`.
 
 ## Load it
 
@@ -23,7 +23,7 @@ pick the new build up. Loading `dist/` from the same folder keeps the ID stable.
 ## Register it on the server
 
 The server must know this extension before it will send it a code. In the
-server that mounts `clientLoginRoutes` (see `@dobby-ai/kit-server/auth/client-login`):
+server that mounts `clientLoginRoutes` (see `@dobbykit/kit-server/auth/client-login`):
 
 ```ts
 clients: {

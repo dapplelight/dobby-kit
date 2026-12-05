@@ -1,5 +1,5 @@
 "use client"
-import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
+import { type JobRun, JobRuns } from "@dobbykit/kit-ui/domain/job-runs"
 import { useState } from "react"
 
 const initial: JobRun[] = [

@@ -1,7 +1,7 @@
 # create-dobby-kit
 
 Scaffold a Vite + React 19 + TypeScript + Tailwind v4 app wired to
-`@dobby-ai/kit-tokens`, `@dobby-ai/kit-ui` and `@dobby-ai/kit-lib`.
+`@dobbykit/kit-tokens`, `@dobbykit/kit-ui` and `@dobbykit/kit-lib`.
 
 ```bash
 npx create-dobby-kit@latest my-app --starter full
@@ -279,7 +279,7 @@ files are written:
 Run more than one instance (replicas, a load balancer) and each keeps its own
 count, so the real limit is the configured one times the number of instances.
 For that, pass `upstashRateLimitStore({ url, token })` from
-`@dobby-ai/kit-server/adapters/upstash` as the `store` in `src/server.ts`
+`@dobbykit/kit-server/adapters/upstash` as the `store` in `src/server.ts`
 (exact, shared, anywhere `fetch` runs), or use `cloudflare`. On `vercel` the
 scaffold already does this: add Upstash Redis from the
 [Vercel Marketplace](https://vercel.com/docs/redis), which sets the two env vars;
@@ -299,13 +299,13 @@ instance (`memoryStore`) until then.
 
 The `cloudflare` target is a Hono Worker with:
 
-- `requestId`, `errorHandler` and `parseBody` from `@dobby-ai/kit-server`, so
+- `requestId`, `errorHandler` and `parseBody` from `@dobbykit/kit-server`, so
   every error is the envelope with a code and a request id
 - exact per-IP rate limiting on `/api/*`: the `RateLimitCounter` Durable Object
   is exported from the entry, bound as `RATE_LIMIT` and created by the first
   migration in `wrangler.jsonc` — nothing to set up by hand
 - `src/env.ts`: a zod schema through `createEnv` from
-  `@dobby-ai/kit-server/env`, validated lazily on first read (Cloudflare runs
+  `@dobbykit/kit-server/env`, validated lazily on first read (Cloudflare runs
   module scope with no secrets during deploy). `initRuntimeEnv` hands it the
   bindings on each request, and `env.APP_ENV` decides whether 500s hide their
   message — failing closed (hidden) if the env does not validate. Add a var to
@@ -315,7 +315,7 @@ The `cloudflare` target is a Hono Worker with:
 - MCP for agents, asked at scaffold time ("Add MCP for agents?", default
   yes; `--mcp` / `--no-mcp` without a terminal, default `--mcp`). With it,
   `/mcp` serves every route validated with `zValidator` as a tool (`appTools`
-  from `@dobby-ai/kit-server/mcp`), run as the caller with their auth
+  from `@dobbykit/kit-server/mcp`), run as the caller with their auth
   header and cookie. GET routes are read tools; any other method asks the
   person first (`requireApproval`), and without a way to ask does nothing.
   `asTool(false)` on a route leaves it out; `MCP=off` in the env turns the
@@ -330,8 +330,8 @@ Chose `--no-mcp` and want it later? `bun add @modelcontextprotocol/server`,
 then at the end of `createApp` in `src/app.ts`, after the routes:
 
 ```ts
-import { appTools } from "@dobby-ai/kit-server/mcp"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
+import { appTools } from "@dobbykit/kit-server/mcp"
+import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
 
 mountMcp(app, "/mcp", { name: "api", version: "0.0.0", tools: appTools(app) })
 ```

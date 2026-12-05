@@ -1,5 +1,5 @@
 "use client"
-import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
+import { SchemaForm } from "@dobbykit/kit-ui/components/schema-form"
 import { useState } from "react"
 import { z } from "zod"
 

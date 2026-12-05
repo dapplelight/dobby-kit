@@ -1,16 +1,16 @@
 "use client"
-import { Avatar, AvatarFallback } from "@dobby-ai/kit-ui/components/avatar"
-import { Badge } from "@dobby-ai/kit-ui/components/badge"
+import { Avatar, AvatarFallback } from "@dobbykit/kit-ui/components/avatar"
+import { Badge } from "@dobbykit/kit-ui/components/badge"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@dobby-ai/kit-ui/components/card"
-import { Kbd } from "@dobby-ai/kit-ui/components/kbd"
-import { Switch } from "@dobby-ai/kit-ui/components/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
+} from "@dobbykit/kit-ui/components/card"
+import { Kbd } from "@dobbykit/kit-ui/components/kbd"
+import { Switch } from "@dobbykit/kit-ui/components/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobbykit/kit-ui/components/tabs"
 import Link from "next/link"
 import { Fragment, type ReactNode } from "react"
 import { AlertStackDemo } from "./demos/alert"

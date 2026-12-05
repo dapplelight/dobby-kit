@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { ThemeProvider, useTheme } from "@dobby-ai/kit-ui/components/theme-provider"
+import { Button } from "@dobbykit/kit-ui/components/button"
+import { ThemeProvider, useTheme } from "@dobbykit/kit-ui/components/theme-provider"
 
 function ThemeReadout() {
   const { theme, resolvedTheme, setTheme } = useTheme()

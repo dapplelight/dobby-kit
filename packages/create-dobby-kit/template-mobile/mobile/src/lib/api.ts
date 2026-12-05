@@ -1,5 +1,5 @@
-import { ApiError, createApiClient, errorCopy } from "@dobby-ai/kit-lib/api"
-import { queryDefaults } from "@dobby-ai/kit-lib/api/query-client"
+import { ApiError, createApiClient, errorCopy } from "@dobbykit/kit-lib/api"
+import { queryDefaults } from "@dobbykit/kit-lib/api/query-client"
 import { QueryClient } from "@tanstack/react-query"
 import { analytics } from "./analytics"
 import { API_URL, USER_AGENT } from "./config"

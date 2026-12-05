@@ -1,4 +1,4 @@
-# @dobby-ai/kit-lib
+# @dobbykit/kit-lib
 
 Client primitives. The API layer, because six products hand-rolled one.
 
@@ -45,7 +45,7 @@ else `X-RateLimit-Reset`. Use it to say "try again in 30 seconds".
 an app's user-facing copy can be checked by the compiler rather than a test:
 
 ```ts
-import type { ErrorCode } from "@dobby-ai/kit-lib/api"
+import type { ErrorCode } from "@dobbykit/kit-lib/api"
 const copy = { ...appCopy, RATE_LIMITED: "Slow down a little." } satisfies Record<ErrorCode | AppErrorCode, string>
 ```
 
@@ -54,7 +54,7 @@ const copy = { ...appCopy, RATE_LIMITED: "Slow down a little." } satisfies Recor
 the few it wants to phrase differently:
 
 ```ts
-import { DEFAULT_ERROR_COPY, errorCopy, type ErrorCode, type ErrorCopy } from "@dobby-ai/kit-lib/api"
+import { DEFAULT_ERROR_COPY, errorCopy, type ErrorCode, type ErrorCopy } from "@dobbykit/kit-lib/api"
 
 export const COPY = {
   ...DEFAULT_ERROR_COPY,
@@ -79,12 +79,12 @@ Asymmetric on purpose — it matches what app-a already serves, so existing rout
 adopt it without rewriting, and success payloads stay directly usable with no
 unwrapping at the call site.
 
-`@dobby-ai/kit-server/http` writes exactly what `@dobby-ai/kit-lib/api` parses.
+`@dobbykit/kit-server/http` writes exactly what `@dobbykit/kit-lib/api` parses.
 
 ## Use
 
 ```ts
-import { createApiClient, ApiError, AuthError } from "@dobby-ai/kit-lib/api"
+import { createApiClient, ApiError, AuthError } from "@dobbykit/kit-lib/api"
 
 export const api = createApiClient({
   baseUrl: "/api",
@@ -101,7 +101,7 @@ const pdf = await api.raw("/receipt/42/pdf")
 `qs` appends one `k=v` per array item (`tag=a&tag=b`). A one-item array is
 `tag=a`, which the server's `parseQuery` reads as a string, not an array, so
 declare an array-typed query field with `queryList(z.string())` from
-`@dobby-ai/kit-server/http/query-list`.
+`@dobbykit/kit-server/http/query-list`.
 
 Validation errors arrive structured, not as a JSON string inside a message:
 
@@ -129,7 +129,7 @@ export type AppType = typeof app
 
 // web/src/api.ts
 import { hc } from "hono/client"
-import { createRpcClient } from "@dobby-ai/kit-lib/api"
+import { createRpcClient } from "@dobbykit/kit-lib/api"
 import type { AppType } from "../../api/src/app"
 
 export const api = createRpcClient(hc<AppType>, {
@@ -179,7 +179,7 @@ for await (const chunk of readSseJson<UIMessageChunk>(res)) {
 ### TanStack Query
 
 ```ts
-import { queryDefaults, onAuthErrorRedirect } from "@dobby-ai/kit-lib/api/query-client"
+import { queryDefaults, onAuthErrorRedirect } from "@dobbykit/kit-lib/api/query-client"
 
 const client = new QueryClient({ defaultOptions: queryDefaults() })
 onAuthErrorRedirect(client, () => { window.location.href = "/login" })
@@ -220,7 +220,7 @@ the filter, `maxRetries` to change the count.
 ## Format
 
 ```ts
-import { createCurrencyFormatter, createCompactCurrencyFormatter } from "@dobby-ai/kit-lib/format"
+import { createCurrencyFormatter, createCompactCurrencyFormatter } from "@dobbykit/kit-lib/format"
 
 const money = createCurrencyFormatter("INR", "en-IN")
 money(1234)        // ₹1,234
@@ -263,7 +263,7 @@ already does.
 ### Date arithmetic
 
 ```ts
-import { addDays, addMonths, startOfMonth, endOfMonth, differenceInCalendarDays } from "@dobby-ai/kit-lib/format"
+import { addDays, addMonths, startOfMonth, endOfMonth, differenceInCalendarDays } from "@dobbykit/kit-lib/format"
 
 addMonths(new Date(2026, 0, 31), 1)                          // Feb 28 2026 (Feb 29 in a leap year)
 addDays(today, -7)                                            // a week ago, same time of day
@@ -302,7 +302,7 @@ a field that should be ciphertext and does not decrypt becomes `null`, never
 passes through.
 
 ```ts
-import { decryptFields } from "@dobby-ai/kit-lib/crypto"
+import { decryptFields } from "@dobbykit/kit-lib/crypto"
 
 const { data, undecrypted } = await decryptFields(
   payload,
@@ -324,12 +324,12 @@ const { data, undecrypted } = await decryptFields(
 
 ## Webhooks: Standard Webhooks signatures
 
-`@dobby-ai/kit-lib/webhooks` signs and verifies
+`@dobbykit/kit-lib/webhooks` signs and verifies
 [Standard Webhooks](https://www.standardwebhooks.com) with Web Crypto only, so
 it runs on Workers, Node, Bun and Deno.
 
 ```ts
-import { verifyWebhook } from "@dobby-ai/kit-lib/webhooks"
+import { verifyWebhook } from "@dobbykit/kit-lib/webhooks"
 
 app.post("/hooks/signet", async (c) => {
   const body = await c.req.text() // the raw text: re-serialised JSON does not verify

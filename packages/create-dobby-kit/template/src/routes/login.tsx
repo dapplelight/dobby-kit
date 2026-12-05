@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@dobby-ai/kit-ui/components/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@dobbykit/kit-ui/components/card"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 

@@ -11,8 +11,8 @@ import {
   gstInvoice,
   invoiceNumber,
   renderGstInvoiceHtml,
-} from "@dobby-ai/kit-payments/gst"
-import { nextSequence } from "@dobby-ai/kit-db"
+} from "@dobbykit/kit-payments/gst"
+import { nextSequence } from "@dobbykit/kit-db"
 import { db } from "./db"
 import * as schema from "./schema"
 
@@ -82,7 +82,7 @@ A line is `{ description, hsn, quantity, unit, unitPrice, discount?, rate }`. Pr
 ### Validate a customer's GSTIN at sign-up
 
 ```ts
-import { isValidGstin, parseGstin } from "@dobby-ai/kit-payments/gst"
+import { isValidGstin, parseGstin } from "@dobbykit/kit-payments/gst"
 import { app } from "./app"
 
 app.post("/signup", async (c) => {

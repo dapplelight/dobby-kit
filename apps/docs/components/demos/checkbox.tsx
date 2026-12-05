@@ -1,5 +1,5 @@
 "use client"
-import { Checkbox } from "@dobby-ai/kit-ui/components/checkbox"
+import { Checkbox } from "@dobbykit/kit-ui/components/checkbox"
 import * as React from "react"
 
 export function CheckboxDemo() {

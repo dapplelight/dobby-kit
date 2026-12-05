@@ -5,13 +5,13 @@ maturity: "stable"
 ---
 
 ```bash
-npm i @dobby-ai/kit-lib
+npm i @dobbykit/kit-lib
 ```
 
 ## Quick start
 ```ts
-import { createApiClient } from "@dobby-ai/kit-lib/api"
-import { createCurrencyFormatter } from "@dobby-ai/kit-lib/format"
+import { createApiClient } from "@dobbykit/kit-lib/api"
+import { createCurrencyFormatter } from "@dobbykit/kit-lib/format"
 
 const api = createApiClient({ baseUrl: "/api" })
 const inr = createCurrencyFormatter("INR", "en-IN")

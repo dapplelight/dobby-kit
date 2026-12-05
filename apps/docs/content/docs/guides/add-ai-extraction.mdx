@@ -7,14 +7,14 @@ description: "Typed, schema-validated LLM output with a cache, a spend cap and a
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-ai zod ai
+npm i @dobbykit/kit-ai zod ai
 ```
 </Step>
 <Step>
 ### Create the extractor
 ```ts title="src/server/ai.ts"
-import { createExtractor, memoryCache, createBudgetLedger } from "@dobby-ai/kit-ai"
-import { aiSdkProvider } from "@dobby-ai/kit-ai/providers/ai-sdk"
+import { createExtractor, memoryCache, createBudgetLedger } from "@dobbykit/kit-ai"
+import { aiSdkProvider } from "@dobbykit/kit-ai/providers/ai-sdk"
 import { createWorkersAI } from "workers-ai-provider"
 import { bindings } from "./bindings"
 import { backupModel } from "./models"
@@ -50,7 +50,7 @@ const { value, meta } = await ai.extract({
 <Step>
 ### Keep answers across restarts
 ```ts title="src/server/ai.ts"
-import { kvCache } from "@dobby-ai/kit-ai"
+import { kvCache } from "@dobbykit/kit-ai"
 
 createExtractor({ providers, cache: kvCache(bindings.AI_CACHE), cacheTtlSeconds: 86_400 })
 ```
@@ -58,8 +58,8 @@ createExtractor({ providers, cache: kvCache(bindings.AI_CACHE), cacheTtlSeconds:
 <Step>
 ### Share the budget between isolates
 ```ts title="src/worker.ts"
-import { BudgetCounter, durableObjectBudgetStore } from "@dobby-ai/kit-ai/budget-do"
-import { createBudgetLedger } from "@dobby-ai/kit-ai/budget"
+import { BudgetCounter, durableObjectBudgetStore } from "@dobbykit/kit-ai/budget-do"
+import { createBudgetLedger } from "@dobbykit/kit-ai/budget"
 import { ai } from "./server/ai"
 import { bindings } from "./server/bindings"
 
@@ -82,7 +82,7 @@ async function run(userId: string, args: Parameters<typeof ai.extract>[0]) {
 <Step>
 ### Test without spend
 ```ts title="test/ai.test.ts"
-import { createExtractor, fakeProvider } from "@dobby-ai/kit-ai"
+import { createExtractor, fakeProvider } from "@dobbykit/kit-ai"
 
 const ai = createExtractor({ providers: [fakeProvider({ budget: 8000, category: "snowboard" })] })
 ```

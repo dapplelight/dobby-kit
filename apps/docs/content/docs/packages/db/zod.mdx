@@ -5,7 +5,7 @@ description: "Zod schemas generated from a table's columns, for request bodies a
 
 ## Usage
 ```ts
-import { toZod } from "@dobby-ai/kit-db/zod"
+import { toZod } from "@dobbykit/kit-db/zod"
 import { app } from "./app"
 import { invoices } from "./schema"
 
@@ -47,7 +47,7 @@ Rules the schema applies:
 ## Examples
 ### Let an import supply the id
 ```ts
-import { toZod } from "@dobby-ai/kit-db/zod"
+import { toZod } from "@dobbykit/kit-db/zod"
 import { invoices } from "./schema"
 
 const importInvoice = toZod(invoices, { mode: "insert", keep: ["id"] })

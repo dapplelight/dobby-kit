@@ -10,7 +10,7 @@ import { RichTextEditorDemo, RichTextEditorMentionsDemo, RichTextEditorFormatsDe
 
 ```tsx
 import { useState } from "react"
-import { RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { RichTextEditor } from "@dobbykit/kit-ui/components/rich-text-editor"
 
 export function Demo() {
   const [note, setNote] = useState("Follow up with **Acme Corp** about the renewal.")
@@ -33,21 +33,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/kit-ui
 ```
 
 </Tab>
@@ -66,7 +66,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add rich-text-editor
 import {
   RichTextContent,
   RichTextEditor,
-} from "@dobby-ai/kit-ui/components/rich-text-editor"
+} from "@dobbykit/kit-ui/components/rich-text-editor"
 import { useState } from "react"
 
 const [note, setNote] = useState("")
@@ -84,7 +84,7 @@ Needs the optional peers `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `
   <RichTextEditorMentionsDemo />
 
 ```tsx
-import { RichTextEditor, RichTextPerson } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { RichTextEditor, RichTextPerson } from "@dobbykit/kit-ui/components/rich-text-editor"
 
 const team: RichTextPerson[] = [
   { id: "u_1", name: "Priya Shah" },
@@ -109,7 +109,7 @@ const team: RichTextPerson[] = [
   <RichTextEditorFormatsDemo />
 
 ```tsx
-import { RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { RichTextEditor } from "@dobbykit/kit-ui/components/rich-text-editor"
 
 <RichTextEditor
   aria-label="Short reply"
@@ -127,7 +127,7 @@ import { RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
 
 ```tsx
 import { useState } from "react"
-import { RichTextContent, RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { RichTextContent, RichTextEditor } from "@dobbykit/kit-ui/components/rich-text-editor"
 
 const [value, setValue] = useState("")
 
@@ -144,7 +144,7 @@ const [value, setValue] = useState("")
   <RichTextEditorDisabledDemo />
 
 ```tsx
-import { RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { RichTextEditor } from "@dobbykit/kit-ui/components/rich-text-editor"
 
 <RichTextEditor disabled aria-label="Archived note" defaultValue="This ticket is closed." />
 ```

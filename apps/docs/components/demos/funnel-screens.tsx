@@ -5,7 +5,7 @@ import {
   FunnelQuestion,
   FunnelRedemption,
   WebFunnel,
-} from "@dobby-ai/kit-ui/screens/funnel-screens"
+} from "@dobbykit/kit-ui/screens/funnel-screens"
 import { useState } from "react"
 
 const page: FunnelPageView = {

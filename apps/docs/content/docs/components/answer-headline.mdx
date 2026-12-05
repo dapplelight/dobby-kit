@@ -9,7 +9,7 @@ import { AnswerHeadlineDemo, AnswerHeadlineWarnDemo, AnswerHeadlineNeutralDemo, 
   <AnswerHeadlineDemo />
 
 ```tsx
-import { AnswerHeadline, type AnswerHeadlineData } from "@dobby-ai/kit-ui/components/answer-headline"
+import { AnswerHeadline, type AnswerHeadlineData } from "@dobbykit/kit-ui/components/answer-headline"
 
 const onTrack: AnswerHeadlineData = {
   question: "Are we on track this month?",
@@ -31,21 +31,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/kit-ui
 ```
 
 </Tab>
@@ -61,7 +61,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add answer-headline
 ## Usage
 
 ```tsx
-import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
+import { AnswerHeadline } from "@dobbykit/kit-ui/components/answer-headline"
 
 <AnswerHeadline
   headline={{
@@ -83,7 +83,7 @@ import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
 import {
   AnswerHeadline,
   AnswerHeadlineData,
-} from "@dobby-ai/kit-ui/components/answer-headline"
+} from "@dobbykit/kit-ui/components/answer-headline"
 
 const atRisk: AnswerHeadlineData = {
   question: "Can we cover payroll?",
@@ -103,7 +103,7 @@ const atRisk: AnswerHeadlineData = {
   <AnswerHeadlineNeutralDemo />
 
 ```tsx
-import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
+import { AnswerHeadline } from "@dobbykit/kit-ui/components/answer-headline"
 
 <AnswerHeadline
   headline={{
@@ -122,7 +122,7 @@ import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
   <AnswerHeadlineRenderValueDemo />
 
 ```tsx
-import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
+import { AnswerHeadline } from "@dobbykit/kit-ui/components/answer-headline"
 import { onTrack } from "./headlines"
 
 <AnswerHeadline
@@ -139,8 +139,8 @@ import { onTrack } from "./headlines"
   <AnswerHeadlineChildrenDemo />
 
 ```tsx
-import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { AnswerHeadline } from "@dobbykit/kit-ui/components/answer-headline"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import { plain } from "./headlines"
 
 <AnswerHeadline headline={plain}>

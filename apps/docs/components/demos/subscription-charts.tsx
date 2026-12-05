@@ -4,7 +4,7 @@ import {
   type ChartFilterView,
   type ChartResultView,
   SubscriptionCharts,
-} from "@dobby-ai/kit-ui/screens/subscription-charts"
+} from "@dobbykit/kit-ui/screens/subscription-charts"
 import { useState } from "react"
 import { ClientOnly } from "./client-only"
 

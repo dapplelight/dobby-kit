@@ -17,7 +17,7 @@
  *   bun run scripts/bump.ts          bump (post-merge, on main)
  *   bun run scripts/bump.ts --check  every fragment names known packages (CI)
  *
- * BUMP_PUBLISHED='{"@dobby-ai/kit-db":["0.2.0"]}' replaces the npm
+ * BUMP_PUBLISHED='{"@dobbykit/kit-db":["0.2.0"]}' replaces the npm
  * lookup (tests). Tested by bump.test.ts.
  */
 
@@ -35,7 +35,7 @@ const RANK: Record<Level, number> = { patch: 0, minor: 1, major: 2 }
 // Old names still appear in CHANGELOG headings, open branches and unmigrated apps.
 export const short = (name: string) =>
   name
-    .replace(/^@(?:dapplelight|dobby-ai)\//, "") // legacy-name
+    .replace(/^@(?:dapplelight|dobby-ai|dobbykit)\//, "") // legacy-name
     .replace(/^(?:signet|kit)-/, "") // legacy-name
     .replace(/^create-signet-app$/, "create-dobby-kit") // legacy-name
 

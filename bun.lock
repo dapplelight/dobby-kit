@@ -21,8 +21,8 @@
       "dependencies": {
         "@autoform/react": "5.0.0",
         "@autoform/zod": "6.0.0",
-        "@dobby-ai/kit-tokens": "workspace:*",
-        "@dobby-ai/kit-ui": "workspace:*",
+        "@dobbykit/kit-tokens": "workspace:*",
+        "@dobbykit/kit-ui": "workspace:*",
         "@tanstack/react-hotkeys": "0.27.0",
         "@tanstack/react-table": "^9.3.1",
         "@tiptap/extension-link": "3.34.0",
@@ -60,8 +60,8 @@
       "name": "showcase",
       "version": "0.1.0",
       "dependencies": {
-        "@dobby-ai/kit-tokens": "workspace:*",
-        "@dobby-ai/kit-ui": "workspace:*",
+        "@dobbykit/kit-tokens": "workspace:*",
+        "@dobbykit/kit-ui": "workspace:*",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "lucide-react": "^1.74.0",
@@ -83,7 +83,7 @@
       },
     },
     "evals": {
-      "name": "@dobby-ai/kit-evals",
+      "name": "@dobbykit/kit-evals",
       "version": "0.0.0",
       "devDependencies": {
         "@types/bun": "^1.4.2",
@@ -91,11 +91,11 @@
       },
     },
     "packages/ai": {
-      "name": "@dobby-ai/kit-ai",
+      "name": "@dobbykit/kit-ai",
       "version": "0.6.9",
       "devDependencies": {
         "@ai-sdk/react": "^4.0.180",
-        "@dobby-ai/kit-lib": "^0.4.0",
+        "@dobbykit/kit-lib": "^0.4.0",
         "@opentelemetry/api": "^1.10.0",
         "@types/bun": "^1.4.4",
         "typescript": "^7.0.2",
@@ -103,7 +103,7 @@
       },
       "peerDependencies": {
         "@ai-sdk/react": ">=4.0.0",
-        "@dobby-ai/kit-lib": "^0.2.0 || ^0.3.0 || ^0.4.0",
+        "@dobbykit/kit-lib": "^0.2.0 || ^0.3.0 || ^0.4.0",
         "@opentelemetry/api": "^1.9.0",
         "ai": ">=7.0.0",
         "zod": "^4.6.7",
@@ -115,14 +115,14 @@
       ],
     },
     "packages/cli": {
-      "name": "@dobby-ai/kit-cli",
+      "name": "@dobbykit/kit-cli",
       "version": "0.1.0",
       "bin": {
         "dobby-kit": "./src/index.ts",
       },
       "dependencies": {
         "@clack/prompts": "1.8.1",
-        "@dobby-ai/kit-spec": "^0.1.0",
+        "@dobbykit/kit-spec": "^0.1.0",
       },
       "devDependencies": {
         "@types/bun": "^1.4.4",
@@ -130,7 +130,7 @@
       },
     },
     "packages/config": {
-      "name": "@dobby-ai/kit-config",
+      "name": "@dobbykit/kit-config",
       "version": "0.2.2",
       "devDependencies": {
         "@biomejs/biome": "^2.5.14",
@@ -146,7 +146,7 @@
       },
       "dependencies": {
         "@clack/prompts": "1.8.1",
-        "@dobby-ai/kit-mcp": "^0.1.5",
+        "@dobbykit/kit-mcp": "^0.1.5",
       },
       "devDependencies": {
         "@types/bun": "^1.4.4",
@@ -154,13 +154,13 @@
       },
     },
     "packages/db": {
-      "name": "@dobby-ai/kit-db",
+      "name": "@dobbykit/kit-db",
       "version": "0.3.3",
       "bin": {
         "signet-db-check": "./dist/migrations/cli.js",
       },
       "devDependencies": {
-        "@dobby-ai/kit-lib": "^0.4.0",
+        "@dobbykit/kit-lib": "^0.4.0",
         "@electric-sql/pglite": "^0.5.16",
         "@types/bun": "^1.4.4",
         "@types/node": "^26.6.6",
@@ -170,7 +170,7 @@
         "zod": "^4.6.7",
       },
       "peerDependencies": {
-        "@dobby-ai/kit-lib": "^0.4.0",
+        "@dobbykit/kit-lib": "^0.4.0",
         "drizzle-orm": "^0.45.0",
         "postgres": ">=3.4.0",
         "zod": "^4.6.7",
@@ -181,7 +181,7 @@
       ],
     },
     "packages/lib": {
-      "name": "@dobby-ai/kit-lib",
+      "name": "@dobbykit/kit-lib",
       "version": "0.4.12",
       "devDependencies": {
         "@tanstack/react-form": "^1.33.5",
@@ -202,14 +202,14 @@
       ],
     },
     "packages/mcp": {
-      "name": "@dobby-ai/kit-mcp",
+      "name": "@dobbykit/kit-mcp",
       "version": "0.1.13",
       "bin": {
         "kit-mcp": "./dist/bin.js",
         "signet-mcp": "./dist/bin.js",
       },
       "dependencies": {
-        "@dobby-ai/kit-server": "^0.7.0",
+        "@dobbykit/kit-server": "^0.7.0",
       },
       "devDependencies": {
         "@modelcontextprotocol/server": "^2.4.0",
@@ -224,7 +224,7 @@
       },
     },
     "packages/payments": {
-      "name": "@dobby-ai/kit-payments",
+      "name": "@dobbykit/kit-payments",
       "version": "0.1.2",
       "devDependencies": {
         "@electric-sql/pglite": "^0.5.16",
@@ -234,7 +234,7 @@
       },
     },
     "packages/server": {
-      "name": "@dobby-ai/kit-server",
+      "name": "@dobbykit/kit-server",
       "version": "0.7.10",
       "bin": {
         "signet-doctor": "./dist/doctor/cli.js",
@@ -262,7 +262,7 @@
       ],
     },
     "packages/spec": {
-      "name": "@dobby-ai/kit-spec",
+      "name": "@dobbykit/kit-spec",
       "version": "0.1.0",
       "devDependencies": {
         "@types/bun": "^1.4.4",
@@ -275,13 +275,13 @@
       },
     },
     "packages/test": {
-      "name": "@dobby-ai/kit-test",
+      "name": "@dobbykit/kit-test",
       "version": "0.1.0",
       "devDependencies": {
-        "@dobby-ai/kit-db": "^0.3.0",
-        "@dobby-ai/kit-payments": "^0.1.0",
-        "@dobby-ai/kit-server": "^0.7.0",
-        "@dobby-ai/kit-ui": "workspace:*",
+        "@dobbykit/kit-db": "^0.3.0",
+        "@dobbykit/kit-payments": "^0.1.0",
+        "@dobbykit/kit-server": "^0.7.0",
+        "@dobbykit/kit-ui": "workspace:*",
         "@happy-dom/global-registrator": "^21.0.4",
         "@playwright/test": "1.65.1",
         "@testing-library/react": "^16.3.3",
@@ -297,24 +297,24 @@
         "zod": "^4.6.7",
       },
       "peerDependencies": {
-        "@dobby-ai/kit-payments": "^0.1.0",
-        "@dobby-ai/kit-server": "^0.5.0 || ^0.6.0 || ^0.7.0",
-        "@dobby-ai/kit-ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0",
+        "@dobbykit/kit-payments": "^0.1.0",
+        "@dobbykit/kit-server": "^0.5.0 || ^0.6.0 || ^0.7.0",
+        "@dobbykit/kit-ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0",
         "@playwright/test": ">=1.50.0",
         "ai": ">=7.0.0",
         "react": ">=19.0.0",
       },
       "optionalPeers": [
-        "@dobby-ai/kit-payments",
-        "@dobby-ai/kit-server",
-        "@dobby-ai/kit-ui",
+        "@dobbykit/kit-payments",
+        "@dobbykit/kit-server",
+        "@dobbykit/kit-ui",
         "@playwright/test",
         "ai",
         "react",
       ],
     },
     "packages/tokens": {
-      "name": "@dobby-ai/kit-tokens",
+      "name": "@dobbykit/kit-tokens",
       "version": "0.4.5",
       "dependencies": {
         "tw-animate-css": "1.4.0",
@@ -325,8 +325,8 @@
       },
     },
     "packages/ui": {
-      "name": "@dobby-ai/kit-ui",
-      "version": "0.11.0",
+      "name": "@dobbykit/kit-ui",
+      "version": "0.12.0",
       "dependencies": {
         "@ui-sdk/core": "0.1.0-beta.2",
         "@ui-sdk/react": "0.1.0-beta.2",
@@ -363,7 +363,7 @@
       "peerDependencies": {
         "@autoform/react": "^5.0.0",
         "@autoform/zod": "^6.0.0",
-        "@dobby-ai/kit-tokens": "^0.3.0 || ^0.4.0",
+        "@dobbykit/kit-tokens": "^0.3.0 || ^0.4.0",
         "@tanstack/react-form": "^1.0.0",
         "@tanstack/react-hotkeys": ">=0.27.0 <0.28.0",
         "@tanstack/react-table": ">=9.0.0",
@@ -461,31 +461,31 @@
 
     "@date-fns/tz": ["@date-fns/tz@1.5.0", "", {}, "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="],
 
-    "@dobby-ai/kit-ai": ["@dobby-ai/kit-ai@workspace:packages/ai"],
+    "@dobbykit/kit-ai": ["@dobbykit/kit-ai@workspace:packages/ai"],
 
-    "@dobby-ai/kit-cli": ["@dobby-ai/kit-cli@workspace:packages/cli"],
+    "@dobbykit/kit-cli": ["@dobbykit/kit-cli@workspace:packages/cli"],
 
-    "@dobby-ai/kit-config": ["@dobby-ai/kit-config@workspace:packages/config"],
+    "@dobbykit/kit-config": ["@dobbykit/kit-config@workspace:packages/config"],
 
-    "@dobby-ai/kit-db": ["@dobby-ai/kit-db@workspace:packages/db"],
+    "@dobbykit/kit-db": ["@dobbykit/kit-db@workspace:packages/db"],
 
-    "@dobby-ai/kit-evals": ["@dobby-ai/kit-evals@workspace:evals"],
+    "@dobbykit/kit-evals": ["@dobbykit/kit-evals@workspace:evals"],
 
-    "@dobby-ai/kit-lib": ["@dobby-ai/kit-lib@workspace:packages/lib"],
+    "@dobbykit/kit-lib": ["@dobbykit/kit-lib@workspace:packages/lib"],
 
-    "@dobby-ai/kit-mcp": ["@dobby-ai/kit-mcp@workspace:packages/mcp"],
+    "@dobbykit/kit-mcp": ["@dobbykit/kit-mcp@workspace:packages/mcp"],
 
-    "@dobby-ai/kit-payments": ["@dobby-ai/kit-payments@workspace:packages/payments"],
+    "@dobbykit/kit-payments": ["@dobbykit/kit-payments@workspace:packages/payments"],
 
-    "@dobby-ai/kit-server": ["@dobby-ai/kit-server@workspace:packages/server"],
+    "@dobbykit/kit-server": ["@dobbykit/kit-server@workspace:packages/server"],
 
-    "@dobby-ai/kit-spec": ["@dobby-ai/kit-spec@workspace:packages/spec"],
+    "@dobbykit/kit-spec": ["@dobbykit/kit-spec@workspace:packages/spec"],
 
-    "@dobby-ai/kit-test": ["@dobby-ai/kit-test@workspace:packages/test"],
+    "@dobbykit/kit-test": ["@dobbykit/kit-test@workspace:packages/test"],
 
-    "@dobby-ai/kit-tokens": ["@dobby-ai/kit-tokens@workspace:packages/tokens"],
+    "@dobbykit/kit-tokens": ["@dobbykit/kit-tokens@workspace:packages/tokens"],
 
-    "@dobby-ai/kit-ui": ["@dobby-ai/kit-ui@workspace:packages/ui"],
+    "@dobbykit/kit-ui": ["@dobbykit/kit-ui@workspace:packages/ui"],
 
     "@electric-sql/pglite": ["@electric-sql/pglite@0.5.16", "", {}, "sha512-Nj8KcIsJL748W408U2N8q4+9IlONdpRIU8MJypIAAINMJ5nqKyqpX7Mgg/5XKkXiAib3AoZGR6hnJFlrlLBrcg=="],
 

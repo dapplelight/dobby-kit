@@ -1,5 +1,5 @@
 "use client"
-import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
+import { ErrorState } from "@dobbykit/kit-ui/components/error-state"
 import { useState } from "react"
 
 export function ErrorStateDemo() {

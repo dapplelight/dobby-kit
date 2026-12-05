@@ -1,5 +1,5 @@
 {
-  "name": "@dobby-ai/kit-payments",
+  "name": "@dobbykit/kit-payments",
   "version": "0.1.2",
   "license": "MIT",
   "description": "One payment model over Razorpay, Stripe, Cashfree, PhonePe, PayU, Paddle, Lemon Squeezy, PayPal, Hyperswitch, Dodo Payments, the App Store and Google Play, with a webhook inbox, a double-entry ledger and reconciliation.",

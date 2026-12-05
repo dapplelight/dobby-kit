@@ -8,8 +8,8 @@
  * themes. They are not about any product; an app's own vocabulary stays in the app.
  */
 
-import { INDEX } from "@dobby-ai/kit-mcp/generated"
-import { type PagePlan, planPage } from "@dobby-ai/kit-mcp/plan"
+import { INDEX } from "@dobbykit/kit-mcp/generated"
+import { type PagePlan, planPage } from "@dobbykit/kit-mcp/plan"
 
 export type DescribeTemplate = "web" | "api" | "full"
 export type DescribeTheme = "dobby" | "editorial" | "cinematic" | "finance"
@@ -105,7 +105,7 @@ export function renderPlan(
   if (!d.pages.length)
     return `${head}Template: ${d.template} · Theme: ${d.theme}\n\n## Pages\n\nNo page matched "${sentence}". Try words like ${NO_PAGE_WORDS}.\n`
 
-  // ponytail: kit-cli is private (not on npm), so every command is the run-from-source form; swap for `npx @dobby-ai/kit-cli` once it is published
+  // ponytail: kit-cli is private (not on npm), so every command is the run-from-source form; swap for `npx @dobbykit/kit-cli` once it is published
   const check = `${CLI} check`
   const quote = sentence
     .split("\n")
@@ -190,12 +190,12 @@ export function renderAgents(appName: string, d: Described, { run }: Runner): st
     "1. Read PLAN.md. Build the pages in its Build order and never skip ahead.",
     "2. For each page: run its block command, wire the data it lists, then run the check from After each page.",
     "3. Fix every finding before you move on. Never edit a page before the previous one passes.",
-    "4. Use `@dobby-ai/kit-ui` components and `@dobby-ai/kit-tokens` themes only.",
+    "4. Use `@dobbykit/kit-ui` components and `@dobbykit/kit-tokens` themes only.",
     d.template === "api"
-      ? "5. No hand-rolled validation or error shapes: use `@dobby-ai/kit-server`."
+      ? "5. No hand-rolled validation or error shapes: use `@dobbykit/kit-server`."
       : "5. No hand-rolled buttons, inputs or fetch wrappers: use the typed client in `src/lib/api.ts`.",
     "6. To look up a component, theme or convention, add the Dobby Kit MCP server:",
-    "   `claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp`",
+    "   `claude mcp add dobby-kit -- bunx @dobbykit/kit-mcp`",
     `7. Run \`${run} lint\`, \`${run} typecheck\` and \`${run} test\` before you finish.`,
     "",
     "If PLAN.md lists no pages, ask for a description of the first page before you build anything.",

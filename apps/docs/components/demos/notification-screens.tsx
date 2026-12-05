@@ -5,7 +5,7 @@ import {
   InboxItem,
   NotificationInbox,
   NotificationPreferences,
-} from "@dobby-ai/kit-ui/screens/notification-screens"
+} from "@dobbykit/kit-ui/screens/notification-screens"
 import { useState } from "react"
 
 const initial: InboxEntry[] = [

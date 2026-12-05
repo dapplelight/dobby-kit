@@ -1,4 +1,4 @@
-import { createApiClient } from "@dobby-ai/kit-lib/api"
+import { createApiClient } from "@dobbykit/kit-lib/api"
 import { API_BASE } from "../config"
 import { session } from "./auth"
 

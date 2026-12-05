@@ -7,10 +7,10 @@ The config package has no code, only files. Its `exports` map is the whole publi
 
 | Specifier | File | Use |
 | --- | --- | --- |
-| `@dobby-ai/kit-config/biome` | `biome.json` | `extends` in your `biome.json`. See [Biome](/docs/packages/config/biome). |
-| `@dobby-ai/kit-config/biome.json` | `biome.json` | Same file, with the extension. |
-| `@dobby-ai/kit-config/tsconfig/*.json` | `tsconfig/*.json` | `extends` in your `tsconfig.json`. See [TSConfig](/docs/packages/config/tsconfig). |
-| `@dobby-ai/kit-config/package.json` | `package.json` | Lets tools that resolve a package root (bundlers, `require.resolve`, version checks) read it. |
+| `@dobbykit/kit-config/biome` | `biome.json` | `extends` in your `biome.json`. See [Biome](/docs/packages/config/biome). |
+| `@dobbykit/kit-config/biome.json` | `biome.json` | Same file, with the extension. |
+| `@dobbykit/kit-config/tsconfig/*.json` | `tsconfig/*.json` | `extends` in your `tsconfig.json`. See [TSConfig](/docs/packages/config/tsconfig). |
+| `@dobbykit/kit-config/package.json` | `package.json` | Lets tools that resolve a package root (bundlers, `require.resolve`, version checks) read it. |
 
 Only `biome.json` and `tsconfig/` are published, so nothing else resolves.
 
@@ -18,7 +18,7 @@ Only `biome.json` and `tsconfig/` are published, so nothing else resolves.
 
 Read the installed version, for example in a doctor script that checks apps are on the current preset:
 ```ts
-import pkg from "@dobby-ai/kit-config/package.json" with { type: "json" }
+import pkg from "@dobbykit/kit-config/package.json" with { type: "json" }
 
 console.log(pkg.name, pkg.version)
 ```

@@ -2,7 +2,7 @@
 
 /**
  * create-dobby-kit — scaffold a Vite + React + TypeScript + Tailwind v4 app
- * wired to @dobby-ai/kit-tokens, @dobby-ai/kit-ui and @dobby-ai/kit-lib.
+ * wired to @dobbykit/kit-tokens, @dobbykit/kit-ui and @dobbykit/kit-lib.
  *
  * Exists because the audit found the same setup rebuilt by hand 13 times, and
  * the five-package eslint config copied as a block into exactly 8 of 23 repos
@@ -96,7 +96,7 @@ const UI_PEERS: Record<string, string> = {
   "react-day-picker": ">=10.0.0",
   "react-dom": ">=19.0.0",
   "tailwind-merge": ">=3.0.0",
-  "@dobby-ai/kit-tokens": "^0.3.0 || ^0.4.0",
+  "@dobbykit/kit-tokens": "^0.3.0 || ^0.4.0",
 }
 const sortDeps = (o: Record<string, string>) =>
   Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)))
@@ -185,7 +185,7 @@ const TEMPLATE_DIRS: Record<Platform, string> = {
 // The api template: a Hono Worker with Dobby Kit's request id, error envelope,
 // validation and exact Durable Object rate limiting already wired.
 const API_DEPS = {
-  "@dobby-ai/kit-server": "^0.6.1",
+  "@dobbykit/kit-server": "^0.6.1",
   hono: "^4.13.8",
   zod: "^4.6.7",
 }
@@ -261,10 +261,10 @@ const DEPS = {
   // Real ranges, not workspace:* — the packages are published, so a scaffolded
   // app installs from npm and works anywhere. Inside this monorepo bun still
   // links the local copies, because the range matches the workspace version.
-  "@dobby-ai/kit-lib": "^0.4.0",
-  "@dobby-ai/kit-tokens": "^0.4.0",
+  "@dobbykit/kit-lib": "^0.4.0",
+  "@dobbykit/kit-tokens": "^0.4.0",
   // LabelsProvider (src/components/kit-labels.tsx) since 0.3.2.
-  "@dobby-ai/kit-ui": "^0.5.0 || ^0.6.0 || ^0.7.0",
+  "@dobbykit/kit-ui": "^0.5.0 || ^0.6.0 || ^0.7.0",
   "@tanstack/react-query": "^5.108.0",
   "@tanstack/react-router": "^1.170.39",
   "class-variance-authority": "^0.7.1",
@@ -316,7 +316,7 @@ const BASE: BaseDeps = {
     devDeps: DEV_DEPS,
   },
   api: {
-    deps: { ...API_DEPS, "@dobby-ai/kit-db": "^0.2.0", "drizzle-orm": "^0.45.4" },
+    deps: { ...API_DEPS, "@dobbykit/kit-db": "^0.2.0", "drizzle-orm": "^0.45.4" },
     devDeps: { ...API_DEV_DEPS, "drizzle-kit": "^0.31.11" },
   },
 }
@@ -332,8 +332,8 @@ const CLI_PKG = {
     test: "bun test",
   },
   dependencies: {
-    "@dobby-ai/kit-lib": "^0.4.0",
-    "@dobby-ai/kit-tokens": "^0.4.0",
+    "@dobbykit/kit-lib": "^0.4.0",
+    "@dobbykit/kit-tokens": "^0.4.0",
   },
   devDependencies: API_DEV_DEPS,
 }
@@ -931,7 +931,7 @@ async function main() {
     Object.assign(pkg, {
       scripts: EXT_SCRIPTS,
       // ^0.4.1: chromeStorage().watch, so the pages see the service worker sign in.
-      dependencies: { ...omit(DEPS, EXT_OMIT), "@dobby-ai/kit-lib": "^0.4.1" },
+      dependencies: { ...omit(DEPS, EXT_OMIT), "@dobbykit/kit-lib": "^0.4.1" },
       devDependencies: omit(DEV_DEPS, EXT_DEV_OMIT),
     })
   const final =
@@ -949,7 +949,7 @@ async function main() {
     // esbuild (under Vite and wrangler) needs its postinstall to fetch its binary.
     ...(pm === "npm" && template !== "cli" ? { allowScripts: { esbuild: true } } : {}),
   }
-  if (pm === "yarn" && out.dependencies?.["@dobby-ai/kit-ui"])
+  if (pm === "yarn" && out.dependencies?.["@dobbykit/kit-ui"])
     out.dependencies = sortDeps({ ...UI_PEERS, ...out.dependencies })
   await writeFile(
     join(apiDir, "package.json"),
@@ -1028,7 +1028,7 @@ async function main() {
 
   ${steps}
 
-  Switch themes by editing the @dobby-ai/kit-tokens import in src/app.css.
+  Switch themes by editing the @dobbykit/kit-tokens import in src/app.css.
 `,
   )
   if (described) {

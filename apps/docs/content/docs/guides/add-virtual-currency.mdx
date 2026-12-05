@@ -9,7 +9,7 @@ Coins live on the same double-entry ledger as payments, in **their own store** w
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-payments
+npm i @dobbykit/kit-payments
 ```
 </Step>
 
@@ -20,7 +20,7 @@ Use `sqlStore` with its own tables (a second database, or a separate D1). On Pos
 
 ```ts
 import postgres from "postgres"
-import { paymentsSchema, sqlStore } from "@dobby-ai/kit-payments"
+import { paymentsSchema, sqlStore } from "@dobbykit/kit-payments"
 
 const sql = postgres(process.env.COINS_DATABASE_URL as string)
 for (const s of paymentsSchema("pg")) await sql.unsafe(s)
@@ -41,7 +41,7 @@ export const coins = sqlStore(
 Derive `txId` from the store's purchase id, so a retried webhook or a restore grants once.
 
 ```ts
-import { post, transfer } from "@dobby-ai/kit-payments"
+import { post, transfer } from "@dobbykit/kit-payments"
 import { coins } from "./coins"
 
 export async function grantCoins(userId: string, purchaseId: string, amount: number) {
@@ -60,7 +60,7 @@ export async function grantCoins(userId: string, purchaseId: string, amount: num
 `floor` refuses a spend that would take the wallet below 0 and writes nothing, even when many spends race. Give every spend from a wallet its floor.
 
 ```ts
-import { isPaymentsError, post, transfer } from "@dobby-ai/kit-payments"
+import { isPaymentsError, post, transfer } from "@dobbykit/kit-payments"
 import { coins } from "./coins"
 
 export async function spendCoins(userId: string, requestId: string, amount: number) {
@@ -82,7 +82,7 @@ export async function spendCoins(userId: string, requestId: string, amount: numb
 ### Balance, refunds and expiry
 
 ```ts
-import { balance, post, transfer } from "@dobby-ai/kit-payments"
+import { balance, post, transfer } from "@dobbykit/kit-payments"
 import { coins } from "./coins"
 
 export const wallet = (userId: string) => balance(coins, `wallet:${userId}`, "COINS")

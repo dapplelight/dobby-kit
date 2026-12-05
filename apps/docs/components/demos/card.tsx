@@ -1,6 +1,6 @@
 "use client"
-import { Badge } from "@dobby-ai/kit-ui/components/badge"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Badge } from "@dobbykit/kit-ui/components/badge"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import {
   Card,
   CardAction,
@@ -9,8 +9,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@dobby-ai/kit-ui/components/card"
-import { Progress } from "@dobby-ai/kit-ui/components/progress"
+} from "@dobbykit/kit-ui/components/card"
+import { Progress } from "@dobbykit/kit-ui/components/progress"
 
 /** The homepage "Monthly revenue" tile, also the Card composition. */
 export function RevenueCardDemo() {

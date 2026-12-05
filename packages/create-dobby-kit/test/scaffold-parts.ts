@@ -61,7 +61,7 @@ const MARKER = new RegExp(
   "m",
 )
 
-/** Imported package names across the app's source, e.g. "hono", "@dobby-ai/kit-ui". */
+/** Imported package names across the app's source, e.g. "hono", "@dobbykit/kit-ui". */
 function imported(dir: string, all: string[]): Set<string> {
   const names = new Set<string>()
   for (const f of all.filter((f) => /\.(tsx?|css)$/.test(f))) {
@@ -166,7 +166,7 @@ mkdirSync(SHARED)
 await Promise.all(PACKAGES.map((p) => $`npm pack ${ROOT}/packages/${p}`.cwd(PACKS).quiet()))
 const packs: Record<string, string> = Object.fromEntries(
   readdirSync(PACKS).map((f) => [
-    `@dobby-ai/${f.replace(/^dobby-ai-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`,
+    `@dobbykit/${f.replace(/^dobbykit-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`,
     `file:${join(PACKS, f)}`,
   ]),
 )

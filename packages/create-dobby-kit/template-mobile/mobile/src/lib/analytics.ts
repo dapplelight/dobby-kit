@@ -1,4 +1,4 @@
-import { beaconTransport, createAnalytics } from "@dobby-ai/kit-lib/analytics"
+import { beaconTransport, createAnalytics } from "@dobbykit/kit-lib/analytics"
 import { usePathname } from "expo-router"
 import { useEffect } from "react"
 import { ANALYTICS_URL } from "./config"

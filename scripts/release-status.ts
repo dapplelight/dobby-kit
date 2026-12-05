@@ -37,7 +37,7 @@ const status = (url: string, init?: RequestInit) =>
 const rows = await Promise.all(
   PKGS.map(async (p) => {
     const { name, version } = await Bun.file(`${ROOT}/packages/${p}/package.json`).json()
-    const short = name.replace("@dobby-ai/", "")
+    const short = name.replace("@dobbykit/", "")
     const [meta, tarball, latest] = await Promise.all([
       status(`${REGISTRY}/${name}/${version}`),
       status(`${REGISTRY}/${name}/-/${short}-${version}.tgz`, { method: "HEAD" }),

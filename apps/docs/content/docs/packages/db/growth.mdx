@@ -5,8 +5,8 @@ description: "Waitlist, invites, referrals, onboarding progress, changelog and f
 
 ## Usage
 ```ts
-import { growthTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createGrowth } from "@dobby-ai/kit-db/growth"
+import { growthTables } from "@dobbykit/kit-db/columns/sqlite"
+import { createGrowth } from "@dobbykit/kit-db/growth"
 import { db } from "./db"
 import { email, teamId, userId } from "./session"
 
@@ -24,7 +24,7 @@ const result = await growth.acceptInvite(token, { userId, email })
 if (!result.ok) console.log(result.reason) // not_found | expired | used | revoked | email_mismatch
 ```
 
-Use `@dobby-ai/kit-db/columns/pg` for Postgres. These writes are not audited: they are the user's own actions.
+Use `@dobbykit/kit-db/columns/pg` for Postgres. These writes are not audited: they are the user's own actions.
 
 ## API
 | Export | What it does |

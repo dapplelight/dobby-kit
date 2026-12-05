@@ -7,7 +7,7 @@ description: "A typed, scoped MCP endpoint behind OAuth, with errors mapped to t
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server @modelcontextprotocol/server zod hono
+npm i @dobbykit/kit-server @modelcontextprotocol/server zod hono
 ```
 Keep one copy of zod at 4.2 or later in the tree (`npm ls zod`).
 </Step>
@@ -15,8 +15,8 @@ Keep one copy of zod at 4.2 or later in the tree (`npm ls zod`).
 ### Define the tools once
 ```ts title="server/mcp/tools.ts"
 import { z } from "zod"
-import { ApiException } from "@dobby-ai/kit-server/http"
-import { defineTool } from "@dobby-ai/kit-server/mcp"
+import { ApiException } from "@dobbykit/kit-server/http"
+import { defineTool } from "@dobbykit/kit-server/mcp"
 import { ordersFor } from "../orders"
 
 export const tools = [
@@ -38,8 +38,8 @@ export const tools = [
 <Step>
 ### Mount it behind OAuth
 ```ts title="server/app.ts"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
-import { registerProtectedResourceMetadata, requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
+import { registerProtectedResourceMetadata, requireToken } from "@dobbykit/kit-server/oauth-rs/hono"
 import { Hono } from "hono"
 import { META, RESOURCE, verifier } from "./oauth"
 import { tools } from "./mcp/tools"
@@ -65,7 +65,7 @@ Auth runs before MCP, so an unauthenticated request is a 401.
 ### Or serve the same tools over stdio
 ```ts title="server/mcp/stdio.ts"
 import { serveStdio } from "@modelcontextprotocol/server/stdio"
-import { createMcpServer } from "@dobby-ai/kit-server/mcp"
+import { createMcpServer } from "@dobbykit/kit-server/mcp"
 import { tools } from "./tools"
 
 serveStdio(() => createMcpServer({ name: "orders", version: "1.0.0", tools }))

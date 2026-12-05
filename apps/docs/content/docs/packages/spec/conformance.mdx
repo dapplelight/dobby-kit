@@ -6,7 +6,7 @@ description: "Language-neutral test cases for the wire contract, and a runner th
 ## Usage
 
 ```ts
-import { runConformance } from "@dobby-ai/kit-spec/conformance"
+import { runConformance } from "@dobbykit/kit-spec/conformance"
 
 const { failed, results } = await runConformance({
   baseUrl: "http://localhost:3000",
@@ -18,7 +18,7 @@ console.log(failed, results.filter((r) => !r.ok))
 
 `fetch` is optional and defaults to the global one. The runner reads no environment variables.
 
-The cases are in [conformance-cases.json](/spec/v1/conformance-cases.json), and in the package as `@dobby-ai/kit-spec/conformance/cases.json`. A test runs them against the real error handler, ingest route, client-login routes and session routes with in-memory stores, and requires every case to pass. A second test runs them against an app whose envelope lacks `success` and requires failures.
+The cases are in [conformance-cases.json](/spec/v1/conformance-cases.json), and in the package as `@dobbykit/kit-spec/conformance/cases.json`. A test runs them against the real error handler, ingest route, client-login routes and session routes with in-memory stores, and requires every case to pass. A second test runs them against an app whose envelope lacks `success` and requires failures.
 
 ## Cases
 

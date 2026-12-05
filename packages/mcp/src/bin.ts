@@ -2,7 +2,7 @@
 /**
  * kit-mcp: the Dobby Kit MCP server over stdio.
  *
- *   claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp
+ *   claude mcp add dobby-kit -- bunx @dobbykit/kit-mcp
  *
  * stdout carries only JSON-RPC; nothing here logs to it.
  */

@@ -12,7 +12,7 @@ import {
   RestorePurchasesButton,
   UsageMeters,
   WalletCard,
-} from "@dobby-ai/kit-ui/screens/billing-screens"
+} from "@dobbykit/kit-ui/screens/billing-screens"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 

@@ -3,7 +3,7 @@
  * cannot read CSS variables): colours as `#rrggbb` or `rgba(r, g, b, a)`
  * strings, lengths as numbers (px at a 16px root).
  *
- *   import { nativeTheme } from "@dobby-ai/kit-tokens/native"
+ *   import { nativeTheme } from "@dobbykit/kit-tokens/native"
  *   const t = nativeTheme("editorial", colorScheme ?? "light")
  *   <View style={{ backgroundColor: t.colors.background, borderRadius: t.radius.md }} />
  *

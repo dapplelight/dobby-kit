@@ -6,9 +6,9 @@ import {
   DataGrid,
   type DataGridChange,
   type DataGridColumn,
-} from "@dobby-ai/kit-ui/components/data-grid"
-import { RichTextContent, RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
-import { CsvImport, type CsvImportReport } from "@dobby-ai/kit-ui/domain/csv-import"
+} from "@dobbykit/kit-ui/components/data-grid"
+import { RichTextContent, RichTextEditor } from "@dobbykit/kit-ui/components/rich-text-editor"
+import { CsvImport, type CsvImportReport } from "@dobbykit/kit-ui/domain/csv-import"
 import { type ReactNode, StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme } from "./themes"

@@ -5,13 +5,13 @@ maturity: "beta"
 ---
 
 ```bash
-npm i @dobby-ai/kit-db drizzle-orm
+npm i @dobbykit/kit-db drizzle-orm
 ```
 
 ## Quick start
 ```ts
-import { createDb } from "@dobby-ai/kit-db/d1"
-import { scoped } from "@dobby-ai/kit-db"
+import { createDb } from "@dobbykit/kit-db/d1"
+import { scoped } from "@dobbykit/kit-db"
 import * as schema from "./schema"
 import { userIdFrom } from "./auth"
 
@@ -26,7 +26,7 @@ export default {
 
 ## Core
 
-Exported from `@dobby-ai/kit-db`. The core never imports a driver.
+Exported from `@dobbykit/kit-db`. The core never imports a driver.
 
 | Export | What it does |
 | --- | --- |

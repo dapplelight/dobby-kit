@@ -24,7 +24,7 @@ import { $ } from "bun"
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 const TMP = "/tmp/signet-verify-publish"
-// The @dobby-ai/kit-* packages. create-dobby-kit (unscoped, a CLI) has
+// The @dobbykit/kit-* packages. create-dobby-kit (unscoped, a CLI) has
 // its own scaffold tests and is not installed here.
 const PKGS = ["config", "lib", "tokens", "db", "payments", "server", "ai", "ui", "spec", "mcp"]
 
@@ -64,7 +64,7 @@ await $`sh -c 'npm install zod@^4.6.7 ./*.tgz'`.cwd(TMP).quiet()
 // kept a nested old lib for it — two ApiError classes, so instanceof failed
 // across them. Cross-package imports must be peer dependencies.
 const nested = (
-  await $`find node_modules/@dobby-ai -path "*/node_modules/@dobby-ai/*" -maxdepth 6 -name package.json`
+  await $`find node_modules/@dobbykit -path "*/node_modules/@dobbykit/*" -maxdepth 6 -name package.json`
     .cwd(TMP)
     .nothrow()
     .text()
@@ -81,11 +81,11 @@ if (nested) {
 // so every oauth-rs import failed for consumers. The probe never touched it.
 const missing: string[] = []
 for (const p of PKGS) {
-  const dir = `${TMP}/node_modules/@dobby-ai/kit-${p}`
+  const dir = `${TMP}/node_modules/@dobbykit/kit-${p}`
   const { exports = {}, bin = {} } = await Bun.file(`${dir}/package.json`).json()
   for (const [cmd, f] of Object.entries(bin as Record<string, string>)) {
     if (!(await Bun.file(`${dir}/${f}`).exists()))
-      missing.push(`@dobby-ai/kit-${p} bin ${cmd} -> ${f}`)
+      missing.push(`@dobbykit/kit-${p} bin ${cmd} -> ${f}`)
   }
   for (const [sub, target] of Object.entries(exports)) {
     const files =
@@ -95,7 +95,7 @@ for (const p of PKGS) {
       const found = f.includes("*")
         ? (await Array.fromAsync(new Bun.Glob(f.replace(/^\.\//, "")).scan(dir))).length > 0
         : await Bun.file(`${dir}/${f}`).exists()
-      if (!found) missing.push(`@dobby-ai/kit-${p} ${sub} -> ${f}`)
+      if (!found) missing.push(`@dobbykit/kit-${p} ${sub} -> ${f}`)
     }
   }
 }
@@ -108,12 +108,12 @@ if (missing.length) {
 
 // Node, not bun — bun is tolerant of extensionless imports and would hide #3.
 const probe = `
-import { createExtractor, fakeProvider } from "@dobby-ai/kit-ai"
-import { ApiError, createApiClient } from "@dobby-ai/kit-lib/api"
-import { createCompactCurrencyFormatter } from "@dobby-ai/kit-lib/format"
-import { issueSession, verifySession } from "@dobby-ai/kit-server/auth/session"
-import { createTokenVerifier } from "@dobby-ai/kit-server/oauth-rs"
-import { requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { createExtractor, fakeProvider } from "@dobbykit/kit-ai"
+import { ApiError, createApiClient } from "@dobbykit/kit-lib/api"
+import { createCompactCurrencyFormatter } from "@dobbykit/kit-lib/format"
+import { issueSession, verifySession } from "@dobbykit/kit-server/auth/session"
+import { createTokenVerifier } from "@dobbykit/kit-server/oauth-rs"
+import { requireToken } from "@dobbykit/kit-server/oauth-rs/hono"
 import { z } from "zod"
 
 const ai = createExtractor({ providers: [fakeProvider({ ok: true })] })

@@ -5,8 +5,8 @@ description: "Plans, features, usage limits and billing events, for users or org
 
 ## Usage
 ```ts
-import { entitlementTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
-import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
+import { entitlementTables } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
+import { createEntitlements, definePlans } from "@dobbykit/kit-db/entitlements"
 import { db } from "../db"
 
 const orgId = "org_1"
@@ -91,8 +91,8 @@ Events apply once and out-of-order ones return `{ applied: false, reason: "stale
 
 ### Wire payments to entitlements
 ```ts
-import { createPayments } from "@dobby-ai/kit-payments"
-import type { BillingEvent } from "@dobby-ai/kit-db/entitlements"
+import { createPayments } from "@dobbykit/kit-payments"
+import type { BillingEvent } from "@dobbykit/kit-db/entitlements"
 import { ent } from "../entitlements"
 import { gateways, store } from "../payments"
 
@@ -125,7 +125,7 @@ for (const r of restored)
 
 ### Read-only tools for a support agent
 ```ts
-import { entitlementTools } from "@dobby-ai/kit-db/entitlements"
+import { entitlementTools } from "@dobbykit/kit-db/entitlements"
 import { ent } from "../entitlements"
 import { ff } from "../flags"
 

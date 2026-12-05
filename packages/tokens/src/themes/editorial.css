@@ -1,13 +1,13 @@
 /*
- * @dobby-ai/kit-tokens — "Editorial" theme
+ * @dobbykit/kit-tokens — "Editorial" theme
  *
  * Warm neutrals, green accent, dense data-first geometry.
  * Satisfies CONTRACT.md. Copy this file to make another design system.
  *
  * Usage in consuming app:
  *   @import "tailwindcss";
- *   @import "@dobby-ai/kit-tokens/editorial.css";
- *   @import "@dobby-ai/kit-tokens/base.css";
+ *   @import "@dobbykit/kit-tokens/editorial.css";
+ *   @import "@dobbykit/kit-tokens/base.css";
  */
 
 /* Make Tailwind scan this package's components for class names regardless of

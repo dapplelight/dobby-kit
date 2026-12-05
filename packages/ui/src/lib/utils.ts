@@ -2,7 +2,7 @@ import { type ClassValue, clsx } from "clsx"
 import { extendTailwindMerge } from "tailwind-merge"
 
 /**
- * The semantic type ramp from `@dobby-ai/kit-tokens` CONTRACT.md
+ * The semantic type ramp from `@dobbykit/kit-tokens` CONTRACT.md
  * (`--text-caption` … `--text-stat`), as utility suffixes.
  *
  * Plain twMerge does not know these are sizes, so it files `text-subhead` under

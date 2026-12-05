@@ -503,7 +503,7 @@ ok(
 )
 ok("and are tagged", (wspec.paths["/api/webhooks/endpoints"]?.post as any)?.tags[0] === "Webhooks")
 
-// --- ERROR_ENVELOPE_SCHEMA agrees with @dobby-ai/kit-spec's schema ---
+// --- ERROR_ENVELOPE_SCHEMA agrees with @dobbykit/kit-spec's schema ---
 // The spec file is generated from Zod and so adds ids, `type: "boolean"` next
 // to `const`, `propertyNames` and a title. Compare what a client can rely on.
 {

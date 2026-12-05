@@ -6,8 +6,8 @@ description: "Typed, validated model output with retry, failover, cache and budg
 ## Usage
 ```ts
 import { z } from "zod"
-import { createExtractor } from "@dobby-ai/kit-ai/extract"
-import { aiSdkProvider } from "@dobby-ai/kit-ai/providers/ai-sdk"
+import { createExtractor } from "@dobbykit/kit-ai/extract"
+import { aiSdkProvider } from "@dobbykit/kit-ai/providers/ai-sdk"
 import { primaryModel, backupModel } from "./models"
 import { log } from "./log"
 import { emailBody } from "./mail"
@@ -68,10 +68,10 @@ A `fallback` never masks a budget refusal. Running out of money must be visible.
 </Callout>
 
 ### Send usage to analytics
-`analyticsUsage` is exported from `@dobby-ai/kit-ai`. It writes one event per report with `operation`, `provider`, `model`, `inputTokens`, `outputTokens`, `costUsd`, `durationMs` and the budget `key`; a cache hit adds `cacheHit: 1` and `savedUsd`. A sink that rejects is ignored, so analytics never fails a paid call.
+`analyticsUsage` is exported from `@dobbykit/kit-ai`. It writes one event per report with `operation`, `provider`, `model`, `inputTokens`, `outputTokens`, `costUsd`, `durationMs` and the budget `key`; a cache hit adds `cacheHit: 1` and `savedUsd`. A sink that rejects is ignored, so analytics never fails a paid call.
 ```ts
-import { analyticsUsage } from "@dobby-ai/kit-ai"
-import { createExtractor } from "@dobby-ai/kit-ai/extract"
+import { analyticsUsage } from "@dobbykit/kit-ai"
+import { createExtractor } from "@dobbykit/kit-ai/extract"
 import { providers } from "./ai"
 import { sink } from "./analytics"
 

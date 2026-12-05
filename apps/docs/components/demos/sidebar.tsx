@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dobby-ai/kit-ui/components/sidebar"
+} from "@dobbykit/kit-ui/components/sidebar"
 import { BarChart3Icon, HomeIcon, ReceiptIcon, SettingsIcon, UsersIcon } from "lucide-react"
 import { useState } from "react"
 import { ClientOnly } from "./client-only"

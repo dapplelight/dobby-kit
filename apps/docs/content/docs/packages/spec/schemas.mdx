@@ -6,7 +6,7 @@ description: "The generated JSON files, as package exports."
 ## Usage
 
 ```ts
-import codes from "@dobby-ai/kit-spec/schemas/error-codes.json" with { type: "json" }
+import codes from "@dobbykit/kit-spec/schemas/error-codes.json" with { type: "json" }
 
 codes.codes.NOT_FOUND // 404
 ```
@@ -17,20 +17,20 @@ The files are generated from the Zod modules by `bun run gen` in `packages/spec`
 
 | Import | What it is |
 | --- | --- |
-| `@dobby-ai/kit-spec/schemas/error-envelope.schema.json` | JSON Schema 2020-12 for the error envelope |
-| `@dobby-ai/kit-spec/schemas/error-codes.json` | `{ specVersion, codes }`: each code and its HTTP status |
-| `@dobby-ai/kit-spec/schemas/analytics-ingest-request.schema.json` | JSON Schema 2020-12 for the ingest POST body |
-| `@dobby-ai/kit-spec/schemas/analytics-ingest-response.schema.json` | JSON Schema 2020-12 for the 202 reply |
-| `@dobby-ai/kit-spec/schemas/tracked-event.schema.json` | JSON Schema 2020-12 for one analytics event |
-| `@dobby-ai/kit-spec/schemas/webhook-delivery.schema.json` | JSON Schema 2020-12 for a webhook's headers, body and outbox message |
-| `@dobby-ai/kit-spec/schemas/contract.json` | `{ version, required, optional }`: each theme CSS variable name and its group |
+| `@dobbykit/kit-spec/schemas/error-envelope.schema.json` | JSON Schema 2020-12 for the error envelope |
+| `@dobbykit/kit-spec/schemas/error-codes.json` | `{ specVersion, codes }`: each code and its HTTP status |
+| `@dobbykit/kit-spec/schemas/analytics-ingest-request.schema.json` | JSON Schema 2020-12 for the ingest POST body |
+| `@dobbykit/kit-spec/schemas/analytics-ingest-response.schema.json` | JSON Schema 2020-12 for the 202 reply |
+| `@dobbykit/kit-spec/schemas/tracked-event.schema.json` | JSON Schema 2020-12 for one analytics event |
+| `@dobbykit/kit-spec/schemas/webhook-delivery.schema.json` | JSON Schema 2020-12 for a webhook's headers, body and outbox message |
+| `@dobbykit/kit-spec/schemas/contract.json` | `{ version, required, optional }`: each theme CSS variable name and its group |
 
 ## Theme contract
 
-`contract.json` is parsed from `packages/tokens/CONTRACT.md` by `bun run gen`, so the markdown stays the single source. `required` has 78 entries and `optional` 16, the same counts `@dobby-ai/kit-tokens` tests. Each entry is `{ name, group }`, where `name` includes the leading `--` and `group` is the nearest heading above the variable in CONTRACT.md.
+`contract.json` is parsed from `packages/tokens/CONTRACT.md` by `bun run gen`, so the markdown stays the single source. `required` has 78 entries and `optional` 16, the same counts `@dobbykit/kit-tokens` tests. Each entry is `{ name, group }`, where `name` includes the leading `--` and `group` is the nearest heading above the variable in CONTRACT.md.
 
 ```ts
-import contract from "@dobby-ai/kit-spec/schemas/contract.json" with { type: "json" }
+import contract from "@dobbykit/kit-spec/schemas/contract.json" with { type: "json" }
 import { readFileSync } from "node:fs"
 
 const css = readFileSync("src/brand.css", "utf8")

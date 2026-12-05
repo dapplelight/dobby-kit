@@ -134,7 +134,7 @@ try {
 
   for (const p of PACKAGES) await $`npm pack ${ROOT}/packages/${p}`.cwd(DIR).quiet()
   for (const f of readdirSync(DIR).filter((f) => f.endsWith(".tgz"))) {
-    const name = `@dobby-ai/${f.replace(/^dobby-ai-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`
+    const name = `@dobbykit/${f.replace(/^dobbykit-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`
     pkg.dependencies[name] = `file:./${f}`
   }
   writeFileSync(join(DIR, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`)

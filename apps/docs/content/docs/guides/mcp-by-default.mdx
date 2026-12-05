@@ -7,7 +7,7 @@ description: "Every validated route becomes an MCP tool run as the caller, with 
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server @modelcontextprotocol/server hono zod
+npm i @dobbykit/kit-server @modelcontextprotocol/server hono zod
 ```
 </Step>
 <Step>
@@ -15,9 +15,9 @@ npm i @dobby-ai/kit-server @modelcontextprotocol/server hono zod
 ```ts title="server/app.ts"
 import { Hono } from "hono"
 import { z } from "zod"
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
-import { appTools, asTool } from "@dobby-ai/kit-server/mcp"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
+import { zValidator } from "@dobbykit/kit-server/http/validate"
+import { appTools, asTool } from "@dobbykit/kit-server/mcp"
+import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
 import { hook, list, save } from "./notes"
 
 const Note = z.object({ title: z.string(), body: z.string() })
@@ -35,10 +35,10 @@ GET routes are read tools. Every other method asks for approval first. Each call
 <Step>
 ### Give agents without prompts a pending approval
 ```ts title="server/app.ts"
-import { approvalGate, kvApprovals } from "@dobby-ai/kit-server/mcp"
-import { approvalRoutes } from "@dobby-ai/kit-server/http/routes"
-import { requireStoredSession } from "@dobby-ai/kit-server/auth/hono"
-import { paymentTools } from "@dobby-ai/kit-payments/agent"
+import { approvalGate, kvApprovals } from "@dobbykit/kit-server/mcp"
+import { approvalRoutes } from "@dobbykit/kit-server/http/routes"
+import { requireStoredSession } from "@dobbykit/kit-server/auth/hono"
+import { paymentTools } from "@dobbykit/kit-payments/agent"
 import { audit } from "./audit"
 import { kv } from "./kv"
 import { payments, userId } from "./payments"
@@ -66,7 +66,7 @@ The person approves or denies at `/api/approvals/:id/approve` or `/deny`. The ag
 <Step>
 ### Show different tools to different people
 ```ts title="server/app.ts"
-import { requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { requireToken } from "@dobbykit/kit-server/oauth-rs/hono"
 import { META, admin, base, isAdmin, verifier } from "./oauth"
 
 mountMcp(app, "/mcp", {

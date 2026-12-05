@@ -7,14 +7,14 @@ description: "A streaming chat route with a React hook, plus tool loops, embeddi
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-ai zod ai @ai-sdk/react
+npm i @dobbykit/kit-ai zod ai @ai-sdk/react
 ```
 </Step>
 <Step>
 ### Stream from the server
 ```ts title="src/server/chat.ts"
-import { streamChat } from "@dobby-ai/kit-ai/chat"
-import { requireAuth } from "@dobby-ai/kit-server/auth/hono"
+import { streamChat } from "@dobbykit/kit-ai/chat"
+import { requireAuth } from "@dobbykit/kit-server/auth/hono"
 import { app } from "../app"
 import { model } from "./model"
 import { tools } from "./tools"
@@ -34,7 +34,7 @@ Authenticate the route and cap `messages` yourself.
 <Step>
 ### Read it in React
 ```tsx title="src/web/chat.tsx"
-import { useSignetChat } from "@dobby-ai/kit-ai/react"
+import { useSignetChat } from "@dobbykit/kit-ai/react"
 
 const { messages, sendMessage, status, stop, usage } = useSignetChat({ api: "/api/chat" })
 ```
@@ -42,7 +42,7 @@ const { messages, sendMessage, status, stop, usage } = useSignetChat({ api: "/ap
 <Step>
 ### Run a tool loop
 ```ts title="src/server/orders-agent.ts"
-import { runTools } from "@dobby-ai/kit-ai/chat"
+import { runTools } from "@dobbykit/kit-ai/chat"
 import { tool } from "ai"
 import { z } from "zod"
 import { model } from "./model"
@@ -64,7 +64,7 @@ if (r.capped) { /* stopped at maxSteps while the model still wanted tools */ }
 <Step>
 ### Search your help pages
 ```ts title="src/server/help-search.ts"
-import { embedDocuments, searchDocuments } from "@dobby-ai/kit-ai/ground"
+import { embedDocuments, searchDocuments } from "@dobbykit/kit-ai/ground"
 import { embeddingModel } from "./model"
 import { docs } from "./docs"
 
@@ -75,7 +75,7 @@ const hits = await searchDocuments(embeddingModel, "how long is delivery", index
 <Step>
 ### Answer with citations
 ```ts title="src/server/help-answer.ts"
-import { groundedAnswer } from "@dobby-ai/kit-ai/ground"
+import { groundedAnswer } from "@dobbykit/kit-ai/ground"
 import { model } from "./model"
 import { hits } from "./help-search"
 
@@ -89,7 +89,7 @@ export async function answer(question: string) {
 <Step>
 ### Report cost
 ```ts title="src/server/ai.ts"
-import { analyticsUsage } from "@dobby-ai/kit-ai"
+import { analyticsUsage } from "@dobbykit/kit-ai"
 import { sink } from "./analytics"
 
 export const onUsage = analyticsUsage(sink) // one ai.usage event per call

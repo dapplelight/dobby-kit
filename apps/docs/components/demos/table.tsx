@@ -8,7 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@dobby-ai/kit-ui/components/table"
+} from "@dobbykit/kit-ui/components/table"
 
 const invoices = [
   { id: "INV-1042", status: "Paid", method: "Card", amount: "$250.00" },

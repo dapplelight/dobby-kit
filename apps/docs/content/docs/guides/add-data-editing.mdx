@@ -7,7 +7,7 @@ description: "Bulk-import customers from a CSV, edit them in a spreadsheet-style
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-ui @dobby-ai/kit-server @dobby-ai/kit-db zod
+npm i @dobbykit/kit-ui @dobbykit/kit-server @dobbykit/kit-db zod
 npm i @tiptap/react @tiptap/pm @tiptap/starter-kit @tiptap/extension-mention @tiptap/extension-link
 ```
 The Tiptap packages are only for the rich text editor.
@@ -15,7 +15,7 @@ The Tiptap packages are only for the rich text editor.
 <Step>
 ### Import a CSV
 ```tsx title="src/web/customers-import.tsx"
-import { CsvImport } from "@dobby-ai/kit-ui/domain/csv-import"
+import { CsvImport } from "@dobbykit/kit-ui/domain/csv-import"
 import { z } from "zod"
 import { api } from "./api"
 
@@ -31,8 +31,8 @@ const schema = z.object({ name: z.string().min(1), email: z.email(), plan: z.enu
 <Step>
 ### Insert the rows on the server
 ```ts title="src/server/customers.ts"
-import { bulkInsert } from "@dobby-ai/kit-db/import"
-import { audited, scoped } from "@dobby-ai/kit-db"
+import { bulkInsert } from "@dobbykit/kit-db/import"
+import { audited, scoped } from "@dobbykit/kit-db"
 import { customers } from "../db/schema"
 import { app } from "./app"
 import { db } from "./db"
@@ -48,7 +48,7 @@ Importing the same file twice inserts nothing new.
 <Step>
 ### Edit in a grid
 ```tsx title="src/web/customers-grid.tsx"
-import { DataGrid } from "@dobby-ai/kit-ui/components/data-grid"
+import { DataGrid } from "@dobbykit/kit-ui/components/data-grid"
 import { useState } from "react"
 import { api } from "./api"
 import { applyChanges } from "./rows"
@@ -79,7 +79,7 @@ A throw from `onChange` reverts the cells and marks them with the error.
 <Step>
 ### Write rich notes
 ```tsx title="src/web/note.tsx"
-import { RichTextEditor, RichTextContent } from "@dobby-ai/kit-ui/components/rich-text-editor"
+import { RichTextEditor, RichTextContent } from "@dobbykit/kit-ui/components/rich-text-editor"
 import { useState } from "react"
 import { api } from "./api"
 
@@ -98,7 +98,7 @@ export function Note() {
 <Step>
 ### Sanitise on save
 ```ts title="src/server/notes.ts"
-import { sanitizeMarkdown } from "@dobby-ai/kit-server/http/sanitize"
+import { sanitizeMarkdown } from "@dobbykit/kit-server/http/sanitize"
 import { z } from "zod"
 
 const NoteInput = z.object({ body: z.string().max(20_000).transform(sanitizeMarkdown) })

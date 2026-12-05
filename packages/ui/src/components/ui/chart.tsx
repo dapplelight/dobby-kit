@@ -7,7 +7,7 @@
 // recharts 2's whole-pixel widths (see `withWholePixelBars`).
 //
 // Carried over from app-a. recharts is an optional peer (>=3.8 <4), so this
-// file is reachable only as `@dobby-ai/kit-ui/components/chart`, never from
+// file is reachable only as `@dobbykit/kit-ui/components/chart`, never from
 // the barrel: an app that does not chart should not have to install it.
 import * as React from "react"
 import * as RechartsPrimitive from "recharts"

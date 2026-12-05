@@ -7,9 +7,9 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@dobby-ai/kit-ui/components/command"
-import { EmojiPicker } from "@dobby-ai/kit-ui/components/emoji-picker"
-import { RichTextEditor } from "@dobby-ai/kit-ui/components/rich-text-editor"
+} from "@dobbykit/kit-ui/components/command"
+import { EmojiPicker } from "@dobbykit/kit-ui/components/emoji-picker"
+import { RichTextEditor } from "@dobbykit/kit-ui/components/rich-text-editor"
 import {
   Sidebar,
   SidebarContent,
@@ -21,8 +21,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dobby-ai/kit-ui/components/sidebar"
-import { MentionTextarea } from "@dobby-ai/kit-ui/screens/collab-screens"
+} from "@dobbykit/kit-ui/components/sidebar"
+import { MentionTextarea } from "@dobbykit/kit-ui/screens/collab-screens"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { type Fixtures, holdReady } from "./shared"
 

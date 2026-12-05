@@ -1,5 +1,5 @@
 {
-  "name": "@dobby-ai/kit-tokens",
+  "name": "@dobbykit/kit-tokens",
   "version": "0.4.5",
   "license": "MIT",
   "description": "Dobby Kit design tokens. One theme file per design system; all themes satisfy CONTRACT.md.",

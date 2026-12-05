@@ -1,5 +1,5 @@
 "use client"
-import { Pagination } from "@dobby-ai/kit-ui/components/pagination"
+import { Pagination } from "@dobbykit/kit-ui/components/pagination"
 import { useState } from "react"
 
 export function PaginationDemo() {

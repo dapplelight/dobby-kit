@@ -1,4 +1,4 @@
-import { createWorkflows, defineWorkflow } from "@dobby-ai/kit-db/workflows"
+import { createWorkflows, defineWorkflow } from "@dobbykit/kit-db/workflows"
 import { z } from "zod"
 import type { Db } from "./db/index.ts"
 import * as schema from "./db/schema.ts"

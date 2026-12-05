@@ -1,5 +1,5 @@
 /**
- * @dobby-ai/kit-ai — provider-agnostic structured LLM calls.
+ * @dobbykit/kit-ai — provider-agnostic structured LLM calls.
  *
  * The package never returns free text. Every call goes through a Zod schema, so
  * the result is typed and validated or it is an error.
@@ -58,7 +58,7 @@ export type CacheEntry = {
 
 /**
  * A string key-value store with TTLs, e.g. `upstashKv` or `cloudflareKv` from
- * `@dobby-ai/kit-server/adapters`. Structural, so this package does not
+ * `@dobbykit/kit-server/adapters`. Structural, so this package does not
  * depend on the server one.
  */
 export type KeyValueLike = {
@@ -78,7 +78,7 @@ export type KvNamespaceLike = {
 /**
  * Where `createExtractor` keeps answers. Pluggable: `memoryCache` for one
  * process, `kvCache` for a shared KV store (Upstash, Workers KV), `dbCache`
- * from `@dobby-ai/kit-db` for a SQLite, D1 or Postgres table, or your own.
+ * from `@dobbykit/kit-db` for a SQLite, D1 or Postgres table, or your own.
  */
 export type Cache = {
   get(key: string): Promise<CacheEntry | undefined> | CacheEntry | undefined

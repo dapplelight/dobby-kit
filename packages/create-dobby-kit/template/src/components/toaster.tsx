@@ -1,4 +1,4 @@
-import { useTheme } from "@dobby-ai/kit-ui/components/theme-provider"
+import { useTheme } from "@dobbykit/kit-ui/components/theme-provider"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
 // sonner draws its own surface. These point it at the theme's popover tokens

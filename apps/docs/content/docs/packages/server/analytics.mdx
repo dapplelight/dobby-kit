@@ -7,9 +7,9 @@ description: "Ingest browser events and record server events to any sink."
 
 ```ts
 import { Hono } from "hono"
-import { httpSink } from "@dobby-ai/kit-server/analytics/sinks"
-import { cloudflareEnrichment, registerIngest } from "@dobby-ai/kit-server/analytics/ingest"
-import { analyticsContext, serverTracker } from "@dobby-ai/kit-server/analytics/session"
+import { httpSink } from "@dobbykit/kit-server/analytics/sinks"
+import { cloudflareEnrichment, registerIngest } from "@dobbykit/kit-server/analytics/ingest"
+import { analyticsContext, serverTracker } from "@dobbykit/kit-server/analytics/session"
 
 const app = new Hono()
 const sink = httpSink({ url: "https://collector.example.com/events", headers: { Authorization: `Bearer ${process.env.COLLECTOR_TOKEN}` } })
@@ -32,7 +32,7 @@ app.post("/api/orders", async (c) => {
 On Workers, write to the Analytics Engine binding instead of `httpSink`:
 
 ```ts
-import { createAnalyticsEngine } from "@dobby-ai/kit-server/analytics/engine"
+import { createAnalyticsEngine } from "@dobbykit/kit-server/analytics/engine"
 import { env } from "./env"
 
 const engine = createAnalyticsEngine({ dataset: env.EVENTS, onEvent: (name, data) => console.log(name, data) })
@@ -92,8 +92,8 @@ const engine = createAnalyticsEngine({ dataset: env.EVENTS, onEvent: (name, data
 ### Assert events in a test
 
 ```ts
-import { memorySink } from "@dobby-ai/kit-server/analytics/sinks"
-import { serverTracker } from "@dobby-ai/kit-server/analytics/session"
+import { memorySink } from "@dobbykit/kit-server/analytics/sinks"
+import { serverTracker } from "@dobbykit/kit-server/analytics/session"
 
 const sink = memorySink()
 await serverTracker(sink, { userId: "u_1" }).track("invoice_paid", { amount: 4900 })

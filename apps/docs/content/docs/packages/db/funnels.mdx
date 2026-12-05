@@ -5,10 +5,10 @@ description: "Web checkout funnels that sell an offering, then unlock the purcha
 
 ## Usage
 ```ts
-import { funnelTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createFunnels } from "@dobby-ai/kit-db/funnels"
-import { redemptionLink } from "@dobby-ai/kit-server/http/funnels"
-import { createPayments } from "@dobby-ai/kit-payments"
+import { funnelTables } from "@dobbykit/kit-db/columns/sqlite"
+import { createFunnels } from "@dobbykit/kit-db/funnels"
+import { redemptionLink } from "@dobbykit/kit-server/http/funnels"
+import { createPayments } from "@dobbykit/kit-payments"
 import { db } from "../db"
 import { customerEvents } from "../schema"
 import { customers } from "../customers"
@@ -118,7 +118,7 @@ app.post("/redeem", async (c) => {
 
 ### Drop-off by step
 ```ts
-import { funnelSteps } from "@dobby-ai/kit-db/funnels"
+import { funnelSteps } from "@dobbykit/kit-db/funnels"
 import { analytics } from "../analytics"
 import { def } from "../funnels"
 

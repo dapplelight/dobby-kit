@@ -9,7 +9,7 @@ import { JobRunsDemo, JobRunsReadOnlyDemo, JobRunsEmptyDemo } from "@/components
   <JobRunsDemo />
 
 ```tsx
-import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
+import { type JobRun, JobRuns } from "@dobbykit/kit-ui/domain/job-runs"
 import { useState } from "react"
 
 const initial: JobRun[] = [
@@ -59,21 +59,21 @@ export function JobRunsDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/kit-ui
 ```
 
 </Tab>
@@ -89,7 +89,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add job-runs
 ## Usage
 
 ```tsx
-import { JobRuns, type JobRun } from "@dobby-ai/kit-ui/domain/job-runs"
+import { JobRuns, type JobRun } from "@dobbykit/kit-ui/domain/job-runs"
 import { cancel, retry, runs } from "./jobs"
 
 <JobRuns runs={runs} onRetry={retry} onCancel={cancel} />
@@ -103,7 +103,7 @@ import { cancel, retry, runs } from "./jobs"
   <JobRunsDemo />
 
 ```tsx
-import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
+import { type JobRun, JobRuns } from "@dobbykit/kit-ui/domain/job-runs"
 import { useState } from "react"
 
 const initial: JobRun[] = [
@@ -153,7 +153,7 @@ export function JobRunsDemo() {
   <JobRunsReadOnlyDemo />
 
 ```tsx
-import { type JobRun, JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
+import { type JobRun, JobRuns } from "@dobbykit/kit-ui/domain/job-runs"
 
 const initial: JobRun[] = [
   {
@@ -191,7 +191,7 @@ export function JobRunsReadOnlyDemo() {
   <JobRunsEmptyDemo />
 
 ```tsx
-import { JobRuns } from "@dobby-ai/kit-ui/domain/job-runs"
+import { JobRuns } from "@dobbykit/kit-ui/domain/job-runs"
 
 export function JobRunsEmptyDemo() {
   return (

@@ -1,31 +1,31 @@
 // auth:begin
-import { sessionRoutes } from "@dobby-ai/kit-server/auth/hono"
+import { sessionRoutes } from "@dobbykit/kit-server/auth/hono"
 // auth:end
 // orgs:begin
-import { maskPhone } from "@dobby-ai/kit-server/auth/otp"
+import { maskPhone } from "@dobbykit/kit-server/auth/otp"
 // orgs:end
-import { errorHandler } from "@dobby-ai/kit-server/http"
-import { adminRoutes } from "@dobby-ai/kit-server/http/admin" // @admin
+import { errorHandler } from "@dobbykit/kit-server/http"
+import { adminRoutes } from "@dobbykit/kit-server/http/admin" // @admin
 // ai:begin
-import { aiSpendAdminRoutes, requireAiSpend } from "@dobby-ai/kit-server/http/ai-spend" // @admin
-import { requireAiSpend } from "@dobby-ai/kit-server/http/ai-spend" // @!admin
+import { aiSpendAdminRoutes, requireAiSpend } from "@dobbykit/kit-server/http/ai-spend" // @admin
+import { requireAiSpend } from "@dobbykit/kit-server/http/ai-spend" // @!admin
 // ai:end
-import { ApiException } from "@dobby-ai/kit-server/http/errors" // @admin
+import { ApiException } from "@dobbykit/kit-server/http/errors" // @admin
 // orgs:begin
-import { orgRoutes, tenant } from "@dobby-ai/kit-server/http/orgs"
+import { orgRoutes, tenant } from "@dobbykit/kit-server/http/orgs"
 // orgs:end
-import { workflowRoutes } from "@dobby-ai/kit-server/http/workflows" // @workflows
+import { workflowRoutes } from "@dobbykit/kit-server/http/workflows" // @workflows
 // mcp:begin
-import { appTools } from "@dobby-ai/kit-server/mcp"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
+import { appTools } from "@dobbykit/kit-server/mcp"
+import { mountMcp } from "@dobbykit/kit-server/mcp/hono"
 // mcp:end
-import { csrfMiddleware } from "@dobby-ai/kit-server/middleware/csrf"
-import { memoryStore, rateLimit } from "@dobby-ai/kit-server/middleware/rate-limit"
-import { requestId } from "@dobby-ai/kit-server/middleware/request-id"
-import { healthRoutes } from "@dobby-ai/kit-server/observability/health"
-import { createLogger } from "@dobby-ai/kit-server/observability/logger"
-import { requestLog } from "@dobby-ai/kit-server/observability/request-log"
-import { traceMiddleware } from "@dobby-ai/kit-server/observability/trace"
+import { csrfMiddleware } from "@dobbykit/kit-server/middleware/csrf"
+import { memoryStore, rateLimit } from "@dobbykit/kit-server/middleware/rate-limit"
+import { requestId } from "@dobbykit/kit-server/middleware/request-id"
+import { healthRoutes } from "@dobbykit/kit-server/observability/health"
+import { createLogger } from "@dobbykit/kit-server/observability/logger"
+import { requestLog } from "@dobbykit/kit-server/observability/request-log"
+import { traceMiddleware } from "@dobbykit/kit-server/observability/trace"
 // orgs:begin
 import { inArray } from "drizzle-orm"
 // orgs:end

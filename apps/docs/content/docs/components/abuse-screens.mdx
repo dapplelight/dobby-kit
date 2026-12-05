@@ -9,7 +9,7 @@ import { CaptchaWidgetDemo, AiSpendAdminDemo, AiSpendAdminReadOnlyDemo } from "@
   <CaptchaWidgetDemo />
 
 ```tsx
-import { CaptchaWidget } from "@dobby-ai/kit-ui/screens/abuse-screens"
+import { CaptchaWidget } from "@dobbykit/kit-ui/screens/abuse-screens"
 import { useState } from "react"
 
 export function CaptchaWidgetDemo() {
@@ -31,21 +31,21 @@ export function CaptchaWidgetDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/kit-ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/kit-ui
 ```
 
 </Tab>
@@ -61,7 +61,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add abuse-screens
 ## Usage
 
 ```tsx
-import { CaptchaWidget, AiSpendAdmin } from "@dobby-ai/kit-ui/screens/abuse-screens"
+import { CaptchaWidget, AiSpendAdmin } from "@dobbykit/kit-ui/screens/abuse-screens"
 import { useState } from "react"
 
 const [token, setToken] = useState<string | null>(null)
@@ -79,7 +79,7 @@ The demo uses `provider="test"`, so no script is loaded. Switch to `turnstile` o
   <CaptchaWidgetDemo />
 
 ```tsx
-import { CaptchaWidget } from "@dobby-ai/kit-ui/screens/abuse-screens"
+import { CaptchaWidget } from "@dobbykit/kit-ui/screens/abuse-screens"
 import { useState } from "react"
 
 export function CaptchaWidgetDemo() {
@@ -101,7 +101,7 @@ export function CaptchaWidgetDemo() {
   <AiSpendAdminDemo />
 
 ```tsx
-import { type AiSpendCap, AiSpendAdmin, type AiSpendOverview, UNITS_PER_USD } from "@dobby-ai/kit-ui/screens/abuse-screens"
+import { type AiSpendCap, AiSpendAdmin, type AiSpendOverview, UNITS_PER_USD } from "@dobbykit/kit-ui/screens/abuse-screens"
 import { useState } from "react"
 
 const initialCaps: AiSpendCap[] = [
@@ -155,7 +155,7 @@ export function AiSpendAdminDemo() {
   <AiSpendAdminReadOnlyDemo />
 
 ```tsx
-import { type AiSpendCap, AiSpendAdmin, type AiSpendOverview, UNITS_PER_USD } from "@dobby-ai/kit-ui/screens/abuse-screens"
+import { type AiSpendCap, AiSpendAdmin, type AiSpendOverview, UNITS_PER_USD } from "@dobbykit/kit-ui/screens/abuse-screens"
 
 const initialCaps: AiSpendCap[] = [
   { id: "c1", scope: "global", subject: "*", period: "month", units: usd(1000) },

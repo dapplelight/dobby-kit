@@ -1,4 +1,4 @@
-import { createRelativeTimeFormatter } from "@dobby-ai/kit-lib/format"
+import { createRelativeTimeFormatter } from "@dobbykit/kit-lib/format"
 import { useQuery } from "@tanstack/react-query"
 import { api, type Device } from "./api"
 

@@ -161,7 +161,7 @@ ok(
   envHits,
 )
 const OLD_SERVER = "@dapplelight/signet-server" // legacy-name
-for (const scope of ["@dobby-ai/kit-server", OLD_SERVER]) {
+for (const scope of ["@dobbykit/kit-server", OLD_SERVER]) {
   const r = checkApp({
     ...api,
     "src/extra.ts": `import { x } from "${scope}/http"\nconst K = process.env.K\nexport { x, K }\n`,
@@ -310,7 +310,7 @@ ok(
 ok(
   "search: a symbol name finds its export",
   search("parseBody").some(
-    (h) => h.kind === "export" && h.ref === "@dobby-ai/kit-server/http/validate",
+    (h) => h.kind === "export" && h.ref === "@dobbykit/kit-server/http/validate",
   ),
 )
 const mig = migration("0.3.0", "0.4.0", "server")

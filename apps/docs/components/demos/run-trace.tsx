@@ -4,8 +4,8 @@ import {
   DecisionCallout,
   DecisionCalloutReason,
   DecisionCalloutTitle,
-} from "@dobby-ai/kit-ui/components/decision-callout"
-import { StageRail } from "@dobby-ai/kit-ui/components/stage-rail"
+} from "@dobbykit/kit-ui/components/decision-callout"
+import { StageRail } from "@dobbykit/kit-ui/components/stage-rail"
 import {
   Timeline,
   TimelineConnector,
@@ -14,7 +14,7 @@ import {
   TimelineMarker,
   TimelineTime,
   TimelineTitle,
-} from "@dobby-ai/kit-ui/components/timeline"
+} from "@dobbykit/kit-ui/components/timeline"
 
 const stages = ["Plan", "Build", "Verify", "Review", "Ship"]
 

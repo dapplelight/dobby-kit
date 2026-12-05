@@ -12,13 +12,13 @@ import {
   privacyTables, // @privacy
   timestamps,
   workflowTables, // @workflows
-} from "@dobby-ai/kit-db/columns/sqlite"
+} from "@dobbykit/kit-db/columns/sqlite"
 // payments|growth|orgs|privacy|ai|paywalls|workflows:end
-import { auditLog, id, idempotencyKeys, timestamps } from "@dobby-ai/kit-db/columns/sqlite" // @!payments|growth|orgs|privacy|ai|paywalls|workflows
+import { auditLog, id, idempotencyKeys, timestamps } from "@dobbykit/kit-db/columns/sqlite" // @!payments|growth|orgs|privacy|ai|paywalls|workflows
 // auth:end
 // !auth:begin
-import { auditLog, growthTables, idempotencyKeys } from "@dobby-ai/kit-db/columns/sqlite" // @growth
-import { auditLog, idempotencyKeys } from "@dobby-ai/kit-db/columns/sqlite" // @!growth
+import { auditLog, growthTables, idempotencyKeys } from "@dobbykit/kit-db/columns/sqlite" // @growth
+import { auditLog, idempotencyKeys } from "@dobbykit/kit-db/columns/sqlite" // @!growth
 // !auth:end
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 

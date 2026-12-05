@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import {
   AccountSection,
   AccountSectionHeader,
@@ -10,7 +10,7 @@ import {
   SessionItem,
   type SessionRow,
   SessionsList,
-} from "@dobby-ai/kit-ui/screens/account-screens"
+} from "@dobbykit/kit-ui/screens/account-screens"
 import { useState } from "react"
 
 const hoursAgo = (h: number) => Date.now() - h * 3600_000

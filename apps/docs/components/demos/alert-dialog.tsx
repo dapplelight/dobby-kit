@@ -9,8 +9,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@dobby-ai/kit-ui/components/alert-dialog"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+} from "@dobbykit/kit-ui/components/alert-dialog"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import * as React from "react"
 
 export function AlertDialogDemo() {

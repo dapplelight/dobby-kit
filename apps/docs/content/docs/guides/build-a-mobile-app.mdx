@@ -36,7 +36,7 @@ The app reaches the API at `EXPO_PUBLIC_API_URL` (default `http://localhost:3000
 | `mobile/app.config.ts`, `eas.json` | Scheme, typed routes, `expo-updates`, placeholder icon and splash; `development`, `preview` and `production` build profiles. |
 | `server/api/routes/mobile.ts` | Token refresh and revoke, and the phone's Expo push token. |
 
-Both projects lint, typecheck and test: Biome through `@dobby-ai/kit-config`, `bun test` on the API, `jest-expo` with Testing Library on the app. One CI workflow at the root runs both.
+Both projects lint, typecheck and test: Biome through `@dobbykit/kit-config`, `bun test` on the API, `jest-expo` with Testing Library on the app. One CI workflow at the root runs both.
 </Step>
 <Step>
 ### Sign-in: tokens, not cookies
@@ -44,7 +44,7 @@ Both projects lint, typecheck and test: Biome through `@dobby-ai/kit-config`, `b
 A phone keeps a token pair instead of a cookie. The sign-in screen verifies the code with `client_id=mobile`, and the API answers with `{ user, tokens }` from `signInClient`:
 
 ```ts title="server/api/routes/auth.ts"
-import { type ClientLoginOptions, signInClient } from "@dobby-ai/kit-server/auth/client-login"
+import { type ClientLoginOptions, signInClient } from "@dobbykit/kit-server/auth/client-login"
 
 // After the code checks out, for ?client_id=mobile instead of the browser:
 // a session and its token pair, for a client registered in `clients`.
@@ -56,7 +56,7 @@ export function tokensFor(clientLogin: ClientLoginOptions, userId: string, userA
 The app stores the pair in the Keychain or Keystore and refreshes the access token before it expires:
 
 ```ts title="mobile/src/lib/session.ts"
-import { createSession, tokenEndpointRefresh } from "@dobby-ai/kit-lib/session"
+import { createSession, tokenEndpointRefresh } from "@dobbykit/kit-lib/session"
 import { secureStorage } from "./storage"
 
 export const session = createSession({
@@ -68,7 +68,7 @@ export const session = createSession({
 The API client sends the access token and, when a 401 survives a refresh, clears the session. The gate in `_layout.tsx` then shows sign-in:
 
 ```ts title="mobile/src/lib/api.ts"
-import { createApiClient } from "@dobby-ai/kit-lib/api"
+import { createApiClient } from "@dobbykit/kit-lib/api"
 import { session } from "./session"
 
 export const api = createApiClient({
@@ -94,7 +94,7 @@ const result = await sendOrQueue({ method: "PATCH", path: "/api/account/me", bod
 // "sent", or "queued" until the phone is back online
 ```
 
-`lib/outbox.ts` wraps `createOutbox` from `@dobby-ai/kit-lib/offline` over SQLite storage and flushes on reconnect (`expo-network`). A write the API refuses for good (a 400 or 404) is dropped; offline, a 5xx or a 401 stays for the next flush.
+`lib/outbox.ts` wraps `createOutbox` from `@dobbykit/kit-lib/offline` over SQLite storage and flushes on reconnect (`expo-network`). A write the API refuses for good (a 400 or 404) is dropped; offline, a 5xx or a 401 stays for the next flush.
 </Step>
 <Step>
 ### Push notifications
@@ -106,7 +106,7 @@ const result = await sendOrQueue({ method: "PATCH", path: "/api/account/me", bod
 The API sends through Expo's push service with `expoPushSender`, and drops tokens Expo reports as no longer registered:
 
 ```ts title="server/api/services.ts"
-import { expoPushSender } from "@dobby-ai/kit-server/notify/channels"
+import { expoPushSender } from "@dobbykit/kit-server/notify/channels"
 
 type PushTokens = {
   list(userId: string): Promise<string[]>
@@ -139,7 +139,7 @@ Before the first store build, replace the `com.example` identifier in `app.confi
 ## Gaps
 
 - **Push receipts.** `expoPushSender` reads Expo's tickets, not the receipts it can fetch later, so a token that fails after Expo accepts the message is only removed on the next send that reports it.
-- **Analytics ingest.** Each screen sends a `screen_view` event to `EXPO_PUBLIC_ANALYTICS_URL` when it is set. The API has no ingest route yet; add one with `@dobby-ai/kit-server/analytics`.
+- **Analytics ingest.** Each screen sends a `screen_view` event to `EXPO_PUBLIC_ANALYTICS_URL` when it is set. The API has no ingest route yet; add one with `@dobbykit/kit-server/analytics`.
 - **Expo Go.** Everything but push runs in Expo Go. Push needs a development build.
 
 The app's own README covers every environment variable, deep links and EAS in full.

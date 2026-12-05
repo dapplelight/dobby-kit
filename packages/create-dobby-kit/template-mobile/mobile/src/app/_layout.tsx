@@ -1,5 +1,5 @@
 import "@/lib/polyfills"
-import { nativeTheme } from "@dobby-ai/kit-tokens/native"
+import { nativeTheme } from "@dobbykit/kit-tokens/native"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { type ErrorBoundaryProps, Stack } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"

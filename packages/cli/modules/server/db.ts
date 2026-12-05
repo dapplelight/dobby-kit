@@ -3,11 +3,11 @@
  *
  * Cloudflare D1 by default: add a `d1_databases` entry with binding "DB" to
  * wrangler.jsonc and call `dbFor(c.env.DB)` per request. On Bun use
- * `createDb` from @dobby-ai/kit-db/sqlite; on Postgres, from
- * @dobby-ai/kit-db/postgres.
+ * `createDb` from @dobbykit/kit-db/sqlite; on Postgres, from
+ * @dobbykit/kit-db/postgres.
  */
 
-import { createDb } from "@dobby-ai/kit-db/d1"
+import { createDb } from "@dobbykit/kit-db/d1"
 import type { AnyD1Database } from "drizzle-orm/d1"
 import * as schema from "./schema.ts"
 

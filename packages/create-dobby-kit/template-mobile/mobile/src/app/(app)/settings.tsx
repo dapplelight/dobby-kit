@@ -1,4 +1,4 @@
-import { THEME_NAMES } from "@dobby-ai/kit-tokens/native"
+import { THEME_NAMES } from "@dobbykit/kit-tokens/native"
 import { useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import { Body, Button, Screen, TOUCH } from "@/components/ui"

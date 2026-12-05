@@ -1,4 +1,4 @@
-# @dobby-ai/kit-db
+# @dobbykit/kit-db
 
 Drizzle helpers for the parts every app rewrites: sortable ids, timestamps,
 soft delete, money, encrypted fields, per-user scoping, an audit trail,
@@ -8,40 +8,40 @@ The core never imports a driver. Thin entry points connect it to one:
 
 | Import | What |
 |---|---|
-| `@dobby-ai/kit-db` | Core: `scoped`, `audited`, `createCipher`, money, `newId`, `seed`, `exportUser`, `deleteUser`, `nextSequence`, `describeSchema`, `defineQuery`, `fromDrizzle`, `dbCache` |
-| `@dobby-ai/kit-db/columns/sqlite` | Column helpers for SQLite and D1 tables |
-| `@dobby-ai/kit-db/columns/pg` | The same helpers for Postgres tables |
-| `@dobby-ai/kit-db/d1` | `createDb(env.DB)`, Cloudflare D1 |
-| `@dobby-ai/kit-db/sqlite` | `createDb("app.db")`, bun:sqlite |
-| `@dobby-ai/kit-db/postgres` | `createDb(url \| postgres())`, postgres-js (optional peer) |
-| `@dobby-ai/kit-db/migrations` | `checkMigrationSql`; the `signet-db-check` CLI |
-| `@dobby-ai/kit-db/zod` | `toZod(table, { mode })` (zod is an optional peer) |
-| `@dobby-ai/kit-db/agent` | `agentTools(db, { tables, userId })`, tools for AI agents (needs zod) |
-| `@dobby-ai/kit-db/entitlements` | `definePlans`, `createEntitlements`, billing events, usage limits, `entitlementTools` |
-| `@dobby-ai/kit-db/flags` | `defineFlags`, `evaluateFlag`, `createFlags` |
-| `@dobby-ai/kit-db/admin` | `defineAdmin(schema, { authorize })`, an admin API and admin MCP tools (needs zod) |
-| `@dobby-ai/kit-db/webhooks` | `createWebhooks`: outbound webhooks per user or org, signed, retried through the outbox, with a delivery log |
-| `@dobby-ai/kit-db/privacy` | `createPrivacy`: DPDP consent records, withdrawal, export and erasure requests; `privacyTools` |
-| `@dobby-ai/kit-db/analytics` | `createAnalyticsStore`: events in your database, counts, uniques, series, breakdowns, funnels, retention, trends; `analyticsTools` |
-| `@dobby-ai/kit-db/orgs` | `createOrgs`: organisations, memberships, roles and permissions, custom roles, invites, per-org domain and theme |
-| `@dobby-ai/kit-db/growth` | `createGrowth`: waitlist, invites, referrals, onboarding, changelog, feedback; `growthTools` |
-| `@dobby-ai/kit-db/workflows` | `defineWorkflow`, `createWorkflows`: durable multi-step runs with sleeps, events, human approvals, retries, cancel |
-| `@dobby-ai/kit-db/offerings` | `createOfferings`: versioned offerings (store and web products mapped to plans) with a remote paywall, served per placement and audience; `plansFromProducts` |
-| `@dobby-ai/kit-db/customers` | `createCustomers`: the customer timeline across stores and web, anonymous-to-account identity merge, and the Customer Center (cancel, refund request, retention offer, support) |
+| `@dobbykit/kit-db` | Core: `scoped`, `audited`, `createCipher`, money, `newId`, `seed`, `exportUser`, `deleteUser`, `nextSequence`, `describeSchema`, `defineQuery`, `fromDrizzle`, `dbCache` |
+| `@dobbykit/kit-db/columns/sqlite` | Column helpers for SQLite and D1 tables |
+| `@dobbykit/kit-db/columns/pg` | The same helpers for Postgres tables |
+| `@dobbykit/kit-db/d1` | `createDb(env.DB)`, Cloudflare D1 |
+| `@dobbykit/kit-db/sqlite` | `createDb("app.db")`, bun:sqlite |
+| `@dobbykit/kit-db/postgres` | `createDb(url \| postgres())`, postgres-js (optional peer) |
+| `@dobbykit/kit-db/migrations` | `checkMigrationSql`; the `signet-db-check` CLI |
+| `@dobbykit/kit-db/zod` | `toZod(table, { mode })` (zod is an optional peer) |
+| `@dobbykit/kit-db/agent` | `agentTools(db, { tables, userId })`, tools for AI agents (needs zod) |
+| `@dobbykit/kit-db/entitlements` | `definePlans`, `createEntitlements`, billing events, usage limits, `entitlementTools` |
+| `@dobbykit/kit-db/flags` | `defineFlags`, `evaluateFlag`, `createFlags` |
+| `@dobbykit/kit-db/admin` | `defineAdmin(schema, { authorize })`, an admin API and admin MCP tools (needs zod) |
+| `@dobbykit/kit-db/webhooks` | `createWebhooks`: outbound webhooks per user or org, signed, retried through the outbox, with a delivery log |
+| `@dobbykit/kit-db/privacy` | `createPrivacy`: DPDP consent records, withdrawal, export and erasure requests; `privacyTools` |
+| `@dobbykit/kit-db/analytics` | `createAnalyticsStore`: events in your database, counts, uniques, series, breakdowns, funnels, retention, trends; `analyticsTools` |
+| `@dobbykit/kit-db/orgs` | `createOrgs`: organisations, memberships, roles and permissions, custom roles, invites, per-org domain and theme |
+| `@dobbykit/kit-db/growth` | `createGrowth`: waitlist, invites, referrals, onboarding, changelog, feedback; `growthTools` |
+| `@dobbykit/kit-db/workflows` | `defineWorkflow`, `createWorkflows`: durable multi-step runs with sleeps, events, human approvals, retries, cancel |
+| `@dobbykit/kit-db/offerings` | `createOfferings`: versioned offerings (store and web products mapped to plans) with a remote paywall, served per placement and audience; `plansFromProducts` |
+| `@dobbykit/kit-db/customers` | `createCustomers`: the customer timeline across stores and web, anonymous-to-account identity merge, and the Customer Center (cancel, refund request, retention offer, support) |
 
-Peers: `drizzle-orm` ^0.45, `@dobby-ai/kit-lib` ^0.3, `postgres` only
+Peers: `drizzle-orm` ^0.45, `@dobbykit/kit-lib` ^0.3, `postgres` only
 for `./postgres` and `zod` only for `./zod`. Types flow from your table definitions: rows, inserts
 and updates are `InferSelectModel`/`InferInsertModel` of the table you pass.
 
-Published on npm as `@dobby-ai/kit-db`.
+Published on npm as `@dobbykit/kit-db`.
 
 ## Quick start
 
 ### Cloudflare D1
 
 ```ts
-import { createDb } from "@dobby-ai/kit-db/d1"
-import { scoped } from "@dobby-ai/kit-db"
+import { createDb } from "@dobbykit/kit-db/d1"
+import { scoped } from "@dobbykit/kit-db"
 import * as schema from "./schema"
 
 export default {
@@ -59,7 +59,7 @@ See `examples/d1/worker.ts`.
 ### SQLite on Bun (Docker, VPS)
 
 ```ts
-import { createDb } from "@dobby-ai/kit-db/sqlite"
+import { createDb } from "@dobbykit/kit-db/sqlite"
 const db = createDb("/data/app.db", { schema })
 ```
 
@@ -71,7 +71,7 @@ See `examples/sqlite.ts`.
 
 ```ts
 import postgres from "postgres"
-import { createDb } from "@dobby-ai/kit-db/postgres"
+import { createDb } from "@dobbykit/kit-db/postgres"
 const db = createDb(postgres(url, { prepare: false }), { schema }) // prepare:false for Supabase's pooler
 ```
 
@@ -80,7 +80,7 @@ See `examples/postgres.ts`.
 ### Any other Drizzle driver
 
 ```ts
-import { fromDrizzle } from "@dobby-ai/kit-db"
+import { fromDrizzle } from "@dobbykit/kit-db"
 const db = fromDrizzle(drizzle(client), { dialect: "pg", atomicity: "transaction" })
 ```
 
@@ -88,7 +88,7 @@ const db = fromDrizzle(drizzle(client), { dialect: "pg", atomicity: "transaction
 
 ```ts
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
-import { id, timestamps, softDelete } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { id, timestamps, softDelete } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
 
 export const orders = sqliteTable("orders", {
   id: id(),                     // text primary key, newId() on insert
@@ -106,8 +106,8 @@ Timestamps carry a SQL default, so migrations and raw inserts get them too.
 ## Money
 
 ```ts
-import { money } from "@dobby-ai/kit-db/columns/sqlite"
-import { moneyOf, addMoney, formatMoney } from "@dobby-ai/kit-db"
+import { money } from "@dobbykit/kit-db/columns/sqlite"
+import { moneyOf, addMoney, formatMoney } from "@dobbykit/kit-db"
 
 const items = sqliteTable("items", { id: id(), ...money("price", { currency: "INR" }) })
 // → price (integer minor units: paise), priceCurrency (default 'INR')
@@ -124,8 +124,8 @@ format without rounding. `minorDigits("JPY")` is 0, `"BHD"` is 3. Also
 ## Encrypted fields
 
 ```ts
-import { encrypted } from "@dobby-ai/kit-db/columns/sqlite"
-import { createCipher } from "@dobby-ai/kit-db"
+import { encrypted } from "@dobbykit/kit-db/columns/sqlite"
+import { createCipher } from "@dobbykit/kit-db"
 
 const profiles = sqliteTable("profiles", { id: id(), userId: text("user_id").notNull(), pan: encrypted("pan") })
 const db = createDb(bindings.DB, { cipher: createCipher({ keys: { k1: bindings.FIELD_KEY }, current: "k1" }) })
@@ -135,7 +135,7 @@ await scoped(db, { userId }).insert(profiles, { pan: "ABCDE1234F" }) // stored a
 AES-GCM through Web Crypto. Reads through `scoped`/`audited`/`exportUser`
 decrypt; writes encrypt. A raw Drizzle write of plaintext to an `encrypted()`
 column throws instead of storing it. Reads fail closed (via
-`@dobby-ai/kit-lib/crypto`): a value that does not decrypt comes back as
+`@dobbykit/kit-lib/crypto`): a value that does not decrypt comes back as
 `null`, never as ciphertext, and `onUndecrypted` is called.
 
 Rotation: the key id is stored with each value. Add a new key, make it
@@ -163,7 +163,7 @@ and delete; tables with `deletedAt` hide deleted rows unless a call passes
 ## Audit trail
 
 ```ts
-import { auditLog } from "@dobby-ai/kit-db/columns/sqlite"
+import { auditLog } from "@dobbykit/kit-db/columns/sqlite"
 export const audit = auditLog() // audit_log table; add it to your migrations
 
 const db = createDb(bindings.DB, { schema, audit })
@@ -245,8 +245,8 @@ whether it is the owner, the soft-delete marker, money or encrypted.
 ## Tools for AI agents
 
 ```ts
-import { agentTools } from "@dobby-ai/kit-db/agent"
-import { createMcpServer } from "@dobby-ai/kit-server/mcp"
+import { agentTools } from "@dobbykit/kit-db/agent"
+import { createMcpServer } from "@dobbykit/kit-server/mcp"
 
 const tools = agentTools(db, { tables: [orders, notes], userId: session.userId, maxRows: 50 })
 createMcpServer({ name: "app", version: "1.0.0", tools }) // or call tool.run(input) yourself
@@ -272,7 +272,7 @@ short guide for agents.
 ## Admin API from the schema
 
 ```ts
-import { adminTools, defineAdmin, roles } from "@dobby-ai/kit-db/admin"
+import { adminTools, defineAdmin, roles } from "@dobbykit/kit-db/admin"
 import * as schema from "./schema"
 
 export const admin = defineAdmin(schema, {
@@ -328,7 +328,7 @@ is the audited writer.
 ### Admin tools for agents
 
 ```ts
-import { requireApproval } from "@dobby-ai/kit-server/mcp"
+import { requireApproval } from "@dobbykit/kit-server/mcp"
 
 tools: async ({ c }) =>
   adminTools(admin, { db: dbFor(c), ctx: await adminCtx(c), approve: requireApproval })
@@ -344,8 +344,8 @@ audited as `{ type: "agent", id: ctx.actor.id }` unless `actor` is given.
 ## Zod schemas from tables
 
 ```ts
-import { toZod } from "@dobby-ai/kit-db/zod"
-import { parseBody } from "@dobby-ai/kit-server/http/validate"
+import { toZod } from "@dobbykit/kit-db/zod"
+import { parseBody } from "@dobbykit/kit-server/http/validate"
 
 const body = await parseBody(c, toZod(orders, { mode: "insert" }))
 await scoped(db, { userId }).insert(orders, body)
@@ -362,7 +362,7 @@ columns, no drizzle-zod.
 ## Transactional outbox
 
 ```ts
-import { outbox } from "@dobby-ai/kit-db/columns/sqlite"
+import { outbox } from "@dobbykit/kit-db/columns/sqlite"
 const db = createDb(bindings.DB, { schema, outbox: schema.outbox })
 
 await db.batch([
@@ -382,15 +382,15 @@ once, so dedupe on `id`. In an interactive transaction:
 
 ## Outbound webhooks
 
-`@dobby-ai/kit-db/webhooks`: endpoints registered per user or org, each
+`@dobbykit/kit-db/webhooks`: endpoints registered per user or org, each
 with its own `whsec_` secret; Standard Webhooks signatures; retries with
 backoff through the outbox; a delivery log; manual redelivery; endpoints
 switched off after repeated failures.
 
 ```ts
-import { webhookTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
-import { createWebhooks, WEBHOOK_TOPIC } from "@dobby-ai/kit-db/webhooks"
-import { drainOutbox } from "@dobby-ai/kit-db"
+import { webhookTables } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
+import { createWebhooks, WEBHOOK_TOPIC } from "@dobbykit/kit-db/webhooks"
+import { drainOutbox } from "@dobbykit/kit-db"
 
 export const { webhookEndpoints, webhookDeliveries } = webhookTables()
 
@@ -409,7 +409,7 @@ await drainOutbox(db, { send: (m) => (m.topic === WEBHOOK_TOPIC ? webhooks.send(
 
 - **Signature:** `webhook-id` (the event id), `webhook-timestamp` and
   `webhook-signature: v1,<base64 HMAC-SHA256 of id.timestamp.body>`, made by
-  `signWebhook` from `@dobby-ai/kit-lib/webhooks`. Receivers call
+  `signWebhook` from `@dobbykit/kit-lib/webhooks`. Receivers call
   `verifyWebhook(secret, headers, rawBody)` and dedupe on `webhook-id`, which
   is the same on every retry and redelivery. The body is
   `{ type, timestamp, data }`.
@@ -441,13 +441,13 @@ await drainOutbox(db, { send: (m) => (m.topic === WEBHOOK_TOPIC ? webhooks.send(
   platform's outbound protections apply. Pass `resolveHost: (host) =>
   Promise<string[]>` (DNS over HTTPS, say) to enforce it there too.
 
-Admin routes: `webhookRoutes` in `@dobby-ai/kit-server/http/webhooks`.
-Screen: `WebhookDeliveryLog` in `@dobby-ai/kit-ui/screens/api-screens`.
+Admin routes: `webhookRoutes` in `@dobbykit/kit-server/http/webhooks`.
+Screen: `WebhookDeliveryLog` in `@dobbykit/kit-ui/screens/api-screens`.
 
 ## Idempotency keys
 
 ```ts
-import { idempotencyKeys } from "@dobby-ai/kit-db/columns/sqlite"
+import { idempotencyKeys } from "@dobbykit/kit-db/columns/sqlite"
 const db = createDb(bindings.DB, { schema, idempotency: schema.idempotency })
 
 const order = await withIdempotency(db, c.req.header("idempotency-key") ?? "", userId, () =>
@@ -470,11 +470,11 @@ dialect, so paid answers survive restarts and are shared by every process.
 
 ```ts
 // schema.ts
-import { aiCache } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { aiCache } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
 export const aiAnswers = aiCache() // table "ai_cache"
 
 // where the extractor is made
-import { dbCache } from "@dobby-ai/kit-db"
+import { dbCache } from "@dobbykit/kit-db"
 const ai = createExtractor({ providers, cache: dbCache(db, schema.aiAnswers) })
 ```
 
@@ -505,8 +505,8 @@ devtools.
 ## Plans and entitlements
 
 ```ts
-import { entitlementTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
-import { createEntitlements, definePlans } from "@dobby-ai/kit-db/entitlements"
+import { entitlementTables } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
+import { createEntitlements, definePlans } from "@dobbykit/kit-db/entitlements"
 
 export const { subjectPlans, entitlementOverrides, usageCounters } = entitlementTables()
 
@@ -642,8 +642,8 @@ database. Tables: `monetisationTables()` from `/columns/sqlite` or `/columns/pg`
 ### Offerings and remote paywalls
 
 ```ts
-import { monetisationTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createOfferings, plansFromProducts } from "@dobby-ai/kit-db/offerings"
+import { monetisationTables } from "@dobbykit/kit-db/columns/sqlite"
+import { createOfferings, plansFromProducts } from "@dobbykit/kit-db/offerings"
 
 export const { offerings, placements, customerIdentities, customerEvents, customerRequests } =
   monetisationTables()
@@ -689,7 +689,7 @@ await off.current("onboarding", { country: "IN", platform: "web", attributes: { 
 ### Customer timeline
 
 ```ts
-import { createCustomers } from "@dobby-ai/kit-db/customers"
+import { createCustomers } from "@dobbykit/kit-db/customers"
 
 const customers = createCustomers(db, {
   tables: { ...entitlementTables, customerIdentities, customerEvents, customerRequests },
@@ -853,7 +853,7 @@ Every field has a hook to override. `respond: false` says why
 ### Subscription charts
 
 ```ts
-import { chartsCsv, createCharts } from "@dobby-ai/kit-db/charts"
+import { chartsCsv, createCharts } from "@dobbykit/kit-db/charts"
 
 const charts = createCharts(db, {
   tables: { customerEvents, chartAudiences, offerings },        // products from every offering version
@@ -889,7 +889,7 @@ kit-server's `monetisationAdminRoutes({ charts })` serves it and kit-ui's
 
 ## Web-to-app funnels
 
-`@dobby-ai/kit-db/funnels`: a hosted web checkout that sells an
+`@dobbykit/kit-db/funnels`: a hosted web checkout that sells an
 offering's web products, then unlocks the purchase in the app. Tables:
 `funnelTables()` (in `./columns/sqlite` and `./columns/pg`) plus
 `customerEvents` from `monetisationTables()`.
@@ -897,7 +897,7 @@ offering's web products, then unlocks the purchase in the app. Tables:
 ### Funnels and checkout
 
 ```ts
-import { createFunnels, funnelSteps } from "@dobby-ai/kit-db/funnels"
+import { createFunnels, funnelSteps } from "@dobbykit/kit-db/funnels"
 
 const funnels = createFunnels(db, {
   tables: { ...funnelTables(), customerEvents },
@@ -974,8 +974,8 @@ purchase.
 ## Feature flags
 
 ```ts
-import { flagOverrides } from "@dobby-ai/kit-db/columns/sqlite"
-import { createFlags, defineFlags } from "@dobby-ai/kit-db/flags"
+import { flagOverrides } from "@dobbykit/kit-db/columns/sqlite"
+import { createFlags, defineFlags } from "@dobbykit/kit-db/flags"
 
 const flags = defineFlags({
   newEditor: {
@@ -1006,8 +1006,8 @@ looked up. Overrides can expire and are audited. Every result says why.
 ### Tools for agents
 
 ```ts
-import { entitlementTools } from "@dobby-ai/kit-db/entitlements"
-import { approvalGate } from "@dobby-ai/kit-server/mcp"
+import { entitlementTools } from "@dobbykit/kit-db/entitlements"
+import { approvalGate } from "@dobbykit/kit-server/mcp"
 
 const tools = entitlementTools({
   entitlements: ent,
@@ -1035,8 +1035,8 @@ A/B/n tests on top of feature flags. Tables: `experimentTables()` from
 conversions are read from `analyticsEvents()`.
 
 ```ts
-import { analyticsEvents, experimentTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createExperiments } from "@dobby-ai/kit-db/experiments"
+import { analyticsEvents, experimentTables } from "@dobbykit/kit-db/columns/sqlite"
+import { createExperiments } from "@dobbykit/kit-db/experiments"
 
 export const { experiments, experimentExposures } = experimentTables()
 const ex = createExperiments(db, { tables: { experiments, experimentExposures }, events: analyticsEvents() })
@@ -1080,11 +1080,11 @@ await ex.rollout("onboarding-copy", "short", { actor }) // everyone gets "short"
 A placement runs an experiment whose variants serve different offerings (or
 pinned versions). Pass `experiments` to `createOfferings`, link the
 experiment on the placement, and read it out with `createPricing` from
-`@dobby-ai/kit-db/pricing`. Placements gain an `experiment` column:
+`@dobbykit/kit-db/pricing`. Placements gain an `experiment` column:
 on an existing database, `ALTER TABLE placements ADD COLUMN experiment text`.
 
 ```ts
-import { createPricing } from "@dobby-ai/kit-db/pricing"
+import { createPricing } from "@dobbykit/kit-db/pricing"
 
 const ex = createExperiments(db, { tables: { experiments, experimentExposures } })
 const offerings = createOfferings(db, { tables: { offerings: offeringsTable, placements }, plans, experiments: ex })
@@ -1142,8 +1142,8 @@ await pricing.rollout("annual-first", "annual", { actor })
 Tables: `statusTables()` (`statusComponents`, `statusIncidents`, `maintenance`).
 
 ```ts
-import { statusTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createStatus } from "@dobby-ai/kit-db/status"
+import { statusTables } from "@dobbykit/kit-db/columns/sqlite"
+import { createStatus } from "@dobbykit/kit-db/status"
 
 export const { statusComponents, statusIncidents, maintenance } = statusTables()
 const status = createStatus(db, { tables: { statusComponents, statusIncidents, maintenance } })
@@ -1174,11 +1174,11 @@ await status.summary() // { status, components, incidents, maintenance }
 ## Organisations and tenant scope
 
 ```ts
-import { orgTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
+import { orgTables } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
 export const { organizations, memberships, invitations, orgRoles } = orgTables()
 export const projects = sqliteTable("projects", { id: id(), orgId: text("org_id").notNull(), name: text("name").notNull() })
 
-import { createOrgs } from "@dobby-ai/kit-db/orgs"
+import { createOrgs } from "@dobbykit/kit-db/orgs"
 const orgs = createOrgs(db, { tables: { organizations, memberships, invitations, orgRoles } })
 const org = await orgs.create({ name: "Acme", ownerId: userId })      // creator is the owner
 await orgs.update(org.id, { domain: "app.acme.example", brandColor: "#12833c" }, { by: userId })
@@ -1217,8 +1217,8 @@ const mine = scoped(db, { userId, orgId: org.id })    // both
 ## Growth: waitlist, invites, referrals, onboarding, changelog, feedback
 
 ```ts
-import { growthTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
-import { createGrowth } from "@dobby-ai/kit-db/growth"
+import { growthTables } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
+import { createGrowth } from "@dobbykit/kit-db/growth"
 
 export const { waitlist, invites, referralCodes, referrals, marks, feedback } = growthTables()
 
@@ -1268,7 +1268,7 @@ change them. These writes are the user's own actions and are not audited.
 ### Tools for agents
 
 ```ts
-import { growthTools } from "@dobby-ai/kit-db/growth"
+import { growthTools } from "@dobbykit/kit-db/growth"
 
 const tools = growthTools({ growth, allowWrites: true, invitedBy: staffId, approve })
 ```
@@ -1281,8 +1281,8 @@ gated on `approve` like the entitlement tools.
 ## DPDP: consent and data requests
 
 ```ts
-import { privacyTables } from "@dobby-ai/kit-db/columns/sqlite" // or /columns/pg
-import { createPrivacy } from "@dobby-ai/kit-db/privacy"
+import { privacyTables } from "@dobbykit/kit-db/columns/sqlite" // or /columns/pg
+import { createPrivacy } from "@dobbykit/kit-db/privacy"
 
 export const { consents, dataRequests } = privacyTables()
 
@@ -1317,7 +1317,7 @@ This is record-keeping for the DPDP Act, not legal advice.
 ### Tools for agents
 
 ```ts
-import { privacyTools } from "@dobby-ai/kit-db/privacy"
+import { privacyTools } from "@dobbykit/kit-db/privacy"
 
 const tools = privacyTools({ privacy, subject: userId, approve })
 ```
@@ -1347,8 +1347,8 @@ crash-safe work or work that needs a person's approval.
 - Workflow: `await wf.start(refund, { orderId })`, where `refund` calls `step.approval({ approvers: [managerId] })`
 
 ```ts
-import { workflowTables } from "@dobby-ai/kit-db/columns/sqlite"   // or columns/pg
-import { createWorkflows, defineWorkflow } from "@dobby-ai/kit-db/workflows"
+import { workflowTables } from "@dobbykit/kit-db/columns/sqlite"   // or columns/pg
+import { createWorkflows, defineWorkflow } from "@dobbykit/kit-db/workflows"
 
 export const { workflowRuns, workflowSteps, workflowEvents } = workflowTables()
 
@@ -1419,8 +1419,8 @@ that notify, an activity timeline per record, and version history with diff,
 restore and undo.
 
 ```ts
-import { collabTables } from "@dobby-ai/kit-db/columns/sqlite"   // or columns/pg
-import { createCollab } from "@dobby-ai/kit-db/collab"
+import { collabTables } from "@dobbykit/kit-db/columns/sqlite"   // or columns/pg
+import { createCollab } from "@dobbykit/kit-db/collab"
 
 export const { comments, recordVersions } = collabTables()
 // Version history is opt-in per table: writes through scoped()/audited() snapshot tracked rows.
@@ -1485,8 +1485,8 @@ cost units (1 unit = one millionth of a US dollar, so spend stays an
 integer). It plugs into kit-ai's extractor as its `ledger`.
 
 ```ts
-import { aiSpendCaps, entitlementTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createAiSpend, spendKey } from "@dobby-ai/kit-db/ai-spend"
+import { aiSpendCaps, entitlementTables } from "@dobbykit/kit-db/columns/sqlite"
+import { createAiSpend, spendKey } from "@dobbykit/kit-db/ai-spend"
 
 export const { usageCounters } = entitlementTables()
 export const spendCaps = aiSpendCaps()
@@ -1520,8 +1520,8 @@ await extractor.extract({ ...args, budget: { key: spendKey({ userId, orgId }) } 
 ## Sequences
 
 ```ts
-import { sequences } from "@dobby-ai/kit-db/columns/sqlite"
-import { nextSequence } from "@dobby-ai/kit-db"
+import { sequences } from "@dobbykit/kit-db/columns/sqlite"
+import { nextSequence } from "@dobbykit/kit-db"
 
 await nextSequence(db, schema.sequences, "invoice:INV:2026-27") // 1, 2, 3, ...
 ```
@@ -1536,7 +1536,7 @@ once (a CSV import, another system's export) and reports per row instead of
 failing the whole file.
 
 ```ts
-import { bulkInsert } from "@dobby-ai/kit-db/import"
+import { bulkInsert } from "@dobbykit/kit-db/import"
 
 app.post("/customers/import", async (c) => {
   const { rows } = await c.req.json()

@@ -19,7 +19,7 @@ so there is no build step in development.
 
 ## Scope
 
-Published under `@dobby-ai` (free tier), so **packages are public**. The one
+Published under `@dobbykit` (free tier), so **packages are public**. The one
 unscoped package is the scaffolder, `create-dobby-kit`.
 
 Free tier cannot publish private packages, so `access` is `public` everywhere.
@@ -92,9 +92,9 @@ extensionless imports and would have hidden the third bug.
 ## Consumers
 
 The packages are public, so a consuming repo or CI job needs no npm token and no
-`.npmrc`: `bun add @dobby-ai/kit-ui` works on a machine with no npm login,
+`.npmrc`: `bun add @dobbykit/kit-ui` works on a machine with no npm login,
 and so do Wrangler deploys. The one unscoped package is `create-dobby-kit`.
-`@dobby-ai/kit-cli` and `@dobby-ai/kit-test` are `private` and are
+`@dobbykit/kit-cli` and `@dobbykit/kit-test` are `private` and are
 not published.
 
 ## Verified
@@ -117,7 +117,7 @@ it for a short-lived publish credential. No npm token is stored anywhere, and
 
 One-off setup, per package, on npmjs.com (signed in as the owner):
 Settings → Trusted Publisher → GitHub Actions → repository `dapplelight/dobby-kit`,
-workflow `release.yml`. Do it for every `@dobby-ai/kit-*` package.
+workflow `release.yml`. Do it for every `@dobbykit/kit-*` package.
 
 **A package that is not on npm yet has no settings page**, so CI has no
 credential for it until one is set up (see
@@ -133,7 +133,7 @@ package.json and publishes only versions npm does not have yet, so a push that
 bumps nothing publishes nothing. A `release-*` tag or a manual run still works.
 
 The apps pick releases up through Dependabot (`.github/dependabot.yml` in each
-app repo), which opens one grouped PR for the `@dobby-ai/kit-*` bumps.
+app repo), which opens one grouped PR for the `@dobbykit/kit-*` bumps.
 
 The workflow runs lint, every package's tests and typecheck, then
 `bun run release`, which in CI skips the `npm whoami` check (there is no
@@ -151,7 +151,7 @@ from CI like every other. No hand publish.
 
 1. Merge it with `"version": "0.1.0"` and no `"private": true`.
 2. Signed in as the owner (it opens the browser for 2FA):
-   `npm trust github @dobby-ai/<name> --repository dapplelight/dobby-kit --file release.yml --allow-publish -y`
+   `npm trust github @dobbykit/<name> --repository dapplelight/dobby-kit --file release.yml --allow-publish -y`
 3. Add it to `ORDER` in `scripts/release.ts` (after its dependencies), `PKGS`
    in `scripts/release-status.ts` and `PKGS` in `scripts/verify-publish.ts`.
 4. Run the release workflow (`gh workflow run release.yml`, or Actions →

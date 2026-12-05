@@ -96,7 +96,7 @@ try {
   for (const p of ["lib", "tokens", "ui"]) {
     await $`npm pack ${ROOT}/packages/${p}`.cwd(DIR).quiet()
   }
-  await $`sh -c 'npm install ./dobby-ai-kit-*.tgz'`.cwd(DIR).quiet()
+  await $`sh -c 'npm install ./dobbykit-kit-*.tgz'`.cwd(DIR).quiet()
   await $`npm install`.cwd(DIR).quiet()
   // Before build, in CI's order: the committed routeTree.gen.ts must typecheck
   // on its own, before the router plugin has ever run.
@@ -143,7 +143,7 @@ try {
   )
   const en = readFileSync(join(DIR, "src/locales/en.json"), "utf8")
   ok("en.json has no placeholder", !anyPlaceholder(en))
-  const installed = readdirSync(join(DIR, "node_modules/@dobby-ai"))
+  const installed = readdirSync(join(DIR, "node_modules/@dobbykit"))
   ok(
     "installs the kit packages",
     ["kit-ui", "kit-lib", "kit-tokens"].every((p) => installed.includes(p)),
@@ -187,10 +187,10 @@ try {
 
   // The bug this guards: the theme hardcoded @source "../../../ui/src", which
   // exists only inside the monorepo. Installed from a package, Tailwind scanned
-  // nothing and every @dobby-ai/kit-ui component rendered UNSTYLED — while the
+  // nothing and every @dobbykit/kit-ui component rendered UNSTYLED — while the
   // app's own utility classes still worked, so it looked fine at a glance.
   ok(
-    "bundle contains @dobby-ai/kit-ui component classes",
+    "bundle contains @dobbykit/kit-ui component classes",
     css.includes("data-slot"),
     "Tailwind is not scanning the installed ui package",
   )

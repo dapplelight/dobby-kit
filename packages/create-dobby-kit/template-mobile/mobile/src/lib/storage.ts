@@ -1,4 +1,4 @@
-import type { StorageAdapter } from "@dobby-ai/kit-lib/storage"
+import type { StorageAdapter } from "@dobbykit/kit-lib/storage"
 import * as SecureStore from "expo-secure-store"
 import kv from "expo-sqlite/kv-store"
 

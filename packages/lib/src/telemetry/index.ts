@@ -1,7 +1,7 @@
 /**
  * Opt-in usage stats for CLIs, desktop and Node and Bun apps (CLIs, desktop).
  * Its own import path so browser bundles never see `node:fs`. For web pages
- * use `@dobby-ai/kit-lib/analytics`.
+ * use `@dobbykit/kit-lib/analytics`.
  *
  * What makes it safe to ship: the app declares every event and every field
  * it may send, up front. An event, field or value that is not declared is

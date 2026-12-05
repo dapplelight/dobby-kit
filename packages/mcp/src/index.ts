@@ -13,7 +13,7 @@ import {
   type McpResource,
   type PlainTool,
   type ResolveMcpServerOptions,
-} from "@dobby-ai/kit-server/mcp"
+} from "@dobbykit/kit-server/mcp"
 import { createMcpHandler, type McpServer } from "@modelcontextprotocol/server"
 import { INDEX } from "./generated/index.js"
 import {
@@ -38,11 +38,11 @@ export type { SignetIndex } from "./types.js"
 
 /** This package's version, from its package.json via the index. */
 export const VERSION =
-  INDEX.packages.find((p) => p.name === "@dobby-ai/kit-mcp")?.version ?? "0.0.0"
+  INDEX.packages.find((p) => p.name === "@dobbykit/kit-mcp")?.version ?? "0.0.0"
 
 /**
  * A kit-db instance and the tables an agent may reach. `agentTools` is
- * `agentTools` from `@dobby-ai/kit-db/agent`, passed in because kit-db
+ * `agentTools` from `@dobbykit/kit-db/agent`, passed in because kit-db
  * is not a dependency of this package.
  */
 export type DbToolsOptions<D, T> = {
@@ -85,7 +85,7 @@ type StaticOptions = Omit<SignetMcpOptions, "db">
 
 /**
  * Options for kit-server's `createMcpServer`, or for `mountMcp(app, "/mcp", ...)`
- * from `@dobby-ai/kit-server/mcp/hono` to host it on a Hono app. With
+ * from `@dobbykit/kit-server/mcp/hono` to host it on a Hono app. With
  * `db` the tool list is a function of the caller: pass it to `mountMcp` or
  * `resolveMcpServer`.
  */

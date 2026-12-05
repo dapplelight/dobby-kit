@@ -1,5 +1,5 @@
-import { Badge } from "@dobby-ai/kit-ui/components/badge" // @notifications
-import { Button } from "@dobby-ai/kit-ui/components/button" // @auth
+import { Badge } from "@dobbykit/kit-ui/components/badge" // @notifications
+import { Button } from "@dobbykit/kit-ui/components/button" // @auth
 // dashboard:begin
 import {
   Sidebar,
@@ -8,10 +8,10 @@ import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
-} from "@dobby-ai/kit-ui/components/sidebar"
+} from "@dobbykit/kit-ui/components/sidebar"
 // dashboard:end
-import { ThemeToggle } from "@dobby-ai/kit-ui/components/theme-toggle"
-import { OrgSwitcher } from "@dobby-ai/kit-ui/screens/org-screens" // @orgs
+import { ThemeToggle } from "@dobbykit/kit-ui/components/theme-toggle"
+import { OrgSwitcher } from "@dobbykit/kit-ui/screens/org-screens" // @orgs
 import { useQuery } from "@tanstack/react-query" // @orgs
 // !orgs:begin
 import { useQuery } from "@tanstack/react-query" // @notifications

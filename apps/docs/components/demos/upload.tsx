@@ -1,5 +1,5 @@
 "use client"
-import { Upload, type UploadTransport } from "@dobby-ai/kit-ui/domain/upload"
+import { Upload, type UploadTransport } from "@dobbykit/kit-ui/domain/upload"
 
 // A stand-in for the real upload: counts to 100 over about a second.
 const fakeTransport: UploadTransport = (file, _target, onProgress) =>

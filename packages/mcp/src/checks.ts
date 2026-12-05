@@ -116,7 +116,7 @@ export function checkTheme(
       check: "contract.no-source",
       message:
         "The theme carries `@source`. A theme cannot know where it is installed; the consuming app declares it.",
-      fix: 'Delete the @source line here; the app adds `@source "../node_modules/@dobby-ai/kit-ui/dist";` after its imports.',
+      fix: 'Delete the @source line here; the app adds `@source "../node_modules/@dobbykit/kit-ui/dist";` after its imports.',
     })
 
   let checked = 0
@@ -243,10 +243,10 @@ function envSchemaKeys(src: string): { key: string; optional: boolean }[] | null
 const TEMPLATE_RATE_LIMIT = [
   '// "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket',
   'const TRUST: ClientIpTrust = "none"',
-  'app.use("/api/*", rateLimit({ max: 60, trust: TRUST }))   // rateLimit and ClientIpTrust from "@dobby-ai/kit-server/middleware/rate-limit"',
+  'app.use("/api/*", rateLimit({ max: 60, trust: TRUST }))   // rateLimit and ClientIpTrust from "@dobbykit/kit-server/middleware/rate-limit"',
 ].join("\n")
 const TEMPLATE_CSRF =
-  'app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL"] }))   // from "@dobby-ai/kit-server/middleware/csrf"'
+  'app.use("/api/*", csrfMiddleware({ originEnvKeys: ["WEB_URL"] }))   // from "@dobbykit/kit-server/middleware/csrf"'
 
 /**
  * Dobby Kit's conventions over an app's files (path -> contents, paths relative
@@ -293,7 +293,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
   for (const p of sources) {
     const src = text(p)
     const server = new RegExp(
-      `from\\s+["'](?:hono|(?:@dobby-ai\\/kit-server|${LEGACY_SERVER})[^"']*)["']`,
+      `from\\s+["'](?:hono|(?:@dobbykit\\/kit-server|${LEGACY_SERVER})[^"']*)["']`,
     ).test(src)
     // A Bun or Node entry runs with its env already loaded; that is where module-scope reads belong.
     const processEntry =
@@ -309,7 +309,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
         line: lineOf(src, at),
         message:
           "Reads env when the module loads. Workers do not populate env at import time, so this is undefined in production.",
-        fix: "Declare the key in the createEnv schema (@dobby-ai/kit-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).",
+        fix: "Declare the key in the createEnv schema (@dobbykit/kit-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).",
       })
   }
 
@@ -388,7 +388,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
         check: "error-handler",
         message:
           "No errorHandler: errors will not be the Dobby Kit envelope, and 500s may leak their message.",
-        fix: 'app.onError(errorHandler({ isProduction }))   // from "@dobby-ai/kit-server/http"',
+        fix: 'app.onError(errorHandler({ isProduction }))   // from "@dobbykit/kit-server/http"',
       })
   }
 
@@ -430,7 +430,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
   // 7. A web app's CSS must let Tailwind see the components.
   for (const p of paths.filter((p) => p.endsWith(".css"))) {
     const css = stripCssComments(text(p))
-    if (!/@import\s+["']@dobby-ai\/kit-tokens\//.test(css)) continue
+    if (!/@import\s+["']@dobbykit\/kit-tokens\//.test(css)) continue
     ran.push("tailwind-source")
     if (!/@source\s+["'][^"']*kit-ui/.test(css))
       findings.push({
@@ -438,8 +438,8 @@ export function checkApp(files: Record<string, string>): CheckResult {
         check: "tailwind-source",
         file: p,
         message:
-          "Imports a Dobby Kit theme but has no @source for @dobby-ai/kit-ui: every component renders unstyled.",
-        fix: '@source "../node_modules/@dobby-ai/kit-ui/dist";   // after the @import lines',
+          "Imports a Dobby Kit theme but has no @source for @dobbykit/kit-ui: every component renders unstyled.",
+        fix: '@source "../node_modules/@dobbykit/kit-ui/dist";   // after the @import lines',
       })
   }
 
@@ -470,7 +470,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
         check: "domain-vocabulary",
         file: uiBarrel,
         message: "The ui barrel re-exports a domain/ component.",
-        fix: "Export it only from its own subpath (@dobby-ai/kit-ui/domain/<name>).",
+        fix: "Export it only from its own subpath (@dobbykit/kit-ui/domain/<name>).",
       })
   }
 

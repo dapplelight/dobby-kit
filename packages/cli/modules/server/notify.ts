@@ -9,14 +9,14 @@
  * check does not block one-click unsubscribe POSTs from mail clients.
  */
 
-import { memoryKv } from "@dobby-ai/kit-server/adapters"
-import { resendSender } from "@dobby-ai/kit-server/notify/channels"
+import { memoryKv } from "@dobbykit/kit-server/adapters"
+import { resendSender } from "@dobbykit/kit-server/notify/channels"
 import {
   createNotifier,
   defineTemplates,
   kvNotifyStore,
-} from "@dobby-ai/kit-server/notify/notifier"
-import { resendWebhook, unsubscribeRoute } from "@dobby-ai/kit-server/notify/webhooks"
+} from "@dobbykit/kit-server/notify/notifier"
+import { resendWebhook, unsubscribeRoute } from "@dobbykit/kit-server/notify/webhooks"
 import { Hono } from "hono"
 import { z } from "zod"
 import { env } from "../env.ts"
@@ -33,7 +33,7 @@ export const templates = defineTemplates({
 })
 
 // memoryKv keeps the inbox and delivery records in this process only. Use
-// cloudflareKv or upstashKv from @dobby-ai/kit-server/adapters in production.
+// cloudflareKv or upstashKv from @dobbykit/kit-server/adapters in production.
 const store = kvNotifyStore(memoryKv())
 
 const make = () =>

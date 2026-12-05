@@ -7,18 +7,18 @@ description: "Comment threads, notifying at-mentions, a per-record timeline and 
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server @dobby-ai/kit-ui @dobby-ai/kit-db hono drizzle-orm
+npm i @dobbykit/kit-server @dobbykit/kit-ui @dobbykit/kit-db hono drizzle-orm
 ```
 </Step>
 <Step>
 ### Add the tables and track versions
 ```ts title="src/db/schema.ts"
-import { collabTables } from "@dobby-ai/kit-db/columns/sqlite"
+import { collabTables } from "@dobbykit/kit-db/columns/sqlite"
 
 export const { comments, recordVersions } = collabTables()
 ```
 ```ts title="src/server/db.ts"
-import { createDb } from "@dobby-ai/kit-db/d1"
+import { createDb } from "@dobbykit/kit-db/d1"
 import { recordVersions, tasks } from "../db/schema"
 import { audit } from "./audit"
 import { bindings } from "./env"
@@ -30,8 +30,8 @@ Each tracked table needs an `orgId` column.
 <Step>
 ### Create the collab service
 ```ts title="src/server/collab.ts"
-import { createCollab } from "@dobby-ai/kit-db/collab"
-import { notifyMentions } from "@dobby-ai/kit-server/http/collab"
+import { createCollab } from "@dobbykit/kit-db/collab"
+import { notifyMentions } from "@dobbykit/kit-server/http/collab"
 import { comments, tasks } from "../db/schema"
 import { db } from "./db"
 import { notifier } from "./notifier"
@@ -50,8 +50,8 @@ export const collab = createCollab(db, {
 <Step>
 ### Mount the routes after the tenant
 ```ts title="src/app.ts"
-import { collabRoutes, mentionTemplates } from "@dobby-ai/kit-server/http/collab"
-import { tenant } from "@dobby-ai/kit-server/http/orgs"
+import { collabRoutes, mentionTemplates } from "@dobbykit/kit-server/http/collab"
+import { tenant } from "@dobbykit/kit-server/http/orgs"
 import { Hono } from "hono"
 import { collab } from "./server/collab"
 import { orgs } from "./server/orgs"

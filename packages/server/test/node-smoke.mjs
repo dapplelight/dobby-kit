@@ -12,14 +12,14 @@ import {
   memoryKv,
   memoryQueue,
   processDefer,
-} from "@dobby-ai/kit-server/adapters"
-import { cloudflareQueue } from "@dobby-ai/kit-server/adapters/cloudflare"
-import { fsBlobStore } from "@dobby-ai/kit-server/adapters/node"
-import { upstashKv } from "@dobby-ai/kit-server/adapters/upstash"
-import { vercelDefer } from "@dobby-ai/kit-server/adapters/vercel"
-import { createAnalyticsEngine } from "@dobby-ai/kit-server/analytics/engine"
-import { httpSink, memorySink } from "@dobby-ai/kit-server/analytics/sinks"
-import { createTestJobs, defineJob, inProcessJobs } from "@dobby-ai/kit-server/jobs"
+} from "@dobbykit/kit-server/adapters"
+import { cloudflareQueue } from "@dobbykit/kit-server/adapters/cloudflare"
+import { fsBlobStore } from "@dobbykit/kit-server/adapters/node"
+import { upstashKv } from "@dobbykit/kit-server/adapters/upstash"
+import { vercelDefer } from "@dobbykit/kit-server/adapters/vercel"
+import { createAnalyticsEngine } from "@dobbykit/kit-server/analytics/engine"
+import { httpSink, memorySink } from "@dobbykit/kit-server/analytics/sinks"
+import { createTestJobs, defineJob, inProcessJobs } from "@dobbykit/kit-server/jobs"
 import { z } from "zod"
 
 let pass = 0
@@ -139,8 +139,8 @@ console.log(`node ${process.version}`)
         "export async function resolve(s, c, n) { if (s === '@opentelemetry/api') throw Object.assign(new Error('absent'), { code: 'ERR_MODULE_NOT_FOUND' }); return n(s, c) }"))
     }
     const { Hono } = await import("hono")
-    const { traceMiddleware, withSpan } = await import("@dobby-ai/kit-server/observability/trace")
-    const { requestLog } = await import("@dobby-ai/kit-server/observability/request-log")
+    const { traceMiddleware, withSpan } = await import("@dobbykit/kit-server/observability/trace")
+    const { requestLog } = await import("@dobbykit/kit-server/observability/request-log")
     const lines = []
     const logger = Object.fromEntries(["trace", "debug", "info", "warn", "error", "fatal"].map((l) => [l, (m, f) => lines.push({ m, ...f })]))
     const app = new Hono()

@@ -28,8 +28,8 @@ description: Scaffold a new app, or add Dobby Kit to a React app you already hav
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui @dobby-ai/kit-tokens
-npm i @dobby-ai/kit-lib
+npm i @dobbykit/kit-ui @dobbykit/kit-tokens
+npm i @dobbykit/kit-lib
 npm i class-variance-authority clsx
 npm i tailwind-merge lucide-react
 ```
@@ -38,8 +38,8 @@ npm i tailwind-merge lucide-react
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui @dobby-ai/kit-tokens
-pnpm add @dobby-ai/kit-lib
+pnpm add @dobbykit/kit-ui @dobbykit/kit-tokens
+pnpm add @dobbykit/kit-lib
 pnpm add class-variance-authority clsx
 pnpm add tailwind-merge lucide-react
 ```
@@ -48,8 +48,8 @@ pnpm add tailwind-merge lucide-react
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui @dobby-ai/kit-tokens
-bun add @dobby-ai/kit-lib
+bun add @dobbykit/kit-ui @dobbykit/kit-tokens
+bun add @dobbykit/kit-lib
 bun add class-variance-authority clsx
 bun add tailwind-merge lucide-react
 ```
@@ -64,16 +64,16 @@ bun add tailwind-merge lucide-react
 
 ```css title="src/app.css"
 @import "tailwindcss";
-@import "@dobby-ai/kit-tokens/dobby.css";
-@import "@dobby-ai/kit-tokens/base.css";
+@import "@dobbykit/kit-tokens/dobby.css";
+@import "@dobbykit/kit-tokens/base.css";
 
 /* Tailwind does not scan node_modules, and
-   @dobby-ai/kit-ui ships compiled JS whose class names
+   @dobbykit/kit-ui ships compiled JS whose class names
    must be seen or every component renders unstyled. The theme
    cannot declare this: a package does not know where it is
    installed. Must come after the @import rules: CSS requires
    imports first. */
-@source "../node_modules/@dobby-ai/kit-ui/dist";
+@source "../node_modules/@dobbykit/kit-ui/dist";
 ```
 
 Other themes: [Themes](/docs/packages/tokens/themes). Your own: [Make a Theme](/docs/guides/add-theme).
@@ -122,7 +122,7 @@ export default defineConfig({ plugins: [react(), tailwindcss()] })
 
 ```tsx title="src/main.tsx"
 import { ThemeProvider } from
-  "@dobby-ai/kit-ui/components/theme-provider"
+  "@dobbykit/kit-ui/components/theme-provider"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./App"
@@ -143,7 +143,7 @@ createRoot(document.getElementById("root")!).render(
 ### Render a Button
 
 ```tsx title="src/App.tsx"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/kit-ui/components/button"
 
 export function App() {
   return <Button>Hello Dobby Kit</Button>

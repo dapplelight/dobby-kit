@@ -5,7 +5,7 @@ import {
   InboxItem,
   NotificationInbox,
   NotificationPreferences,
-} from "@dobby-ai/kit-ui/screens/notification-screens"
+} from "@dobbykit/kit-ui/screens/notification-screens"
 import {
   AcceptInvitePage,
   InviteDialog,
@@ -14,7 +14,7 @@ import {
   type OrgMember,
   OrgSettings,
   OrgSwitcher,
-} from "@dobby-ai/kit-ui/screens/org-screens"
+} from "@dobbykit/kit-ui/screens/org-screens"
 import {
   ConsentList,
   type ConsentPurpose,
@@ -22,14 +22,14 @@ import {
   type DataRequestRow,
   DataRequests,
   PrivacySection,
-} from "@dobby-ai/kit-ui/screens/privacy-screens"
+} from "@dobbykit/kit-ui/screens/privacy-screens"
 import {
   AvatarStack,
   EditingBadge,
   type PresenceMemberView,
   RecordChangedBanner,
   TypingIndicator,
-} from "@dobby-ai/kit-ui/screens/realtime-screens"
+} from "@dobbykit/kit-ui/screens/realtime-screens"
 import {
   ComponentStatusList,
   IncidentForm,
@@ -39,19 +39,19 @@ import {
   type StatusIncidentView,
   StatusPage,
   type StatusSummaryView,
-} from "@dobby-ai/kit-ui/screens/status-screens"
+} from "@dobbykit/kit-ui/screens/status-screens"
 import {
   type ChartAudienceView,
   type ChartDayView,
   type ChartResultView,
   SubscriptionCharts,
-} from "@dobby-ai/kit-ui/screens/subscription-charts"
+} from "@dobbykit/kit-ui/screens/subscription-charts"
 import {
   ApprovalInboxCard,
   type WorkflowApprovalView,
   WorkflowRunTimeline,
   type WorkflowStepView,
-} from "@dobby-ai/kit-ui/screens/workflow-screens"
+} from "@dobbykit/kit-ui/screens/workflow-screens"
 import { type ReactNode, useEffect, useRef } from "react"
 import { answer, type Fixtures, minutesAgo, QA_VARIANT } from "./shared"
 

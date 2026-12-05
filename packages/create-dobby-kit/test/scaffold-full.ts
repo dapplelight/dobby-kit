@@ -44,7 +44,7 @@ async function installFromLocalPacks(dir: string) {
   for (const p of PACKAGES) await $`npm pack ${ROOT}/packages/${p}`.cwd(dir).quiet()
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
   for (const f of readdirSync(dir).filter((f) => f.endsWith(".tgz"))) {
-    const name = `@dobby-ai/${f.replace(/^dobby-ai-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`
+    const name = `@dobbykit/${f.replace(/^dobbykit-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`
     pkg.dependencies[name] = `file:./${f}`
   }
   writeFileSync(join(dir, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`)

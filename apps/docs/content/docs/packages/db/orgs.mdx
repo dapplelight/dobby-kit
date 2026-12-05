@@ -5,9 +5,9 @@ description: "Multi-tenant organisations: members, roles, permissions, custom do
 
 ## Usage
 ```ts
-import { orgTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { scoped } from "@dobby-ai/kit-db"
-import { createOrgs } from "@dobby-ai/kit-db/orgs"
+import { orgTables } from "@dobbykit/kit-db/columns/sqlite"
+import { scoped } from "@dobbykit/kit-db"
+import { createOrgs } from "@dobbykit/kit-db/orgs"
 import { db } from "../db"
 
 const userId = "u_1"
@@ -111,7 +111,7 @@ export async function orgFor(request: Request) {
 
 ### Your own roles
 ```ts
-import { createOrgs, defineRoles, ORG_PERMISSIONS } from "@dobby-ai/kit-db/orgs"
+import { createOrgs, defineRoles, ORG_PERMISSIONS } from "@dobbykit/kit-db/orgs"
 import { db, tables } from "../db"
 
 const roles = defineRoles({

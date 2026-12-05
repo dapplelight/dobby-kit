@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import {
   type AdminApi,
   AdminAuditTrail,
@@ -19,7 +19,7 @@ import {
   AdminTable,
   AdminToolbar,
   useAdmin,
-} from "@dobby-ai/kit-ui/screens/admin-screens"
+} from "@dobbykit/kit-ui/screens/admin-screens"
 import { useMemo, useState } from "react"
 
 const col = (name: string, over: Record<string, unknown> = {}) => ({

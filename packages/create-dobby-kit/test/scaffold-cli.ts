@@ -42,8 +42,8 @@ try {
   const json = JSON.parse(pkg)
   ok(
     "cli deps: lib and tokens, no react, no CLI framework",
-    !!json.dependencies["@dobby-ai/kit-lib"] &&
-      !!json.dependencies["@dobby-ai/kit-tokens"] &&
+    !!json.dependencies["@dobbykit/kit-lib"] &&
+      !!json.dependencies["@dobbykit/kit-tokens"] &&
       Object.keys(json.dependencies).length === 2,
   )
   ok("build script compiles to dist/<name>", json.scripts.build.includes("dist/__scaffold_cli__"))
@@ -58,7 +58,7 @@ try {
 
   for (const p of ["lib", "tokens"]) {
     const tgz = (await $`npm pack ${ROOT}/packages/${p}`.cwd(DIR).quiet()).text().trim()
-    pkg = pkg.replace(new RegExp(`("@dobby-ai/kit-${p}": )"[^"]+"`), `$1"file:./${tgz}"`)
+    pkg = pkg.replace(new RegExp(`("@dobbykit/kit-${p}": )"[^"]+"`), `$1"file:./${tgz}"`)
   }
   writeFileSync(pkgPath, pkg)
   await $`bun install`.cwd(DIR).quiet()

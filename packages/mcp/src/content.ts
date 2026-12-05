@@ -196,10 +196,10 @@ const parse = (v: string): Version => {
 }
 const cmp = (a: Version, b: Version) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 
-/** `server`, `kit-server` and `@dobby-ai/kit-server` all name one package. */
+/** `server`, `kit-server` and `@dobbykit/kit-server` all name one package. */
 export function packageKey(name: string): string {
   const bare = name
-    .replace(/^@(?:dapplelight|dobby-ai)\//, "") // legacy-name
+    .replace(/^@(?:dapplelight|dobby-ai|dobbykit)\//, "") // legacy-name
     .replace(/^signet-/, "kit-") // legacy-name
     .replace(/^create-signet-app$/, "create-dobby-kit") // legacy-name
   return bare === "create-dobby-kit" || bare.startsWith("kit-") ? bare : `kit-${bare}`

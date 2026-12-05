@@ -5,8 +5,8 @@ description: "One async key-value interface for strings, with an adapter per pla
 
 ## Usage
 ```ts
-import { webStorage, chromeStorage, indexedDbStorage, memoryStorage } from "@dobby-ai/kit-lib/storage"
-import { fileStorage } from "@dobby-ai/kit-lib/storage/file"
+import { webStorage, chromeStorage, indexedDbStorage, memoryStorage } from "@dobbykit/kit-lib/storage"
+import { fileStorage } from "@dobbykit/kit-lib/storage/file"
 
 const storage = webStorage() // localStorage, looked up on first use
 
@@ -28,7 +28,7 @@ Nothing touches a platform global at import time, so it loads in a service worke
 | `chromeStorage(area?)` | `chrome.storage.local` by default (needs the `storage` permission). `watch` follows every extension context |
 | `indexedDbStorage(options?)` | IndexedDB; works in a service worker. Options `db` (`"signet"`), `store` (`"kv"`), `indexedDB` |
 | `tauriStorage(store)` | A Tauri plugin-store `Store` you pass in; saves after each write |
-| `fileStorage(path)` | From `@dobby-ai/kit-lib/storage/file`. JSON file for Node and Bun; its own path so browsers never import `node:fs` |
+| `fileStorage(path)` | From `@dobbykit/kit-lib/storage/file`. JSON file for Node and Bun; its own path so browsers never import `node:fs` |
 | `StorageAdapter`, `ChromeStorageAreaLike`, `TauriStoreLike` | Types |
 
 ### StorageAdapter

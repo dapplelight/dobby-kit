@@ -1,10 +1,10 @@
-# @dobby-ai/kit-config
+# @dobbykit/kit-config
 
 Dobby Kit's house Biome preset and TypeScript bases, so an app extends one config
 instead of carrying a hand-copied one that drifts.
 
 ```bash
-bun add -d @dobby-ai/kit-config @biomejs/biome typescript
+bun add -d @dobbykit/kit-config @biomejs/biome typescript
 ```
 
 ## Biome
@@ -12,7 +12,7 @@ bun add -d @dobby-ai/kit-config @biomejs/biome typescript
 ```json
 {
   "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
-  "extends": ["@dobby-ai/kit-config/biome"],
+  "extends": ["@dobbykit/kit-config/biome"],
   "files": { "includes": ["**", "!**/dist"] }
 }
 ```
@@ -35,7 +35,7 @@ root config (the test checks this).
 
 ```json
 {
-  "extends": "@dobby-ai/kit-config/tsconfig/react.json",
+  "extends": "@dobbykit/kit-config/tsconfig/react.json",
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client"]

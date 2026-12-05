@@ -1,6 +1,6 @@
 "use client"
 
-import { Slider } from "@dobby-ai/kit-ui/components/slider"
+import { Slider } from "@dobbykit/kit-ui/components/slider"
 import { useState } from "react"
 
 export function SliderDemo() {

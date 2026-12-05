@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
+import { Button } from "@dobbykit/kit-ui/components/button"
+import { Stepper } from "@dobbykit/kit-ui/components/stepper"
 import { useState } from "react"
 
 const steps = [

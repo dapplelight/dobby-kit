@@ -7,14 +7,14 @@ description: "Launch tooling in your own database: waitlist, one-shot invites, r
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-db drizzle-orm
+npm i @dobbykit/kit-db drizzle-orm
 ```
 </Step>
 <Step>
 ### Create the tables and service
 ```ts title="src/server/growth.ts"
-import { growthTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createGrowth } from "@dobby-ai/kit-db/growth"
+import { growthTables } from "@dobbykit/kit-db/columns/sqlite"
+import { createGrowth } from "@dobbykit/kit-db/growth"
 import { db } from "./db"
 
 export const { waitlist, invites, referralCodes, referrals, marks, feedback } = growthTables()

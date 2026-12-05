@@ -42,9 +42,9 @@ Open `http://localhost:5173`. `full` needs [Bun](https://bun.sh) 1.3+ installed,
 <AgentPrompt title="Scaffold a Dobby Kit app">
 Create a new app with `npx create-dobby-kit@latest my-app --starter full`, then run `cd my-app`, `npm install` and `npm run dev`. Use `--platform api` for a backend only, `--platform web` for a frontend only, `--starter mobile` for an Expo app and its API, or another starter such as `--starter saas` for a different mix.
 
-Add the Dobby Kit MCP server first so you can look up components, themes and conventions: `claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp`.
+Add the Dobby Kit MCP server first so you can look up components, themes and conventions: `claude mcp add dobby-kit -- bunx @dobbykit/kit-mcp`.
 
-Build every screen from `@dobby-ai/kit-ui` components and `@dobby-ai/kit-tokens` themes, and use the generated typed API client in src/lib/api.ts. Do not hand-roll buttons, inputs or fetch wrappers. Run lint, typecheck and tests before you finish.
+Build every screen from `@dobbykit/kit-ui` components and `@dobbykit/kit-tokens` themes, and use the generated typed API client in src/lib/api.ts. Do not hand-roll buttons, inputs or fetch wrappers. Run lint, typecheck and tests before you finish.
 </AgentPrompt>
 
 <Cards>

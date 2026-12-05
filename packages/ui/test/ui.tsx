@@ -1,5 +1,5 @@
 /**
- * Pure-logic checks for @dobby-ai/kit-ui: cn's type ramp, variant classes,
+ * Pure-logic checks for @dobbykit/kit-ui: cn's type ramp, variant classes,
  * exported table features, theme fallbacks. Static rendering only, no DOM.
  */
 import type { ColumnDef } from "@tanstack/react-table"

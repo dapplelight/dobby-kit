@@ -1,5 +1,5 @@
 "use client"
-import { Markdown, MarkdownToc } from "@dobby-ai/kit-ui/components/markdown"
+import { Markdown, MarkdownToc } from "@dobbykit/kit-ui/components/markdown"
 
 const changelog = `# Release 2.4
 

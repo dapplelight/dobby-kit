@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/kit-ui/components/button"
 import {
   Card,
   CardContent,
@@ -7,9 +7,9 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@dobby-ai/kit-ui/components/card"
-import { Input } from "@dobby-ai/kit-ui/components/input"
-import { Label } from "@dobby-ai/kit-ui/components/label"
+} from "@dobbykit/kit-ui/components/card"
+import { Input } from "@dobbykit/kit-ui/components/input"
+import { Label } from "@dobbykit/kit-ui/components/label"
 
 /** The homepage "Create your account" tile, also the Button and Input composition. */
 export function SignUpCardDemo() {

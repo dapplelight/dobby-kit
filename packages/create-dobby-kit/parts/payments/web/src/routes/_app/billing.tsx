@@ -1,4 +1,4 @@
-import { BillingScreen, plansFromEntitlements } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { BillingScreen, plansFromEntitlements } from "@dobbykit/kit-ui/screens/billing-screens"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { toast } from "sonner"

@@ -1,6 +1,6 @@
 "use client"
 
-import { StatStrip } from "@dobby-ai/kit-ui/components/stat-strip"
+import { StatStrip } from "@dobbykit/kit-ui/components/stat-strip"
 
 export function StatStripDemo() {
   return (

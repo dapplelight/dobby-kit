@@ -1,4 +1,4 @@
-/* @dobby-ai/kit-tokens — base styles. Import after a theme. */
+/* @dobbykit/kit-tokens — base styles. Import after a theme. */
 
 /* animate-in, fade-in-0, zoom-in-95 and friends, used by the overlay components. */
 @import "tw-animate-css";

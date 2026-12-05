@@ -12,11 +12,11 @@ import {
   MentionTextarea,
   VersionDiff,
   VersionHistory,
-} from "@dobby-ai/kit-ui/screens/collab-screens"
+} from "@dobbykit/kit-ui/screens/collab-screens"
 import {
   CostDashboard,
   type CostDashboardData,
-} from "@dobby-ai/kit-ui/screens/cost-dashboard"
+} from "@dobbykit/kit-ui/screens/cost-dashboard"
 import {
   ExperimentForm,
   ExperimentList,
@@ -26,13 +26,13 @@ import {
   type ExperimentView,
   PricingExperimentResults,
   type PricingReadoutView,
-} from "@dobby-ai/kit-ui/screens/experiment-screens"
+} from "@dobbykit/kit-ui/screens/experiment-screens"
 import {
   ExpressCheckout,
   FunnelQuestion,
   FunnelRedemption,
   WebFunnel,
-} from "@dobby-ai/kit-ui/screens/funnel-screens"
+} from "@dobbykit/kit-ui/screens/funnel-screens"
 import {
   FeedbackForm,
   FeedbackWidget,
@@ -41,14 +41,14 @@ import {
   ReferralCard,
   WaitlistJoin,
   WhatsNew,
-} from "@dobby-ai/kit-ui/screens/growth-screens"
+} from "@dobbykit/kit-ui/screens/growth-screens"
 import {
   CustomerCenter,
   CustomerTimeline,
   PromotionalGrantForm,
   type RemoteOffering,
   RemotePaywall,
-} from "@dobby-ai/kit-ui/screens/monetisation-screens"
+} from "@dobbykit/kit-ui/screens/monetisation-screens"
 import { type ReactNode, useState } from "react"
 import { answer, type Fixtures, minutesAgo, QA_NOW_ISO, QA_VARIANT } from "./shared"
 

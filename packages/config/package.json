@@ -1,5 +1,5 @@
 {
-  "name": "@dobby-ai/kit-config",
+  "name": "@dobbykit/kit-config",
   "version": "0.2.2",
   "license": "MIT",
   "description": "Dobby Kit's shared Biome preset and TypeScript bases.",

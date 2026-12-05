@@ -113,7 +113,7 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
   )
   ok(
     "components carry their import path",
-    /- `tabs`: `@dobby-ai\/kit-ui\/components\/tabs`/.test(plan),
+    /- `tabs`: `@dobbykit\/kit-ui\/components\/tabs`/.test(plan),
   )
   ok("data lines come from plan_page", plan.includes("- plans: name, price per interval"))
   ok("data models name the records", /## Data models\n\n- `items`: /.test(plan), plan)
