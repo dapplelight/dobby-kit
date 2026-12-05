@@ -265,6 +265,7 @@ function DiffView({
           key={`${file.path}-${i}`}
           file={file}
           split={split}
+          wrap={split || !notPhone}
           annotations={annotations.filter((a) => a.file === file.path)}
           defaultOpen={!defaultCollapsed.includes(file.path)}
           onFileToggle={onFileToggle}
@@ -289,6 +290,7 @@ function Counts({ add, del }: { add: number; del: number }) {
 function DiffFileCard({
   file,
   split,
+  wrap,
   annotations,
   defaultOpen,
   onFileToggle,
@@ -296,6 +298,8 @@ function DiffFileCard({
 }: {
   file: DiffFile
   split: boolean
+  /** Long lines wrap (split and phones) instead of scrolling sideways. */
+  wrap: boolean
   annotations: DiffAnnotation[]
   defaultOpen: boolean
   onFileToggle?: (path: string, open: boolean) => void
@@ -326,7 +330,7 @@ function DiffFileCard({
       <div
         data-slot="diff-view-header"
         className={cn(
-          "flex min-h-11 items-center gap-1 pr-1 group-data-open/file:border-b group-data-open/file:border-border-subtle",
+          "flex min-h-11 items-center gap-1 p-1 group-data-open/file:border-b group-data-open/file:border-border-subtle",
           classNames.header,
         )}
       >
@@ -337,7 +341,7 @@ function DiffFileCard({
               {...p}
               data-slot="diff-view-trigger"
               className={cn(
-                "flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tl-xl py-2 pl-3 text-left outline-none transition-colors hover:bg-bg-elevated focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset group-data-closed/file:rounded-bl-xl",
+                "flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg py-2 pr-3 pl-3 text-left outline-none transition-colors hover:bg-bg-elevated focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                 classNames.trigger,
               )}
             />
@@ -394,7 +398,24 @@ function DiffFileCard({
         )}
       >
         <div className="@container overflow-x-auto overscroll-x-contain">
-          <table className="w-full min-w-full border-collapse font-mono text-[12.5px] leading-5">
+          <table
+            className={cn(
+              "w-full min-w-full border-collapse font-mono text-[12.5px] leading-5",
+              // Split: two equal halves, long lines wrap so both sides stay in step.
+              split && "table-fixed",
+              // Split and phones: long lines wrap under the code, past the sign.
+              wrap &&
+                "[&_[data-slot=diff-view-code]]:whitespace-pre-wrap [&_[data-slot=diff-view-code]]:[overflow-wrap:anywhere]",
+            )}
+          >
+            {split && (
+              <colgroup>
+                <col className="w-14" />
+                <col />
+                <col className="w-14" />
+                <col />
+              </colgroup>
+            )}
             <tbody>
               {file.hunks.map((hunk, hi) => (
                 <HunkRows
@@ -455,9 +476,11 @@ function HunkRows({
     <tr data-slot="diff-view-hunk">
       <td
         colSpan={cols}
-        className={cn("bg-accent-blue/8 px-3 py-1 text-text-muted whitespace-pre", classNames.hunk)}
+        className={cn("bg-accent-blue/8 px-3 py-1 text-text-muted", classNames.hunk)}
       >
-        <span className="sticky left-3">{hunk.header}</span>
+        <span className="sticky left-3 block max-w-[calc(100cqw-1.5rem)] truncate whitespace-pre">
+          {hunk.header}
+        </span>
       </td>
     </tr>
   )
@@ -517,16 +540,13 @@ function HunkRows({
                 n={left?.oldLine}
                 className={classNames.gutter}
               />
-              <Code
-                line={left}
-                className={cn("w-1/2 border-r border-border-subtle", classNames.code)}
-              />
+              <Code line={left} className={cn("border-r border-border-subtle", classNames.code)} />
               <Gutter
                 kind={right?.kind ?? "empty"}
                 n={right?.newLine}
                 className={classNames.gutter}
               />
-              <Code line={right} className={cn("w-1/2", classNames.code)} />
+              <Code line={right} className={classNames.code} />
             </tr>
             {oldNotes.map((a, k) => (
               <NoteRow
@@ -590,14 +610,14 @@ function Code({ line, className }: { line?: DiffLine; className?: string }) {
     <td
       data-slot="diff-view-code"
       data-kind={kind}
-      className={cn("align-top whitespace-pre pr-6 text-text-primary", ROW[kind], className)}
+      className={cn("align-top whitespace-pre pr-6 pl-5 text-text-primary", ROW[kind], className)}
     >
       {line && (
         <>
           <span
             aria-hidden
             className={cn(
-              "inline-block w-5 select-none text-center",
+              "-ml-5 inline-block w-5 select-none text-center",
               line.kind === "add"
                 ? "text-accent-green"
                 : line.kind === "del"

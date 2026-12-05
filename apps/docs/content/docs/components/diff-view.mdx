@@ -75,7 +75,7 @@ import { DiffView } from "@dobby-ai/kit-ui/components/diff-view"
 
 Pass the text of `git diff` (or `diff -u`). DiffView parses it itself, with no library: files, hunks, added, removed and unchanged lines, renames, new and deleted files, and the "No newline at end of file" marker. `parseDiff` is exported if you need the files without the view.
 
-Each file is a row with a chevron, its path, `+N −N` and a copy button. Click it, or press Enter or Space, to close or open the file; it slides shut, and does not move at all when the user prefers reduced motion. Added and removed rows get a soft tint with a strong strip in the gutter. Long lines scroll sideways inside the file, never the page.
+Each file is a row with a chevron, its path, `+N −N` and a copy button. Click it, or press Enter or Space, to close or open the file; it slides shut, and does not move at all when the user prefers reduced motion. Added and removed rows get a soft tint with a strong strip in the gutter. Long lines never scroll the page: in one column on a wide screen they scroll sideways inside the file; in two columns and on phones they wrap under the code, so both sides stay in step.
 
 `layout="auto"` (the default) shows two columns, old and new, at 834px wide and up. `"split"` asks for two columns from 768px; phones always get one column. In two columns the empty side of an added or removed line is hatched.
 
