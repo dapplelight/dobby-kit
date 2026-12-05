@@ -81,7 +81,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   `@dobby-ai/kit-ui/components/metric-headline`) and `privacy-mask` (a
   one-tap "hide values" display setting, not a security boundary).
 - Run traces and review rows: `action-row`, `stage-rail`, `decision-callout`,
-  `fold` and `logo-stack`, see
+  `fold`, `log-view` and `logo-stack`, see
   [Run traces and review rows](#run-traces-and-review-rows).
 - Extras: a virtualised `data-table`, `combobox`, `stat-strip`,
   `markdown` (safe by default), `emoji-picker`. `markdown`
@@ -352,7 +352,8 @@ Demo: `data-edit.html` in the showcase.
 
 ### Run traces and review rows
 
-`stage-rail`, `decision-callout` and `logo-stack` are in the main barrel.
+`stage-rail`, `decision-callout`, `log-view` and `logo-stack` are in the main
+barrel.
 `action-row` and `fold` are imported from their own paths; `fold` renders
 Markdown, so it needs the optional peers `markdown` needs.
 
@@ -377,6 +378,15 @@ import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
 import { StageRail } from "@dobby-ai/kit-ui"
 
 <StageRail aria-label="Run progress" stages={["Plan", "Build", "Verify"]} current={1} />
+```
+
+`LogView`: a live log that follows new lines until the reader scrolls up,
+then offers "Jump to latest". Search marks every match; copy takes it all.
+
+```tsx
+import { LogView } from "@dobby-ai/kit-ui"
+
+<LogView lines={[{ time: "09:00:01", level: "info", text: "Started" }, "plain line"]} />
 ```
 
 `DecisionCallout`: what was decided and why, inside a `TimelineItem`.

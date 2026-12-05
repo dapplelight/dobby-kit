@@ -75,6 +75,15 @@ export const defaultLabels = {
   traceUnderFloor: "< 0.1s",
   traceHidden: (n: number) => (n === 1 ? "1 step hidden" : `${n} steps hidden`),
   traceEmpty: "No steps yet",
+  logLabel: "Log",
+  logSearch: "Search log",
+  logMatches: (n: number) => (n === 0 ? "No matches" : n === 1 ? "1 match" : `${n} matches`),
+  logLive: "Live",
+  logPaused: "Paused",
+  logEmpty: "Waiting for output…",
+  copyLog: "Copy log",
+  logCopied: "Copied",
+  jumpToLatest: "Jump to latest",
 }
 
 export type Labels = typeof defaultLabels
