@@ -6,7 +6,7 @@ description: "Copy, debounce, media query, local storage, intersection and realt
 ## Usage
 
 ```tsx
-import { useDebounce } from "@dobby-ai/kit-ui/hooks/use-debounce"
+import { useDebounce } from "@dobbykit/ui/hooks/use-debounce"
 import { useState } from "react"
 
 export function CustomerSearch() {
@@ -33,14 +33,14 @@ export function CustomerSearch() {
 | `hooks/use-channel`: `useRecordChanges(client, channel, options?)` | `{ change, changed, dismiss }` for a "this record changed" banner. |
 | `hooks/use-channel` types | `PresenceMember`, `StateEntry`, `ChannelEvent`, `ConnectionStatus`, `ChannelSnapshot`, `RealtimeClientOptions`, `RealtimeClient`. |
 
-Each hook is its own path, for example `@dobby-ai/kit-ui/hooks/use-copy`.
+Each hook is its own path, for example `@dobbykit/ui/hooks/use-copy`.
 
 ## Examples
 
 ### Copy button
 
 ```tsx
-import { useCopy } from "@dobby-ai/kit-ui/hooks/use-copy"
+import { useCopy } from "@dobbykit/ui/hooks/use-copy"
 
 export function CopyInvoiceLink({ url }: { url: string }) {
   const { copy, copied } = useCopy()
@@ -59,7 +59,7 @@ export function CopyInvoiceLink({ url }: { url: string }) {
 Use `useMediaQuery` only when the component changes. For style changes, use Tailwind responsive classes.
 
 ```tsx
-import { DESKTOP_QUERY, useMediaQuery } from "@dobby-ai/kit-ui/hooks/use-media-query"
+import { DESKTOP_QUERY, useMediaQuery } from "@dobbykit/ui/hooks/use-media-query"
 
 export function useIsDesktop() {
   return useMediaQuery(DESKTOP_QUERY)
@@ -71,7 +71,7 @@ export function useIsDesktop() {
 The server render and first client render use `initial`, so hydration matches. Setting `undefined` removes the key.
 
 ```tsx
-import { useLocalStorage } from "@dobby-ai/kit-ui/hooks/use-local-storage"
+import { useLocalStorage } from "@dobbykit/ui/hooks/use-local-storage"
 
 export function useCompactTable() {
   return useLocalStorage<boolean>("orders.compact", false)
@@ -83,7 +83,7 @@ export function useCompactTable() {
 Without IntersectionObserver the element counts as visible, so content still loads.
 
 ```tsx
-import { useIntersection } from "@dobby-ai/kit-ui/hooks/use-intersection"
+import { useIntersection } from "@dobbykit/ui/hooks/use-intersection"
 import { useEffect } from "react"
 
 export function LoadMore({ onVisible }: { onVisible: () => void }) {
@@ -100,7 +100,7 @@ Options extend `IntersectionObserverInit`, plus `once` (default `false`) to stop
 ### Live presence on a document
 
 ```tsx
-import { createRealtimeClient, useChannel } from "@dobby-ai/kit-ui/hooks/use-channel"
+import { createRealtimeClient, useChannel } from "@dobbykit/ui/hooks/use-channel"
 
 const live = createRealtimeClient({ url: "/realtime?org=acme" })
 
@@ -129,4 +129,4 @@ export function InvoiceEditor({ id }: { id: string }) {
 
 The client reconnects, rejoins every channel resuming from the last event, drops duplicate events and applies shared state by version. Methods: `join`, `snapshot`, `subscribe`, `onEvent`, `presence`, `set`, `acknowledge`, `close`.
 
-`useChannel` returns the snapshot (`status`, `joined`, `error`, `members`, `state`, `stale`, `conflict`) plus `setTyping`, `setEditing`, `set` and `acknowledge`. Pair it with the server's `@dobby-ai/kit-server/realtime` hub.
+`useChannel` returns the snapshot (`status`, `joined`, `error`, `members`, `state`, `stale`, `conflict`) plus `setTyping`, `setEditing`, `set` and `acknowledge`. Pair it with the server's `@dobbykit/server/realtime` hub.

@@ -9,7 +9,7 @@ import { WorkflowRunTimelineDemo, ApprovalInboxCardDemo, WaitingTextDemo } from 
   <WorkflowRunTimelineDemo />
 
 ```tsx
-import { WorkflowRunTimeline } from "@dobby-ai/kit-ui/screens/workflow-screens"
+import { WorkflowRunTimeline } from "@dobbykit/ui/screens/workflow-screens"
 
 function WorkflowRunTimelineDemo() {
   return (
@@ -41,21 +41,21 @@ function WorkflowRunTimelineDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -74,13 +74,13 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add workflow-screens
 import {
   WorkflowRunTimeline,
   ApprovalInboxCard,
-} from "@dobby-ai/kit-ui/screens/workflow-screens"
+} from "@dobbykit/ui/screens/workflow-screens"
 ```
 
 Data is shaped like kit-db's `wf.get(id)` and `wf.pendingApprovals(user)` (or the JSON from `workflowRoutes`); actions come out as callbacks.
 
 ```tsx
-import { WorkflowRunTimeline } from "@dobby-ai/kit-ui/screens/workflow-screens"
+import { WorkflowRunTimeline } from "@dobbykit/ui/screens/workflow-screens"
 import { cancel, run, steps } from "./workflow"
 
 <WorkflowRunTimeline run={run} steps={steps} onCancel={cancel} />
@@ -94,7 +94,7 @@ import { cancel, run, steps } from "./workflow"
   <WorkflowRunTimelineDemo />
 
 ```tsx
-import { WorkflowRunTimeline } from "@dobby-ai/kit-ui/screens/workflow-screens"
+import { WorkflowRunTimeline } from "@dobbykit/ui/screens/workflow-screens"
 
 function WorkflowRunTimelineDemo() {
   return (
@@ -127,7 +127,7 @@ function WorkflowRunTimelineDemo() {
 
 ```tsx
 import { useState } from "react"
-import { ApprovalInboxCard, type WorkflowApprovalView } from "@dobby-ai/kit-ui/screens/workflow-screens"
+import { ApprovalInboxCard, type WorkflowApprovalView } from "@dobbykit/ui/screens/workflow-screens"
 
 function ApprovalInboxCardDemo() {
   const [approvals, setApprovals] = useState<WorkflowApprovalView[]>([
@@ -157,7 +157,7 @@ A helper that returns one line on what a run is blocked on, or `null`.
   <WaitingTextDemo />
 
 ```tsx
-import { waitingText } from "@dobby-ai/kit-ui/screens/workflow-screens"
+import { waitingText } from "@dobbykit/ui/screens/workflow-screens"
 
 function WaitingTextDemo() {
   const text = waitingText({

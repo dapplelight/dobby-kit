@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -15,7 +15,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@dobby-ai/kit-ui/components/dropdown-menu"
+} from "@dobbykit/ui/components/dropdown-menu"
 import { useState } from "react"
 
 export function DropdownMenuDemo() {

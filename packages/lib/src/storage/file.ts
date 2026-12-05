@@ -2,7 +2,7 @@
  * A JSON file as a `StorageAdapter`, for Node and Bun CLIs. Its own import
  * path so browser bundles never see `node:fs`.
  *
- *   import { fileStorage } from "@dobby-ai/kit-lib/storage/file"
+ *   import { fileStorage } from "@dobbykit/lib/storage/file"
  *   const storage = fileStorage(join(homedir(), ".config", "my-cli", "auth.json"))
  *
  * The file is written owner-only (0600) through a temp file and a rename, so

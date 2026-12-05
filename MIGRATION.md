@@ -7,35 +7,35 @@ sections after this one were written before the rename and use the old names.
 
 | Old | New |
 |---|---|
-| `@dapplelight/signet-ai` | `@dobby-ai/kit-ai` |
-| `@dapplelight/signet-cli` (command `signet`) | `@dobby-ai/kit-cli` (command `dobby-kit`) |
-| `@dapplelight/signet-config` | `@dobby-ai/kit-config` |
-| `@dapplelight/signet-db` | `@dobby-ai/kit-db` |
-| `@dapplelight/signet-lib` | `@dobby-ai/kit-lib` |
-| `@dapplelight/signet-mcp` | `@dobby-ai/kit-mcp` |
-| `@dapplelight/signet-payments` | `@dobby-ai/kit-payments` |
-| `@dapplelight/signet-server` | `@dobby-ai/kit-server` |
-| `@dapplelight/signet-spec` | `@dobby-ai/kit-spec` |
-| `@dapplelight/signet-test` | `@dobby-ai/kit-test` |
-| `@dapplelight/signet-tokens` | `@dobby-ai/kit-tokens` |
-| `@dapplelight/signet-ui` | `@dobby-ai/kit-ui` |
+| `@dapplelight/signet-ai` | `@dobbykit/ai` |
+| `@dapplelight/signet-cli` (command `signet`) | `@dobbykit/cli` (command `dobby-kit`) |
+| `@dapplelight/signet-config` | `@dobbykit/config` |
+| `@dapplelight/signet-db` | `@dobbykit/db` |
+| `@dapplelight/signet-lib` | `@dobbykit/lib` |
+| `@dapplelight/signet-mcp` | `@dobbykit/mcp` |
+| `@dapplelight/signet-payments` | `@dobbykit/payments` |
+| `@dapplelight/signet-server` | `@dobbykit/server` |
+| `@dapplelight/signet-spec` | `@dobbykit/spec` |
+| `@dapplelight/signet-test` | `@dobbykit/test` |
+| `@dapplelight/signet-tokens` | `@dobbykit/tokens` |
+| `@dapplelight/signet-ui` | `@dobbykit/ui` |
 | `create-signet-app` | `create-dobby-kit` |
 | repository `dapplelight/signet` | `dapplelight/dobby-kit` |
 
 To upgrade an app:
 
-1. Replace `@dapplelight/signet-` with `@dobby-ai/kit-` in `package.json`,
+1. Replace `@dapplelight/signet-` with `@dobbykit/` in `package.json`,
    imports, CSS `@import` and `@source` lines, `biome.json` and `tsconfig`
    `extends`.
 2. In `package.json`, set the range of every renamed package to the first
-   version published under its new name (`npm view @dobby-ai/kit-server
+   version published under its new name (`npm view @dobbykit/server
    versions`), then reinstall. An old range such as `^0.6.0` may match nothing
-   under `@dobby-ai`.
+   under `@dobbykit`.
 3. Point workflows that call `dapplelight/signet/.github/workflows/ci-bun.yml`
    at `dapplelight/dobby-kit`. GitHub does not redirect `uses:` after a
    repository rename.
 4. Optional: re-add the MCP server as
-   `claude mcp add dobby-kit -- bunx @dobby-ai/kit-mcp`. Tool permissions are
+   `claude mcp add dobby-kit -- bunx @dobbykit/mcp`. Tool permissions are
    keyed by that name (`mcp__dobby-kit__...`).
 
 Unchanged, so nobody is signed out and no data is orphaned: storage keys,

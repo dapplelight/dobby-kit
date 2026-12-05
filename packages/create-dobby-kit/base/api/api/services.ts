@@ -1,36 +1,36 @@
-import { createExtractor, fakeProvider } from "@dobby-ai/kit-ai" // @ai
+import { createExtractor, fakeProvider } from "@dobbykit/ai" // @ai
 // admin:begin
-import { type AdminContext, type Authorize, defineAdmin, roles } from "@dobby-ai/kit-db/admin"
+import { type AdminContext, type Authorize, defineAdmin, roles } from "@dobbykit/db/admin"
 // admin:end
-import { createAiSpend } from "@dobby-ai/kit-db/ai-spend" // @ai
+import { createAiSpend } from "@dobbykit/db/ai-spend" // @ai
 // payments:begin
-import { createEntitlements } from "@dobby-ai/kit-db/entitlements"
+import { createEntitlements } from "@dobbykit/db/entitlements"
 // payments:end
-import { createGrowth } from "@dobby-ai/kit-db/growth" // @growth
-import { createOfferings } from "@dobby-ai/kit-db/offerings" // @paywalls
+import { createGrowth } from "@dobbykit/db/growth" // @growth
+import { createOfferings } from "@dobbykit/db/offerings" // @paywalls
 // orgs:begin
-import { createOrgs } from "@dobby-ai/kit-db/orgs"
+import { createOrgs } from "@dobbykit/db/orgs"
 // orgs:end
 // privacy:begin
-import { createPrivacy } from "@dobby-ai/kit-db/privacy"
+import { createPrivacy } from "@dobbykit/db/privacy"
 // privacy:end
 // payments:begin
-import { createPayments, sqlStore } from "@dobby-ai/kit-payments"
-import { razorpay } from "@dobby-ai/kit-payments/razorpay"
+import { createPayments, sqlStore } from "@dobbykit/payments"
+import { razorpay } from "@dobbykit/payments/razorpay"
 // payments:end
-import type { KeyValue } from "@dobby-ai/kit-server/adapters"
+import type { KeyValue } from "@dobbykit/server/adapters"
 // auth:begin
-import { kvRateLimitStore } from "@dobby-ai/kit-server/adapters"
+import { kvRateLimitStore } from "@dobbykit/server/adapters"
 // auth:end
 // account:begin
-import { kvApiKeyStore } from "@dobby-ai/kit-server/auth/api-keys"
+import { kvApiKeyStore } from "@dobbykit/server/auth/api-keys"
 // account:end
-import type { ClientLoginOptions } from "@dobby-ai/kit-server/auth/client-login" // @mobile
+import type { ClientLoginOptions } from "@dobbykit/server/auth/client-login" // @mobile
 // auth:begin
-import { devSmsSender, type SmsSender } from "@dobby-ai/kit-server/auth/otp"
-import { kvSessionStore } from "@dobby-ai/kit-server/auth/sessions"
+import { devSmsSender, type SmsSender } from "@dobbykit/server/auth/otp"
+import { kvSessionStore } from "@dobbykit/server/auth/sessions"
 // auth:end
-import { expoPushSender } from "@dobby-ai/kit-server/notify/channels" // @mobile
+import { expoPushSender } from "@dobbykit/server/notify/channels" // @mobile
 // notifications:begin
 import {
   CHANNELS,
@@ -40,9 +40,9 @@ import {
   kvNotifyStore,
   type Senders,
   type Templates,
-} from "@dobby-ai/kit-server/notify/notifier"
+} from "@dobbykit/server/notify/notifier"
 // notifications:end
-import type { LevelSetting } from "@dobby-ai/kit-server/observability/logger"
+import type { LevelSetting } from "@dobbykit/server/observability/logger"
 // notifications:begin
 import { eq } from "drizzle-orm"
 import { z } from "zod"

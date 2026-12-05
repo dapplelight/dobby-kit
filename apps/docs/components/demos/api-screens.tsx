@@ -5,7 +5,7 @@ import {
   type WebhookDeliveryEntry,
   WebhookDeliveryLog,
   type WebhookStatusFilter,
-} from "@dobby-ai/kit-ui/screens/api-screens"
+} from "@dobbykit/ui/screens/api-screens"
 import { useState } from "react"
 import { ClientOnly } from "./client-only"
 

@@ -10,7 +10,7 @@
  *      anything injected), so rendering it directly prints "[object Object]".
  *   2. Pushing server validation errors back onto the right fields, closing
  *      the loop with the `ApiError.details.fieldErrors` envelope that
- *      @dobby-ai/kit-server/http already produces.
+ *      @dobbykit/server/http already produces.
  */
 
 import { ApiError } from "../api/errors.js"

@@ -1,4 +1,4 @@
-import { createEnv } from "@dobby-ai/kit-server/env"
+import { createEnv } from "@dobbykit/server/env"
 import { z } from "zod"
 
 // Every var and secret this Worker reads, declared once. Add a key here, then

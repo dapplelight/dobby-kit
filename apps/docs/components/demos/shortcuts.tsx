@@ -1,6 +1,6 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { ShortcutsHelp, useListNavigation } from "@dobby-ai/kit-ui/components/shortcuts"
+import { Button } from "@dobbykit/ui/components/button"
+import { ShortcutsHelp, useListNavigation } from "@dobbykit/ui/components/shortcuts"
 import { useState } from "react"
 
 const orders = ["ORD-2041", "ORD-2042", "ORD-2043", "ORD-2044"]

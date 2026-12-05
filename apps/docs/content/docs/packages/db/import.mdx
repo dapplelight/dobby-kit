@@ -5,8 +5,8 @@ description: "Validated, chunked, idempotent bulk insert with a report per row."
 
 ## Usage
 ```ts
-import { scoped } from "@dobby-ai/kit-db"
-import { bulkInsert } from "@dobby-ai/kit-db/import"
+import { scoped } from "@dobbykit/db"
+import { bulkInsert } from "@dobbykit/db/import"
 import { contacts } from "./schema"
 import { db } from "./db"
 import { rows, userId } from "./session"
@@ -41,7 +41,7 @@ const report = await bulkInsert(scoped(db, { userId }), contacts, rows, { key: "
 ## Examples
 ### Re-run the same file safely
 ```ts
-import { bulkInsert } from "@dobby-ai/kit-db/import"
+import { bulkInsert } from "@dobbykit/db/import"
 import { contacts } from "./schema"
 import { ops, rows } from "./session"
 
@@ -53,7 +53,7 @@ const again = await bulkInsert(ops, contacts, rows, { key: "email" })
 ### Custom row schema
 ```ts
 import { z } from "zod"
-import { bulkInsert } from "@dobby-ai/kit-db/import"
+import { bulkInsert } from "@dobbykit/db/import"
 import { contacts } from "./schema"
 import { ops, rows } from "./session"
 

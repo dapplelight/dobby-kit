@@ -7,14 +7,14 @@ description: "Every API error has the same JSON shape, validation failures carry
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server @dobby-ai/kit-lib hono zod
+npm i @dobbykit/server @dobbykit/lib hono zod
 ```
 </Step>
 <Step>
 ### Install the handler
 ```ts title="src/app.ts"
-import { getRuntimeEnv } from "@dobby-ai/kit-server/env"
-import { errorHandler } from "@dobby-ai/kit-server/http"
+import { getRuntimeEnv } from "@dobbykit/server/env"
+import { errorHandler } from "@dobbykit/server/http"
 import { Hono } from "hono"
 import { sentry } from "./server/sentry"
 
@@ -30,8 +30,8 @@ app.onError(errorHandler({
 <Step>
 ### Validate input
 ```ts title="src/server/things.ts"
-import { ApiException } from "@dobby-ai/kit-server/http"
-import { parseBody } from "@dobby-ai/kit-server/http/validate"
+import { ApiException } from "@dobbykit/server/http"
+import { parseBody } from "@dobbykit/server/http/validate"
 import { z } from "zod"
 import { app } from "../app"
 import { allowed, create } from "./store"
@@ -49,7 +49,7 @@ A bad body is a 400 with `details.fieldErrors`.
 <Step>
 ### Type the routes for a client
 ```ts title="src/app.ts"
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
+import { zValidator } from "@dobbykit/server/http/validate"
 import { Hono } from "hono"
 import { z } from "zod"
 import { NoteInput, save, get } from "./server/notes"
@@ -63,7 +63,7 @@ export type AppType = typeof app
 <Step>
 ### Read it in the browser
 ```ts title="src/web/note-form.tsx"
-import { ApiError } from "@dobby-ai/kit-lib/api"
+import { ApiError } from "@dobbykit/lib/api"
 import { api } from "./api"
 
 export async function submit(

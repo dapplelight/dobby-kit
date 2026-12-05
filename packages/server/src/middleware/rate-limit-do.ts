@@ -18,7 +18,7 @@
  *   // An entry module may export only handlers and Durable Object classes:
  *   // workerd rejects anything else (a string constant) with "Incorrect type
  *   // for map entry".
- *   export { RateLimitCounter } from "@dobby-ai/kit-server/middleware/rate-limit-do"
+ *   export { RateLimitCounter } from "@dobbykit/server/middleware/rate-limit-do"
  *
  *   // wrangler.jsonc
  *   "durable_objects": { "bindings": [{ "name": "RATE_LIMIT", "class_name": "RateLimitCounter" }] },

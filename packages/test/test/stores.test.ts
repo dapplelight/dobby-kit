@@ -2,9 +2,9 @@
 // and the ledger under renewals, grace periods, billing retry, refunds and
 // revocations, with duplicate and out-of-order delivery.
 import { describe, expect, test } from "bun:test"
-import { isPaymentsError } from "@dobby-ai/kit-payments"
-import { appstore } from "@dobby-ai/kit-payments/appstore"
-import { googleplay } from "@dobby-ai/kit-payments/googleplay"
+import { isPaymentsError } from "@dobbykit/payments"
+import { appstore } from "@dobbykit/payments/appstore"
+import { googleplay } from "@dobbykit/payments/googleplay"
 import { DAY, fakeClock } from "../src/clock"
 import { type FakeAppStore, type FakeGooglePlay, fakeAppStore, fakeGooglePlay } from "../src/stores"
 import { books } from "./harness"

@@ -1,6 +1,6 @@
 <p align="center"><img src="https://raw.githubusercontent.com/dapplelight/dobby-kit/main/docs/brand/mark-color.svg" width="72" height="72" alt="Dobby Kit"></p>
 
-# @dobby-ai/kit-test
+# @dobbykit/test
 
 Testing kit for [Dobby Kit](https://github.com/dapplelight/dobby-kit) apps. Fake
 providers with the real interfaces, Playwright helpers with visual regression
@@ -9,18 +9,18 @@ offline. Not on npm yet (`private: true`).
 
 | Import | What |
 |---|---|
-| `@dobby-ai/kit-test` | `fakeClock`, `fakeFetch`, `fakeSenders` / `fakeSender` / `createOutbox`, `fakeNotifyStore` |
-| `@dobby-ai/kit-test/payments` | `fakeGateway`: Razorpay, Stripe and PayU servers behind the real adapters |
-| `@dobby-ai/kit-test/stores` | `fakeAppStore`, `fakeGooglePlay`: signed payloads from test-generated keys (Node/Bun) |
-| `@dobby-ai/kit-test/ai` | `fakeModel`: the AI SDK's mock language model |
-| `@dobby-ai/kit-test/playwright` | `signInAs`, `seed`, `expectAcrossThemes`, `applyTheme`, `THEMES` |
-| `@dobby-ai/kit-test/overlay` | `DevOverlay` |
-| `@dobby-ai/kit-test/demo` | `createDemo`, `isDemo` |
+| `@dobbykit/test` | `fakeClock`, `fakeFetch`, `fakeSenders` / `fakeSender` / `createOutbox`, `fakeNotifyStore` |
+| `@dobbykit/test/payments` | `fakeGateway`: Razorpay, Stripe and PayU servers behind the real adapters |
+| `@dobbykit/test/stores` | `fakeAppStore`, `fakeGooglePlay`: signed payloads from test-generated keys (Node/Bun) |
+| `@dobbykit/test/ai` | `fakeModel`: the AI SDK's mock language model |
+| `@dobbykit/test/playwright` | `signInAs`, `seed`, `expectAcrossThemes`, `applyTheme`, `THEMES` |
+| `@dobbykit/test/overlay` | `DevOverlay` |
+| `@dobbykit/test/demo` | `createDemo`, `isDemo` |
 
 Every peer is optional; install the one a subpath needs
-(`@dobby-ai/kit-payments`, `@dobby-ai/kit-server` for the notify
+(`@dobbykit/payments`, `@dobbykit/server` for the notify
 fakes and `signInAs`, `ai`, `@playwright/test`, `react` and
-`@dobby-ai/kit-ui`).
+`@dobbykit/ui`).
 
 ## Fake providers
 
@@ -37,8 +37,8 @@ webhooks. Nothing reaches the network. Your webhook route, the inbox and the
 ledger run as in production.
 
 ```ts
-import { createPayments, memoryStore } from "@dobby-ai/kit-payments"
-import { fakeGateway } from "@dobby-ai/kit-test/payments"
+import { createPayments, memoryStore } from "@dobbykit/payments"
+import { fakeGateway } from "@dobbykit/test/payments"
 
 const gw = fakeGateway("razorpay")
 const payments = createPayments({ gateways: [gw], db: memoryStore() })
@@ -74,9 +74,9 @@ real `appstore()` / `googleplay()` adapter; signed transactions and server
 notifications then verify through the adapter's own code.
 
 ```ts
-import { appstore } from "@dobby-ai/kit-payments/appstore"
-import { googleplay } from "@dobby-ai/kit-payments/googleplay"
-import { fakeAppStore, fakeGooglePlay } from "@dobby-ai/kit-test/stores"
+import { appstore } from "@dobbykit/payments/appstore"
+import { googleplay } from "@dobbykit/payments/googleplay"
+import { fakeAppStore, fakeGooglePlay } from "@dobbykit/test/stores"
 
 const apple = fakeAppStore()
 const event = await appstore(apple.config).verifyWebhook(
@@ -95,9 +95,9 @@ for a grace period, otherwise billing retry / account hold), `cancelRenewal`
 (Play: `cancel`), `expire`, `refund` and, on the App Store, `revoke`.
 
 ```ts
-import { appstore } from "@dobby-ai/kit-payments/appstore"
-import { DAY, fakeClock } from "@dobby-ai/kit-test"
-import { fakeAppStore } from "@dobby-ai/kit-test/stores"
+import { appstore } from "@dobbykit/payments/appstore"
+import { DAY, fakeClock } from "@dobbykit/test"
+import { fakeAppStore } from "@dobbykit/test/stores"
 
 const clock = fakeClock("2026-11-01T10:00:00Z")
 const store = fakeAppStore({ now: clock.now })
@@ -119,8 +119,8 @@ transaction; `apple.calls` / `play.calls` record what the adapter asked.
 opt-ins, suppressions) whose TTLs follow the clock you pass.
 
 ```ts
-import { createNotifier, defineTemplates } from "@dobby-ai/kit-server/notify/notifier"
-import { fakeNotifyStore, fakeSenders } from "@dobby-ai/kit-test"
+import { createNotifier, defineTemplates } from "@dobbykit/server/notify/notifier"
+import { fakeNotifyStore, fakeSenders } from "@dobbykit/test"
 import { z } from "zod"
 
 const { outbox, senders } = fakeSenders()
@@ -156,7 +156,7 @@ A string reply is text, anything else is sent as JSON; a list answers in
 order; a function gets the prompt. Streams arrive word by word.
 
 ```ts
-import { fakeModel } from "@dobby-ai/kit-test/ai"
+import { fakeModel } from "@dobbykit/test/ai"
 import { generateText } from "ai"
 
 const model = fakeModel(["first", { budget: 8000 }])
@@ -174,7 +174,7 @@ console.log(model.prompts()[0]) // contains "snowboard"
 
 ```ts
 import { test } from "@playwright/test"
-import { expectAcrossThemes, seed, signInAs } from "@dobby-ai/kit-test/playwright"
+import { expectAcrossThemes, seed, signInAs } from "@dobbykit/test/playwright"
 
 const BASE = "http://localhost:5173"
 const secret = process.env.SESSION_SECRET as string
@@ -205,8 +205,8 @@ Linux baselines and skips the comparison elsewhere; CI runs it in Chromium.
 ## Dev overlay
 
 ```tsx
-import { DevOverlay } from "@dobby-ai/kit-test/overlay"
-import { THEMES } from "@dobby-ai/kit-test/playwright"
+import { DevOverlay } from "@dobbykit/test/overlay"
+import { THEMES } from "@dobbykit/test/playwright"
 
 export const Dev = ({ theme, setTheme }: { theme: string; setTheme: (t: string) => void }) => (
   <DevOverlay themes={THEMES} theme={theme} onThemeChange={setTheme} />
@@ -233,11 +233,11 @@ Keeping it out of production:
 runs with no network and no real provider.
 
 ```ts
-import { createPayments, type PaymentsStore } from "@dobby-ai/kit-payments"
-import { razorpay } from "@dobby-ai/kit-payments/razorpay"
-import { type Sender, kvNotifyStore } from "@dobby-ai/kit-server/notify/notifier"
-import type { KeyValue } from "@dobby-ai/kit-server/adapters"
-import { createDemo, isDemo } from "@dobby-ai/kit-test/demo"
+import { createPayments, type PaymentsStore } from "@dobbykit/payments"
+import { razorpay } from "@dobbykit/payments/razorpay"
+import { type Sender, kvNotifyStore } from "@dobbykit/server/notify/notifier"
+import type { KeyValue } from "@dobbykit/server/adapters"
+import { createDemo, isDemo } from "@dobbykit/test/demo"
 
 declare const env: Record<string, string | undefined>
 declare const db: PaymentsStore

@@ -6,8 +6,8 @@ description: "Delivery body, signed headers and outbox message."
 ## Usage
 
 ```ts
-import { signWebhook } from "@dobby-ai/kit-lib/webhooks"
-import { webhookHeadersSchema } from "@dobby-ai/kit-spec/webhooks"
+import { signWebhook } from "@dobbykit/lib/webhooks"
+import { webhookHeadersSchema } from "@dobbykit/spec/webhooks"
 
 const secret = "whsec_example"
 const body = JSON.stringify({ type: "invoice.paid", timestamp: 1_764_000_000, data: {} })

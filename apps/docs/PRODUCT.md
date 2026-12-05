@@ -4,7 +4,7 @@
 An open-source TypeScript kit for web apps and their APIs: React components on Tailwind v4 with a token contract (a theme is one CSS file), a Workers/Hono server kit (auth, error envelope, validation, rate limits, OAuth), payments over 12 providers with a double-entry ledger, paywalls, AI spend caps, crash-safe workflows, a growth kit, ready-made screens, and an MCP server so coding agents build with it. One line (`mountMcp`) turns validated routes into MCP tools. North star: apps write only business logic; Dobby Kit ships the rest.
 
 ## Stage
-Public beta. Every package is 0.x and published on npm under `@dobby-ai` (scaffolder: `create-dobby-kit`). APIs may move.
+Public beta. Every package is 0.x and published on npm under `@dobbykit` (scaffolder: `create-dobby-kit`). APIs may move.
 
 ## Audience
 1. Indie developers who ship several small apps and want one shared kit instead of copying code between repos.

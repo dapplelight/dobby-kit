@@ -6,7 +6,7 @@ description: "cn() for merging class names, aware of Dobby Kit's type ramp."
 ## Usage
 
 ```tsx
-import { cn } from "@dobby-ai/kit-ui/utils"
+import { cn } from "@dobbykit/ui/utils"
 
 export function StatusDot({ late }: { late: boolean }) {
   return <span className={cn("size-2 rounded-full bg-accent-green", late && "bg-accent-red")} />
@@ -29,7 +29,7 @@ Later classes win over earlier conflicting ones.
 `cn` knows `text-subhead` is a size, not a colour, so both survive.
 
 ```ts
-import { cn } from "@dobby-ai/kit-ui/utils"
+import { cn } from "@dobbykit/ui/utils"
 
 cn("text-subhead", "text-text-primary") // both kept
 cn("text-body", "text-title")           // "text-title"

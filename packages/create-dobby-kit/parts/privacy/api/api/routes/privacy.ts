@@ -1,4 +1,4 @@
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
+import { zValidator } from "@dobbykit/server/http/validate"
 import { Hono } from "hono"
 import { z } from "zod"
 import type { AppEnv } from "../app.ts"

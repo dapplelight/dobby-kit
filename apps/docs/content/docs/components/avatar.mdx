@@ -9,7 +9,7 @@ import { AvatarDemo, AvatarSizesDemo, AvatarInitialsDemo, AvatarGroupDemo } from
   <AvatarDemo />
 
 ```tsx
-import { Avatar, AvatarFallback, AvatarImage } from "@dobby-ai/kit-ui/components/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@dobbykit/ui/components/avatar"
 
 export function Demo() {
   return (
@@ -29,21 +29,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -59,7 +59,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add avatar
 ## Usage
 
 ```tsx
-import { Avatar, AvatarFallback, AvatarImage } from "@dobby-ai/kit-ui/components/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@dobbykit/ui/components/avatar"
 
 <Avatar>
   <AvatarImage src="/avatar.png" alt="Priya Nair" />
@@ -75,7 +75,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@dobby-ai/kit-ui/components
   <AvatarSizesDemo />
 
 ```tsx
-import { Avatar, AvatarFallback } from "@dobby-ai/kit-ui/components/avatar"
+import { Avatar, AvatarFallback } from "@dobbykit/ui/components/avatar"
 
 <Avatar size="sm"><AvatarFallback>PN</AvatarFallback></Avatar>
 <Avatar><AvatarFallback>PN</AvatarFallback></Avatar>
@@ -90,7 +90,7 @@ import { Avatar, AvatarFallback } from "@dobby-ai/kit-ui/components/avatar"
   <AvatarInitialsDemo />
 
 ```tsx
-import { Avatar, AvatarFallback, initials } from "@dobby-ai/kit-ui/components/avatar"
+import { Avatar, AvatarFallback, initials } from "@dobbykit/ui/components/avatar"
 
 {["Priya Nair", "Marcus Chen", "Sofia Alvarez"].map((name) => (
   <Avatar key={name}>
@@ -107,7 +107,7 @@ import { Avatar, AvatarFallback, initials } from "@dobby-ai/kit-ui/components/av
   <AvatarGroupDemo />
 
 ```tsx
-import { Avatar, AvatarFallback } from "@dobby-ai/kit-ui/components/avatar"
+import { Avatar, AvatarFallback } from "@dobbykit/ui/components/avatar"
 import { team, initials } from "./team"
 
 <div className="flex -space-x-2">

@@ -1022,7 +1022,7 @@ export type AdminToolsOptions<C> = {
  * allows this caller are listed, and each call is authorized again.
  *
  * ```ts
- * import { requireApproval } from "@dobby-ai/kit-server/mcp"
+ * import { requireApproval } from "@dobbykit/server/mcp"
  * tools: async ({ c }) => adminTools(admin, { db: dbFor(c), ctx: await adminCtx(c), approve: requireApproval })
  * ```
  */

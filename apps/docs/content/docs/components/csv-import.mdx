@@ -9,7 +9,7 @@ import { CsvImportDemo, CsvImportServerErrorsDemo, CsvImportLabelsDemo } from "@
   <CsvImportDemo />
 
 ```tsx
-import { CsvImport, type CsvField } from "@dobby-ai/kit-ui/domain/csv-import"
+import { CsvImport, type CsvField } from "@dobbykit/ui/domain/csv-import"
 import { useState } from "react"
 
 const schema = {
@@ -57,21 +57,21 @@ export function CsvImportDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -87,7 +87,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add csv-import
 ## Usage
 
 ```tsx
-import { CsvImport, type CsvField } from "@dobby-ai/kit-ui/domain/csv-import"
+import { CsvImport, type CsvField } from "@dobbykit/ui/domain/csv-import"
 import { fields, save } from "./contacts"
 
 <CsvImport fields={fields} onImport={(rows) => save(rows)} />
@@ -103,7 +103,7 @@ The helpers `parseCsv`, `toCsv`, `detectDelimiter`, `csvField`, `autoMatch` and 
   <CsvImportDemo />
 
 ```tsx
-import { CsvImport, type CsvField } from "@dobby-ai/kit-ui/domain/csv-import"
+import { CsvImport, type CsvField } from "@dobbykit/ui/domain/csv-import"
 import { useState } from "react"
 
 const schema = {
@@ -151,7 +151,7 @@ export function CsvImportDemo() {
   <CsvImportServerErrorsDemo />
 
 ```tsx
-import { CsvImport, type CsvField } from "@dobby-ai/kit-ui/domain/csv-import"
+import { CsvImport, type CsvField } from "@dobbykit/ui/domain/csv-import"
 
 const sample = `Full name,E-mail,Plan
 Asha Verma,asha@acme.example,Pro
@@ -193,7 +193,7 @@ export function CsvImportServerErrorsDemo() {
   <CsvImportLabelsDemo />
 
 ```tsx
-import { CsvImport, type CsvField } from "@dobby-ai/kit-ui/domain/csv-import"
+import { CsvImport, type CsvField } from "@dobbykit/ui/domain/csv-import"
 
 const fields: CsvField[] = [
   { key: "name", label: "Customer", aliases: ["Full name"], required: true },

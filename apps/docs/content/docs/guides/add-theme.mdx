@@ -7,7 +7,7 @@ description: "A full light and dark theme from one brand colour, checked for WCA
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-tokens
+npm i @dobbykit/tokens
 ```
 </Step>
 <Step>
@@ -20,7 +20,7 @@ Import `src/brand.css` in place of the base theme.
 <Step>
 ### Or build it in code
 ```ts title="scripts/theme.ts"
-import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dobby-ai/kit-tokens/theme"
+import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dobbykit/tokens/theme"
 
 const theme = buildTheme({ brand: "#e11d48", base: "cinematic" }) // mode: "light" | "dark" | "both"
 console.log(toCss(theme))           // overrides the base's colours in light and dark
@@ -33,7 +33,7 @@ A pale brand comes back darker in light mode, with the change listed.
 <Step>
 ### Write one by hand
 ```css title="src/brand.css"
-@import "@dobby-ai/kit-tokens/dobby.css";
+@import "@dobbykit/tokens/dobby.css";
 
 @theme inline {
   --color-primary: #e11d48;
@@ -41,7 +41,7 @@ A pale brand comes back darker in light mode, with the change listed.
   --color-ring: #e11d48;
 }
 ```
-Keep every variable the contract lists; `@dobby-ai/kit-ui` reads only those.
+Keep every variable the contract lists; `@dobbykit/ui` reads only those.
 </Step>
 </Steps>
 

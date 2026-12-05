@@ -14,11 +14,11 @@ Without compiling: `bun src/index.ts login`.
 
 ## Server side
 
-Mount `clientLoginRoutes` from `@dobby-ai/kit-server/auth/hono` at
+Mount `clientLoginRoutes` from `@dobbykit/server/auth/hono` at
 `/auth/client-login` and register this CLI as a client:
 
 ```ts
-import type { ClientIpTrust } from "@dobby-ai/kit-server/middleware/rate-limit"
+import type { ClientIpTrust } from "@dobbykit/server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
 const TRUST: ClientIpTrust = "none"

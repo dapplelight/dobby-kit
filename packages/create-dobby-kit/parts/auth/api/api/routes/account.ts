@@ -1,7 +1,7 @@
 // account:begin
-import { createApiKey, listApiKeys, revokeApiKey } from "@dobby-ai/kit-server/auth/api-keys"
-import { ApiException } from "@dobby-ai/kit-server/http"
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
+import { createApiKey, listApiKeys, revokeApiKey } from "@dobbykit/server/auth/api-keys"
+import { ApiException } from "@dobbykit/server/http"
+import { zValidator } from "@dobbykit/server/http/validate"
 import { eq } from "drizzle-orm"
 // account:end
 import { Hono } from "hono"

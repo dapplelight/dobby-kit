@@ -7,7 +7,7 @@ import {
   StatusAdmin,
   StatusPage,
   type StatusSummaryView,
-} from "@dobby-ai/kit-ui/screens/status-screens"
+} from "@dobbykit/ui/screens/status-screens"
 
 const summary: StatusSummaryView = {
   status: "degraded",

@@ -7,14 +7,14 @@ description: "Fake payment and notification providers, screenshots across every 
 <Step>
 ### Install
 ```bash
-npm i -D @dobby-ai/kit-test @playwright/test
+npm i -D @dobbykit/test @playwright/test
 ```
 </Step>
 <Step>
 ### Test payments against a fake gateway
 ```ts title="test/payments.test.ts"
-import { createPayments, memoryStore } from "@dobby-ai/kit-payments"
-import { fakeGateway } from "@dobby-ai/kit-test/payments"
+import { createPayments, memoryStore } from "@dobbykit/payments"
+import { fakeGateway } from "@dobbykit/test/payments"
 
 const gw = fakeGateway("razorpay")
 const payments = createPayments({ gateways: [gw], db: memoryStore() })
@@ -27,8 +27,8 @@ console.log(gw.calls.map((x) => x.method)) // ["createCheckout", "verifyWebhook"
 ### Test notifications against fake senders
 ```ts title="test/notify.test.ts"
 import { z } from "zod"
-import { createNotifier, defineTemplates } from "@dobby-ai/kit-server/notify/notifier"
-import { fakeNotifyStore, fakeSenders } from "@dobby-ai/kit-test"
+import { createNotifier, defineTemplates } from "@dobbykit/server/notify/notifier"
+import { fakeNotifyStore, fakeSenders } from "@dobbykit/test"
 
 const { outbox, senders } = fakeSenders()
 const store = fakeNotifyStore()
@@ -52,7 +52,7 @@ console.log(outbox.last("email")?.rendered.subject) // "Welcome, Asha"
 ### Check every theme with Playwright
 ```ts title="e2e/dashboard.spec.ts"
 import { test } from "@playwright/test"
-import { expectAcrossThemes, seed, signInAs } from "@dobby-ai/kit-test/playwright"
+import { expectAcrossThemes, seed, signInAs } from "@dobbykit/test/playwright"
 
 const BASE = "http://localhost:5173"
 const secret = process.env.SESSION_SECRET as string
@@ -72,8 +72,8 @@ Write baselines on the machine or CI image that checks them: they differ by OS a
 <Step>
 ### Add the dev overlay
 ```tsx title="src/dev.tsx"
-import { DevOverlay } from "@dobby-ai/kit-test/overlay"
-import { THEMES } from "@dobby-ai/kit-test/playwright"
+import { DevOverlay } from "@dobbykit/test/overlay"
+import { THEMES } from "@dobbykit/test/playwright"
 
 export const Dev = ({ theme, setTheme }: { theme: string; setTheme: (t: string) => void }) => (
   <DevOverlay themes={THEMES} theme={theme} onThemeChange={setTheme} />
@@ -84,7 +84,7 @@ It renders nothing in production builds.
 <Step>
 ### Run the app in demo mode
 ```ts title="server/demo.ts"
-import { createDemo, isDemo } from "@dobby-ai/kit-test/demo"
+import { createDemo, isDemo } from "@dobbykit/test/demo"
 import { env } from "./env"
 
 const SEED = { users: [{ id: "user_1", name: "Test User" }], invoices: [] }

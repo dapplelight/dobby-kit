@@ -1,4 +1,4 @@
-import { OrgSettings } from "@dobby-ai/kit-ui/screens/org-screens"
+import { OrgSettings } from "@dobbykit/ui/screens/org-screens"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { api, currentOrgQuery } from "../../../lib/api"

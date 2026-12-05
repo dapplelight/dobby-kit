@@ -5,9 +5,9 @@ description: "Customer timeline across stores and web, identity merge and a Cust
 
 ## Usage
 ```ts
-import { entitlementTables, monetisationTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createCustomers } from "@dobby-ai/kit-db/customers"
-import { createPayments } from "@dobby-ai/kit-payments"
+import { entitlementTables, monetisationTables } from "@dobbykit/db/columns/sqlite"
+import { createCustomers } from "@dobbykit/db/customers"
+import { createPayments } from "@dobbykit/payments"
 import { db } from "../db"
 import { ent } from "../entitlements"
 import { gateways, ownerOf, store } from "../payments"
@@ -106,7 +106,7 @@ app.post("/sign-in", async (c) => {
 
 ### Customer Center
 ```ts
-import { createCustomers } from "@dobby-ai/kit-db/customers"
+import { createCustomers } from "@dobbykit/db/customers"
 import { db, tables } from "../db"
 import { ent } from "../entitlements"
 import { notifier, teamId } from "../notify"
@@ -142,7 +142,7 @@ const r = await customers.redeemOffer(userId, offering, "winback50")
 
 ### Answer Apple's refund request
 ```ts
-import { createPayments } from "@dobby-ai/kit-payments"
+import { createPayments } from "@dobbykit/payments"
 import { customers } from "../customers"
 import { appstoreGateway, gateways, store } from "../payments"
 

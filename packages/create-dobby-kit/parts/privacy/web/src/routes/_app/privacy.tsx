@@ -1,4 +1,4 @@
-import { ConsentList, DataRequests } from "@dobby-ai/kit-ui/screens/privacy-screens"
+import { ConsentList, DataRequests } from "@dobbykit/ui/screens/privacy-screens"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { api } from "../../lib/api"

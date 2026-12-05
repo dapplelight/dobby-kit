@@ -6,8 +6,8 @@ description: "Payment tools for AI agents as MCP tools, with refunds always gate
 ## Usage
 
 ```ts
-import { paymentTools } from "@dobby-ai/kit-payments/agent"
-import { approvalGate, createMcpServer } from "@dobby-ai/kit-server/mcp"
+import { paymentTools } from "@dobbykit/payments/agent"
+import { approvalGate, createMcpServer } from "@dobbykit/server/mcp"
 import { payments } from "./payments"
 import { session } from "./session"
 
@@ -65,8 +65,8 @@ const server = createMcpServer({ name: "billing", version: "1.0.0", tools })
 ### Let an operator agent look across all users
 
 ```ts
-import { paymentTools } from "@dobby-ai/kit-payments/agent"
-import { approvalGate } from "@dobby-ai/kit-server/mcp"
+import { paymentTools } from "@dobbykit/payments/agent"
+import { approvalGate } from "@dobbykit/server/mcp"
 import { payments } from "./payments"
 
 const tools = paymentTools(payments, {

@@ -8,11 +8,11 @@ description: "Error envelope, validation, OpenAPI, caching and ready-made route 
 ```ts
 import { Hono } from "hono"
 import { z } from "zod"
-import { ApiException, errorHandler } from "@dobby-ai/kit-server/http"
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
-import { apiDoc, serveOpenApi } from "@dobby-ai/kit-server/http/openapi"
-import { httpCache } from "@dobby-ai/kit-server/http/cache"
-import { getRuntimeEnv } from "@dobby-ai/kit-server/env"
+import { ApiException, errorHandler } from "@dobbykit/server/http"
+import { zValidator } from "@dobbykit/server/http/validate"
+import { apiDoc, serveOpenApi } from "@dobbykit/server/http/openapi"
+import { httpCache } from "@dobbykit/server/http/cache"
+import { getRuntimeEnv } from "@dobbykit/server/env"
 import { inStock, listPlans, placeOrder } from "./orders"
 import { sentry } from "./sentry"
 
@@ -77,7 +77,7 @@ Failures are 400 `VALIDATION_FAILED` with `details.fieldErrors` (dotted paths) a
 A URL cannot tell a one-item list from a single value, and `parseQuery` and `zValidator` do not guess from the schema. Declare each list field:
 
 ```ts
-import { queryList } from "@dobby-ai/kit-server/http/query-list"
+import { queryList } from "@dobbykit/server/http/query-list"
 import { z } from "zod"
 
 const Filter = z.object({ tag: queryList(z.string()).default([]) })
@@ -323,7 +323,7 @@ Routes: `GET|POST /endpoints` (POST answers 201 with the secret once), `PATCH|DE
 ### Multi-tenant API with roles
 
 ```ts
-import { currentTenant, orgGuards, orgRoutes, tenant } from "@dobby-ai/kit-server/http/orgs"
+import { currentTenant, orgGuards, orgRoutes, tenant } from "@dobbykit/server/http/orgs"
 import { app } from "./app"
 import { orgs } from "./orgs"
 import { listProjects } from "./projects"
@@ -340,8 +340,8 @@ app.route("/api/orgs", orgRoutes({ orgs, userId, email: (c) => c.get("session")?
 ### Admin API, deny by default
 
 ```ts
-import { adminRoutes } from "@dobby-ai/kit-server/http/admin"
-import { createDb } from "@dobby-ai/kit-db/d1"
+import { adminRoutes } from "@dobbykit/server/http/admin"
+import { createDb } from "@dobbykit/db/d1"
 import { admin, app, audit, currentUser } from "./app"
 
 app.route("/admin", adminRoutes(admin, {
@@ -356,8 +356,8 @@ app.route("/admin", adminRoutes(admin, {
 ### Refuse AI calls over budget
 
 ```ts
-import { requireAiSpend } from "@dobby-ai/kit-server/http/ai-spend"
-import { currentTenant } from "@dobby-ai/kit-server/http/orgs"
+import { requireAiSpend } from "@dobbykit/server/http/ai-spend"
+import { currentTenant } from "@dobbykit/server/http/orgs"
 import { app, spend } from "./app"
 
 app.use("/api/ai/*", requireAiSpend({
@@ -369,7 +369,7 @@ app.use("/api/ai/*", requireAiSpend({
 ### Clean user markdown before saving
 
 ```ts
-import { sanitizeMarkdown } from "@dobby-ai/kit-server/http/sanitize"
+import { sanitizeMarkdown } from "@dobbykit/server/http/sanitize"
 import { z } from "zod"
 
 const NoteInput = z.object({ body: z.string().max(20_000).transform(sanitizeMarkdown) })
@@ -378,8 +378,8 @@ const NoteInput = z.object({ body: z.string().max(20_000).transform(sanitizeMark
 ### Maintenance and status page
 
 ```ts
-import { statusAdminRoutes, statusRoutes } from "@dobby-ai/kit-server/http/status"
-import { maintenanceMode } from "@dobby-ai/kit-server/middleware/maintenance"
+import { statusAdminRoutes, statusRoutes } from "@dobbykit/server/http/status"
+import { maintenanceMode } from "@dobbykit/server/middleware/maintenance"
 import { app, status } from "./app"
 
 app.use("*", maintenanceMode({ state: () => status.maintenance(), paths: ["/health", "/api/status", "/api/admin"] }))

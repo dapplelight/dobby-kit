@@ -1,4 +1,4 @@
-import { AcceptInvitePage, type AcceptInvitePageProps } from "@dobby-ai/kit-ui/screens/org-screens"
+import { AcceptInvitePage, type AcceptInvitePageProps } from "@dobbykit/ui/screens/org-screens"
 import { useQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { ApiError, AuthError, api } from "../lib/api"

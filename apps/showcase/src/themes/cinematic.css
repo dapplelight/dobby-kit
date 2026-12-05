@@ -1,4 +1,4 @@
 @import "tailwindcss";
-@import "@dobby-ai/kit-tokens/cinematic.css";
-@import "@dobby-ai/kit-tokens/base.css";
-@source "../../node_modules/@dobby-ai/kit-ui/dist";
+@import "@dobbykit/tokens/cinematic.css";
+@import "@dobbykit/tokens/base.css";
+@source "../../node_modules/@dobbykit/ui/dist";

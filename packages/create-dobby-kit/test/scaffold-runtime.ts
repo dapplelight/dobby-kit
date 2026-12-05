@@ -35,7 +35,7 @@ mkdirSync(PACKS, { recursive: true })
 await Promise.all(PACKAGES.map((p) => $`npm pack ${ROOT}/packages/${p}`.cwd(PACKS).quiet()))
 const packs: Record<string, string> = Object.fromEntries(
   readdirSync(PACKS).map((f) => [
-    `@dobby-ai/${f.replace(/^dobby-ai-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`,
+    `@dobbykit/${f.replace(/^dobbykit-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`,
     `file:${join(PACKS, f)}`,
   ]),
 )

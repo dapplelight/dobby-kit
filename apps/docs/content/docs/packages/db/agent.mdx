@@ -5,8 +5,8 @@ description: "Per-user database tools for AI agents, safe by construction."
 
 ## Usage
 ```ts
-import { agentTools } from "@dobby-ai/kit-db/agent"
-import { createMcpServer } from "@dobby-ai/kit-server/mcp"
+import { agentTools } from "@dobbykit/db/agent"
+import { createMcpServer } from "@dobbykit/server/mcp"
 import { notes, orders } from "./schema"
 import { db } from "./db"
 import { session } from "./session"
@@ -49,7 +49,7 @@ Needs `zod`. Each table gets `<table>_list`, `<table>_get` and `<table>_search`.
 
 ### Let the agent edit, after a dry run
 ```ts
-import { agentTools } from "@dobby-ai/kit-db/agent"
+import { agentTools } from "@dobbykit/db/agent"
 import { orders } from "./schema"
 import { db } from "./db"
 import { session } from "./session"

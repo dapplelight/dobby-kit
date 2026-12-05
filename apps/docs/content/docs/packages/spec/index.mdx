@@ -5,7 +5,7 @@ maturity: "beta"
 ---
 
 ```bash
-bun add @dobby-ai/kit-spec
+bun add @dobbykit/spec
 ```
 
 `zod` (4.2 or later) is a peer dependency.
@@ -13,7 +13,7 @@ bun add @dobby-ai/kit-spec
 ## Quick start
 
 ```ts
-import { errorEnvelopeSchema } from "@dobby-ai/kit-spec/error"
+import { errorEnvelopeSchema } from "@dobbykit/spec/error"
 
 const res = await fetch("/api/orders", { method: "POST", body: "{}" })
 if (!res.ok) {
@@ -40,11 +40,11 @@ The Zod schemas in `src/error.ts` are the source of truth. The JSON files are ge
 
 Files under /spec/v1/ never change shape. A breaking change ships as v2 alongside.
 
-Every file carries `"specVersion": "v1"`. The same files ship in the package under `@dobby-ai/kit-spec/schemas/`.
+Every file carries `"specVersion": "v1"`. The same files ship in the package under `@dobbykit/spec/schemas/`.
 
 ## Error codes
 
-Every code in `ERROR_CODES` from `@dobby-ai/kit-lib/api`, in the same order, with the status it is sent with. The ten codes `@dobby-ai/kit-server` gives a bare `HTTPException` keep the status they are named for. Codes thrown at start-up rather than shown to a person are 500.
+Every code in `ERROR_CODES` from `@dobbykit/lib/api`, in the same order, with the status it is sent with. The ten codes `@dobbykit/server` gives a bare `HTTPException` keep the status they are named for. Codes thrown at start-up rather than shown to a person are 500.
 
 | Code | Status |
 | --- | --- |
