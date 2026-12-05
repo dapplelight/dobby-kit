@@ -76,6 +76,11 @@ const FLOOR_MS = 100
 const MIN_BAR = 0.6
 /** A bar narrower than this share of the track puts its duration outside. */
 const LABEL_INSIDE = 9
+/** Axis steps in milliseconds, smallest first. */
+const NICE_STEPS = [
+  100, 200, 500, 1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000, 600_000,
+  900_000, 1_800_000, 3_600_000,
+]
 
 /** Spans as a tree from `parentId`, children in start order. Cycles and orphans become roots. */
 function buildTraceTree(spans: readonly TraceSpan[]): TraceNode[] {
@@ -252,7 +257,10 @@ function TraceWaterfall({
     })
   }
 
-  const ticks = [0, 0.25, 0.5, 0.75, 1]
+  // Axis ticks on round steps (0s, 5s, 10s...), about five across.
+  const step =
+    NICE_STEPS.find((n) => n >= total / 5) ?? Math.ceil(total / 5 / 3_600_000) * 3_600_000
+  const ticks = Array.from({ length: Math.floor(total / step) + 1 }, (_, k) => (k * step) / total)
 
   return (
     <div
@@ -282,11 +290,13 @@ function TraceWaterfall({
                 key={f}
                 className={cn(
                   "absolute top-1/2 -translate-y-1/2 font-mono text-[11px] tabular-nums",
-                  f === 0 ? "" : f === 1 ? "-translate-x-full" : "-translate-x-1/2",
+                  f === 0 ? "" : f > 0.94 ? "-translate-x-full" : "-translate-x-1/2",
                 )}
                 style={{ left: `${f * 100}%` }}
               >
-                {f === 0 ? "0s" : formatTraceDuration(total * f, l)}
+                {f === 0
+                  ? "0s"
+                  : formatTraceDuration(Math.round(total * f), l).replace(/\.0s$/, "s")}
               </span>
             ))}
           </span>
@@ -379,15 +389,17 @@ function TraceWaterfall({
               >
                 {isCollapsed &&
                   !thin &&
-                  hidden.map((h) => (
-                    <span
-                      key={h.span.id}
-                      className="absolute inset-y-1 w-px bg-white/45"
-                      style={{
-                        left: `${Math.min(100, ((h.span.start - s.start) / Math.max(1, ms)) * 100)}%`,
-                      }}
-                    />
-                  ))}
+                  hidden
+                    .filter((h) => h.span.start > s.start)
+                    .map((h) => (
+                      <span
+                        key={h.span.id}
+                        className="absolute inset-y-1 w-px bg-white/45"
+                        style={{
+                          left: `${Math.min(100, ((h.span.start - s.start) / Math.max(1, ms)) * 100)}%`,
+                        }}
+                      />
+                    ))}
               </div>
             </div>
           )
@@ -456,7 +468,7 @@ function TraceWaterfall({
                   data-slot="trace-waterfall-track"
                   className={cn("relative h-5", classNames.track)}
                 >
-                  {ticks.slice(1, -1).map((f) => (
+                  {ticks.slice(1).map((f) => (
                     <span
                       key={f}
                       aria-hidden
@@ -480,7 +492,7 @@ function TraceWaterfall({
                     className={cn(
                       "pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[11px] font-medium tabular-nums",
                       inside ? "pl-1.5 text-primary-foreground" : "pl-1.5 text-text-secondary",
-                      inside && s.status !== "done" && "text-white",
+                      inside && s.status !== "done" && "text-bg-base",
                       hasKids && !isCollapsed && inside && "text-text-primary",
                       classNames.label,
                     )}
