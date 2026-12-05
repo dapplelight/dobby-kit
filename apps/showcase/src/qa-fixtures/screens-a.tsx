@@ -1,6 +1,6 @@
 // QA fixtures for the abuse, account, admin, api, auth and billing screens: static data and
 // in-memory stubs, no network. Shapes follow the showcase pages (screens-user, screens-ops).
-import { AiSpendAdmin, CaptchaWidget } from "@dobby-ai/kit-ui/screens/abuse-screens"
+import { AiSpendAdmin, CaptchaWidget } from "@dobbykit/ui/screens/abuse-screens"
 import {
   AccountSection,
   AccountSectionHeader,
@@ -8,7 +8,7 @@ import {
   ApiKeysManager,
   ProfileCard,
   SessionsList,
-} from "@dobby-ai/kit-ui/screens/account-screens"
+} from "@dobbykit/ui/screens/account-screens"
 import {
   type AdminApi,
   AdminApiError,
@@ -23,20 +23,20 @@ import {
   type AdminRow,
   AdminScreen,
   AdminTable,
-} from "@dobby-ai/kit-ui/screens/admin-screens"
+} from "@dobbykit/ui/screens/admin-screens"
 import {
   ApiReference,
   type ApiSpec,
   type WebhookDeliveryEntry,
   WebhookDeliveryLog,
-} from "@dobby-ai/kit-ui/screens/api-screens"
+} from "@dobbykit/ui/screens/api-screens"
 import {
   AuthScreen,
   CodeRequestForm,
   SessionExpiredScreen,
   VerifyCodeForm,
   VerifyCodeScreen,
-} from "@dobby-ai/kit-ui/screens/auth-screens"
+} from "@dobbykit/ui/screens/auth-screens"
 import {
   type BillingInvoice,
   type BillingPlan,
@@ -48,7 +48,7 @@ import {
   RestorePurchasesButton,
   UsageMeters,
   WalletCard,
-} from "@dobby-ai/kit-ui/screens/billing-screens"
+} from "@dobbykit/ui/screens/billing-screens"
 import type { ReactNode } from "react"
 import { answer, type Fixtures, minutesAgo, QA_LOAD } from "./shared"
 

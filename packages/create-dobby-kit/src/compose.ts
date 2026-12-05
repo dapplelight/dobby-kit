@@ -270,6 +270,11 @@ export function tidy(text: string): string {
     .replace(/\n{3,}/g, "\n\n")
     .replace(/([{([]|=>)\n\n/g, "$1\n")
     .replace(/\n\n(\s*[})\]])/g, "\n$1")
+    .replace(/^import \{\n((?:  [\w ]+,\n)+)\} from ("[^"\n]+")$/gm, (all, names: string, from) => {
+      // A dropped name can leave an import short enough for one line (biome lineWidth 100).
+      const one = `import { ${names.trim().replace(/,\s+/g, ", ").replace(/,$/, "")} } from ${from}`
+      return one.length <= 100 ? one : all
+    })
 }
 
 /** Every file under dir, relative to it. */

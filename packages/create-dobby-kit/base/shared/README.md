@@ -220,7 +220,7 @@ with Approve and Reject.
 
 <!-- api:begin -->
 1. **Table.** Add it to `api/db/schema.ts` (see `kv` for the shape, and <!-- @!auth -->
-   `@dobby-ai/kit-db/columns/sqlite` for the column helpers). <!-- @!auth -->
+   `@dobbykit/db/columns/sqlite` for the column helpers). <!-- @!auth -->
 1. **Table.** Add it to `api/db/schema.ts` (see `users` for the column <!-- @auth -->
    helpers). <!-- @auth -->
    If it belongs to an org, give it <!-- @orgs -->
@@ -257,7 +257,7 @@ with Approve and Reject.
 4. **Notify.** Add a template to `templates` in `api/services.ts` and call
    `s.notifier.notify(userId, "your.event", data)`. In-app works now; add
    `email`, `sms` or `whatsapp` variants and, to `senders`, senders from
-   `@dobby-ai/kit-server/notify/channels` when you have provider keys.
+   `@dobbykit/server/notify/channels` when you have provider keys.
    The settings screen shows a switch only where a category has both.
 <!-- api:end -->
 <!-- notifications:end -->
@@ -334,7 +334,7 @@ Before production:
 
 - **SMS.** `api/services.ts` uses `devSmsSender`, which refuses to run in
   staging or production. Swap in a real sender, e.g. `smsSenderFor(msg91Sms(...))`
-  from `@dobby-ai/kit-server/notify/channels` (Indian numbers need DLT
+  from `@dobbykit/server/notify/channels` (Indian numbers need DLT
   template ids).
 <!-- payments:begin -->
 - **Taking real payments.** Set `BILLING=razorpay` and the `RAZORPAY_*` keys.
@@ -381,7 +381,7 @@ headers are never recorded.
 
 ## Themes
 
-`src/app.css` imports the __THEME__ theme from `@dobby-ai/kit-tokens`.
+`src/app.css` imports the __THEME__ theme from `@dobbykit/tokens`.
 Swap the import (`dobby`, `editorial`, `cinematic`, `finance`) and every component
 reshapes. No component changes.
 <!-- web:end -->

@@ -8,7 +8,7 @@ description: "House lint and format preset, and the reusable bun CI workflow."
 ```json title="biome.json"
 {
   "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
-  "extends": ["@dobby-ai/kit-config/biome"],
+  "extends": ["@dobbykit/config/biome"],
   "files": { "includes": ["**", "!**/dist"] }
 }
 ```
@@ -19,8 +19,8 @@ Needs Biome 2. Your own settings win over the preset's: keep `files`, `overrides
 
 | Export | What it does |
 | --- | --- |
-| `@dobby-ai/kit-config/biome` | The preset. |
-| `@dobby-ai/kit-config/biome.json` | Same file, with the extension. |
+| `@dobbykit/config/biome` | The preset. |
+| `@dobbykit/config/biome.json` | Same file, with the extension. |
 
 ### What the preset sets
 
@@ -45,7 +45,7 @@ The preset has `"root": false` for Dobby Kit's own repo. Biome does not inherit 
 
 ```json title="biome.json"
 {
-  "extends": ["@dobby-ai/kit-config/biome"],
+  "extends": ["@dobbykit/config/biome"],
   "javascript": { "formatter": { "semicolons": "always" } }
 }
 ```

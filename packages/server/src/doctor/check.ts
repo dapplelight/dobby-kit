@@ -32,7 +32,7 @@ const LEGACY_SERVER = "@dapplelight/signet-server" // legacy-name
 const CLASS = "RateLimitCounter"
 /** hono-rate-limiter's class, the usual thing being replaced. */
 const LEGACY_CLASS = "DurableObjectRateLimiter"
-const EXPORT_LINE = `export { ${CLASS} } from "@dobby-ai/kit-server/middleware/rate-limit-do"`
+const EXPORT_LINE = `export { ${CLASS} } from "@dobbykit/server/middleware/rate-limit-do"`
 
 type Migration = {
   tag?: string
@@ -196,7 +196,7 @@ export function diagnose(input: DoctorInput): Finding[] {
       new RegExp(`export\\s*\\{[^}]*\\b${CLASS}\\b[^}]*\\}`).test(input.entrySource) ||
       new RegExp(`export\\s+class\\s+${CLASS}\\b`).test(input.entrySource) ||
       new RegExp(
-        `export\\s*\\*\\s*from\\s*["'](?:@dobby-ai\\/kit-server|${LEGACY_SERVER})\\/middleware\\/rate-limit-do["']`,
+        `export\\s*\\*\\s*from\\s*["'](?:@dobbykit\\/server|${LEGACY_SERVER})\\/middleware\\/rate-limit-do["']`,
       ).test(input.entrySource)
     findings.push(
       exported

@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   Drawer,
   DrawerClose,
@@ -9,7 +9,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@dobby-ai/kit-ui/components/drawer"
+} from "@dobbykit/ui/components/drawer"
 
 export function DrawerDemo() {
   return (

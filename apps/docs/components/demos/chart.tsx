@@ -7,8 +7,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   PaceChart,
-} from "@dobby-ai/kit-ui/components/chart"
-import { Tabs, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
+} from "@dobbykit/ui/components/chart"
+import { Tabs, TabsList, TabsTrigger } from "@dobbykit/ui/components/tabs"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis } from "recharts"
 
 // Docs shows `from "recharts"`; this app does not depend on it, so the demo reuses the copy kit-ui resolves (one instance, as chart context needs).

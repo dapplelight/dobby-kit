@@ -2,7 +2,7 @@
 // Renders exactly one registry item (qa-items.ts) with static fixtures, for screenshots.
 // No network, a frozen clock, no motion (see qa.html; `&motion=1` keeps motion).
 // window.__qaReady flips to true once fonts and the item are painted.
-import { ThemeProvider } from "@dobby-ai/kit-ui/components/theme-provider"
+import { ThemeProvider } from "@dobbykit/ui/components/theme-provider"
 import { type ReactNode, useEffect } from "react"
 import { createRoot } from "react-dom/client"
 import { blocks } from "./qa-fixtures/blocks"

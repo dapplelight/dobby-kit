@@ -5,7 +5,7 @@ import {
   type AiSpendOverview,
   CaptchaWidget,
   UNITS_PER_USD,
-} from "@dobby-ai/kit-ui/screens/abuse-screens"
+} from "@dobbykit/ui/screens/abuse-screens"
 import { useState } from "react"
 
 const usd = (n: number) => Math.round(n * UNITS_PER_USD)

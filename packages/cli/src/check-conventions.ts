@@ -102,7 +102,7 @@ export function conventions(root: string, paths = sourceFiles(root)): Finding[] 
 
   for (const p of script) {
     const src = texts.get(p) ?? ""
-    const server = /from\s+["'](?:hono|@dobby-ai\/kit-server[^"']*)["']/.test(src)
+    const server = /from\s+["'](?:hono|@dobbykit\/server[^"']*)["']/.test(src)
     // A Bun or Node entry runs with its env already loaded; that is where module-scope reads belong.
     const processEntry =
       /Bun\.serve\(|@hono\/node-server|from\s+["']node:http["']|\/\/\/\s*<reference types="bun"\s*\/>/.test(
@@ -116,7 +116,7 @@ export function conventions(root: string, paths = sourceFiles(root)): Finding[] 
         rule: "env-module-scope",
         level: "error",
         message: "Reads process.env at import time.",
-        fix: "Declare the key in the createEnv schema (@dobby-ai/kit-server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).",
+        fix: "Declare the key in the createEnv schema (@dobbykit/server/env) and read `env.KEY` inside the handler, after initRuntimeEnv(c.env).",
       })
   }
 
@@ -128,7 +128,7 @@ export function conventions(root: string, paths = sourceFiles(root)): Finding[] 
       level: "warn",
       message:
         "No errorHandler: errors will not be the Dobby Kit envelope, and 500s may leak their message.",
-      fix: 'app.onError(errorHandler({ isProduction }))   // from "@dobby-ai/kit-server/http"',
+      fix: 'app.onError(errorHandler({ isProduction }))   // from "@dobbykit/server/http"',
     })
 
   for (const p of paths) {

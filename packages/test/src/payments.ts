@@ -22,10 +22,10 @@
  * PayU has no gateway-run subscriptions, customers or payouts; those reject
  * UNSUPPORTED, as the real adapter does.
  */
-import type { PaymentGateway } from "@dobby-ai/kit-payments"
-import { payu } from "@dobby-ai/kit-payments/payu"
-import { razorpay } from "@dobby-ai/kit-payments/razorpay"
-import { stripe } from "@dobby-ai/kit-payments/stripe"
+import type { PaymentGateway } from "@dobbykit/payments"
+import { payu } from "@dobbykit/payments/payu"
+import { razorpay } from "@dobbykit/payments/razorpay"
+import { stripe } from "@dobbykit/payments/stripe"
 import type { FetchCall } from "./fetch.js"
 
 export type GatewayShape = "razorpay" | "stripe" | "payu"

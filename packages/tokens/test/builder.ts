@@ -199,7 +199,7 @@ ok(
 for (const base of BASES) {
   const t = buildTheme({ brand: "#0ea5e9", base, density: { all: "compact" } })
   const css = toCss(t)
-  ok(`${base}: CSS imports its base`, css.includes(`@import "@dobby-ai/kit-tokens/${base}.css";`))
+  ok(`${base}: CSS imports its base`, css.includes(`@import "@dobbykit/tokens/${base}.css";`))
   const light = block(css, /:root\s*\{/)
   const darkSel =
     base === "cinematic"
@@ -232,7 +232,7 @@ const compile = async (name: string, theme: string, classes = "bg-primary text-t
   const t = buildTheme({ brand: "#0ea5e9", base: "cinematic" })
   const out = await compile(
     "built",
-    toCss(t).replace("@dobby-ai/kit-tokens/", "../packages/tokens/src/themes/"),
+    toCss(t).replace("@dobbykit/tokens/", "../packages/tokens/src/themes/"),
   )
   ok("built CSS compiles", /\.bg-primary \{\s*background-color: var\(--primary\)/.test(out))
   ok("built CSS overrides --primary", out.includes(`--primary: ${t.light?.["--primary"]};`))

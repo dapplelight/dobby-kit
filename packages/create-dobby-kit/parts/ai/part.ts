@@ -5,7 +5,7 @@ export default {
   needs: ["auth"],
   apiOnly: true,
   // kit-ai's main entry needs kit-lib (its error type) as a peer.
-  api: { deps: { "@dobby-ai/kit-ai": "^0.6.6", "@dobby-ai/kit-lib": "^0.4.0" } },
+  api: { deps: { "@dobbykit/ai": "^0.6.6", "@dobbykit/lib": "^0.4.0" } },
   env: () => [
     "# AI spend caps in cost units (1000000 = one US dollar); a cap stored in ai_spend_caps wins.",
     "AI_CAP_USER_DAY=200000",

@@ -5,6 +5,14 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ui: npm scope is now @dobbykit
+
+All Dobby Kit packages publish as `@dobbykit/<name>`, for example `@dobbykit/ui` (the `@dobby-ai` scope on npm belongs to another company). Replace `@dobby-ai/kit-` with `@dobbykit/` in imports and package.json.
+
+### create-dobby-kit: new apps typecheck again
+
+The generated `kit-labels.tsx` no longer fails `tsc` with a type conversion error.
+
 ### ui: LogView
 
 New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a live log that stays at the bottom as `lines` grow and stops following once the reader scrolls up, with a "Jump to latest" button to go back (`follow`, default true). Search marks every match and shows a count (`/` focuses it, Esc clears), copy takes the whole log, and lines can carry a dim `time` and a `level` bar. Long lines wrap inside the view. New labels: `logLabel`, `logSearch`, `logMatches`, `logLive`, `logPaused`, `logEmpty`, `copyLog`, `logCopied`, `jumpToLatest`.

@@ -1,4 +1,4 @@
-import { ApiKeysManager, ProfileCard, SessionsList } from "@dobby-ai/kit-ui/screens/account-screens"
+import { ApiKeysManager, ProfileCard, SessionsList } from "@dobbykit/ui/screens/account-screens"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { api, meQuery } from "../../lib/api"

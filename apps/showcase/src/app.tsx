@@ -1,4 +1,4 @@
-import { Alert, AlertDescription, AlertTitle } from "@dobby-ai/kit-ui/components/alert"
+import { Alert, AlertDescription, AlertTitle } from "@dobbykit/ui/components/alert"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,15 +9,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@dobby-ai/kit-ui/components/alert-dialog"
-import { AnswerHeadline } from "@dobby-ai/kit-ui/components/answer-headline"
+} from "@dobbykit/ui/components/alert-dialog"
+import { AnswerHeadline } from "@dobbykit/ui/components/answer-headline"
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
   initials,
-} from "@dobby-ai/kit-ui/components/avatar"
-import { Badge } from "@dobby-ai/kit-ui/components/badge"
+} from "@dobbykit/ui/components/avatar"
+import { Badge } from "@dobbykit/ui/components/badge"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,15 +25,15 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@dobby-ai/kit-ui/components/breadcrumb"
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@dobby-ai/kit-ui/components/card"
+} from "@dobbykit/ui/components/breadcrumb"
+import { Button } from "@dobbykit/ui/components/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@dobbykit/ui/components/card"
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@dobby-ai/kit-ui/components/chart"
+} from "@dobbykit/ui/components/chart"
 import {
   CommandDialog,
   CommandEmpty,
@@ -42,7 +42,7 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-} from "@dobby-ai/kit-ui/components/command"
+} from "@dobbykit/ui/components/command"
 import {
   Dialog,
   DialogContent,
@@ -51,18 +51,18 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@dobby-ai/kit-ui/components/dialog"
+} from "@dobbykit/ui/components/dialog"
 import {
   Field,
   FieldControl,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@dobby-ai/kit-ui/components/field"
-import { Input } from "@dobby-ai/kit-ui/components/input"
-import { Kbd } from "@dobby-ai/kit-ui/components/kbd"
-import { Progress } from "@dobby-ai/kit-ui/components/progress"
-import { RadioGroup, RadioGroupItem } from "@dobby-ai/kit-ui/components/radio-group"
+} from "@dobbykit/ui/components/field"
+import { Input } from "@dobbykit/ui/components/input"
+import { Kbd } from "@dobbykit/ui/components/kbd"
+import { Progress } from "@dobbykit/ui/components/progress"
+import { RadioGroup, RadioGroupItem } from "@dobbykit/ui/components/radio-group"
 import {
   Sidebar,
   SidebarContent,
@@ -74,11 +74,11 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@dobby-ai/kit-ui/components/sidebar"
-import { Spinner } from "@dobby-ai/kit-ui/components/spinner"
-import { StatStrip } from "@dobby-ai/kit-ui/components/stat-strip"
-import { Stepper } from "@dobby-ai/kit-ui/components/stepper"
-import { Switch } from "@dobby-ai/kit-ui/components/switch"
+} from "@dobbykit/ui/components/sidebar"
+import { Spinner } from "@dobbykit/ui/components/spinner"
+import { StatStrip } from "@dobbykit/ui/components/stat-strip"
+import { Stepper } from "@dobbykit/ui/components/stepper"
+import { Switch } from "@dobbykit/ui/components/switch"
 import {
   Table,
   TableBody,
@@ -86,9 +86,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@dobby-ai/kit-ui/components/table"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobby-ai/kit-ui/components/tabs"
-import { ThemeToggle } from "@dobby-ai/kit-ui/components/theme-toggle"
+} from "@dobbykit/ui/components/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@dobbykit/ui/components/tabs"
+import { ThemeToggle } from "@dobbykit/ui/components/theme-toggle"
 import {
   Timeline,
   TimelineConnector,
@@ -97,9 +97,9 @@ import {
   TimelineMarker,
   TimelineTime,
   TimelineTitle,
-} from "@dobby-ai/kit-ui/components/timeline"
-import { Toaster, toast } from "@dobby-ai/kit-ui/components/toast"
-import { Amount } from "@dobby-ai/kit-ui/domain/amount"
+} from "@dobbykit/ui/components/timeline"
+import { Toaster, toast } from "@dobbykit/ui/components/toast"
+import { Amount } from "@dobbykit/ui/domain/amount"
 import {
   Kanban,
   KanbanColumn,
@@ -107,7 +107,7 @@ import {
   KanbanColumnTitle,
   KanbanItem,
   KanbanList,
-} from "@dobby-ai/kit-ui/domain/kanban"
+} from "@dobbykit/ui/domain/kanban"
 import { HomeIcon, InboxIcon, SettingsIcon, UsersIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"

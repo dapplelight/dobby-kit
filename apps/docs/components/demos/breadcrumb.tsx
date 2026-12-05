@@ -7,7 +7,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@dobby-ai/kit-ui/components/breadcrumb"
+} from "@dobbykit/ui/components/breadcrumb"
 import { SlashIcon } from "lucide-react"
 
 export function BreadcrumbDemo() {

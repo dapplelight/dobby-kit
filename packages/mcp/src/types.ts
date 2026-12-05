@@ -22,7 +22,7 @@ export type SymbolInfo = {
 
 export type ExportPath = {
   package: string
-  /** The exact import path, e.g. `@dobby-ai/kit-server/http`. */
+  /** The exact import path, e.g. `@dobbykit/server/http`. */
   path: string
   source: string | null
   /** First sentence of the file's doc comment. */

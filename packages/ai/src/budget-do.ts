@@ -9,7 +9,7 @@
  * so this module loads (and is testable) under Bun and Node.
  *
  *   // worker entry: export the class so the binding can find it
- *   export { BudgetCounter } from "@dobby-ai/kit-ai/budget-do"
+ *   export { BudgetCounter } from "@dobbykit/ai/budget-do"
  *
  *   // wrangler.jsonc
  *   "durable_objects": { "bindings": [{ "name": "AI_BUDGET", "class_name": "BudgetCounter" }] },

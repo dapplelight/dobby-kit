@@ -1,5 +1,5 @@
 // !dashboard:begin
-import { Card, CardContent, CardHeader, CardTitle } from "@dobby-ai/kit-ui/components/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@dobbykit/ui/components/card"
 import { useQuery } from "@tanstack/react-query" // @auth
 import { createFileRoute, Link } from "@tanstack/react-router" // @payments
 import { createFileRoute } from "@tanstack/react-router" // @!payments

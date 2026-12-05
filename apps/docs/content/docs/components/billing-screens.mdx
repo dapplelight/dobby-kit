@@ -9,7 +9,7 @@ import { BillingScreenDemo, PlanPickerDemo, CurrentPlanCardDemo, UsageMetersDemo
   <BillingScreenDemo />
 
 ```tsx
-import { type BillingInvoice, type BillingPlan, BillingScreen, type BillingSubscription, type BillingUsage } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { type BillingInvoice, type BillingPlan, BillingScreen, type BillingSubscription, type BillingUsage } from "@dobbykit/ui/screens/billing-screens"
 
 const invoices: BillingInvoice[] = [
   { id: "i3", number: "INV-2026-0003", date: new Date(Date.now() - 5 * 86400_000), total: 49900, currency: "INR", status: "paid", href: "#" },
@@ -85,21 +85,21 @@ export function BillingScreenDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -115,7 +115,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add billing-screens
 ## Usage
 
 ```tsx
-import { BillingScreen, PlanPicker, CurrentPlanCard, UsageMeters, InvoiceList, WalletCard, Paywall, RestorePurchasesButton } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { BillingScreen, PlanPicker, CurrentPlanCard, UsageMeters, InvoiceList, WalletCard, Paywall, RestorePurchasesButton } from "@dobbykit/ui/screens/billing-screens"
 import { plans, subscription, usage, invoices, checkout } from "./billing"
 
 <BillingScreen plans={plans} subscription={subscription} usage={usage} invoices={invoices} onSubscribe={checkout} />
@@ -131,7 +131,7 @@ import { plans, subscription, usage, invoices, checkout } from "./billing"
   <BillingScreenDemo />
 
 ```tsx
-import { type BillingInvoice, type BillingPlan, BillingScreen, type BillingSubscription, type BillingUsage } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { type BillingInvoice, type BillingPlan, BillingScreen, type BillingSubscription, type BillingUsage } from "@dobbykit/ui/screens/billing-screens"
 
 const invoices: BillingInvoice[] = [
   { id: "i3", number: "INV-2026-0003", date: new Date(Date.now() - 5 * 86400_000), total: 49900, currency: "INR", status: "paid", href: "#" },
@@ -207,7 +207,7 @@ export function BillingScreenDemo() {
   <PlanPickerDemo />
 
 ```tsx
-import { type BillingPlan, PlanPicker } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { type BillingPlan, PlanPicker } from "@dobbykit/ui/screens/billing-screens"
 
 const plans: BillingPlan[] = [
   {
@@ -256,7 +256,7 @@ export function PlanPickerDemo() {
   <CurrentPlanCardDemo />
 
 ```tsx
-import { type BillingPlan, type BillingSubscription, CurrentPlanCard } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { type BillingPlan, type BillingSubscription, CurrentPlanCard } from "@dobbykit/ui/screens/billing-screens"
 
 const subscription: BillingSubscription = {
   plan: "pro",
@@ -310,7 +310,7 @@ export function CurrentPlanCardDemo() {
   <UsageMetersDemo />
 
 ```tsx
-import { type BillingUsage, UsageMeters } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { type BillingUsage, UsageMeters } from "@dobbykit/ui/screens/billing-screens"
 
 const usage: BillingUsage[] = [
   { key: "projects", period: "total", used: 41, limit: 50, remaining: 9 },
@@ -335,7 +335,7 @@ export function UsageMetersDemo() {
   <InvoiceListDemo />
 
 ```tsx
-import { type BillingInvoice, InvoiceList } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { type BillingInvoice, InvoiceList } from "@dobbykit/ui/screens/billing-screens"
 
 const invoices: BillingInvoice[] = [
   { id: "i3", number: "INV-2026-0003", date: new Date(Date.now() - 5 * 86400_000), total: 49900, currency: "INR", status: "paid", href: "#" },
@@ -360,7 +360,7 @@ export function InvoiceListDemo() {
   <WalletCardDemo />
 
 ```tsx
-import { WalletCard } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { WalletCard } from "@dobbykit/ui/screens/billing-screens"
 
 export function WalletCardDemo() {
   return (
@@ -379,7 +379,7 @@ export function WalletCardDemo() {
   <PaywallDemo />
 
 ```tsx
-import { type BillingPlan, Paywall } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { type BillingPlan, Paywall } from "@dobbykit/ui/screens/billing-screens"
 
 const plans: BillingPlan[] = [
   {
@@ -434,7 +434,7 @@ export function PaywallDemo() {
   <RestorePurchasesButtonDemo />
 
 ```tsx
-import { RestorePurchasesButton } from "@dobby-ai/kit-ui/screens/billing-screens"
+import { RestorePurchasesButton } from "@dobbykit/ui/screens/billing-screens"
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 

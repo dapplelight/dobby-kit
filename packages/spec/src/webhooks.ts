@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-/** The outbox topic of webhook deliveries, as in `@dobby-ai/kit-db/webhooks`. */
+/** The outbox topic of webhook deliveries, as in `@dobbykit/db/webhooks`. */
 export const WEBHOOK_TOPIC = "signet.webhook"
 
 /**

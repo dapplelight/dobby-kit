@@ -6,7 +6,7 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from "@dobby-ai/kit-ui/components/input-group"
+} from "@dobbykit/ui/components/input-group"
 import { EyeIcon, EyeOffIcon, SearchIcon } from "lucide-react"
 import { useState } from "react"
 

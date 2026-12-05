@@ -1,4 +1,4 @@
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { Button } from "@dobbykit/ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@dobby-ai/kit-ui/components/dialog"
+} from "@dobbykit/ui/components/dialog"
 import {
   Drawer,
   DrawerContent,
@@ -16,7 +16,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@dobby-ai/kit-ui/components/drawer"
+} from "@dobbykit/ui/components/drawer"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -32,18 +32,18 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@dobby-ai/kit-ui/components/dropdown-menu"
-import { DEFAULT_EMOJIS, EmojiPicker } from "@dobby-ai/kit-ui/components/emoji-picker"
-import { EmptyState } from "@dobby-ai/kit-ui/components/empty-state"
-import { ErrorState } from "@dobby-ai/kit-ui/components/error-state"
+} from "@dobbykit/ui/components/dropdown-menu"
+import { DEFAULT_EMOJIS, EmojiPicker } from "@dobbykit/ui/components/emoji-picker"
+import { EmptyState } from "@dobbykit/ui/components/empty-state"
+import { ErrorState } from "@dobbykit/ui/components/error-state"
 import {
   Field,
   FieldControl,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@dobby-ai/kit-ui/components/field"
-import { Input } from "@dobby-ai/kit-ui/components/input"
+} from "@dobbykit/ui/components/field"
+import { Input } from "@dobbykit/ui/components/input"
 import {
   InputGroup,
   InputGroupAddon,
@@ -51,32 +51,32 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from "@dobby-ai/kit-ui/components/input-group"
-import { Fold } from "@dobby-ai/kit-ui/components/fold"
-import { HoldButton } from "@dobby-ai/kit-ui/components/hold-button"
+} from "@dobbykit/ui/components/input-group"
+import { Fold } from "@dobbykit/ui/components/fold"
+import { HoldButton } from "@dobbykit/ui/components/hold-button"
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot,
-} from "@dobby-ai/kit-ui/components/input-otp"
-import { Kbd, KeySequence } from "@dobby-ai/kit-ui/components/kbd"
-import { Label } from "@dobby-ai/kit-ui/components/label"
-import { LogoStack, type LogoStackMarkData } from "@dobby-ai/kit-ui/components/logo-stack"
+} from "@dobbykit/ui/components/input-otp"
+import { Kbd, KeySequence } from "@dobbykit/ui/components/kbd"
+import { Label } from "@dobbykit/ui/components/label"
+import { LogoStack, type LogoStackMarkData } from "@dobbykit/ui/components/logo-stack"
 import {
   DEFAULT_ID_PREFIX,
   Markdown,
   MarkdownToc,
-} from "@dobby-ai/kit-ui/components/markdown"
+} from "@dobbykit/ui/components/markdown"
 import {
   MetricHeadline,
   MetricHeadlineRoot,
   MetricHeadlineSentence,
   MetricHeadlineTrend,
   MetricHeadlineValue,
-} from "@dobby-ai/kit-ui/components/metric-headline"
-import { Pagination } from "@dobby-ai/kit-ui/components/pagination"
-import { Popover, PopoverContent, PopoverTrigger } from "@dobby-ai/kit-ui/components/popover"
+} from "@dobbykit/ui/components/metric-headline"
+import { Pagination } from "@dobbykit/ui/components/pagination"
+import { Popover, PopoverContent, PopoverTrigger } from "@dobbykit/ui/components/popover"
 import {
   CopyIcon,
   FileTextIcon,

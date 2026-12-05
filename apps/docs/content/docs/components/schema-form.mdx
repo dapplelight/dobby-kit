@@ -10,7 +10,7 @@ import { SchemaFormDemo, SchemaFormDefaultsDemo, SchemaFormServerErrorDemo } fro
 
 ```tsx
 import { z } from "zod"
-import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
+import { SchemaForm } from "@dobbykit/ui/components/schema-form"
 import { save } from "./actions"
 
 const Expense = z.object({
@@ -35,21 +35,21 @@ export function Demo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -65,7 +65,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add schema-form
 ## Usage
 
 ```tsx
-import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
+import { SchemaForm } from "@dobbykit/ui/components/schema-form"
 import { Expense, save } from "./actions"
 
 <SchemaForm schema={Expense} onSubmit={(values) => save(values)} />
@@ -82,7 +82,7 @@ Needs the optional peers `@autoform/react`, `@autoform/zod`, `@tanstack/react-fo
 
 ```tsx
 import { z } from "zod"
-import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
+import { SchemaForm } from "@dobbykit/ui/components/schema-form"
 import { sendInvite } from "./actions"
 
 const Invite = z.object({
@@ -107,8 +107,8 @@ const Invite = z.object({
 
 ```tsx
 import { z } from "zod"
-import { SchemaForm } from "@dobby-ai/kit-ui/components/schema-form"
-import { applyServerErrors } from "@dobby-ai/kit-lib/form"
+import { SchemaForm } from "@dobbykit/ui/components/schema-form"
+import { applyServerErrors } from "@dobbykit/lib/form"
 import { api } from "./api"
 
 const Invite = z.object({

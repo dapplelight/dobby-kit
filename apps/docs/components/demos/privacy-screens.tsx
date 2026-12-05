@@ -5,7 +5,7 @@ import {
   type DataRequestRow,
   DataRequests,
   PrivacySection,
-} from "@dobby-ai/kit-ui/screens/privacy-screens"
+} from "@dobbykit/ui/screens/privacy-screens"
 import { useState } from "react"
 
 const purposes = [

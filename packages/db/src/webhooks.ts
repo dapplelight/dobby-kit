@@ -23,10 +23,10 @@
  *
  * Receivers dedupe on `webhook-id` (the event id): it is the same on every
  * retry and redelivery. Verify with `verifyWebhook` from
- * `@dobby-ai/kit-lib/webhooks`.
+ * `@dobbykit/lib/webhooks`.
  */
 
-import { generateWebhookSecret, signWebhook } from "@dobby-ai/kit-lib/webhooks"
+import { generateWebhookSecret, signWebhook } from "@dobbykit/lib/webhooks"
 import { and, desc, eq, getTableColumns, isNull, lt, type Table } from "drizzle-orm"
 import { isCiphertext } from "./cipher.js"
 import type { SignetDb } from "./db.js"

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import type { Sender, Templates } from "@dobby-ai/kit-server/notify/notifier"
+import type { Sender, Templates } from "@dobbykit/server/notify/notifier"
 import { z } from "zod"
 import { offeredChannels } from "../api/services.ts"
 import { app, post, signIn } from "./helpers.ts"

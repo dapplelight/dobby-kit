@@ -1,5 +1,5 @@
 /*
- * @dobby-ai/kit-tokens — "Dobby" theme, the kit's default
+ * @dobbykit/tokens — "Dobby" theme, the kit's default
  *
  * Warm off-white (near-black in dark), neutral chrome, green on the primary
  * action, compact geometry.
@@ -7,8 +7,8 @@
  *
  * Usage in consuming app:
  *   @import "tailwindcss";
- *   @import "@dobby-ai/kit-tokens/dobby.css";
- *   @import "@dobby-ai/kit-tokens/base.css";
+ *   @import "@dobbykit/tokens/dobby.css";
+ *   @import "@dobbykit/tokens/base.css";
  */
 
 @custom-variant dark (&:where(.dark, .dark *));

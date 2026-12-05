@@ -1,7 +1,7 @@
 /**
  * Server half of the error envelope. Requires `hono` as an optional peer.
  *
- * Pairs with `@dobby-ai/kit-lib/api` on the client: what `errorHandler` writes is
+ * Pairs with `@dobbykit/lib/api` on the client: what `errorHandler` writes is
  * exactly what `createApiClient` parses.
  */
 

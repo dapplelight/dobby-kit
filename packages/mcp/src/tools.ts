@@ -1,4 +1,4 @@
-/** The tools, resources and prompts, built on `@dobby-ai/kit-server/mcp`. */
+/** The tools, resources and prompts, built on `@dobbykit/server/mcp`. */
 
 import {
   definePrompt,
@@ -8,7 +8,7 @@ import {
   type McpResource,
   type McpTool,
   type ToolErrorInfo,
-} from "@dobby-ai/kit-server/mcp"
+} from "@dobbykit/server/mcp"
 import { z } from "zod"
 import { checkApp, checkTheme } from "./checks.js"
 import {
@@ -158,10 +158,10 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
         "List every import path a Dobby Kit package exports, with each path's summary and symbol names. Omit package for all of them. Use get_export for a symbol's signature and doc comment.",
       annotations: { title: "List exports", ...READ },
       input: z.object({
-        package: z.string().optional().describe("e.g. server, kit-server or @dobby-ai/kit-server"),
+        package: z.string().optional().describe("e.g. server or @dobbykit/server"),
       }),
       handler: ({ package: pkg }) => {
-        const name = pkg ? `@dobby-ai/${packageKey(pkg)}` : undefined
+        const name = pkg ? `@dobbykit/${packageKey(pkg)}` : undefined
         const known = INDEX.packages.map((p) => p.name)
         if (name && !known.includes(name)) throw notFound("package", pkg as string, known)
         return {
@@ -189,7 +189,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
         "Get one exported symbol: its declaration signature, doc comment, kind and source file, plus every other import path that exports it.",
       annotations: { title: "Get an export", ...READ },
       input: z.object({
-        path: z.string().describe("Exact import path, e.g. @dobby-ai/kit-server/http"),
+        path: z.string().describe("Exact import path, e.g. @dobbykit/server/http"),
         symbol: z.string().describe("e.g. parseBody"),
       }),
       handler: ({ path, symbol }) => {
@@ -219,11 +219,10 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
 
     defineTool({
       name: "list_components",
-      description:
-        "List the @dobby-ai/kit-ui components with their import paths and exported names.",
+      description: "List the @dobbykit/ui components with their import paths and exported names.",
       annotations: { title: "List components", ...READ },
       handler: () => ({
-        install: "bun add @dobby-ai/kit-ui @dobby-ai/kit-tokens",
+        install: "bun add @dobbykit/ui @dobbykit/tokens",
         components: INDEX.components.map((c) => ({
           name: c.name,
           importPath: c.importPath,
@@ -286,7 +285,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
           .filter((x) => x.score > 0)
           .sort((a, b) => b.score - a.score || a.c.name.localeCompare(b.c.name))
           .slice(0, limit)
-        const behaviors = INDEX.exports.find((e) => e.path === "@dobby-ai/kit-ui/behaviors")
+        const behaviors = INDEX.exports.find((e) => e.path === "@dobbykit/ui/behaviors")
         const ui = doc("ui")
         return {
           matches: scored.map(({ c, score }) => ({
@@ -336,7 +335,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
       annotations: { title: "List themes", ...READ },
       handler: () => ({
         themes: INDEX.themes.map(({ css: _, ...t }) => t),
-        use: '@import "tailwindcss";\n@import "@dobby-ai/kit-tokens/<theme>.css";\n@import "@dobby-ai/kit-tokens/base.css";\n@source "../node_modules/@dobby-ai/kit-ui/dist";',
+        use: '@import "tailwindcss";\n@import "@dobbykit/tokens/<theme>.css";\n@import "@dobbykit/tokens/base.css";\n@source "../node_modules/@dobbykit/ui/dist";',
       }),
     }),
 
@@ -418,7 +417,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
           ...(format === "css"
             ? {
                 css: toCss(theme),
-                usage: `Save as src/brand.css and import it in place of @dobby-ai/kit-tokens/${base}.css, before base.css.`,
+                usage: `Save as src/brand.css and import it in place of @dobbykit/tokens/${base}.css, before base.css.`,
               }
             : format === "tokens"
               ? { tokens: toDesignTokens(theme) }

@@ -1,5 +1,5 @@
 "use client"
-import { type LogLine, LogView } from "@dobby-ai/kit-ui/components/log-view"
+import { type LogLine, LogView } from "@dobbykit/ui/components/log-view"
 import { useEffect, useState } from "react"
 
 const SAMPLE: LogLine[] = [

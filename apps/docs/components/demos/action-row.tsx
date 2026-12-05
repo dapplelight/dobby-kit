@@ -1,6 +1,6 @@
 "use client"
-import { ActionRow } from "@dobby-ai/kit-ui/components/action-row"
-import { Button } from "@dobby-ai/kit-ui/components/button"
+import { ActionRow } from "@dobbykit/ui/components/action-row"
+import { Button } from "@dobbykit/ui/components/button"
 import { GitMergeIcon, MessageCircleQuestionIcon, RocketIcon } from "lucide-react"
 
 export function ActionRowDemo() {

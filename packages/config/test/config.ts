@@ -77,16 +77,16 @@ try {
       name: "consumer",
       private: true,
       type: "module",
-      devDependencies: { "@dobby-ai/kit-config": `file:${join(TMP, tgz)}` },
+      devDependencies: { "@dobbykit/config": `file:${join(TMP, tgz)}` },
     }),
   )
   await $`npm install --no-audit --no-fund --silent`.cwd(APP).quiet()
-  const installed = readdirSync(join(APP, "node_modules/@dobby-ai/kit-config"))
+  const installed = readdirSync(join(APP, "node_modules/@dobbykit/config"))
   ok("installs via file:", installed.includes("biome.json"), installed.join(","))
 
   // ── Biome ──────────────────────────────────────────────────────────────────
   write(join(APP, ".gitignore"), "node_modules\n") // the preset turns on vcs.useIgnoreFile
-  write(join(APP, "biome.json"), '{ "extends": ["@dobby-ai/kit-config/biome"] }\n')
+  write(join(APP, "biome.json"), '{ "extends": ["@dobbykit/config/biome"] }\n')
   // 90 columns: over Biome's default of 80, under the preset's 100.
   const wide = `export const wide = "${"x".repeat(90 - 'export const wide = ""'.length)}"`
   ok("sample line is 90 columns", wide.length === 90)
@@ -119,7 +119,7 @@ try {
   write(join(APP, "biome.json"), "{}\n")
   r = await run([BIOME, "check", "src/clean.ts"], APP)
   ok("biome: without the preset the clean sample fails", r.code !== 0, r.out)
-  write(join(APP, "biome.json"), '{ "extends": ["@dobby-ai/kit-config/biome.json"] }\n')
+  write(join(APP, "biome.json"), '{ "extends": ["@dobbykit/config/biome.json"] }\n')
   r = await run([BIOME, "check", "biome.json", "src/clean.ts"], APP)
   ok("biome: the ./biome.json export resolves too", r.code === 0, r.out)
 
@@ -129,7 +129,7 @@ try {
   for (const base of ["base", "react", "worker"] as const) {
     const dir = join(APP, `ts-${base}`)
     const tsconfig: Record<string, unknown> = {
-      extends: `@dobby-ai/kit-config/tsconfig/${base}.json`,
+      extends: `@dobbykit/config/tsconfig/${base}.json`,
       include: ["src"],
     }
     if (base === "react") {

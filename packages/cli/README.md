@@ -1,4 +1,4 @@
-# @dobby-ai/kit-cli
+# @dobbykit/cli
 
 The `add` command copies kit-ui components into your app as source you own and
 edit. `upgrade` brings later kit-ui changes into those copies with a 3-way

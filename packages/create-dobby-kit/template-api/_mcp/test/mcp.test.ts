@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { memoryStore } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { memoryStore } from "@dobbykit/server/middleware/rate-limit"
 import { createApp } from "../src/app"
 
 // The MCP endpoint at /mcp, over plain JSON-RPC (stateless HTTP, so each call

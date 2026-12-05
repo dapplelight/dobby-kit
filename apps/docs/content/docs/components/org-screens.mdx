@@ -10,7 +10,7 @@ import { OrgSwitcherDemo, MembersListDemo, InviteDialogDemo, AcceptInvitePageDem
 
 ```tsx
 import { useState } from "react"
-import { MembersList, type OrgMember, type OrgInvitation } from "@dobby-ai/kit-ui/screens/org-screens"
+import { MembersList, type OrgMember, type OrgInvitation } from "@dobbykit/ui/screens/org-screens"
 
 function MembersListDemo() {
   const [members, setMembers] = useState<OrgMember[]>([
@@ -48,21 +48,21 @@ function MembersListDemo() {
 <Tab value="npm">
 
 ```bash
-npm i @dobby-ai/kit-ui
+npm i @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobby-ai/kit-ui
+pnpm add @dobbykit/ui
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobby-ai/kit-ui
+bun add @dobbykit/ui
 ```
 
 </Tab>
@@ -83,13 +83,13 @@ import {
   MembersList,
   InviteDialog,
   OrgSettings,
-} from "@dobby-ai/kit-ui/screens/org-screens"
+} from "@dobbykit/ui/screens/org-screens"
 ```
 
 Data is shaped like kit-server's `orgRoutes` responses; actions come out as callbacks.
 
 ```tsx
-import { MembersList } from "@dobby-ai/kit-ui/screens/org-screens"
+import { MembersList } from "@dobbykit/ui/screens/org-screens"
 import { members, remove } from "./org"
 
 <MembersList members={members} roles={["admin", "member"]} canManage onRemove={remove} />
@@ -104,7 +104,7 @@ import { members, remove } from "./org"
 
 ```tsx
 import { useState } from "react"
-import { OrgSwitcher } from "@dobby-ai/kit-ui/screens/org-screens"
+import { OrgSwitcher } from "@dobbykit/ui/screens/org-screens"
 import { orgs } from "./org"
 
 function OrgSwitcherDemo() {
@@ -129,7 +129,7 @@ function OrgSwitcherDemo() {
 
 ```tsx
 import { useState } from "react"
-import { MembersList, type OrgMember, type OrgInvitation } from "@dobby-ai/kit-ui/screens/org-screens"
+import { MembersList, type OrgMember, type OrgInvitation } from "@dobbykit/ui/screens/org-screens"
 
 function MembersListDemo() {
   const [members, setMembers] = useState<OrgMember[]>([
@@ -168,8 +168,8 @@ function MembersListDemo() {
 
 ```tsx
 import { useState } from "react"
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { InviteDialog } from "@dobby-ai/kit-ui/screens/org-screens"
+import { Button } from "@dobbykit/ui/components/button"
+import { InviteDialog } from "@dobbykit/ui/screens/org-screens"
 
 function InviteDialogDemo() {
   const [open, setOpen] = useState(false)
@@ -197,7 +197,7 @@ function InviteDialogDemo() {
   <AcceptInvitePageDemo />
 
 ```tsx
-import { AcceptInvitePage } from "@dobby-ai/kit-ui/screens/org-screens"
+import { AcceptInvitePage } from "@dobbykit/ui/screens/org-screens"
 
 function AcceptInvitePageDemo() {
   return (
@@ -220,7 +220,7 @@ function AcceptInvitePageDemo() {
   <OrgSettingsDemo />
 
 ```tsx
-import { OrgSettings } from "@dobby-ai/kit-ui/screens/org-screens"
+import { OrgSettings } from "@dobbykit/ui/screens/org-screens"
 
 function OrgSettingsDemo() {
   return (

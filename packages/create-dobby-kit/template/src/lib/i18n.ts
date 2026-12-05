@@ -1,7 +1,7 @@
 // Every string the app shows lives in src/locales/<language>.json; components
 // call t("…") from useTranslation(). A new language = a new file + an entry in
 // `resources`. The browser's language picks the file, English is the fallback.
-// Money and dates: Intl via @dobby-ai/kit-lib/format, not here.
+// Money and dates: Intl via @dobbykit/lib/format, not here.
 import i18n from "i18next"
 import { initReactI18next } from "react-i18next"
 import en from "../locales/en.json"

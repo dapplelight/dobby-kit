@@ -9,13 +9,13 @@ Sign in, call a protected route, sign out. The API is a Hono app on Cloudflare W
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server hono
+npm i @dobbykit/server hono
 ```
 </Step>
 <Step>
 ### Sign in
 ```ts title="src/server/session.ts"
-import type { SessionOptions } from "@dobby-ai/kit-server/auth/session"
+import type { SessionOptions } from "@dobbykit/server/auth/session"
 
 export type AuthEnv = { SESSION_SECRET: string; PASSCODE_HASH: string; WEB_URL: string }
 
@@ -27,8 +27,8 @@ export const sessionOptions = (env: AuthEnv): SessionOptions => ({
 })
 ```
 ```ts title="src/server/routes/auth.ts"
-import { verifyPasscode } from "@dobby-ai/kit-server/auth/passcode"
-import { issueSession, sessionCookie } from "@dobby-ai/kit-server/auth/session"
+import { verifyPasscode } from "@dobbykit/server/auth/passcode"
+import { issueSession, sessionCookie } from "@dobbykit/server/auth/session"
 import { Hono } from "hono"
 import { type AuthEnv, sessionOptions } from "../session"
 
@@ -47,8 +47,8 @@ The second argument of `issueSession` is the subject: a user id once you have ac
 <Step>
 ### Protect a route
 ```ts title="src/server/routes/me.ts"
-import { requireSession } from "@dobby-ai/kit-server/auth/hono"
-import type { SessionPayload } from "@dobby-ai/kit-server/auth/session"
+import { requireSession } from "@dobbykit/server/auth/hono"
+import type { SessionPayload } from "@dobbykit/server/auth/session"
 import { Hono } from "hono"
 import { type AuthEnv, sessionOptions } from "../session"
 
@@ -68,7 +68,7 @@ curl localhost:8787/api/me
 <Step>
 ### Sign out
 ```ts title="src/server/routes/auth.ts"
-import { clearCookie } from "@dobby-ai/kit-server/auth/session"
+import { clearCookie } from "@dobbykit/server/auth/session"
 
 auth.post("/sign-out", (c) => {
   c.header("Set-Cookie", clearCookie(sessionOptions(c.env)))
@@ -80,9 +80,9 @@ The cookie is stateless, so this signs out one browser. For a device list and si
 <Step>
 ### Cookies and CSRF
 ```ts title="src/app.ts"
-import { initRuntimeEnv } from "@dobby-ai/kit-server/env"
-import { errorHandler } from "@dobby-ai/kit-server/http"
-import { csrfMiddleware } from "@dobby-ai/kit-server/middleware/csrf"
+import { initRuntimeEnv } from "@dobbykit/server/env"
+import { errorHandler } from "@dobbykit/server/http"
+import { csrfMiddleware } from "@dobbykit/server/middleware/csrf"
 import { Hono } from "hono"
 import { auth } from "./server/routes/auth"
 import { me } from "./server/routes/me"
@@ -122,7 +122,7 @@ Put `WEB_URL` under `vars` in `wrangler.jsonc`. Use a different `SESSION_SECRET`
 <Step>
 ### Hash the passcode offline
 ```ts title="scripts/hash-passcode.ts"
-import { hashPasscode } from "@dobby-ai/kit-server/auth/passcode"
+import { hashPasscode } from "@dobbykit/server/auth/passcode"
 
 console.log(await hashPasscode(process.argv[2]))
 ```
@@ -131,7 +131,7 @@ Store the output as the `PASSCODE_HASH` secret, never the passcode.
 <Step>
 ### Or use Better Auth for real accounts
 ```ts title="src/server/auth.ts"
-import { betterAuthDefaults, socialProviders } from "@dobby-ai/kit-server/auth/better-auth"
+import { betterAuthDefaults, socialProviders } from "@dobbykit/server/auth/better-auth"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { db, schema } from "../db"

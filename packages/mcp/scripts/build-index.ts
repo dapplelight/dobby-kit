@@ -617,7 +617,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-auth",
     title: "Add authentication (passcode gate, sessions, Better Auth)",
     keywords: ["auth", "login", "session", "passcode", "better-auth", "sign in", "user"],
-    install: ["@dobby-ai/kit-server", "hono"],
+    install: ["@dobbykit/server", "hono"],
     refs: [
       ["server", "Modules"],
       ["server", "Passcode gate"],
@@ -633,7 +633,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-rate-limit",
     title: "Add rate limiting (memory, Durable Object, Upstash)",
     keywords: ["rate limit", "ratelimit", "throttle", "429", "durable object", "abuse"],
-    install: ["@dobby-ai/kit-server", "hono"],
+    install: ["@dobbykit/server", "hono"],
     refs: [
       ["server", "Middleware", true],
       ["server", "Rate limiting has a pluggable store, on purpose"],
@@ -647,7 +647,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-csrf",
     title: "Add CSRF protection",
     keywords: ["csrf", "cross-site", "origin", "samesite", "cookie"],
-    install: ["@dobby-ai/kit-server", "hono"],
+    install: ["@dobbykit/server", "hono"],
     refs: [
       ["server", "Middleware", true],
       ["server", 'CSRF: turn it on with `sameSite: "none"`'],
@@ -658,7 +658,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-error-envelope",
     title: "Add the error envelope and request validation",
     keywords: ["error", "envelope", "validation", "parseBody", "errorHandler", "zod", "400", "500"],
-    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-lib", "hono", "zod"],
+    install: ["@dobbykit/server", "@dobbykit/lib", "hono", "zod"],
     refs: [
       ["server", "HTTP — error envelope and validation"],
       ["lib", "The contract"],
@@ -669,7 +669,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-env",
     title: "Add Workers-safe env configuration",
     keywords: ["env", "environment", "config", "secrets", "process.env", "wrangler vars"],
-    install: ["@dobby-ai/kit-server", "zod"],
+    install: ["@dobbykit/server", "zod"],
     refs: [["server", "Env — Workers-safe configuration"]],
     verify: ["check_app: no env read at module scope; env schema matches wrangler vars"],
   },
@@ -688,7 +688,7 @@ const RECIPES: RecipeSpec[] = [
       "sse",
       "ndjson",
     ],
-    install: ["@dobby-ai/kit-lib"],
+    install: ["@dobbykit/lib"],
     refs: [
       ["lib", "Use"],
       ["lib", "The contract"],
@@ -699,7 +699,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-web-push",
     title: "Add web push and other notifications",
     keywords: ["push", "web push", "notification", "vapid", "email", "telegram", "notify"],
-    install: ["@dobby-ai/kit-server"],
+    install: ["@dobbykit/server"],
     refs: [["server", "Notifications and reporting"]],
     verify: ["bun run test"],
   },
@@ -720,7 +720,7 @@ const RECIPES: RecipeSpec[] = [
       "kv",
       "cost saved",
     ],
-    install: ["@dobby-ai/kit-ai", "zod", "ai"],
+    install: ["@dobbykit/ai", "zod", "ai"],
     refs: [
       ["ai", ""],
       ["ai", "Persistent caches"],
@@ -747,7 +747,7 @@ const RECIPES: RecipeSpec[] = [
       "citations",
       "token usage",
     ],
-    install: ["@dobby-ai/kit-ai", "zod", "ai", "@ai-sdk/react"],
+    install: ["@dobbykit/ai", "zod", "ai", "@ai-sdk/react"],
     refs: [
       ["ai", "Usage reporting"],
       ["ai", "Tool loops"],
@@ -774,7 +774,7 @@ const RECIPES: RecipeSpec[] = [
       "reconciliation",
       "gateway",
     ],
-    install: ["@dobby-ai/kit-payments"],
+    install: ["@dobbykit/payments"],
     refs: [
       ["payments", "Capability matrix"],
       ["payments", "Quick start", true],
@@ -799,7 +799,7 @@ const RECIPES: RecipeSpec[] = [
       "changelog",
       "feedback",
     ],
-    install: ["@dobby-ai/kit-db", "drizzle-orm"],
+    install: ["@dobbykit/db", "drizzle-orm"],
     refs: [["db", "Growth: waitlist, invites, referrals, onboarding, changelog, feedback"]],
     verify: ["bun run test", "accept the same invite twice: the second gets already: true or used"],
   },
@@ -820,7 +820,7 @@ const RECIPES: RecipeSpec[] = [
       "collaboration",
       "avatar stack",
     ],
-    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-ui"],
+    install: ["@dobbykit/server", "@dobbykit/ui"],
     refs: [
       ["server", "Real-time: presence, live updates, shared state"],
       ["ui", "Real-time"],
@@ -848,7 +848,7 @@ const RECIPES: RecipeSpec[] = [
       "tick",
       "cron trigger",
     ],
-    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-db", "hono", "drizzle-orm"],
+    install: ["@dobbykit/server", "@dobbykit/db", "hono", "drizzle-orm"],
     refs: [
       ["db", "Workflows: durable runs with approval steps"],
       ["server", "Workflow routes"],
@@ -878,13 +878,7 @@ const RECIPES: RecipeSpec[] = [
       "diff",
       "collaboration",
     ],
-    install: [
-      "@dobby-ai/kit-server",
-      "@dobby-ai/kit-db",
-      "@dobby-ai/kit-ui",
-      "hono",
-      "drizzle-orm",
-    ],
+    install: ["@dobbykit/server", "@dobbykit/db", "@dobbykit/ui", "hono", "drizzle-orm"],
     refs: [
       ["db", "Comments, mentions, activity and version history"],
       ["server", "Comments, mentions, activity and history routes"],
@@ -918,7 +912,7 @@ const RECIPES: RecipeSpec[] = [
       "sanitise",
       "xss",
     ],
-    install: ["@dobby-ai/kit-ui", "@dobby-ai/kit-server", "@dobby-ai/kit-db", "zod"],
+    install: ["@dobbykit/ui", "@dobbykit/server", "@dobbykit/db", "zod"],
     refs: [
       ["ui", "Data editing"],
       ["db", "Bulk import"],
@@ -947,7 +941,7 @@ const RECIPES: RecipeSpec[] = [
       "erasure",
       "privacy",
     ],
-    install: ["@dobby-ai/kit-payments", "@dobby-ai/kit-db", "drizzle-orm"],
+    install: ["@dobbykit/payments", "@dobbykit/db", "drizzle-orm"],
     refs: [
       ["payments", "UPI intents"],
       ["payments", "GST invoices"],
@@ -973,7 +967,7 @@ const RECIPES: RecipeSpec[] = [
       "retention",
       "headline",
     ],
-    install: ["@dobby-ai/kit-lib", "@dobby-ai/kit-server"],
+    install: ["@dobbykit/lib", "@dobbykit/server"],
     refs: [
       ["analytics", "Tier 1 — invite, gift and marketing sites"],
       ["analytics", "Tier 2 — products wanting custom events"],
@@ -1004,7 +998,7 @@ const RECIPES: RecipeSpec[] = [
       "blob",
       "r2",
     ],
-    install: ["@dobby-ai/kit-server"],
+    install: ["@dobbykit/server"],
     refs: [["server", "Portability adapters"]],
     verify: ["bun run test"],
   },
@@ -1023,7 +1017,7 @@ const RECIPES: RecipeSpec[] = [
       "qstash",
       "dead letter",
     ],
-    install: ["@dobby-ai/kit-server", "zod"],
+    install: ["@dobbykit/server", "zod"],
     refs: [
       ["server", "Jobs"],
       ["server", "Wiring: Cloudflare (Queues + KV + cron trigger)"],
@@ -1036,7 +1030,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-uploads",
     title: "Add file uploads: presigned, checked, per user",
     keywords: ["upload", "uploads", "file", "storage", "presign", "s3", "r2", "image", "quota"],
-    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-ui"],
+    install: ["@dobbykit/server", "@dobbykit/ui"],
     refs: [["server", "Storage"]],
     verify: ["try a renamed file and an oversize file: both refused; bun run test"],
   },
@@ -1058,7 +1052,7 @@ const RECIPES: RecipeSpec[] = [
       "scoped",
       "agent tools",
     ],
-    install: ["@dobby-ai/kit-db", "drizzle-orm", "zod"],
+    install: ["@dobbykit/db", "drizzle-orm", "zod"],
     refs: [
       ["db", "Quick start"],
       ["db", "Money"],
@@ -1092,7 +1086,7 @@ const RECIPES: RecipeSpec[] = [
       "stale-while-revalidate",
       "vary",
     ],
-    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-db", "@dobby-ai/kit-lib", "hono", "zod"],
+    install: ["@dobbykit/server", "@dobbykit/db", "@dobbykit/lib", "hono", "zod"],
     refs: [
       ["server", "OpenAPI from the validators"],
       ["server", "Outbound webhooks"],
@@ -1128,7 +1122,7 @@ const RECIPES: RecipeSpec[] = [
       "restore purchases",
       "revenuecat",
     ],
-    install: ["@dobby-ai/kit-db", "drizzle-orm"],
+    install: ["@dobbykit/db", "drizzle-orm"],
     refs: [
       ["db", "Plans and entitlements"],
       ["db", "App Store, Google Play and restore"],
@@ -1159,7 +1153,7 @@ const RECIPES: RecipeSpec[] = [
       "monetisation",
       "monetization",
     ],
-    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-db", "hono", "drizzle-orm"],
+    install: ["@dobbykit/server", "@dobbykit/db", "hono", "drizzle-orm"],
     refs: [
       ["db", "Offerings and remote paywalls"],
       ["db", "Customer timeline"],
@@ -1194,13 +1188,7 @@ const RECIPES: RecipeSpec[] = [
       "spend cap",
       "usage cap",
     ],
-    install: [
-      "@dobby-ai/kit-server",
-      "@dobby-ai/kit-db",
-      "@dobby-ai/kit-ai",
-      "hono",
-      "drizzle-orm",
-    ],
+    install: ["@dobbykit/server", "@dobbykit/db", "@dobbykit/ai", "hono", "drizzle-orm"],
     refs: [
       ["server", "Bot checks"],
       ["server", "Disposable email"],
@@ -1234,7 +1222,7 @@ const RECIPES: RecipeSpec[] = [
       "price test",
       "incidents admin",
     ],
-    install: ["@dobby-ai/kit-server", "@dobby-ai/kit-db", "hono", "drizzle-orm"],
+    install: ["@dobbykit/server", "@dobbykit/db", "hono", "drizzle-orm"],
     refs: [
       ["db", "Experiments"],
       ["db", "Pricing experiments"],
@@ -1270,9 +1258,9 @@ const RECIPES: RecipeSpec[] = [
       "csv export",
     ],
     install: [
-      "@dobby-ai/kit-server",
-      "@dobby-ai/kit-db",
-      "@dobby-ai/kit-ui",
+      "@dobbykit/server",
+      "@dobbykit/db",
+      "@dobbykit/ui",
       "recharts",
       "hono",
       "drizzle-orm",
@@ -1310,13 +1298,7 @@ const RECIPES: RecipeSpec[] = [
       "google pay",
       "express checkout",
     ],
-    install: [
-      "@dobby-ai/kit-server",
-      "@dobby-ai/kit-db",
-      "@dobby-ai/kit-payments",
-      "hono",
-      "drizzle-orm",
-    ],
+    install: ["@dobbykit/server", "@dobbykit/db", "@dobbykit/payments", "hono", "drizzle-orm"],
     refs: [
       ["db", "Funnels and checkout"],
       ["db", "URL discounts"],
@@ -1334,7 +1316,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-mcp-tools",
     title: "Add MCP tools to an app",
     keywords: ["mcp", "tools", "model context protocol", "agent", "defineTool", "stdio"],
-    install: ["@dobby-ai/kit-server", "@modelcontextprotocol/server", "zod"],
+    install: ["@dobbykit/server", "@modelcontextprotocol/server", "zod"],
     refs: [
       ["server", "MCP servers", true],
       ["server", "stdio"],
@@ -1358,7 +1340,7 @@ const RECIPES: RecipeSpec[] = [
       "visible",
       "agent",
     ],
-    install: ["@dobby-ai/kit-server", "@modelcontextprotocol/server", "hono", "zod"],
+    install: ["@dobbykit/server", "@modelcontextprotocol/server", "hono", "zod"],
     refs: [
       ["server", "Apps inside agents"],
       ["create-dobby-kit", "`--platform api`: a Hono API on the runtime you pick"],
@@ -1372,7 +1354,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-oauth",
     title: "Protect an API or MCP endpoint with OAuth 2.1 (resource server)",
     keywords: ["oauth", "token", "jwt", "jwks", "bearer", "scope", "resource server"],
-    install: ["@dobby-ai/kit-server", "hono"],
+    install: ["@dobbykit/server", "hono"],
     refs: [["server", "OAuth 2.1 resource server"]],
     verify: ["bun run test"],
   },
@@ -1380,7 +1362,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-logging",
     title: "Add structured logging and Sentry",
     keywords: ["log", "logging", "logger", "sentry", "observability", "errors"],
-    install: ["@dobby-ai/kit-server"],
+    install: ["@dobbykit/server"],
     refs: [["server", "Logging", true]],
     verify: ["bun run test"],
   },
@@ -1398,7 +1380,7 @@ const RECIPES: RecipeSpec[] = [
       "fork component",
     ],
     // kit-cli is `private: true` (not on npm yet); these are what every copy imports.
-    install: ["@dobby-ai/kit-tokens", "clsx", "tailwind-merge"],
+    install: ["@dobbykit/tokens", "clsx", "tailwind-merge"],
     refs: [
       ["cli", "Add a component"],
       ["cli", "Configuration"],
@@ -1456,7 +1438,7 @@ const RECIPES: RecipeSpec[] = [
       "migrate",
     ],
     // kit-cli is `private: true`; the module's other packages are installed by dobby-kit add.
-    install: ["@dobby-ai/kit-server", "hono", "zod"],
+    install: ["@dobbykit/server", "hono", "zod"],
     refs: [
       ["cli", "Add a backend module"],
       ["cli", "Codemods"],
@@ -1470,7 +1452,7 @@ const RECIPES: RecipeSpec[] = [
     id: "add-theme",
     title: "Make a theme",
     keywords: ["theme", "tokens", "css variables", "design", "colors", "dark mode"],
-    install: ["@dobby-ai/kit-tokens"],
+    install: ["@dobbykit/tokens"],
     refs: [
       ["tokens", "Make your own theme"],
       ["contributing", "Add a theme"],

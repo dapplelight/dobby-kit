@@ -5,8 +5,8 @@
 // Needs `bun run build:all`.
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process"
 import { existsSync } from "node:fs"
-import { resolveMcpServer } from "@dobby-ai/kit-server/mcp"
-import { createMcpClient, McpClientError } from "@dobby-ai/kit-server/mcp/client"
+import { resolveMcpServer } from "@dobbykit/server/mcp"
+import { createMcpClient, McpClientError } from "@dobbykit/server/mcp/client"
 import { createMcpHandler } from "@modelcontextprotocol/server"
 import { agentTools } from "../../db/src/agent"
 import { scoped } from "../../db/src/scoped"
@@ -170,12 +170,12 @@ try {
     "list_exports: server lists /middleware/rate-limit with rateLimit",
     le.json?.packages?.[0]?.exports?.some(
       (e: any) =>
-        e.path === "@dobby-ai/kit-server/middleware/rate-limit" && e.symbols.includes("rateLimit"),
+        e.path === "@dobbykit/server/middleware/rate-limit" && e.symbols.includes("rateLimit"),
     ),
   )
 
   const ge = await call("get_export", {
-    path: "@dobby-ai/kit-server/http/validate",
+    path: "@dobbykit/server/http/validate",
     symbol: "parseBody",
   })
   ok(
@@ -185,7 +185,7 @@ try {
     ge.json,
   )
   const missing = await call("get_export", {
-    path: "@dobby-ai/kit-server/http",
+    path: "@dobbykit/server/http",
     symbol: "nope",
   })
   ok(
@@ -207,7 +207,7 @@ try {
     gc.json?.cva?.[0]?.variants?.variant?.includes("destructive") &&
       gc.json.cva[0].defaults.variant === "default" &&
       gc.json.tokens.includes("--color-primary") &&
-      gc.json.example.includes('from "@dobby-ai/kit-ui/components/button"'),
+      gc.json.example.includes('from "@dobbykit/ui/components/button"'),
     gc.json,
   )
 
@@ -294,7 +294,7 @@ try {
   const bt = await call("build_theme", { brand: "#facc15", base: "cinematic" })
   ok(
     "build_theme: CSS, contrast clean, pale brand adjusted",
-    bt.json?.css?.includes('@import "@dobby-ai/kit-tokens/cinematic.css"') &&
+    bt.json?.css?.includes('@import "@dobbykit/tokens/cinematic.css"') &&
       bt.json.contrast.checked > 20 &&
       bt.json.contrast.failed.length === 0 &&
       bt.json.adjustments.some((a: { token: string }) => a.token === "--primary"),
@@ -355,12 +355,12 @@ try {
   )
   ok(
     "scaffold_files: the theme is filled in",
-    css.includes('@import "@dobby-ai/kit-tokens/cinematic.css"'),
+    css.includes('@import "@dobbykit/tokens/cinematic.css"'),
     css,
   )
   ok(
     "scaffold_files: package.json is named and depends on kit-ui",
-    pkg.name === "my-app" && "@dobby-ai/kit-ui" in pkg.dependencies,
+    pkg.name === "my-app" && "@dobbykit/ui" in pkg.dependencies,
   )
 
   const ca = await call("check_app", { path: "../create-dobby-kit/template-api" })
@@ -385,7 +385,7 @@ try {
   ok(
     "recipe: rate limiting has an install line and the docs' own code",
     rc.json?.id === "add-rate-limit" &&
-      rc.json.install.startsWith("bun add @dobby-ai/kit-server") &&
+      rc.json.install.startsWith("bun add @dobbykit/server") &&
       rc.json.steps.some((st: any) => st.markdown.includes("rateLimit(")),
     rc.json?.id,
   )
@@ -430,7 +430,7 @@ try {
       ["fakeGateway", "expectAcrossThemes", "createDemo", "DevOverlay"].every((t) =>
         JSON.stringify(tr.json).includes(t),
       ) &&
-      !tr.json.install.includes("@dobby-ai/kit-test"),
+      !tr.json.install.includes("@dobbykit/test"),
     tr.json?.id,
   )
   const pub = await call("recipe", { task: "openapi docs and outbound webhooks" })
@@ -449,7 +449,7 @@ try {
       pub.json.steps[2].markdown.includes("createWebhooks(db") &&
       pub.json.steps[3].markdown.includes("verifyWebhook(") &&
       pub.json.steps[4].markdown.includes("httpCache(") &&
-      pub.json.install.includes("@dobby-ai/kit-db"),
+      pub.json.install.includes("@dobbykit/db"),
     pub.json?.id,
   )
   const dbr = await call("recipe", { task: "add a database" })
@@ -470,7 +470,7 @@ try {
           "Errors",
         ]) &&
       dbr.json.steps.some((st: any) => st.markdown.includes("agentTools(db")) &&
-      dbr.json.install.includes("@dobby-ai/kit-db"),
+      dbr.json.install.includes("@dobbykit/db"),
     dbr.json,
   )
 
@@ -494,7 +494,7 @@ try {
         "createPricing(db",
         "monetisationRoutes(",
       ].every((t) => JSON.stringify(mon.json).includes(t)) &&
-      mon.json.install.includes("@dobby-ai/kit-db"),
+      mon.json.install.includes("@dobbykit/db"),
     mon.json?.id,
   )
 
@@ -509,7 +509,7 @@ try {
       ["requireCaptcha(", "blockDisposableEmail(", "createAiSpend(db", "requireAiSpend("].every(
         (t) => JSON.stringify(abuse.json).includes(t),
       ) &&
-      abuse.json.install.includes("@dobby-ai/kit-db"),
+      abuse.json.install.includes("@dobbykit/db"),
     abuse.json?.id,
   )
 
@@ -535,7 +535,7 @@ try {
         "maintenanceMode(",
         "experimentAdminRoutes(",
       ].every((t) => JSON.stringify(exr.json).includes(t)) &&
-      exr.json.install.includes("@dobby-ai/kit-db"),
+      exr.json.install.includes("@dobbykit/db"),
     exr.json?.id,
   )
 
@@ -581,7 +581,7 @@ try {
         "funnelRoutes(",
         "payment_method_domains",
       ].every((t) => JSON.stringify(fun.json).includes(t)) &&
-      fun.json.install.includes("@dobby-ai/kit-db"),
+      fun.json.install.includes("@dobbykit/db"),
     fun.json?.id,
   )
 
@@ -592,7 +592,7 @@ try {
       ["defineWorkflow", "step.approval", "tick()", "workflowRoutes", "cron trigger"].every((t) =>
         JSON.stringify(wfr.json).includes(t),
       ) &&
-      wfr.json.install.includes("@dobby-ai/kit-db"),
+      wfr.json.install.includes("@dobbykit/db"),
     wfr.json?.id,
   )
 
@@ -609,7 +609,7 @@ try {
         "collabRoutes",
         "notifyMentions",
       ].every((t) => JSON.stringify(col.json).includes(t)) &&
-      col.json.install.includes("@dobby-ai/kit-db"),
+      col.json.install.includes("@dobbykit/db"),
     col.json?.id,
   )
 
@@ -651,7 +651,7 @@ try {
     "migration: server 0.3 -> 0.4 has breaking bullets",
     mg.json?.entries?.length > 0 &&
       mg.json.entries.some((e: any) => e.breaking.length > 0) &&
-      mg.json.currentVersions["@dobby-ai/kit-server"],
+      mg.json.currentVersions["@dobbykit/server"],
     mg.json?.entries?.map((e: any) => e.heading),
   )
 

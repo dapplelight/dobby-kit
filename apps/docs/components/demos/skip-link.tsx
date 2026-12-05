@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { SkipLink } from "@dobby-ai/kit-ui/components/skip-link"
+import { Button } from "@dobbykit/ui/components/button"
+import { SkipLink } from "@dobbykit/ui/components/skip-link"
 
 export function SkipLinkDemo() {
   return (

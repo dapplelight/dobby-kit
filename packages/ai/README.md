@@ -1,4 +1,4 @@
-# @dobby-ai/kit-ai
+# @dobbykit/ai
 
 Provider-agnostic structured LLM calls with budget caps, caching and failover.
 Resolves [dobby-kit#1](https://github.com/dapplelight/dobby-kit/issues/1).
@@ -9,10 +9,10 @@ streaming chat, embeddings and grounded answers live on their own subpaths (see
 "AI SDK helpers" below), so the core stays small and needs no `ai` install.
 
 ```ts
-import { createExtractor, memoryCache, createBudgetLedger } from "@dobby-ai/kit-ai"
+import { createExtractor, memoryCache, createBudgetLedger } from "@dobbykit/ai"
 // The AI SDK adapter is a SUBPATH, not on the barrel — see "Why the adapter is
 // a separate import" below. Requires `ai` 7 or later.
-import { aiSdkProvider } from "@dobby-ai/kit-ai/providers/ai-sdk"
+import { aiSdkProvider } from "@dobbykit/ai/providers/ai-sdk"
 import { createWorkersAI } from "workers-ai-provider"
 
 const workersAi = createWorkersAI({ binding: env.AI })
@@ -124,8 +124,8 @@ works too.
 // Workers KV: the namespace binding as is (or any KeyValueLike, e.g. upstashKv)
 createExtractor({ providers, cache: kvCache(env.AI_CACHE), cacheTtlSeconds: 86_400 })
 
-// A table in your database (SQLite, D1 or Postgres), from @dobby-ai/kit-db
-import { dbCache } from "@dobby-ai/kit-db"
+// A table in your database (SQLite, D1 or Postgres), from @dobbykit/db
+import { dbCache } from "@dobbykit/db"
 createExtractor({ providers, cache: dbCache(db, schema.aiCache) })
 ```
 
@@ -144,7 +144,7 @@ per isolate per cold start. Give the ledger a shared store:
 
 ```ts
 // Exact: one Durable Object per budget key. Free-plan Workers include Durable Objects.
-import { BudgetCounter, durableObjectBudgetStore } from "@dobby-ai/kit-ai/budget-do"
+import { BudgetCounter, durableObjectBudgetStore } from "@dobbykit/ai/budget-do"
 export { BudgetCounter } // from the worker entry, so the binding finds the class
 
 const ledger = createBudgetLedger(5, 86_400, {
@@ -185,12 +185,12 @@ Every call can report its tokens and cost. Pass `onUsage` to `createExtractor`
 or to any helper below; each call that reached a model reports once:
 
 ```ts
-import { analyticsUsage } from "@dobby-ai/kit-ai"
+import { analyticsUsage } from "@dobbykit/ai"
 
 const ai = createExtractor({
   providers,
   onUsage: (r) => log.info("ai.usage", r),
-  // or straight to an AnalyticsSink from @dobby-ai/kit-server/analytics:
+  // or straight to an AnalyticsSink from @dobbykit/server/analytics:
   // onUsage: analyticsUsage(sink),
 })
 ```
@@ -216,7 +216,7 @@ own retries off, as the extractor does.
 ### Tool loops
 
 ```ts
-import { runTools } from "@dobby-ai/kit-ai/chat"
+import { runTools } from "@dobbykit/ai/chat"
 import { tool } from "ai"
 
 const r = await runTools({
@@ -241,7 +241,7 @@ web app).
 
 ```ts
 // server (Hono, Workers, Next route handler: anything that returns a Response)
-import { streamChat } from "@dobby-ai/kit-ai/chat"
+import { streamChat } from "@dobbykit/ai/chat"
 
 app.post("/api/chat", async (c) => {
   const { messages } = await c.req.json()
@@ -252,7 +252,7 @@ app.post("/api/chat", async (c) => {
 
 ```tsx
 // client
-import { useSignetChat } from "@dobby-ai/kit-ai/react"
+import { useSignetChat } from "@dobbykit/ai/react"
 
 const { messages, sendMessage, status, stop, usage } = useSignetChat({ api: "/api/chat" })
 ```
@@ -271,7 +271,7 @@ the request still run; their results from earlier turns are not replayed.
 ### Embeddings and search
 
 ```ts
-import { embedDocuments, searchDocuments } from "@dobby-ai/kit-ai/ground"
+import { embedDocuments, searchDocuments } from "@dobbykit/ai/ground"
 
 const indexed = await embedDocuments(embeddingModel, docs) // [{ id, text, embedding }]
 // store `indexed` anywhere (JSON column, KV); vectors are plain number arrays
@@ -288,7 +288,7 @@ pgvector) and pass its results to `groundedAnswer`.
 ### Grounded answers
 
 ```ts
-import { groundedAnswer } from "@dobby-ai/kit-ai/ground"
+import { groundedAnswer } from "@dobbykit/ai/ground"
 
 const r = await groundedAnswer({ model, question, documents: hits })
 if (!r.grounded) return "I couldn't find that in our help pages."
@@ -312,7 +312,7 @@ by them with no network.
 
 ## Why the adapter is a separate import
 
-`aiSdkProvider` lives at `@dobby-ai/kit-ai/providers/ai-sdk` and is deliberately
+`aiSdkProvider` lives at `@dobbykit/ai/providers/ai-sdk` and is deliberately
 **not** re-exported from the barrel.
 
 `export *` resolves eagerly in ESM, so barrelling it would make importing
@@ -322,21 +322,21 @@ requirement. Anyone using only `fakeProvider` in tests, or writing their own
 out at runtime.
 
 The core package is transport-agnostic and depends on nothing but
-`@dobby-ai/kit-lib`. Same reasoning as `@dobby-ai/kit-server/http` needing
+`@dobbykit/lib`. Same reasoning as `@dobbykit/server/http` needing
 `hono` only if you use it.
 
 ```ts
-import { createExtractor } from "@dobby-ai/kit-ai"              // no `ai` needed
-import { aiSdkProvider } from "@dobby-ai/kit-ai/providers/ai-sdk" // needs `ai`
-import { runTools, streamChat } from "@dobby-ai/kit-ai/chat"     // needs `ai`
-import { groundedAnswer } from "@dobby-ai/kit-ai/ground"         // needs `ai`
-import { useSignetChat } from "@dobby-ai/kit-ai/react"           // needs `ai`, `@ai-sdk/react`
+import { createExtractor } from "@dobbykit/ai"              // no `ai` needed
+import { aiSdkProvider } from "@dobbykit/ai/providers/ai-sdk" // needs `ai`
+import { runTools, streamChat } from "@dobbykit/ai/chat"     // needs `ai`
+import { groundedAnswer } from "@dobbykit/ai/ground"         // needs `ai`
+import { useSignetChat } from "@dobbykit/ai/react"           // needs `ai`, `@ai-sdk/react`
 ```
 
 ## Testing without network or spend
 
 ```ts
-import { createExtractor, fakeProvider } from "@dobby-ai/kit-ai"
+import { createExtractor, fakeProvider } from "@dobbykit/ai"
 
 const ai = createExtractor({ providers: [fakeProvider({ budget: 8000, category: "snowboard" })] })
 ```
@@ -346,19 +346,19 @@ be told to fail N times first to exercise retry and failover paths.
 
 ## Errors
 
-`AiError extends ApiError` from `@dobby-ai/kit-lib/api`, so an AI failure is handled
+`AiError extends ApiError` from `@dobbykit/lib/api`, so an AI failure is handled
 like any other API failure. Codes: `AI_BUDGET_EXCEEDED` (429),
 `AI_ALL_PROVIDERS_FAILED` (502), `AI_SCHEMA_INVALID` (502), `AI_NO_PROVIDERS`
 (500).
 
-## Jev: `@dobby-ai/kit-ai/jev`
+## Jev: `@dobbykit/ai/jev`
 
 A safe wrapper for Jev, TypeSafe's System One classifier: text in, typed
 decision out. app-a, app-b and app-d each had their own copy with the
 same model pin, 0.95 floor and 8 s timeout. One of them had no floor and threw.
 
 ```ts
-import { createJev } from "@dobby-ai/kit-ai/jev"
+import { createJev } from "@dobbykit/ai/jev"
 
 // Build it where env exists (a handler, a CLI main), never at module scope.
 const jev = createJev({
@@ -426,7 +426,7 @@ decision the app can act on. The fallback is used, with a `reason`, when:
   error messages and response bodies are never copied into a result or event,
   because a transport can echo headers. A test drives every failure path
   through a transport that tries to leak the key.
-- **Not on the barrel.** Import it from `@dobby-ai/kit-ai/jev`. It has no
+- **Not on the barrel.** Import it from `@dobbykit/ai/jev`. It has no
   dependencies.
 
 ### Migrating the existing copies

@@ -13,7 +13,7 @@ const GOOD_CONFIG = `{
   "durable_objects": { "bindings": [{ "name": "RATE_LIMIT", "class_name": "RateLimitCounter" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimitCounter"] }], /* trailing */
 }`
-const GOOD_ENTRY = `export { RateLimitCounter } from "@dobby-ai/kit-server/middleware/rate-limit-do"
+const GOOD_ENTRY = `export { RateLimitCounter } from "@dobbykit/server/middleware/rate-limit-do"
 export default app`
 const USES = `rateLimit({ store: (c) => durableObjectStore(c.env.RATE_LIMIT) })`
 const errors = (i: Parameters<typeof diagnose>[0]) => diagnose(i).filter((f) => f.level === "error")
@@ -156,7 +156,7 @@ ok(
 )
 
 const OLD_SERVER = "@dapplelight/signet-server" // legacy-name
-for (const scope of ["@dobby-ai/kit-server", OLD_SERVER])
+for (const scope of ["@dobbykit/server", OLD_SERVER])
   ok(
     `star re-export from ${scope} counts as exporting the class`,
     errors({

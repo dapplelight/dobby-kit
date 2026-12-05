@@ -7,14 +7,14 @@ description: "Sign-up refuses bots and throwaway inboxes, and every AI call is c
 <Step>
 ### Install
 ```bash
-npm i @dobby-ai/kit-server @dobby-ai/kit-ai @dobby-ai/kit-db hono drizzle-orm
+npm i @dobbykit/server @dobbykit/ai @dobbykit/db hono drizzle-orm
 ```
 </Step>
 <Step>
 ### Check a captcha on sign-up
 ```ts title="src/server/abuse.ts"
-import { captchaVerifier, requireCaptcha } from "@dobby-ai/kit-server/abuse/captcha"
-import type { ClientIpTrust } from "@dobby-ai/kit-server/middleware/rate-limit"
+import { captchaVerifier, requireCaptcha } from "@dobbykit/server/abuse/captcha"
+import type { ClientIpTrust } from "@dobbykit/server/middleware/rate-limit"
 
 // "cloudflare": on Workers · { cloudflare: { originLocked: true } }: origin accepts only Cloudflare IPs · { forwardedHops: n }: behind n proxies (Vercel: 1) · "none": no proxy, one shared bucket
 const TRUST: ClientIpTrust = "none"
@@ -31,7 +31,7 @@ export const bots = requireCaptcha({ verifier: captcha, trust: TRUST })
 ### Block disposable email
 ```ts title="src/app.ts"
 import { Hono } from "hono"
-import { blockDisposableEmail } from "@dobby-ai/kit-server/abuse/email"
+import { blockDisposableEmail } from "@dobbykit/server/abuse/email"
 import { bots } from "./server/abuse"
 
 const app = new Hono()
@@ -44,15 +44,15 @@ app.use("/api/auth/sign-up/*", blockDisposableEmail({ add: ["burner.example"], a
 <Step>
 ### Show the widget
 ```tsx title="src/web/sign-up.tsx"
-import { CaptchaWidget } from "@dobby-ai/kit-ui/screens/abuse-screens"
+import { CaptchaWidget } from "@dobbykit/ui/screens/abuse-screens"
 ```
 Send the token it hands you as the `x-captcha-token` header or a `captchaToken` body field.
 </Step>
 <Step>
 ### Add the spend ledger
 ```ts title="src/server/ai-spend.ts"
-import { aiSpendCaps, entitlementTables } from "@dobby-ai/kit-db/columns/sqlite"
-import { createAiSpend } from "@dobby-ai/kit-db/ai-spend"
+import { aiSpendCaps, entitlementTables } from "@dobbykit/db/columns/sqlite"
+import { createAiSpend } from "@dobbykit/db/ai-spend"
 import { db } from "./db"
 
 export const { usageCounters } = entitlementTables()
@@ -68,9 +68,9 @@ Cost units are millionths of a US dollar.
 <Step>
 ### Enforce and administer the caps
 ```ts title="src/app.ts"
-import { aiSpendAdminRoutes, requireAiSpend } from "@dobby-ai/kit-server/http/ai-spend"
+import { aiSpendAdminRoutes, requireAiSpend } from "@dobbykit/server/http/ai-spend"
 import { spend } from "./server/ai-spend"
-import { currentTenant } from "@dobby-ai/kit-server/http/orgs"
+import { currentTenant } from "@dobbykit/server/http/orgs"
 
 const me = (c) => c.get("session").userId
 
@@ -85,8 +85,8 @@ app.route("/api/admin/ai-spend", aiSpendAdminRoutes({
 <Step>
 ### Feed the extractor
 ```ts title="src/server/ai.ts"
-import { createExtractor } from "@dobby-ai/kit-ai"
-import { spendKey } from "@dobby-ai/kit-db/ai-spend"
+import { createExtractor } from "@dobbykit/ai"
+import { spendKey } from "@dobbykit/db/ai-spend"
 import { spend } from "./ai-spend"
 import { providers } from "./providers"
 

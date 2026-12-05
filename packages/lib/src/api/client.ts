@@ -90,7 +90,7 @@ export type QueryValue = string | number | boolean | null | undefined
  * scalars. A URL cannot tell a one-item array from a scalar: `tag=a` is the same
  * either way, so the server's `parseQuery` reads 2+ items as an array but one
  * item as a string. Declare array-typed query fields there with `queryList` from
- * `@dobby-ai/kit-server/http/query-list`.
+ * `@dobbykit/server/http/query-list`.
  */
 export function qs(params: Record<string, QueryValue | readonly QueryValue[]>): string {
   const search = new URLSearchParams()

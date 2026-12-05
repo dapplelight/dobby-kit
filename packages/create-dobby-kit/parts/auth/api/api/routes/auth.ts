@@ -1,21 +1,17 @@
-import { signInClient } from "@dobby-ai/kit-server/auth/client-login" // @mobile
-import { requireStoredSession } from "@dobby-ai/kit-server/auth/hono"
+import { signInClient } from "@dobbykit/server/auth/client-login" // @mobile
+import { requireStoredSession } from "@dobbykit/server/auth/hono"
 import {
   maskPhone,
   type OtpVerifyResult,
   requestPhoneOtp,
   verifyPhoneOtp,
-} from "@dobby-ai/kit-server/auth/otp"
-import { clearCookie, readSessionCookie, sessionCookie } from "@dobby-ai/kit-server/auth/session"
-import {
-  startSession,
-  type ValidSession,
-  validateSession,
-} from "@dobby-ai/kit-server/auth/sessions"
-import { ApiException } from "@dobby-ai/kit-server/http"
-import { orgCookie } from "@dobby-ai/kit-server/http/orgs" // @orgs
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
-import { clientIp } from "@dobby-ai/kit-server/middleware/rate-limit"
+} from "@dobbykit/server/auth/otp"
+import { clearCookie, readSessionCookie, sessionCookie } from "@dobbykit/server/auth/session"
+import { startSession, type ValidSession, validateSession } from "@dobbykit/server/auth/sessions"
+import { ApiException } from "@dobbykit/server/http"
+import { orgCookie } from "@dobbykit/server/http/orgs" // @orgs
+import { zValidator } from "@dobbykit/server/http/validate"
+import { clientIp } from "@dobbykit/server/middleware/rate-limit"
 import { eq } from "drizzle-orm"
 import { Hono, type MiddlewareHandler } from "hono"
 import { z } from "zod"

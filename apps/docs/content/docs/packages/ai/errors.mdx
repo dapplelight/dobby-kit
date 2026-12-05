@@ -5,7 +5,7 @@ description: "AiError and the error codes, handled like any other API failure."
 
 ## Usage
 ```ts
-import { AiError, BUDGET_EXCEEDED, ALL_PROVIDERS_FAILED } from "@dobby-ai/kit-ai/errors"
+import { AiError, BUDGET_EXCEEDED, ALL_PROVIDERS_FAILED } from "@dobbykit/ai/errors"
 import { ai, schema, instructions } from "./ai"
 
 export async function summarize(input: string) {
@@ -23,7 +23,7 @@ export async function summarize(input: string) {
 ## API
 | Export | Value | Status |
 | --- | --- | --- |
-| `AiError` | extends `ApiError` from `@dobby-ai/kit-lib/api`; has `code`, `status`, `cause` | 502 default |
+| `AiError` | extends `ApiError` from `@dobbykit/lib/api`; has `code`, `status`, `cause` | 502 default |
 | `BUDGET_EXCEEDED` | `"AI_BUDGET_EXCEEDED"` | 429 |
 | `ALL_PROVIDERS_FAILED` | `"AI_ALL_PROVIDERS_FAILED"` | 502 |
 | `SCHEMA_INVALID` | `"AI_SCHEMA_INVALID"` | 502 |

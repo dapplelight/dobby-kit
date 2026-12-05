@@ -1,6 +1,6 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { Progress, ProgressLabel, ProgressValue } from "@dobby-ai/kit-ui/components/progress"
+import { Button } from "@dobbykit/ui/components/button"
+import { Progress, ProgressLabel, ProgressValue } from "@dobbykit/ui/components/progress"
 import { useState } from "react"
 
 export function ProgressDemo() {

@@ -1,7 +1,7 @@
 /**
  * Hono middleware. Requires `hono` as a peer dependency.
  *
- * Imported from "@dobby-ai/kit-server/auth/hono" so apps that do not use Hono never
+ * Imported from "@dobbykit/server/auth/hono" so apps that do not use Hono never
  * pull it in.
  */
 

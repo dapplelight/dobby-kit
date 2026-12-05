@@ -6,7 +6,7 @@ description: "Ready-made app screens: auth, account, billing, admin, orgs, notif
 ## Usage
 
 ```tsx
-import { AuthScreen } from "@dobby-ai/kit-ui/screens/auth-screens"
+import { AuthScreen } from "@dobbykit/ui/screens/auth-screens"
 
 export function SignIn() {
   return (
@@ -26,7 +26,7 @@ Every screen is plain data in, callbacks out: no fetch or router inside. A callb
 
 ## API
 
-Each module is its own path, `@dobby-ai/kit-ui/screens/<name>`. Shapes of the data props match `kit-server` and `kit-db` results (or their JSON).
+Each module is its own path, `@dobbykit/ui/screens/<name>`. Shapes of the data props match `server` and `db` results (or their JSON).
 
 ### auth-screens
 
@@ -99,7 +99,7 @@ AI cost for the admin: a spend-over-time chart with what the cache saved, spend 
 Feed it the JSON of kit-server's `observabilityAdminRoutes` (`series`, `models`, `top`) and, for the caps card, kit-db's `usage("global")`. Pass `fetcher(days)` and the screen loads, reloads on a new range and retries itself; or pass `data`, `loading`, `error`, `onRetry` and `onDaysChange` and own the state.
 
 ```tsx
-import { CostDashboard } from "@dobby-ai/kit-ui/screens/cost-dashboard"
+import { CostDashboard } from "@dobbykit/ui/screens/cost-dashboard"
 
 const get = (path: string, days: number) =>
   fetch(`/api/admin/observability/cost/${path}?days=${days}`).then((r) => r.json())
@@ -287,7 +287,7 @@ import {
   type ApiKeyRow,
   type Profile,
   type SessionRow,
-} from "@dobby-ai/kit-ui/screens/account-screens"
+} from "@dobbykit/ui/screens/account-screens"
 import { api } from "./api"
 
 type AccountData = { me: Profile; sessions: SessionRow[]; keys: ApiKeyRow[] }
@@ -320,7 +320,7 @@ import {
   type BillingInvoice,
   type BillingSubscription,
   type BillingUsage,
-} from "@dobby-ai/kit-ui/screens/billing-screens"
+} from "@dobbykit/ui/screens/billing-screens"
 import { openCustomerPortal, startCheckout } from "./billing"
 
 type BillingData = { subscription: BillingSubscription; usage: BillingUsage[]; invoices: BillingInvoice[] }
@@ -347,7 +347,7 @@ Use `plansFromEntitlements` to build `plans` from your `definePlans` object. See
 ### Admin panel for every table
 
 ```tsx
-import { AdminScreen, createAdminApi } from "@dobby-ai/kit-ui/screens/admin-screens"
+import { AdminScreen, createAdminApi } from "@dobbykit/ui/screens/admin-screens"
 
 const api = createAdminApi({ baseUrl: "/admin" })
 
@@ -366,7 +366,7 @@ import {
   NotificationPreferences,
   type ChannelPrefs,
   type InboxEntry,
-} from "@dobby-ai/kit-ui/screens/notification-screens"
+} from "@dobbykit/ui/screens/notification-screens"
 import { api } from "./api"
 
 type NotificationData = { items: InboxEntry[]; prefs: ChannelPrefs }
@@ -396,8 +396,8 @@ export function Notifications({ items, prefs }: NotificationData) {
 ### Live presence on a record
 
 ```tsx
-import { createRealtimeClient, useRecordChanges, usePresence } from "@dobby-ai/kit-ui/hooks/use-channel"
-import { AvatarStack, RecordChangedBanner } from "@dobby-ai/kit-ui/screens/realtime-screens"
+import { createRealtimeClient, useRecordChanges, usePresence } from "@dobbykit/ui/hooks/use-channel"
+import { AvatarStack, RecordChangedBanner } from "@dobbykit/ui/screens/realtime-screens"
 
 const live = createRealtimeClient({ url: "/realtime" })
 

@@ -1,4 +1,4 @@
-# Working on @dobby-ai/kit-mcp
+# Working on @dobbykit/mcp
 
 For an agent changing this package. To use the server, read the README.
 
@@ -10,7 +10,7 @@ For an agent changing this package. To use the server, read the README.
   reads the index; if the index lacks something, extend the generator.
 - Recipes are lists of doc headings in `RECIPES` in the generator. The steps
   are the docs' own sections, so fix a recipe by fixing the doc.
-- Tools are built with `@dobby-ai/kit-server/mcp`. Do not call the SDK's
+- Tools are built with `@dobbykit/server/mcp`. Do not call the SDK's
   `registerTool` directly.
 - `check_app`'s `path` reads the local disk and exists only when `fs: true`
   (the stdio bin). Keep it off for anything hosted.

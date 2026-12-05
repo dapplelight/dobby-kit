@@ -3,8 +3,8 @@
 // api.press() / api.release(); Animated runs the fill over holdMs; colours and
 // radii come from kit-tokens/native. Reduced motion (AccessibilityInfo) keeps
 // the fill, since it says how long to hold, and drops the drain and the pop.
-import { nativeTheme, type ThemeName } from "@dobby-ai/kit-tokens/native"
-import { HOLD_MS, holdButton } from "@dobby-ai/kit-ui/behaviors/hold"
+import { nativeTheme, type ThemeName } from "@dobbykit/tokens/native"
+import { HOLD_MS, holdButton } from "@dobbykit/ui/behaviors/hold"
 import * as React from "react"
 import {
   AccessibilityInfo,

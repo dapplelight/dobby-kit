@@ -6,21 +6,21 @@ import {
   ApiKeysManager,
   ProfileCard,
   SessionsList,
-} from "@dobby-ai/kit-ui/screens/account-screens"
+} from "@dobbykit/ui/screens/account-screens"
 import {
   AuthScreen,
   SessionExpiredScreen,
   VerifyCodeScreen,
-} from "@dobby-ai/kit-ui/screens/auth-screens"
+} from "@dobbykit/ui/screens/auth-screens"
 import {
   NotificationInbox,
   NotificationPreferences,
-} from "@dobby-ai/kit-ui/screens/notification-screens"
+} from "@dobbykit/ui/screens/notification-screens"
 import {
   ConsentList,
   type DataRequestRow,
   DataRequests,
-} from "@dobby-ai/kit-ui/screens/privacy-screens"
+} from "@dobbykit/ui/screens/privacy-screens"
 import { type ReactNode, StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { applyTheme, initialTheme } from "./themes"

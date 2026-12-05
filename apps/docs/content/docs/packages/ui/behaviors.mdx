@@ -6,7 +6,7 @@ description: "Keyboard shortcuts, controllable state and fuzzy matching the comp
 ## Usage
 
 ```tsx
-import { useShortcut, useShortcutLabel, useControllableState } from "@dobby-ai/kit-ui/behaviors"
+import { useShortcut, useShortcutLabel, useControllableState } from "@dobbykit/ui/behaviors"
 
 export function InvoiceSearch({ onOpen }: { onOpen: () => void }) {
   useShortcut("mod+k", onOpen)
@@ -53,7 +53,7 @@ Returns `[value, set]`.
 ### A toggle that works both ways
 
 ```tsx
-import { useControllableState } from "@dobby-ai/kit-ui/behaviors"
+import { useControllableState } from "@dobbykit/ui/behaviors"
 
 type Props = { value?: boolean; defaultValue?: boolean; onChange?: (on: boolean) => void }
 
@@ -70,7 +70,7 @@ export function AutoPayToggle({ value, defaultValue = false, onChange }: Props) 
 ### Rank a list like Command does
 
 ```ts
-import { matchScore } from "@dobby-ai/kit-ui/behaviors"
+import { matchScore } from "@dobbykit/ui/behaviors"
 
 export function rank(customers: { name: string }[], query: string) {
   return customers
@@ -95,7 +95,7 @@ Thin wrappers over UI SDK. Each one reads `usePrefersReducedMotion()` and stops 
 | `usePresence(open)` | Keeps a part mounted while it animates out; style it with `data-starting-style:` / `data-ending-style:`. |
 
 ```tsx
-import { useReorder, useRowSlide } from "@dobby-ai/kit-ui/behaviors"
+import { useReorder, useRowSlide } from "@dobbykit/ui/behaviors"
 
 export function Tasks({ tasks, setTasks }: { tasks: string[]; setTasks: (t: string[]) => void }) {
   const reorder = useReorder({ order: tasks, onOrderChange: setTasks })

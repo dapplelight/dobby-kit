@@ -196,13 +196,12 @@ const parse = (v: string): Version => {
 }
 const cmp = (a: Version, b: Version) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 
-/** `server`, `kit-server` and `@dobby-ai/kit-server` all name one package. */
+/** `server` and `@dobbykit/server` name one package; legacy `signet-server` works too. */ // legacy-name
 export function packageKey(name: string): string {
-  const bare = name
-    .replace(/^@(?:dapplelight|dobby-ai)\//, "") // legacy-name
-    .replace(/^signet-/, "kit-") // legacy-name
+  return name
+    .replace(/^@(?:dapplelight|dobby-ai|dobbykit)\//, "") // legacy-name
+    .replace(/^(?:signet|kit)-/, "") // legacy-name
     .replace(/^create-signet-app$/, "create-dobby-kit") // legacy-name
-  return bare === "create-dobby-kit" || bare.startsWith("kit-") ? bare : `kit-${bare}`
 }
 
 // CHANGELOG headings written before the rename use the old names.
@@ -252,7 +251,7 @@ export function migration(from: string, to: string, pkg?: string) {
     return v ? inRange(v) : to === "unreleased"
   })
   const notes: { title: string; ref: string; markdown: string }[] = []
-  const readme = key ? doc(key.replace(/^kit-/, "")) : undefined
+  const readme = key ? doc(key) : undefined
   for (const s of readme ? sections(readme) : []) {
     const m = /^Migrating from (\d+)\.(\d+)/.exec(s.heading)
     // "Migrating from 0.1.x" describes the move to the next minor.

@@ -5,5 +5,5 @@ module.exports = {
   setupFiles: ["<rootDir>/jest.setup.js"],
   moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
   // jest-expo's list, plus Dobby Kit's packages: they ship ES modules.
-  transformIgnorePatterns: [modules.replace("(?!(", "(?!(@dobby-ai|"), ...rest],
+  transformIgnorePatterns: [modules.replace("(?!(", "(?!(@dobbykit|"), ...rest],
 }

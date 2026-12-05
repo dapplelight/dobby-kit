@@ -8,10 +8,10 @@ description: "Typed MCP tools, resources and prompts served from Hono or stdio, 
 ```ts
 import { Hono } from "hono"
 import { z } from "zod"
-import { ApiException } from "@dobby-ai/kit-server/http"
-import { defineTool } from "@dobby-ai/kit-server/mcp"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
-import { registerProtectedResourceMetadata, requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { ApiException } from "@dobbykit/server/http"
+import { defineTool } from "@dobbykit/server/mcp"
+import { mountMcp } from "@dobbykit/server/mcp/hono"
+import { registerProtectedResourceMetadata, requireToken } from "@dobbykit/server/oauth-rs/hono"
 import { ordersFor } from "./orders"
 import { sentry } from "./sentry"
 import { verifier } from "./verifier"
@@ -191,8 +191,8 @@ An `isError` result is returned, not thrown. The client declares no capabilities
 ### Per-user tools
 
 ```ts
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
-import { requireToken } from "@dobby-ai/kit-server/oauth-rs/hono"
+import { mountMcp } from "@dobbykit/server/mcp/hono"
+import { requireToken } from "@dobbykit/server/oauth-rs/hono"
 import { app } from "./app"
 import { META, verifier } from "./verifier"
 import { admin, base } from "./tools"
@@ -209,11 +209,11 @@ mountMcp(app, "/mcp", {
 ### Routes as tools
 
 ```ts
-import { appTools, asTool } from "@dobby-ai/kit-server/mcp"
-import { zValidator } from "@dobby-ai/kit-server/http/validate"
+import { appTools, asTool } from "@dobbykit/server/mcp"
+import { zValidator } from "@dobbykit/server/http/validate"
 import { Hono } from "hono"
 import { z } from "zod"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
+import { mountMcp } from "@dobbykit/server/mcp/hono"
 import { Event, Note, hook, list, save } from "./notes"
 
 const app = new Hono()
@@ -227,10 +227,10 @@ mountMcp(app, "/mcp", { name: "notes", version: "1.0.0", tools: appTools(app) })
 ### Approve a refund in the app
 
 ```ts
-import { approvalGate, appTools, kvApprovals } from "@dobby-ai/kit-server/mcp"
-import { approvalRoutes } from "@dobby-ai/kit-server/http/routes"
-import { mountMcp } from "@dobby-ai/kit-server/mcp/hono"
-import { requireStoredSession } from "@dobby-ai/kit-server/auth/hono"
+import { approvalGate, appTools, kvApprovals } from "@dobbykit/server/mcp"
+import { approvalRoutes } from "@dobbykit/server/http/routes"
+import { mountMcp } from "@dobbykit/server/mcp/hono"
+import { requireStoredSession } from "@dobbykit/server/auth/hono"
 import { app } from "./app"
 import { audit } from "./audit"
 import { kv } from "./kv"
@@ -252,7 +252,7 @@ app.route("/api/approvals", approvalRoutes({ approvals, subject: (c) => c.get("s
 ```
 
 ```ts
-import { defineTool, requireApproval } from "@dobby-ai/kit-server/mcp"
+import { defineTool, requireApproval } from "@dobbykit/server/mcp"
 import { z } from "zod"
 import { refund } from "./orders"
 
@@ -273,7 +273,7 @@ const refundTool = defineTool({
 ### Confirm and report progress
 
 ```ts
-import { confirm, isConfirmPending, progress } from "@dobby-ai/kit-server/mcp"
+import { confirm, isConfirmPending, progress } from "@dobbykit/server/mcp"
 import { deleteInvoice } from "./invoices"
 
 handler: async (input, ctx) => {
@@ -291,7 +291,7 @@ handler: async (input, ctx) => {
 ### Resources and prompts
 
 ```ts
-import { definePrompt, defineResource } from "@dobby-ai/kit-server/mcp"
+import { definePrompt, defineResource } from "@dobbykit/server/mcp"
 import { z } from "zod"
 import { getInvoice, listPlans } from "./billing"
 
@@ -317,7 +317,7 @@ const prompts = [
 
 ```ts
 import { serveStdio } from "@modelcontextprotocol/server/stdio"
-import { createMcpServer } from "@dobby-ai/kit-server/mcp"
+import { createMcpServer } from "@dobbykit/server/mcp"
 import { tools } from "./tools"
 
 serveStdio(() => createMcpServer({ name: "orders", version: "1.0.0", tools }))
@@ -326,7 +326,7 @@ serveStdio(() => createMcpServer({ name: "orders", version: "1.0.0", tools }))
 ### Call another MCP server
 
 ```ts
-import { createMcpClient } from "@dobby-ai/kit-server/mcp/client"
+import { createMcpClient } from "@dobbykit/server/mcp/client"
 import { getToken } from "./auth"
 
 const remote = createMcpClient({ url: "https://tools.example.com/mcp", token: () => getToken() })

@@ -1,4 +1,4 @@
-import { createDateTimeFormatter } from "@dobby-ai/kit-lib/format"
+import { createDateTimeFormatter } from "@dobbykit/lib/format"
 import { useQueryClient } from "@tanstack/react-query"
 import { router, useLocalSearchParams } from "expo-router"
 import { useState } from "react"

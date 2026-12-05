@@ -216,7 +216,7 @@ for (const c of comps) {
   writeFileSync(
     join(compDir, `${c.name}.mdx`),
     `---\ntitle: "${titleOf(c.name)}"\ndescription: "${description}"\n---\n\n${MARK}\n\n${preview}\n` +
-      `## Installation\n\n\`\`\`bash\nnpm i @dobby-ai/kit-ui\n\`\`\`\n\n` +
+      `## Installation\n\n\`\`\`bash\nnpm i @dobbykit/ui\n\`\`\`\n\n` +
       `## Usage\n\n${live(c) ? `\`\`\`tsx\nimport { ${c.exports.join(", ")} } from "${c.importPath}"\n\`\`\`` : fence}\n\n${api}\n`,
   )
 }

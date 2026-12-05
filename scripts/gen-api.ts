@@ -79,7 +79,7 @@ for (const pkgDir of readdirSync(join(ROOT, "packages")).sort()) {
   if (pkg.description) lines.push(`${pkg.description}`, "")
 
   const entries = Object.entries(pkg.exports).sort(([a], [b]) => a.localeCompare(b))
-  const isUi = pkg.name === "@dobby-ai/kit-ui"
+  const isUi = pkg.name === "@dobbykit/ui"
 
   // The 29 UI components are uniform; a table of them is noise. List the paths.
   /** The source path to read, whichever shape the target is. */
@@ -95,7 +95,7 @@ for (const pkgDir of readdirSync(join(ROOT, "packages")).sort()) {
       "",
       comps.map((c) => `\`${c}\``).join(" · "),
       "",
-      'Barrel import also works: `import { Button, Card } from "@dobby-ai/kit-ui"`.',
+      'Barrel import also works: `import { Button, Card } from "@dobbykit/ui"`.',
       "",
     )
   }
@@ -124,8 +124,8 @@ for (const pkgDir of readdirSync(join(ROOT, "packages")).sort()) {
 lines.push(
   "## Not here",
   "",
-  "`scheduled.ts` (app-a cron map — product-specific) · `@dobby-ai/kit-blocks` (invite",
-  "blocks, deliberately not built) · a UI `form.tsx` (use `@dobby-ai/kit-lib/form`).",
+  "`scheduled.ts` (app-a cron map — product-specific) · `@dobbykit/blocks` (invite",
+  "blocks, deliberately not built) · a UI `form.tsx` (use `@dobbykit/lib/form`).",
   "",
 )
 

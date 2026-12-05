@@ -1,8 +1,8 @@
 "use client"
-import { Button } from "@dobby-ai/kit-ui/components/button"
-import { Input } from "@dobby-ai/kit-ui/components/input"
-import { Label } from "@dobby-ai/kit-ui/components/label"
-import { Popover, PopoverContent, PopoverTrigger } from "@dobby-ai/kit-ui/components/popover"
+import { Button } from "@dobbykit/ui/components/button"
+import { Input } from "@dobbykit/ui/components/input"
+import { Label } from "@dobbykit/ui/components/label"
+import { Popover, PopoverContent, PopoverTrigger } from "@dobbykit/ui/components/popover"
 import { useState } from "react"
 
 export function PopoverDemo() {

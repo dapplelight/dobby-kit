@@ -1,4 +1,4 @@
-# @dobby-ai/kit-payments
+# @dobbykit/payments
 
 One payment model over Razorpay, Stripe, Cashfree, PhonePe, PayU, Paddle,
 Lemon Squeezy, PayPal, Hyperswitch and Dodo Payments, and over the App Store
@@ -20,12 +20,12 @@ user bought, and are they subscribed", in your own backend.
 
 | Import | What |
 |---|---|
-| `@dobby-ai/kit-payments` | Types, `createPayments`, stores, ledger, `reconcile`, errors, `applePayDomainAssociation` |
-| `@dobby-ai/kit-payments/razorpay` ... `/dodo` | One adapter per subpath |
-| `@dobby-ai/kit-payments/appstore`, `/googleplay` | App store billing: purchases made on the device, verified and tracked on the server |
-| `@dobby-ai/kit-payments/agent` | `paymentTools`: MCP tools for agents |
-| `@dobby-ai/kit-payments/upi` | `upiIntent`: `upi://pay` links and QR payloads |
-| `@dobby-ai/kit-payments/gst` | GSTIN validation, `gstInvoice`, `renderGstInvoiceHtml`, invoice numbers, amounts in words |
+| `@dobbykit/payments` | Types, `createPayments`, stores, ledger, `reconcile`, errors, `applePayDomainAssociation` |
+| `@dobbykit/payments/razorpay` ... `/dodo` | One adapter per subpath |
+| `@dobbykit/payments/appstore`, `/googleplay` | App store billing: purchases made on the device, verified and tracked on the server |
+| `@dobbykit/payments/agent` | `paymentTools`: MCP tools for agents |
+| `@dobbykit/payments/upi` | `upiIntent`: `upi://pay` links and QR payloads |
+| `@dobbykit/payments/gst` | GSTIN validation, `gstInvoice`, `renderGstInvoiceHtml`, invoice numbers, amounts in words |
 
 ## Capability matrix
 
@@ -79,8 +79,8 @@ Purchases happen on the device (StoreKit, Play Billing), so `createCheckout`
 is UNSUPPORTED for both. The server verifies and tracks them:
 
 ```ts
-import { appstore } from "@dobby-ai/kit-payments/appstore"
-import { googleplay } from "@dobby-ai/kit-payments/googleplay"
+import { appstore } from "@dobbykit/payments/appstore"
+import { googleplay } from "@dobbykit/payments/googleplay"
 
 const payments = createPayments({
   gateways: [
@@ -312,9 +312,9 @@ SDK (or two official doc pages) agree. What is left out, and why:
 ## Quick start
 
 ```ts
-import { createPayments, sqlStore } from "@dobby-ai/kit-payments"
-import { razorpay } from "@dobby-ai/kit-payments/razorpay"
-import { stripe } from "@dobby-ai/kit-payments/stripe"
+import { createPayments, sqlStore } from "@dobbykit/payments"
+import { razorpay } from "@dobbykit/payments/razorpay"
+import { stripe } from "@dobbykit/payments/stripe"
 
 const payments = createPayments({
   gateways: [
@@ -429,7 +429,7 @@ Double entry, integer minor units, balanced per currency or rejected
 `receivable:<gateway>`, `revenue`, `refunds`, `fees`, `bank`.
 
 ```ts
-import { balance, post, transfer } from "@dobby-ai/kit-payments"
+import { balance, post, transfer } from "@dobbykit/payments"
 await post(store, { txId: "adj-7", kind: "adjustment", legs: transfer("fees", "receivable:razorpay", 250, "INR") })
 await balance(store, "receivable:razorpay", "INR")
 ```
@@ -452,7 +452,7 @@ transactions for the day, and PayU's settlement details.
 ## UPI intents
 
 ```ts
-import { upiIntent } from "@dobby-ai/kit-payments/upi"
+import { upiIntent } from "@dobbykit/payments/upi"
 
 const link = upiIntent({ pa: "shop@okbank", pn: "Corner Shop", amount: 49_900, tr: orderId, note: "Order 42" })
 // upi://pay?pa=shop%40okbank&pn=Corner%20Shop&tr=...&tn=Order%2042&am=499.00&cu=INR
@@ -470,8 +470,8 @@ through your gateway's webhook or a status call.
 ## GST invoices
 
 ```ts
-import { financialYear, gstInvoice, invoiceNumber, renderGstInvoiceHtml } from "@dobby-ai/kit-payments/gst"
-import { nextSequence } from "@dobby-ai/kit-db"
+import { financialYear, gstInvoice, invoiceNumber, renderGstInvoiceHtml } from "@dobbykit/payments/gst"
+import { nextSequence } from "@dobbykit/db"
 
 const fy = financialYear(now)                                   // "2026-27", 1 April to 31 March IST
 const seq = await nextSequence(db, schema.sequences, `invoice:INV:${fy}`)

@@ -61,7 +61,7 @@ async function published(dir: string): Promise<string> {
   // like a removal here. Peers the repo no longer has come from their range.
   for (const [peer, range] of Object.entries(meta.peerDependencies ?? {})) {
     const local = join(UI, "node_modules", peer, "package.json")
-    deps[peer] = !peer.startsWith("@dobby-ai/") && existsSync(local) ? json(local).version : range
+    deps[peer] = !peer.startsWith("@dobbykit/") && existsSync(local) ? json(local).version : range
   }
   writeFileSync(join(dir, "package.json"), JSON.stringify({ private: true, dependencies: deps }))
   const install = run("bun", ["install", "--ignore-scripts"], dir)
