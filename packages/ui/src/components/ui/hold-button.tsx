@@ -4,20 +4,20 @@
 // Press and hold with a mouse, a finger, or Space / Enter: a fill runs across
 // the button over `holdMs`. Let go early and it drains back and nothing runs.
 // When it completes, `onConfirm` runs once and the button shows `doneLabel`
-// with a check that pops in. Built on UI SDK `bindHold`, which sets
-// `data-holding`, `data-held` and `--hold-delay`; the fill is plain CSS on top.
+// with a check that pops in. The behaviour (state, timing, onConfirm) is the
+// shared `holdButton` definition in behaviors/hold.ts, which kit-native draws
+// too; UI SDK `bindHold` only feeds it pointer and key input here and sets
+// `--hold-delay`. The fill is plain CSS on top.
 // Reduced motion keeps the fill (it says how long to hold) and turns the pop
 // and the drain off. Remount it (change its `key`) to arm it again.
 import { bindHold } from "@ui-sdk/core"
 import * as React from "react"
 
+import { HOLD_MS, holdButton } from "../../behaviors/hold.js"
 import { cn } from "../../lib/utils.js"
 
 type HoldButtonTone = "danger" | "default"
 type HoldButtonSize = "sm" | "md" | "lg"
-
-/** How long a press must last before `onConfirm` runs, in milliseconds. */
-const HOLD_MS = 1200
 
 interface HoldButtonProps
   extends Omit<React.ComponentProps<"button">, "children" | "onClick" | "type"> {
@@ -73,26 +73,30 @@ function HoldButton({
   ...props
 }: HoldButtonProps) {
   const ref = React.useRef<HTMLButtonElement>(null)
-  const [done, setDone] = React.useState(false)
-  const confirm = React.useRef(onConfirm)
-  confirm.current = onConfirm
-  const blocked = React.useRef(false)
-  blocked.current = done || !!disabled
+  const id = React.useId()
+  const [hold] = React.useState(() => holdButton({ id, holdMs, disabled, onConfirm }))
+  const state = React.useSyncExternalStore(hold.subscribe, hold.get, hold.get)
+  const done = state.done
+
+  React.useEffect(() => {
+    hold.setOptions({ id, holdMs, disabled, onConfirm })
+  })
+  React.useEffect(() => () => hold.destroy(), [hold])
 
   React.useEffect(() => {
     if (!ref.current) return
+    // ponytail: bindHold keeps its own (no-op) timer beside the definition's; a
+    // DOM-only input binder without timing would drop it.
     return bindHold(ref.current, {
       delay: holdMs,
-      disabled: () => blocked.current,
-      onHold: () => {
-        blocked.current = true
-        setDone(true)
-        confirm.current?.()
-        return false
-      },
+      disabled: () => hold.get().done || hold.get().disabled,
+      onPress: () => hold.api.press(),
+      onEnd: () => hold.api.release(),
+      onHold: () => false,
     })
-  }, [holdMs])
+  }, [hold, holdMs])
 
+  const root = hold.part("root").attrs
   const danger = tone === "danger"
   return (
     <button
@@ -101,9 +105,10 @@ function HoldButton({
       data-slot="hold-button"
       data-tone={tone}
       data-size={size}
-      data-done={done ? "" : undefined}
+      data-holding={root["data-holding"]}
+      data-done={root["data-done"]}
       disabled={disabled}
-      aria-description={done ? undefined : "Press and hold to confirm"}
+      aria-description={root["aria-description"]}
       className={cn(
         "group/hold relative isolate inline-flex max-w-full shrink-0 select-none items-center justify-center overflow-hidden border font-medium whitespace-nowrap outline-none [touch-action:manipulation]",
         "transition-[scale,background-color,border-color,color,box-shadow] duration-150 ease-out active:scale-[.97]",
