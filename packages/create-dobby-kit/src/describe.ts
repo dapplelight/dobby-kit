@@ -23,6 +23,7 @@ export type Runner = { run: string; x: string }
 // ponytail: keyword lists, not a classifier. A sentence that names none gets web and dobby.
 const BACKEND =
   /\b(api|backend|server|endpoints?|webhooks?|database|login|sign[- ]?(in|up)|accounts?|billing|payments?|subscriptions?|admin|auth\w*)\b/i
+const API_ONLY = /\b(backend\s+api|api\s+only|api\s+server)\b/i
 const FINANCE =
   /\b(invoices?|expenses?|budgets?|bank\w*|ledger|accounting|finance|financial|payroll|money|transactions?|payments?)\b/i
 const CINEMATIC =
@@ -42,8 +43,8 @@ function pagesFor(sentence: string, target: DescribeTemplate): Page[] {
   const pages: Page[] = []
   for (const part of segments(sentence)) {
     const plan = planPage(INDEX, part, target)
-    // web and full pages are blocks; an api page is named by the route plan_page files it under.
-    const name = plan.blocks[0]?.name ?? /^src\/api\/(.+)\.ts$/.exec(plan.files[0]?.path ?? "")?.[1]
+    // A page is named by the route file plan_page files it under.
+    const name = /^src\/(?:routes|api)\/(.+)\.tsx?$/.exec(plan.files[0]?.path ?? "")?.[1]
     if (name && !pages.some((p) => p.name === name)) pages.push({ name, plan })
   }
   return pages
@@ -56,9 +57,13 @@ export function describeApp(
   let template = want.template
   let pages: Page[] | undefined
   if (!template) {
-    const web = pagesFor(sentence, "web")
-    template = !BACKEND.test(sentence) ? "web" : web.length ? "full" : "api"
-    if (template === "web") pages = web
+    if (API_ONLY.test(sentence)) {
+      template = "api"
+    } else {
+      const web = pagesFor(sentence, "web")
+      template = !BACKEND.test(sentence) ? "web" : web.length ? "full" : "api"
+      if (template === "web") pages = web
+    }
   }
   pages ??= pagesFor(sentence, template)
   const theme =
@@ -74,7 +79,7 @@ export function describeApp(
 }
 
 /** The order to build in: sign-in first, the catch-all pages last, the rest as named. */
-const WEIGHT: Record<string, number> = { "auth-page": -1, "empty-page": 1, "error-page": 1 }
+const WEIGHT: Record<string, number> = { "add-auth": -1, "empty-state": 1, "error-state": 1 }
 const buildOrder = (pages: Page[]) =>
   [...pages].sort((a, b) => (WEIGHT[a.name] ?? 0) - (WEIGHT[b.name] ?? 0))
 
@@ -120,11 +125,6 @@ export function renderPlan(
   d.pages.forEach((p, i) => {
     const { plan } = p
     lines.push(`### ${i + 1}. ${p.name}\n`)
-    lines.push("**Blocks**\n")
-    if (plan.blocks.length) {
-      for (const b of plan.blocks) lines.push(`- \`${b.name}\`: ${b.why}`)
-      lines.push("", "```bash", ...plan.blocks.map((b) => b.command), "```\n")
-    } else lines.push("- None: this page is API only.\n")
     lines.push("**Components**\n")
     lines.push(
       ...(plan.components.length
@@ -162,8 +162,8 @@ export function renderPlan(
   lines.push("## Build order\n")
   buildOrder(d.pages).forEach((p, i) => {
     lines.push(
-      p.plan.blocks.length
-        ? `${i + 1}. ${p.name}: run its block command, wire its data, then \`${check} --pages /${p.name}\`.`
+      d.template !== "api"
+        ? `${i + 1}. ${p.name}: build \`src/routes/${p.name}.tsx\` from its components${p.plan.recipe ? `, following the \`${p.plan.recipe}\` recipe` : ""}, then \`${check} --pages /${p.name}\`.`
         : `${i + 1}. ${p.name}: add \`src/api/${p.name}.ts\`${p.plan.recipe ? `, following the \`${p.plan.recipe}\` recipe` : ""}, then \`${check}\`.`,
     )
   })
@@ -188,7 +188,7 @@ export function renderAgents(appName: string, d: Described, { run }: Runner): st
     "This app is built from PLAN.md, one page at a time.",
     "",
     "1. Read PLAN.md. Build the pages in its Build order and never skip ahead.",
-    "2. For each page: run its block command, wire the data it lists, then run the check from After each page.",
+    "2. For each page: build it from the components and recipe it lists, then run the check from After each page.",
     "3. Fix every finding before you move on. Never edit a page before the previous one passes.",
     "4. Use `@dobbykit/ui` components and `@dobbykit/tokens` themes only.",
     d.template === "api"

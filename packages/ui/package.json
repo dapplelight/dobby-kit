@@ -409,47 +409,11 @@
     "./screens/abuse-screens": {
       "types": "./dist/components/screens/abuse-screens.d.ts",
       "import": "./dist/components/screens/abuse-screens.js"
-    },
-    "./blocks/analytics-dashboard": {
-      "types": "./dist/blocks/analytics-dashboard/index.d.ts",
-      "import": "./dist/blocks/analytics-dashboard/index.js"
-    },
-    "./blocks/list-detail": {
-      "types": "./dist/blocks/list-detail/index.d.ts",
-      "import": "./dist/blocks/list-detail/index.js"
-    },
-    "./blocks/settings": {
-      "types": "./dist/blocks/settings/index.d.ts",
-      "import": "./dist/blocks/settings/index.js"
-    },
-    "./blocks/auth-page": {
-      "types": "./dist/blocks/auth-page/index.d.ts",
-      "import": "./dist/blocks/auth-page/index.js"
-    },
-    "./blocks/onboarding": {
-      "types": "./dist/blocks/onboarding/index.d.ts",
-      "import": "./dist/blocks/onboarding/index.js"
-    },
-    "./blocks/pricing": {
-      "types": "./dist/blocks/pricing/index.d.ts",
-      "import": "./dist/blocks/pricing/index.js"
-    },
-    "./blocks/checkout-summary": {
-      "types": "./dist/blocks/checkout-summary/index.d.ts",
-      "import": "./dist/blocks/checkout-summary/index.js"
-    },
-    "./blocks/empty-page": {
-      "types": "./dist/blocks/empty-page/index.d.ts",
-      "import": "./dist/blocks/empty-page/index.js"
-    },
-    "./blocks/error-page": {
-      "types": "./dist/blocks/error-page/index.d.ts",
-      "import": "./dist/blocks/error-page/index.js"
     }
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
-    "test": "bun run test/ui.tsx && bun run test/labels.tsx && bun run test/dom.tsx && bun run test/data-table.tsx && bun run test/shortcuts.tsx && bun run test/schema-form.tsx && bun run test/markdown.tsx && bun run test/dom2.tsx && bun run test/domain.tsx && bun run test/basics.tsx && bun run test/behaviors.tsx && bun run test/motion.tsx && bun run test/screens-user.tsx && bun run test/screens-admin.tsx && bun run test/screens-billing.tsx && bun run test/screens-monetisation.tsx && bun run test/screens-growth.tsx && bun run test/screens-api.tsx && bun run test/screens-orgs.tsx && bun run test/screens-workflow.tsx && bun run test/screens-collab.tsx && bun run test/ui-domain.tsx && bun run test/metric-headline.tsx && bun run test/action-row.tsx && bun run test/logo-stack.tsx && bun run test/realtime.tsx && bun run test/data-edit.tsx && bun run test/screens-experiments.tsx && bun run test/screens-abuse.tsx && bun run test/screens-funnels.tsx && bun run test/screens-charts.tsx && bun run test/screens-cost.tsx &&bun run test/screens-growth.tsx && bun run test/blocks.tsx && bun run test/fold.tsx && bun run test/log-view.tsx && bun run test/pace-chart.tsx && bun run test/radix-parity.tsx && bun run test/qa-compare.tsx && bun run test/render-parity.tsx && bun run test/controls-parity.tsx && bun run test/fields-parity.tsx &&bun run test/popups-parity.tsx && bun run test/moved-parity.tsx && bun run test/button-parity.tsx && bun run test/replay-switch.ts",
+    "test": "bun run test/ui.tsx && bun run test/labels.tsx && bun run test/dom.tsx && bun run test/data-table.tsx && bun run test/shortcuts.tsx && bun run test/schema-form.tsx && bun run test/markdown.tsx && bun run test/dom2.tsx && bun run test/domain.tsx && bun run test/basics.tsx && bun run test/behaviors.tsx && bun run test/motion.tsx && bun run test/screens-user.tsx && bun run test/screens-admin.tsx && bun run test/screens-billing.tsx && bun run test/screens-monetisation.tsx && bun run test/screens-growth.tsx && bun run test/screens-api.tsx && bun run test/screens-orgs.tsx && bun run test/screens-workflow.tsx && bun run test/screens-collab.tsx && bun run test/ui-domain.tsx && bun run test/metric-headline.tsx && bun run test/action-row.tsx && bun run test/logo-stack.tsx && bun run test/realtime.tsx && bun run test/data-edit.tsx && bun run test/screens-experiments.tsx && bun run test/screens-abuse.tsx && bun run test/screens-funnels.tsx && bun run test/screens-charts.tsx && bun run test/screens-cost.tsx &&bun run test/screens-growth.tsx && bun run test/fold.tsx && bun run test/log-view.tsx && bun run test/pace-chart.tsx && bun run test/radix-parity.tsx && bun run test/qa-compare.tsx && bun run test/render-parity.tsx && bun run test/controls-parity.tsx && bun run test/fields-parity.tsx &&bun run test/popups-parity.tsx && bun run test/moved-parity.tsx && bun run test/button-parity.tsx && bun run test/replay-switch.ts",
     "build": "tsc -p tsconfig.build.json",
     "prepublishOnly": "bun run build"
   },

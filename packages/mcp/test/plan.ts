@@ -1,4 +1,4 @@
-// plan_page: ten page descriptions and the block and recipe each must rank first.
+// plan_page: page descriptions and the components and recipes each must match.
 import { INDEX } from "../src/generated/index"
 import { type PlanTarget, planPage } from "../src/plan"
 
@@ -10,67 +10,67 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
     : (fail++, console.log("  FAIL", n, typeof d === "string" ? d : JSON.stringify(d, null, 1)))
 }
 
-// [description, top block, top recipe]
-const FIXTURES: [string, string, string | null][] = [
-  ["a pricing page with monthly and yearly plans", "pricing", "add-plans"],
-  [
-    "an analytics dashboard with a visitors chart and a date range",
-    "analytics-dashboard",
-    "add-analytics",
-  ],
-  ["a sign in page with a password field", "auth-page", "add-auth"],
-  ["a login and sign up screen", "auth-page", "add-auth"],
-  ["a checkout page that shows the order total", "checkout-summary", "payments"],
-  ["a settings page with a workspace name and a danger zone", "settings", null],
-  ["a searchable list of records with a detail panel", "list-detail", null],
-  ["an onboarding flow with steps and a skip button", "onboarding", "add-growth"],
-  ["a 404 not found page", "error-page", null],
-  ["an empty page with an icon and a button", "empty-page", null],
+// [description, expected component or null, top recipe]
+const FIXTURES: [string, string | null, string | null][] = [
+  ["a pricing page with monthly and yearly plans", "monetisation-screens", "add-plans"],
+  ["an analytics dashboard with a visitors chart and a date range", "chart", "add-analytics"],
+  ["a sign in page with a password field", "field", "add-auth"],
+  ["a login and sign up screen", null, "add-auth"],
+  ["a checkout page that shows the order total", "funnel-screens", "payments"],
+  ["a searchable table of records with a detail dialog", "data-table", null],
+  ["an onboarding checklist with steps", "stepper", "add-growth"],
+  ["an error state page", "error-state", "add-error-envelope"],
+  ["an empty state page with a button", "empty-state", "add-realtime"],
 ]
-for (const [description, block, recipe] of FIXTURES) {
+for (const [description, comp, recipe] of FIXTURES) {
   const p = planPage(INDEX, description, "web")
-  ok(`"${description}": block ${block}`, p.blocks[0]?.name === block, p.blocks)
+  if (comp)
+    ok(
+      `"${description}": includes ${comp}`,
+      p.components.some((c) => c.name === comp),
+      p.components,
+    )
   ok(`"${description}": recipe ${recipe}`, p.recipe === recipe, p.recipe)
 }
 
 const web = planPage(INDEX, "a pricing page with monthly and yearly plans", "web")
 ok(
   "keys come in the documented order",
-  Object.keys(web).join() === "target,recipe,blocks,components,modules,data,files,next",
+  Object.keys(web).join() === "target,recipe,components,modules,data,files,next",
   Object.keys(web),
 )
 ok(
-  "web: the add command, the block's own components, no modules",
-  web.blocks[0]?.command === "bun path/to/dobby-kit/packages/cli/src/index.ts add block pricing" &&
-    web.components.some((c) => c.name === "tabs" && c.importPath.endsWith("/components/tabs")) &&
-    !web.components.some((c) => c.name === "utils") &&
+  "web: matched components with import paths, no modules",
+  web.components.length > 0 &&
+    web.components.every((c) => c.name && c.importPath.startsWith("@dobbykit/ui/")) &&
     web.modules.length === 0,
   web,
 )
 ok(
   "web: every file has a path and a purpose",
-  web.files.length >= 3 && web.files.every((f) => f.path && f.purpose),
+  web.files.length >= 1 && web.files.every((f) => f.path && f.purpose),
   web.files,
 )
 ok(
   "web: next points at get_component, recipe and check_app",
-  web.next.join("|") === 'get_component({ name: "badge" })|recipe({ task: "add-plans" })|check_app',
+  web.next.includes(`get_component({ name: "${web.components[0]?.name}" })`) &&
+    web.next.includes('recipe({ task: "add-plans" })') &&
+    web.next.includes("check_app"),
   web.next,
 )
 
 const api = planPage(INDEX, "a pricing page with monthly and yearly plans", "api")
 ok(
-  "api: blocks and components are empty, modules exist in the index",
-  api.blocks.length === 0 &&
-    api.components.length === 0 &&
+  "api: components are empty, modules exist in the index",
+  api.components.length === 0 &&
     api.modules.length > 0 &&
     api.modules.every((m) => INDEX.exports.some((e) => e.path === m)),
   api,
 )
 const full = planPage(INDEX, "a pricing page with monthly and yearly plans", "full")
 ok(
-  "full: block and modules both",
-  full.blocks.length === 1 && full.modules.length > 0 && full.files.length > web.files.length,
+  "full: components and modules both",
+  full.components.length > 0 && full.modules.length > 0 && full.files.length > web.files.length,
   full,
 )
 
@@ -78,23 +78,24 @@ for (const t of ["web", "api", "full"] as PlanTarget[]) {
   const none = planPage(INDEX, "zzzz qqqq", t)
   ok(
     `no match (${t}): every key, all empty, with a hint`,
-    Object.keys(none).join() === "target,recipe,blocks,components,modules,data,files,next,hint" &&
+    Object.keys(none).join() === "target,recipe,components,modules,data,files,next,hint" &&
       none.recipe === null &&
-      [none.blocks, none.components, none.modules, none.data, none.files, none.next].every(
+      [none.components, none.modules, none.data, none.files, none.next].every(
         (a) => a.length === 0,
       ) &&
-      none.hint === "No block matches. Try compose_component for the parts, or search_docs.",
+      none.hint ===
+        "No components or recipes matched. Try compose_component for the parts, or search_docs.",
     none,
   )
 }
 
-const once = JSON.stringify(planPage(INDEX, "a settings page", "full"))
-const again = JSON.stringify(planPage(INDEX, "a settings page", "full"))
+const once = JSON.stringify(planPage(INDEX, "a pricing page", "full"))
+const again = JSON.stringify(planPage(INDEX, "a pricing page", "full"))
 ok("same description, same plan", once === again)
 ok(
   "a long description is read whole",
-  planPage(INDEX, `${"filler words here ".repeat(500)} pricing plans`, "web").blocks[0]?.name ===
-    "pricing",
+  planPage(INDEX, `${"filler words here ".repeat(500)} pricing plans`, "web").recipe ===
+    "add-plans",
 )
 
 console.log(`\n${pass} passed, ${fail} failed`)

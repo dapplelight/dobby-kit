@@ -3,33 +3,32 @@ title: "Build a whole app with an agent"
 description: "Describe an app in one sentence, get a PLAN.md, and let a coding agent build it page by page."
 ---
 
-Describe the app in one sentence and `create-dobby-kit` scaffolds it and writes a plan: the pages, the data they need and the order to build them in. A coding agent then follows the plan one page at a time. This guide builds a team inbox with settings and pricing, with sample data like "Projects" and "Active users".
+Describe the app in one sentence and `create-dobby-kit` scaffolds it and writes a plan: the pages, the components and recipes they use and the order to build them in. A coding agent then follows the plan one page at a time. This guide builds a team inbox with a data table and pricing, with sample data like "Projects" and "Active users".
 
 ## 1. Scaffold with --describe
 
 ```bash
-npx create-dobby-kit my-app --describe "a team inbox with settings and pricing"
+npx create-dobby-kit my-app --describe "a team inbox with a data table and pricing"
 ```
 
 It picks the template and theme from the sentence, scaffolds, and prints the pages it planned.
 
 ```text
-Planned 3 pages in PLAN.md: list-detail, settings, pricing. Hand AGENTS.md to your coding agent.
+Planned 2 pages in PLAN.md: add-data-editing, add-plans. Hand AGENTS.md to your coding agent.
 ```
 
 It makes no LLM call, so the same sentence always gives the same plan. Add `--template` or `--theme` to choose them yourself; see the [flags](/docs/packages/create-dobby-kit/flags).
 
 ## 2. Read PLAN.md
 
-`PLAN.md` has a fixed set of sections: Pages, Data models, Recipes, Build order and After each page. Each page lists the block command, the components and import paths, the server modules and the data the block takes.
+`PLAN.md` has a fixed set of sections: Pages, Data models, Recipes, Build order and After each page. Each page lists the components and import paths, the server modules and the recipe to apply.
 
 ```md
-### 3. pricing
+### 2. add-plans
 
-- `pricing`: Pricing table: plan cards from props with a highlighted plan, a Monthly / Yearly toggle, features with checks and a call to action.
+**Components**
 
-- plans: name, price per interval, features and call to action for each plan
-- currency: an ISO code such as USD
+- `monetisation-screens`: `@dobbykit/ui/screens/monetisation-screens`
 ```
 
 If no page matched, the plan says so and lists words to try, such as dashboard, settings, pricing and inbox. Rephrase and run the page-level [`plan_page`](/docs/guides/build-a-page-with-an-agent) tool for each page instead.
@@ -46,23 +45,21 @@ Then tell the agent: "Follow PLAN.md."
 
 ## 4. Build one page
 
-For each page, in build order, the agent runs the block command and wires the data.
-
-```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add block list-detail
-```
-
-Replace the sample data with your own, shaped like the page's data lines. Here that is `items` for the inbox, with an id, a title and a status.
+For each page, in build order, the agent composes the route from the components listed in `PLAN.md` and follows the matching recipe.
 
 ```tsx
-import { ListDetail } from "@dobbykit/ui/blocks/list-detail"
+import { Card, CardContent, CardHeader, CardTitle } from "@dobbykit/ui/components/card"
 
-<ListDetail
-  items={[
-    { id: "1", title: "Projects", status: "open" },
-    { id: "2", title: "Active users", status: "open" },
-  ]}
-/>
+export function InboxPage() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Projects</CardTitle>
+      </CardHeader>
+      <CardContent>Active users</CardContent>
+    </Card>
+  )
+}
 ```
 
 ## 5. Check before the next page
@@ -70,7 +67,7 @@ import { ListDetail } from "@dobbykit/ui/blocks/list-detail"
 Start the dev server, then run the check from the plan with the page's path.
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /list-detail
+bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /add-data-editing
 npm run test
 ```
 
@@ -81,5 +78,4 @@ npm run test
 <Cards>
   <Card title="Create Dobby Kit" href="/docs/packages/create-dobby-kit" description="Every flag and template." />
   <Card title="Build a page with an agent" href="/docs/guides/build-a-page-with-an-agent" description="One page at a time with plan_page." />
-  <Card title="Page Blocks" href="/docs/guides/blocks" description="Every block, its props and its parts." />
 </Cards>

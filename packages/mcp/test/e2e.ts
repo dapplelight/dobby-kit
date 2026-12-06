@@ -251,11 +251,11 @@ try {
     description: "a pricing page with monthly and yearly plans",
   })
   ok(
-    "plan_page: a pricing description returns the pricing block, its command and the plans recipe",
+    "plan_page: a pricing description returns matched components and the plans recipe",
     pp.json?.target === "web" &&
       pp.json.recipe === "add-plans" &&
-      pp.json.blocks?.[0]?.command ===
-        "bun path/to/dobby-kit/packages/cli/src/index.ts add block pricing",
+      Array.isArray(pp.json.components) &&
+      pp.json.components.length > 0,
     pp.json,
   )
   const ppBad = await call("plan_page", { description: "a pricing page", target: "mobile" })

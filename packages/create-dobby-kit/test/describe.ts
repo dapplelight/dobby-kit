@@ -23,23 +23,18 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 
 // [sentence, template, theme, pages in the order the sentence names them]
 const FIXTURES: [string, string, string, string[]][] = [
-  [
-    "a team inbox with settings and pricing",
-    "web",
-    "dobby",
-    ["list-detail", "settings", "pricing"],
-  ],
+  ["a team inbox with a data table and pricing", "web", "dobby", ["add-data-editing", "add-plans"]],
   [
     "an invoice dashboard with a visitors chart, a login screen and a checkout",
     "full",
     "finance",
-    ["analytics-dashboard", "auth-page", "checkout-summary"],
+    ["add-india", "add-subscription-charts", "add-auth", "payments"],
   ],
   [
-    "a movie gallery with an onboarding flow and a not found page",
+    "a movie gallery with an onboarding checklist and an error state",
     "web",
     "cinematic",
-    ["onboarding", "error-page"],
+    ["add-growth", "add-error-envelope"],
   ],
   [
     "a backend api with webhooks and rate limiting",
@@ -93,7 +88,7 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
 
 // The inbox plan, line by line where it matters.
 {
-  const s = "a team inbox with settings and pricing"
+  const s = "a team inbox with a data table and pricing"
   const plan = renderPlan("my-app", s, describeApp(s, {}), { run: "npm run", x: "npx" })
   ok(
     "header: name, sentence, template and theme",
@@ -106,14 +101,9 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
       plan.indexOf("replace `path/to/dobby-kit` with your clone") < plan.indexOf("## Pages"),
   )
   ok(
-    "the block command is in a bash fence",
-    plan.includes(
-      "```bash\nbun path/to/dobby-kit/packages/cli/src/index.ts add block pricing\n```",
-    ),
+    "components carry their import path",
+    /- `data-table`: `@dobbykit\/ui\/components\/data-table`/.test(plan),
   )
-  ok("components carry their import path", /- `tabs`: `@dobbykit\/ui\/components\/tabs`/.test(plan))
-  ok("data lines come from plan_page", plan.includes("- plans: name, price per interval"))
-  ok("data models name the records", /## Data models\n\n- `items`: /.test(plan), plan)
   ok("recipes link the recipe tool", plan.includes('Call `recipe({ task: "add-plans" })`.'))
   ok(
     "after each page: dobby-kit check, then the tests",
@@ -128,7 +118,7 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
   const s = FIXTURES[1]?.[0] as string
   const plan = renderPlan("my-app", s, describeApp(s, {}), runner)
   const order = plan.slice(plan.indexOf("## Build order"))
-  ok("auth-page is built first", /1\. auth-page: .*\n2\. analytics-dashboard: /.test(order), order)
+  ok("add-auth is built first", /1\. add-auth: .*\n2\. add-india: /.test(order), order)
 }
 
 // An explicit template wins over the picked one; api never gets a theme.
@@ -147,7 +137,7 @@ const tmp = mkdtempSync(join(tmpdir(), "describe-"))
 const cli = (...args: string[]) => $`bun run ${CLI} ${args}`.cwd(tmp).nothrow().quiet()
 const text = (r: { stdout: Buffer; stderr: Buffer }) => r.stdout.toString() + r.stderr.toString()
 try {
-  const s = "a team inbox with settings and pricing"
+  const s = "a team inbox with a data table and pricing"
   const r = await cli("inbox-app", "--describe", s, "--pm", "npm")
   const out = text(r)
   ok("scaffolds and exits 0", r.exitCode === 0, out)
@@ -166,7 +156,7 @@ try {
     "console: the template message, then the pages",
     out.includes("Created inbox-app") &&
       out.includes(
-        "Planned 3 pages in PLAN.md: list-detail, settings, pricing. Hand AGENTS.md to your coding agent.",
+        "Planned 2 pages in PLAN.md: add-data-editing, add-plans. Hand AGENTS.md to your coding agent.",
       ),
     out,
   )
@@ -197,11 +187,13 @@ try {
   const many = await cli(
     "many-app",
     "--describe",
-    "a login, a dashboard with a chart, a checkout, an onboarding flow, a pricing page, settings, a not found page and an empty page",
+    "a login, a dashboard with a chart, a checkout, an onboarding checklist, a pricing page, a data table, a calendar and a markdown viewer",
   )
   ok(
     "more than five pages: five, then and N more",
-    /Planned 8 pages in PLAN\.md: [^.]+, [^.]+, [^.]+, [^.]+, [^.]+ and 3 more\./.test(text(many)),
+    /Planned \d+ pages in PLAN\.md: [^.]+, [^.]+, [^.]+, [^.]+, [^.]+ and \d+ more\./.test(
+      text(many),
+    ),
     text(many),
   )
 

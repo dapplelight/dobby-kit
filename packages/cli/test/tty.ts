@@ -36,14 +36,6 @@ try {
       r,
     )
   }
-  const blk = run("add", "block")
-  ok(
-    "add block with no name, no TTY: lists the blocks, exit 1",
-    blk.code === 1 &&
-      blk.err.startsWith("\n  Usage: dobby-kit add block <name...>. Blocks: ") &&
-      blk.out === "",
-    blk,
-  )
   const conf = Bun.spawnSync(["bun", CLI, "conformance"], { cwd: DIR, stdin: "ignore" })
   ok(
     "conformance with no URL, no TTY: usage, exit 1",
