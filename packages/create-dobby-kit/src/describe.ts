@@ -15,7 +15,12 @@ export type DescribeTemplate = "web" | "api" | "full"
 export type DescribeTheme = "dobby" | "editorial" | "cinematic" | "finance"
 export type Page = { name: string; plan: PagePlan }
 export type Described = { template: DescribeTemplate; theme: DescribeTheme; pages: Page[] }
-const cliFor = (x: string) => `${x.replace(/ exec$/, " dlx")} @dobbykit/cli`
+const cliFor = (x: string) => {
+  if (x === "bunx" || x === "npx") return `${x} @dobbykit/cli`
+  if (x === "pnpm exec") return "pnpm dlx @dobbykit/cli"
+  // yarn dlx / deno x do not provide Bun runtime APIs that @dobbykit/cli uses.
+  return "bunx @dobbykit/cli"
+}
 
 /** How the chosen package manager spells running a script and a bin. */
 export type Runner = { run: string; x: string }

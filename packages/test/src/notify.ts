@@ -136,13 +136,13 @@ export function fakeSender<C extends SendChannel>(
   return {
     provider: options.provider ?? "fake",
     async send(to, rendered, ctx): Promise<SendResult> {
+      await ensureNotifyError()
       // Providers dedupe on the idempotency key: a retry gets the first answer.
       const seen = outbox.messages.find(
         (m) => m.channel === channel && m.idempotencyKey === ctx.idempotencyKey,
       )
       if (seen) return { id: seen.id, status: "sent" }
       const id = `fake-${channel}-${++n}`
-      await ensureNotifyError()
       outbox.record({ id, channel, to, rendered, idempotencyKey: ctx.idempotencyKey })
       return { id, status: "sent" }
     },

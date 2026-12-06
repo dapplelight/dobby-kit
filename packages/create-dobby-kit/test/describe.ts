@@ -127,6 +127,20 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
     pnpmPlan.includes("pnpm dlx @dobbykit/cli add block pricing") &&
       pnpmPlan.includes("pnpm dlx @dobbykit/cli check --pages /<page>\npnpm run test"),
   )
+
+  const yarnPlan = renderPlan("my-app", s, describeApp(s, {}), { run: "yarn run", x: "yarn exec" })
+  ok(
+    "yarn plan uses bunx @dobbykit/cli",
+    yarnPlan.includes("bunx @dobbykit/cli add block pricing") &&
+      yarnPlan.includes("bunx @dobbykit/cli check --pages /<page>\nyarn run test"),
+  )
+
+  const denoPlan = renderPlan("my-app", s, describeApp(s, {}), { run: "deno task", x: "deno x" })
+  ok(
+    "deno plan uses bunx @dobbykit/cli",
+    denoPlan.includes("bunx @dobbykit/cli add block pricing") &&
+      denoPlan.includes("bunx @dobbykit/cli check --pages /<page>\ndeno task test"),
+  )
 }
 
 // Sign-in is built first, whatever order the sentence names it in.
