@@ -300,6 +300,95 @@ await t("Drawer: custom render preserves trigger a11y and nested parent state", 
   same("custom trigger collapsed after close", customTrigger.getAttribute("aria-expanded"), "false")
 })
 
+await t(
+  "Drawer: focus trap reaches iframe and CSS-shown hidden controls, skips display:none/visibility:hidden",
+  async () => {
+    render(
+      <>
+        <D.Drawer defaultOpen>
+          <D.DrawerTrigger>Open</D.DrawerTrigger>
+          <D.DrawerContent>
+            <D.DrawerTitle>Embed</D.DrawerTitle>
+            <iframe title="Embedded view" />
+          </D.DrawerContent>
+        </D.Drawer>
+        <button type="button">outside</button>
+      </>,
+    )
+    await tick()
+    const dialog = popup() as HTMLElement
+    const frame = dialog.querySelector("iframe") as HTMLElement
+    await u.tab()
+    await tick()
+    ok("Tab enters iframe instead of locking on popup", document.activeElement === frame)
+    await u.tab()
+    await tick()
+    ok("Tab from sole iframe stays inside dialog", dialog.contains(document.activeElement))
+    cleanup()
+
+    render(
+      <>
+        <D.Drawer defaultOpen>
+          <D.DrawerTrigger>Open</D.DrawerTrigger>
+          <D.DrawerContent>
+            <D.DrawerTitle>Visibility</D.DrawerTitle>
+            <button type="button">first</button>
+            <div hidden style={{ display: "block" }}>
+              <button type="button">shown-hidden</button>
+            </div>
+            <div style={{ display: "none" }}>
+              <button type="button">display-none</button>
+            </div>
+            <div style={{ visibility: "hidden" }}>
+              <button type="button">vis-hidden</button>
+            </div>
+          </D.DrawerContent>
+        </D.Drawer>
+        <button type="button">outside</button>
+      </>,
+    )
+    await tick()
+    const dialog2 = popup() as HTMLElement
+    const first = screen.getByText("first")
+    const shownHidden = screen.getByText("shown-hidden")
+    first.focus()
+    await u.tab()
+    await tick()
+    ok(
+      "Tab reaches button inside [hidden] wrapper with display:block",
+      document.activeElement === shownHidden,
+    )
+    await u.tab()
+    await tick()
+    ok(
+      "Tab skips display:none/visibility:hidden and wraps to first",
+      document.activeElement === first,
+    )
+    ok("focus remains inside dialog", dialog2.contains(document.activeElement))
+  },
+)
+
+await t("Drawer: custom render id stays synced with trigger aria-controls", async () => {
+  render(
+    <D.Drawer defaultOpen>
+      <D.DrawerTrigger>Open settings</D.DrawerTrigger>
+      <D.DrawerContent render={<section id="settings-drawer" />}>
+        <D.DrawerTitle>Settings</D.DrawerTitle>
+      </D.DrawerContent>
+    </D.Drawer>,
+  )
+  // Check immediately on initial commit (before any async microtask) as well as after tick.
+  same("immediate popup id", popup()?.id, "settings-drawer")
+  same(
+    "immediate trigger aria-controls",
+    trigger().getAttribute("aria-controls"),
+    "settings-drawer",
+  )
+  await tick()
+  same("settled popup id", popup()?.id, "settings-drawer")
+  same("settled trigger aria-controls", trigger().getAttribute("aria-controls"), "settings-drawer")
+})
+
 // ---- Combobox ----
 
 const fruit = ["Apple", "Banana", "Cherry"]

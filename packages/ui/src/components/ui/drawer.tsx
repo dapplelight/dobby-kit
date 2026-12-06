@@ -19,9 +19,24 @@ import {
 } from "@ui-sdk/react/drawer"
 import { renderElement } from "@ui-sdk/react/primitive"
 import type * as React from "react"
-import { createContext, useContext, useMemo } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { slotRender } from "../../lib/sdk-part.js"
 import { cn } from "../../lib/utils.js"
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
+
+function assignRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value)
+  else if (ref && "current" in ref) (ref as React.MutableRefObject<T | null>).current = value
+}
 
 type SwipeDirection = "down" | "up" | "left" | "right"
 const SIDE = { down: "bottom", up: "top", left: "left", right: "right" } as const
@@ -31,6 +46,8 @@ type DrawerContextProps = {
   hasSnapPoints: boolean
   showSwipeHandle: boolean
   swipeDirection: SwipeDirection
+  contentId: string | undefined
+  setContentId: (id: string | undefined) => void
 }
 
 const DrawerContext = createContext<DrawerContextProps | null>(null)
@@ -53,10 +70,11 @@ function Drawer({
   showSwipeHandle?: boolean
   swipeDirection?: SwipeDirection
 }) {
+  const [contentId, setContentId] = useState<string | undefined>(undefined)
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0
   const contextValue = useMemo(
-    () => ({ modal, hasSnapPoints, showSwipeHandle, swipeDirection }),
-    [modal, hasSnapPoints, showSwipeHandle, swipeDirection],
+    () => ({ modal, hasSnapPoints, showSwipeHandle, swipeDirection, contentId, setContentId }),
+    [modal, hasSnapPoints, showSwipeHandle, swipeDirection, contentId],
   )
 
   return (
@@ -78,20 +96,69 @@ function DrawerTrigger({
 }: Omit<React.ComponentProps<typeof DrawerTriggerPrimitive>, "className"> & {
   className?: string
 }) {
+  const contentId = useContext(DrawerContext)?.contentId
   return (
     <DrawerTriggerPrimitive
       data-slot="drawer-trigger"
       className={className}
-      render={slotRender("button", "drawer-trigger", render, (s: { open: boolean }) => ({
-        "aria-expanded": s.open,
-      }))}
+      render={(p: Record<string, unknown>, s: { open: boolean }) =>
+        renderElement(
+          "button",
+          {
+            ...p,
+            "data-slot": "drawer-trigger",
+            "aria-expanded": s.open,
+            ...(p["aria-controls"] && contentId ? { "aria-controls": contentId } : {}),
+          },
+          render as never,
+          s as never,
+        )
+      }
       {...props}
     />
   )
 }
 
-const TABBABLE =
-  "a[href],button,input:not([type=hidden]),select,textarea,summary,[contenteditable]:not([contenteditable=false]),[tabindex]"
+const TABBABLE = [
+  "a[href]",
+  "area[href]",
+  "button",
+  "input:not([type=hidden])",
+  "select",
+  "textarea",
+  "iframe",
+  "audio[controls]",
+  "video[controls]",
+  "details > summary:first-of-type",
+  '[contenteditable]:not([contenteditable="false"])',
+  "[tabindex]",
+].join(",")
+
+let uaHidesHiddenAttr: boolean | undefined
+
+function supportsUaHidden(doc: Document) {
+  if (uaHidesHiddenAttr !== undefined) return uaHidesHiddenAttr
+  const probe = doc.createElement("div")
+  probe.hidden = true
+  doc.documentElement.appendChild(probe)
+  uaHidesHiddenAttr = getComputedStyle(probe).display === "none"
+  probe.remove()
+  return uaHidesHiddenAttr
+}
+
+function isVisible(el: HTMLElement, root: HTMLElement) {
+  const ownStyle = getComputedStyle(el)
+  if (ownStyle.visibility === "hidden" || ownStyle.visibility === "collapse") return false
+  const uaHidden = supportsUaHidden(el.ownerDocument)
+  for (let node: HTMLElement | null = el; node && node !== root; node = node.parentElement) {
+    const style = node === el ? ownStyle : getComputedStyle(node)
+    if (style.display === "none") return false
+    // Happy DOM omits the HTML UA rule `[hidden] { display: none }`, so fall back to
+    // `[hidden]` only when the environment lacks it and no inline `display` overrides it.
+    if (!uaHidden && node.hasAttribute("hidden") && !node.style.display) return false
+  }
+  return true
+}
 
 /** Tab from the last stop goes to the first, Shift+Tab from the first to the last. */
 function loopTab(e: React.KeyboardEvent<HTMLElement>) {
@@ -104,7 +171,7 @@ function loopTab(e: React.KeyboardEvent<HTMLElement>) {
       el.tabIndex >= 0 &&
       !el.matches(":disabled") &&
       !el.closest("[inert]") &&
-      !el.closest("[hidden]"),
+      isVisible(el, popup),
   )
   if (stops.length === 0) {
     e.preventDefault()
@@ -171,8 +238,14 @@ function DrawerContent({
   className?: string
   children?: React.ReactNode
 }) {
-  const { modal, hasSnapPoints, showSwipeHandle, swipeDirection } = useDrawer()
+  const { modal, hasSnapPoints, showSwipeHandle, swipeDirection, setContentId } = useDrawer()
   const swipeAxis = swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
+  const popupRef = useRef<HTMLElement | null>(null)
+
+  useIsomorphicLayoutEffect(() => {
+    setContentId(popupRef.current?.id || undefined)
+  })
+  useIsomorphicLayoutEffect(() => () => setContentId(undefined), [setContentId])
 
   return (
     <>
@@ -181,7 +254,15 @@ function DrawerContent({
         render={(p: Record<string, unknown>, state: object) =>
           renderElement(
             "div",
-            { ...p, "data-slot": "drawer-popup", "data-nested-drawer-open": p["data-nested-open"] },
+            {
+              ...p,
+              ref: (el: HTMLElement | null) => {
+                popupRef.current = el
+                assignRef(p.ref as React.Ref<HTMLElement> | undefined, el)
+              },
+              "data-slot": "drawer-popup",
+              "data-nested-drawer-open": p["data-nested-open"],
+            },
             render as never,
             state as never,
           )
