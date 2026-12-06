@@ -56,17 +56,21 @@ if (missing.length) throw new Error(`packages without a docs page: ${missing.joi
 /** Stylesheet exports share one "themes" page; `biome.json` is `biome`. */
 const area = (a: string) => (a.endsWith(".css") ? "themes" : a.replace(/\.json$/, ""))
 
-/** Module areas a package exports, from API.md: `server/http/cors` -> `http`. */
-function areas(name: string) {
+/** Module areas a package exports, from API.md (pruned against package.json exports so PRs removing an area do not fail before API.md regenerates). */
+function areas(pkg: string, name: string) {
   const api = readFileSync(join(root, "API.md"), "utf8")
   const section = api.split(/^## /m).find((s) => s.startsWith(`${name}\n`))
   if (!section) return []
-  const paths = [...section.matchAll(/^\| `([^`]+)` \|/gm)].map(([, p]) => p)
-  return [
-    ...new Set(
-      paths.filter((p) => p !== name).map((p) => area(p.slice(name.length + 1).split("/")[0])),
-    ),
-  ]
+  const pkgExports = Object.keys(
+    JSON.parse(readFileSync(join(root, "packages", pkg, "package.json"), "utf8")).exports ?? {},
+  )
+  const paths = [...section.matchAll(/^\| `([^`]+)` \|/gm)]
+    .map(([, p]) => p)
+    .filter(
+      (p) =>
+        p !== name && (!pkgExports.length || pkgExports.includes(`./${p.slice(name.length + 1)}`)),
+    )
+  return [...new Set(paths.map((p) => area(p.slice(name.length + 1).split("/")[0])))]
 }
 
 const esc = (s: string) => s.replace(/"/g, "&quot;").replace(/[{}<>]/g, "")
@@ -79,7 +83,7 @@ for (const pkg of PACKAGES) {
   const dir = join(out, pkg)
   const name = JSON.parse(readFileSync(join(root, "packages", pkg, "package.json"), "utf8")).name
   if (!existsSync(join(dir, "index.mdx"))) gaps.push(`${pkg}/index.mdx`)
-  const want = areas(name)
+  const want = areas(pkg, name)
   for (const a of want) if (!existsSync(join(dir, `${a}.mdx`))) gaps.push(`${pkg}/${a}.mdx`)
   const extra = existsSync(dir)
     ? readdirSync(dir)
