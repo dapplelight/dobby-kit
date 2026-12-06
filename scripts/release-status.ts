@@ -24,6 +24,8 @@ const PKGS = [
   "ai",
   "spec",
   "mcp",
+  "test",
+  "cli",
   "create-dobby-kit",
 ] as const
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")

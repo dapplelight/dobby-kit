@@ -17,7 +17,7 @@ import {
   toCss,
   toDesignTokens,
   toFigmaVariables,
-} from "../../tokens/src/theme.js"
+} from "@dobbykit/tokens/theme"
 import { SignetCliError } from "./core.js"
 
 const HELP = `

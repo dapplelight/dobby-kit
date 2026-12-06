@@ -94,8 +94,6 @@ extensionless imports and would have hidden the third bug.
 The packages are public, so a consuming repo or CI job needs no npm token and no
 `.npmrc`: `bun add @dobbykit/ui` works on a machine with no npm login,
 and so do Wrangler deploys. The one unscoped package is `create-dobby-kit`.
-`@dobbykit/cli` and `@dobbykit/test` are `private` and are
-not published.
 
 ## Verified
 

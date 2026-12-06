@@ -121,11 +121,12 @@
       "name": "@dobbykit/cli",
       "version": "0.1.0",
       "bin": {
-        "dobby-kit": "./src/index.ts",
+        "dobby-kit": "./dist/index.js",
       },
       "dependencies": {
         "@clack/prompts": "1.8.1",
         "@dobbykit/spec": "^0.1.0",
+        "@dobbykit/tokens": "^0.4.5",
       },
       "devDependencies": {
         "@types/bun": "^1.4.4",

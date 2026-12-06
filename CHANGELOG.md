@@ -5,6 +5,16 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### cli, test, create-dobby-kit: prepare `@dobbykit/cli` and `@dobbykit/test` for public npm publishing
+
+- Remove `"private": true` from `@dobbykit/cli` and `@dobbykit/test`.
+- Compile `@dobbykit/cli` to `dist/index.js`, point `bin["dobby-kit"]` at `./dist/index.js`, ship `dist/` only, and import `@dobbykit/tokens/theme` instead of a monorepo-relative path.
+- Update `create-dobby-kit --describe` plans to emit `npx @dobbykit/cli` commands.
+
+### db, server, mcp, create-dobby-kit: use Dobby Kit command names
+
+Use `dobby-kit-db-check`, `dobby-kit-doctor`, and `dobby-kit-mcp` as the documented commands. Fresh scaffolds use the new database command. Existing installations can still use the previous executable names during migration.
+
 ### create-dobby-kit: wire real payment checkout and schedule webhook inbox retries
 
 - `POST /api/billing/checkout` in the `payments` part now calls `payments.checkout(...)` and returns the gateway checkout session when `BILLING` is `razorpay` or `stripe` (while keeping `BILLING=fake` and free plans switching immediately), exempts `/api/webhooks/*` from CSRF, and wires `subjectOf` for Razorpay and Stripe subscription webhooks (#3117).
