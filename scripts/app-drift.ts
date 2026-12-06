@@ -114,7 +114,7 @@ if (import.meta.main) {
     for (const [name, range] of Object.entries(deps)) {
       // Apps that have not renamed their imports yet are still reported.
       const ours =
-        /^@dobbykit\/|^@(?:dobby-ai\/kit|dapplelight\/signet)-|^create-(?:dobby-kit|dobbykit-app)$/ // legacy-name
+        /^@dobbykit\/|^@(?:dobby-ai\/kit|dapplelight\/signet)-|^create-(?:dobby-kit|signet-app)$/ // legacy-name
       if (!ours.test(name)) continue
       const installed = /^(workspace|file|link):/.test(range) ? undefined : semver(range)
       if (!installed) {

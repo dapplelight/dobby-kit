@@ -201,7 +201,7 @@ export function packageKey(name: string): string {
   return name
     .replace(/^@(?:dapplelight|dobby-ai|dobbykit)\//, "") // legacy-name
     .replace(/^(?:signet|kit)-/, "") // legacy-name
-    .replace(/^create-dobbykit-app$/, "create-dobby-kit") // legacy-name
+    .replace(/^create-signet-app$/, "create-dobby-kit") // legacy-name
 }
 
 // CHANGELOG headings written before the rename use the old names.
