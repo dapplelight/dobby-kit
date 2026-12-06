@@ -1,7 +1,6 @@
 {
   "name": "@dobbykit/cli",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "dobby-kit add / upgrade: copy Dobby Kit UI components into an app as editable source, and merge upstream changes later.",
   "keywords": [
@@ -22,24 +21,24 @@
   },
   "type": "module",
   "bin": {
-    "dobby-kit": "./src/index.ts"
+    "dobby-kit": "./dist/index.js"
   },
   "publishConfig": {
     "access": "public"
   },
   "files": [
-    "src",
     "dist"
   ],
   "scripts": {
-    "build": "bun run src/build.ts",
+    "build": "(test -f ../tokens/dist/theme.js || bun run --cwd ../tokens build) && (test -f ../spec/dist/conformance.js || bun run --cwd ../spec build) && rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/index.js && bun run src/build.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "bun run build && bun run test/cli.ts && bun run test/modules.ts && bun run test/conformance.ts && bun run test/check.ts && bun run test/tty.ts",
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
     "@clack/prompts": "1.8.1",
-    "@dobbykit/spec": "^0.1.0"
+    "@dobbykit/spec": "^0.1.0",
+    "@dobbykit/tokens": "^0.4.5"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

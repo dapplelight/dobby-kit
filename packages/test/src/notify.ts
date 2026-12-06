@@ -8,18 +8,42 @@
  *   await notify.send(...)
  *   expect(outbox.last("email")?.rendered.subject).toBe("Welcome")
  */
-import {
-  type Channel,
-  type Delivery,
-  type InboxItem,
-  NotifyError,
-  type NotifyStore,
-  type OptIn,
-  type Prefs,
-  type Rendered,
-  type Sender,
-  type SendResult,
+import type {
+  Channel,
+  Delivery,
+  InboxItem,
+  NotifyStore,
+  OptIn,
+  Prefs,
+  Rendered,
+  Sender,
+  SendResult,
+  NotifyError as ServerNotifyError,
 } from "@dobbykit/server/notify/notifier"
+
+type NotifyErrorCtor = new (code: string, message: string, permanent?: boolean) => ServerNotifyError
+
+let notifyErrorCtor: NotifyErrorCtor | null | undefined
+
+async function ensureNotifyError(): Promise<NotifyErrorCtor | null> {
+  if (notifyErrorCtor !== undefined) return notifyErrorCtor
+  try {
+    const mod = await import("@dobbykit/server/notify/notifier")
+    notifyErrorCtor = mod.NotifyError
+  } catch {
+    notifyErrorCtor = null
+  }
+  return notifyErrorCtor
+}
+
+function makeNotifyError(code: string, message: string, permanent: boolean): Error {
+  if (notifyErrorCtor) return new notifyErrorCtor(code, message, permanent)
+  const err = new Error(message) as Error & { code: string; permanent: boolean }
+  err.name = "NotifyError"
+  err.code = code
+  err.permanent = permanent
+  return err
+}
 
 export type SendChannel = Exclude<Channel, "inApp">
 export const SEND_CHANNELS: readonly SendChannel[] = [
@@ -81,8 +105,8 @@ export function createOutbox(options: { now?: () => number } = {}): Outbox {
     },
     record(m) {
       const fail = failures.get(m.channel)?.shift()
-      // A real NotifyError: the notifier only treats `permanent` as final on one.
-      if (fail) throw new NotifyError(fail.code, `fake ${m.channel} failure`, fail.permanent)
+      // A real NotifyError when @dobbykit/server is installed: the notifier only treats `permanent` as final on one.
+      if (fail) throw makeNotifyError(fail.code, `fake ${m.channel} failure`, fail.permanent)
       const stored = { ...m, at: now() } as OutboxMessage
       messages.push(stored)
       // A throwing listener must not fail the send: the notifier would retry
@@ -112,6 +136,7 @@ export function fakeSender<C extends SendChannel>(
   return {
     provider: options.provider ?? "fake",
     async send(to, rendered, ctx): Promise<SendResult> {
+      await ensureNotifyError()
       // Providers dedupe on the idempotency key: a retry gets the first answer.
       const seen = outbox.messages.find(
         (m) => m.channel === channel && m.idempotencyKey === ctx.idempotencyKey,
