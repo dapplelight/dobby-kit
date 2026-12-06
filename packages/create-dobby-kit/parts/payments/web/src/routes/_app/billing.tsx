@@ -31,9 +31,17 @@ function Billing() {
       subscription={data.subscription}
       usage={data.usage}
       onSubscribe={async (plan) => {
-        await api.billing.checkout.$post({ json: { plan: plan.key as PlanId } })
+        const res = await (
+          await api.billing.checkout.$post({ json: { plan: plan.key as PlanId } })
+        ).json()
+        if (res.checkout?.url) {
+          window.location.assign(res.checkout.url)
+          return
+        }
         await qc.invalidateQueries()
-        toast.success(`You are on ${plan.name}`)
+        toast.success(
+          res.checkout ? `Checkout started (${res.checkout.gatewayId})` : `You are on ${plan.name}`,
+        )
       }}
     />
   )

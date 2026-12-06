@@ -337,14 +337,15 @@ Before production:
   from `@dobbykit/server/notify/channels` (Indian numbers need DLT
   template ids).
 <!-- payments:begin -->
-- **Taking real payments.** Set `BILLING=razorpay` and the `RAZORPAY_*` keys.
-  Gateway webhooks arrive at `/api/webhooks/razorpay`; kit-payments verifies
-  them and each subscription event moves the user's plan through
-  `entitlements.applyBillingEvent`. Map your Razorpay plan ids to plans in
-  `billing.plans` (`api/services.ts`). Creating the subscription at checkout is
-  the one step left to you: see the `TODO(billing)` in `api/routes/billing.ts`
-  (pass the user id in the subscription's notes and read it back with
-  `billing.subjectOf`).
+- **Taking real payments.** Set `BILLING=razorpay` with `RAZORPAY_*` keys (or
+  `BILLING=stripe` with `STRIPE_*` keys). `POST /api/billing/checkout` creates
+  a gateway checkout session through `@dobbykit/payments` and returns it to the
+  browser. Gateway webhooks arrive at `/api/webhooks/razorpay` (or
+  `/api/webhooks/stripe`); kit-payments verifies them, stores them in the
+  webhook inbox (retried automatically by `startPaymentInbox` in
+  `api/server.ts`), and each subscription event moves the user's plan through
+  `entitlements.applyBillingEvent`. Map your gateway plan ids to plans in
+  `billing.plans` (`api/services.ts`).
 <!-- payments:end -->
 <!-- privacy:begin -->
 - **Privacy requests.** Users open export and erasure requests from Privacy.

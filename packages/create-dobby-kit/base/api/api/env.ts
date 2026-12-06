@@ -25,10 +25,10 @@ export const envSchema = z.object({
   // payments:begin
   /**
    * "fake": Upgrade switches the plan at once and no money moves. Refused in
-   * staging and production. "razorpay": webhooks through kit-payments
-   * (see README).
+   * staging and production. "razorpay" or "stripe": real checkout and webhooks
+   * through kit-payments (see README).
    */
-  BILLING: z.enum(["fake", "razorpay"]).default("fake"),
+  BILLING: z.enum(["fake", "razorpay", "stripe"]).default("fake"),
   // payments:end
   // orgs:begin
   /**
@@ -48,6 +48,8 @@ export const envSchema = z.object({
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
   // payments:end
   // ai:begin
   /**

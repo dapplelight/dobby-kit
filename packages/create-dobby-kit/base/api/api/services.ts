@@ -15,8 +15,9 @@ import { createOrgs } from "@dobbykit/db/orgs"
 import { createPrivacy } from "@dobbykit/db/privacy"
 // privacy:end
 // payments:begin
-import { createPayments, sqlStore } from "@dobbykit/payments"
+import { createPayments, type PaymentGateway, sqlStore } from "@dobbykit/payments"
 import { razorpay } from "@dobbykit/payments/razorpay"
+import { stripe } from "@dobbykit/payments/stripe"
 // payments:end
 import type { KeyValue } from "@dobbykit/server/adapters"
 // auth:begin
@@ -54,7 +55,7 @@ import { plans } from "./plans.ts" // @payments
 import { createAppWorkflows } from "./workflows.ts" // @workflows
 // payments:begin
 
-export { PLAN_DISPLAY, type PlanId, plans } from "./plans.ts"
+export { PLAN_DISPLAY, type PlanDisplay, type PlanId, plans } from "./plans.ts"
 // payments:end
 // privacy:begin
 
@@ -165,6 +166,10 @@ export type Deps = {
   /** Sends one-time codes. Default: printed to the console, development only. */
   sms?: SmsSender
   // auth:end
+  // payments:begin
+  /** Payment gateways override (e.g. a stub in tests). Default: from BILLING env vars. */
+  gateways?: PaymentGateway[]
+  // payments:end
   /** Request logs, spans and health routes. Absent: none of them, and no /health. */
   observability?: ObservabilityConfig
 }
@@ -184,7 +189,7 @@ export type ObservabilityConfig = {
 
 /** Everything the routes use, built once per process. */
 // auth:begin
-export function createServices({ db, query, kv, sms }: Deps) { // @payments
+export function createServices({ db, query, kv, sms, gateways }: Deps) { // @payments
 export function createServices({ db, kv, sms }: Deps) { // @!payments
 // auth:end
 export function createServices({ db, kv }: Deps) { // @!auth
@@ -269,27 +274,48 @@ export function createServices({ db, kv }: Deps) { // @!auth
     plans,
     default: "free",
     tables: schema,
-    // Gateway plan ids → your plans, e.g. a Razorpay plan_id.
-    billing: { plans: { plan_pro_monthly: "pro" } },
+    // Gateway plan ids → your plans, e.g. a Razorpay plan_id or Stripe price id.
+    billing: {
+      plans: { plan_pro_monthly: "pro" },
+      subjectOf: (event) => {
+        const raw = event.raw as
+          | {
+              payload?: { subscription?: { entity?: { notes?: { userId?: string } } } }
+              data?: { object?: { metadata?: { userId?: string } } }
+            }
+          | undefined
+        return (
+          raw?.payload?.subscription?.entity?.notes?.userId ?? raw?.data?.object?.metadata?.userId
+        )
+      },
+    },
   })
   if (env.BILLING === "fake" && (env.APP_ENV === "production" || env.APP_ENV === "staging"))
     throw new Error(`BILLING=fake switches plans for free; not allowed in ${env.APP_ENV}.`)
-  const payments = createPayments({
-    gateways:
-      env.BILLING === "razorpay" && env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET
+  const configuredGateways: PaymentGateway[] =
+    gateways ??
+    (env.BILLING === "razorpay" && env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET
+      ? [
+          razorpay({
+            keyId: env.RAZORPAY_KEY_ID,
+            keySecret: env.RAZORPAY_KEY_SECRET,
+            ...(env.RAZORPAY_WEBHOOK_SECRET ? { webhookSecret: env.RAZORPAY_WEBHOOK_SECRET } : {}),
+          }),
+        ]
+      : env.BILLING === "stripe" && env.STRIPE_SECRET_KEY
         ? [
-            razorpay({
-              keyId: env.RAZORPAY_KEY_ID,
-              keySecret: env.RAZORPAY_KEY_SECRET,
-              ...(env.RAZORPAY_WEBHOOK_SECRET
-                ? { webhookSecret: env.RAZORPAY_WEBHOOK_SECRET }
-                : {}),
+            stripe({
+              secretKey: env.STRIPE_SECRET_KEY,
+              ...(env.STRIPE_WEBHOOK_SECRET ? { webhookSecret: env.STRIPE_WEBHOOK_SECRET } : {}),
             }),
           ]
-        : [],
+        : [])
+  const billingMode = gateways ? (gateways[0]?.name ?? "fake") : env.BILLING
+  const payments = createPayments({
+    gateways: configuredGateways,
     db: sqlStore({ query: async (s, p) => query(s, p) }, { dialect: "sqlite" }),
-    // Each subscription event moves the subject's plan; link the subject at
-    // checkout with the gateway's notes (see README, "Taking real payments").
+    // Each subscription event moves the subject's plan; checkout passes
+    // userId in metadata/notes so webhooks resolve the subject.
     onEvent: async (event) => {
       await entitlements.applyBillingEvent(event)
     },
@@ -333,6 +359,7 @@ export function createServices({ db, kv }: Deps) { // @!auth
     notifier, // @notifications
     offered: offeredChannels(templates, senders), // @notifications
     // payments:begin
+    billingMode,
     entitlements,
     payments,
     // payments:end
@@ -380,3 +407,31 @@ export function createServices({ db, kv }: Deps) { // @!auth
 }
 
 export type Services = ReturnType<typeof createServices>
+// payments:begin
+
+/**
+ * Retry failed or pending payment webhooks on a schedule. Skips a tick if the
+ * previous run is still in flight; returns a stop function.
+ */
+export function startPaymentInbox(
+  payments: Pick<Services["payments"], "processInbox">,
+  options: { intervalMs?: number; onError?: (err: unknown) => void } = {},
+): () => void {
+  const intervalMs = options.intervalMs ?? 60_000
+  const onError = options.onError ?? ((err: unknown) => console.error("payments inbox:", err))
+  let running = false
+  const tick = () => {
+    if (running) return
+    running = true
+    void payments
+      .processInbox()
+      .catch(onError)
+      .finally(() => {
+        running = false
+      })
+  }
+  tick()
+  const timer = setInterval(tick, intervalMs)
+  return () => clearInterval(timer)
+}
+// payments:end
