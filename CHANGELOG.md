@@ -5,6 +5,16 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### create-dobby-kit: wire real payment checkout and schedule webhook inbox retries
+
+- `POST /api/billing/checkout` in the `payments` part now calls `payments.checkout(...)` and returns the gateway checkout session when `BILLING` is `razorpay` or `stripe` (while keeping `BILLING=fake` and free plans switching immediately), exempts `/api/webhooks/*` from CSRF, and wires `subjectOf` for Razorpay and Stripe subscription webhooks (#3117).
+- `api/server.ts` now schedules `startPaymentInbox(services.payments)` to run `payments.processInbox()` on startup and every minute so pending or failed webhook inbox events are retried automatically (#3134).
+
+### tokens, test, create-dobby-kit, mcp: ship only `dobby` theme for now
+
+- Removed `./editorial.css`, `./cinematic.css`, and `./finance.css` exports and stylesheets from `@dobbykit/tokens` (keeping `./dobby.css` and `./base.css` until launch themes are added for v1.0).
+- Updated `@dobbykit/tokens/native`, `@dobbykit/tokens/theme` (`Base = "dobby"`), `@dobbykit/test/playwright` (`THEMES = ["dobby"]`), `create-dobby-kit` (`--theme dobby`), and `@dobbykit/mcp` (`build_theme`, `check_app`) to ship only `dobby`.
+
 ### ui: harden Drawer focus trap, nested parent state, and trigger accessibility
 
 - Keep `Tab` trapped inside `DrawerContent` when a sheet has no visible tabbable controls or ends with `[hidden]` controls.
