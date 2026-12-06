@@ -68,10 +68,13 @@ const openSheet = async () => {
 
 await t("Drawer: open state, name, description and focus trap", async () => {
   render(<Sheet />)
+  same("trigger starts collapsed", trigger().getAttribute("aria-expanded"), "false")
+  same("trigger announces dialog popup", trigger().getAttribute("aria-haspopup"), "dialog")
   await openSheet()
   const dialog = popup() as HTMLElement
   same("a dialog", dialog.getAttribute("role"), "dialog")
   same("trigger expanded", trigger().getAttribute("aria-expanded"), "true")
+  same("trigger controls the open dialog", trigger().getAttribute("aria-controls"), dialog.id)
   same(
     "named",
     document.getElementById(dialog.getAttribute("aria-labelledby") ?? "")?.textContent,
@@ -196,10 +199,105 @@ await t("Drawer: a nested drawer marks its parent and Escape closes one", async 
   const parent = document.querySelector("[data-slot=drawer-popup]") as HTMLElement
   ok("parent marked", parent.hasAttribute("data-nested-drawer-open"))
   ok("UI SDK's own mark too", parent.hasAttribute("data-nested-open"))
+  const child = document.querySelectorAll("[data-slot=drawer-popup]")[1] as HTMLElement
+  ok("child marked nested", child.hasAttribute("data-nested"))
   await press("{Escape}")
   same("one left", document.querySelectorAll("[data-slot=drawer-popup]").length, 1)
   ok("parent unmarked", !parent.hasAttribute("data-nested-drawer-open"))
   ok("focus back on its trigger", document.activeElement === more)
+})
+
+await t("Drawer: focus trap holds with no tabbable stops or hidden stops", async () => {
+  render(
+    <>
+      <D.Drawer defaultOpen>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent>
+          <D.DrawerTitle>Empty</D.DrawerTitle>
+          <D.DrawerDescription>No controls</D.DrawerDescription>
+          <button type="button" hidden>
+            hidden control
+          </button>
+        </D.DrawerContent>
+      </D.Drawer>
+      <button type="button">outside</button>
+    </>,
+  )
+  await tick()
+  const dialog = popup() as HTMLElement
+  for (let i = 0; i < 3; i++) {
+    await u.tab()
+    await tick()
+    ok(`empty Tab ${i + 1} stays inside`, dialog.contains(document.activeElement))
+  }
+  for (let i = 0; i < 3; i++) {
+    await u.tab({ shift: true })
+    await tick()
+    ok(`empty Shift+Tab ${i + 1} stays inside`, dialog.contains(document.activeElement))
+  }
+  cleanup()
+
+  render(
+    <>
+      <D.Drawer defaultOpen>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent>
+          <D.DrawerTitle>Hidden tail</D.DrawerTitle>
+          <button type="button">first</button>
+          <button type="button" hidden>
+            hidden last
+          </button>
+        </D.DrawerContent>
+      </D.Drawer>
+      <button type="button">outside</button>
+    </>,
+  )
+  await tick()
+  const dialog2 = popup() as HTMLElement
+  for (let i = 0; i < 3; i++) {
+    await u.tab()
+    await tick()
+    ok(`hidden-tail Tab ${i + 1} stays inside`, dialog2.contains(document.activeElement))
+  }
+})
+
+await t("Drawer: custom render preserves trigger a11y and nested parent state", async () => {
+  render(
+    <D.Drawer>
+      <D.DrawerTrigger render={<button type="button" data-custom-trigger="" />}>
+        Open custom
+      </D.DrawerTrigger>
+      <D.DrawerContent render={<section data-custom-popup="" />}>
+        <D.DrawerTitle>Parent</D.DrawerTitle>
+        <D.Drawer>
+          <D.DrawerTrigger>Open child</D.DrawerTrigger>
+          <D.DrawerContent>
+            <D.DrawerTitle>Child</D.DrawerTitle>
+          </D.DrawerContent>
+        </D.Drawer>
+      </D.DrawerContent>
+    </D.Drawer>,
+  )
+  const customTrigger = trigger()
+  ok("custom trigger kept data attribute", customTrigger.hasAttribute("data-custom-trigger"))
+  same("custom trigger starts collapsed", customTrigger.getAttribute("aria-expanded"), "false")
+  same("custom trigger announces dialog", customTrigger.getAttribute("aria-haspopup"), "dialog")
+
+  await openSheet()
+  const parent = popup() as HTMLElement
+  same("custom trigger expanded", customTrigger.getAttribute("aria-expanded"), "true")
+  same("custom trigger controls dialog", customTrigger.getAttribute("aria-controls"), parent.id)
+  same("custom popup tag", parent.tagName, "SECTION")
+  ok("custom popup kept data attribute", parent.hasAttribute("data-custom-popup"))
+
+  const childTrigger = screen.getByText("Open child")
+  childTrigger.focus()
+  await press("{Enter}")
+  ok("custom parent marked nested open", parent.hasAttribute("data-nested-drawer-open"))
+  await press("{Escape}")
+  ok("custom parent unmarked on child close", !parent.hasAttribute("data-nested-drawer-open"))
+  await press("{Escape}")
+  same("custom trigger collapsed after close", customTrigger.getAttribute("aria-expanded"), "false")
 })
 
 // ---- Combobox ----

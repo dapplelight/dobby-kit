@@ -100,13 +100,22 @@ function loopTab(e: React.KeyboardEvent<HTMLElement>) {
   if (e.key !== "Tab" || e.defaultPrevented || !popup.contains(e.target as Node)) return
   // ponytail: DOM order only, positive tabindex is not sorted first
   const stops = Array.from(popup.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-    (el) => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]"),
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.matches(":disabled") &&
+      !el.closest("[inert]") &&
+      !el.closest("[hidden]"),
   )
+  if (stops.length === 0) {
+    e.preventDefault()
+    popup.focus()
+    return
+  }
   const active = document.activeElement
   const atEdge = e.shiftKey ? active === stops[0] || active === popup : active === stops.at(-1)
   if (!atEdge) return
   e.preventDefault()
-  ;((e.shiftKey ? stops.at(-1) : stops[0]) ?? popup).focus()
+  ;(e.shiftKey ? stops.at(-1) : stops[0])?.focus()
 }
 
 /** The sheet portals itself; this only passes its children through. */
@@ -123,11 +132,12 @@ function DrawerClose({
 
 function DrawerOverlay({
   className,
+  render,
   ...props
 }: Omit<React.ComponentProps<typeof DrawerBackdrop>, "className"> & { className?: string }) {
   return (
     <DrawerBackdrop
-      render={slotRender("div", "drawer-overlay")}
+      render={slotRender("div", "drawer-overlay", render)}
       className={cn(
         "fixed inset-0 z-50 min-h-dvh bg-black/10 select-none supports-backdrop-filter:backdrop-blur-xs supports-[-webkit-touch-callout:none]:absolute",
         className,
@@ -155,6 +165,7 @@ function DrawerContent({
   className,
   children,
   onKeyDown,
+  render,
   ...props
 }: Omit<React.ComponentProps<typeof DrawerContentPrimitive>, "className" | "children"> & {
   className?: string
@@ -171,7 +182,7 @@ function DrawerContent({
           renderElement(
             "div",
             { ...p, "data-slot": "drawer-popup", "data-nested-drawer-open": p["data-nested-open"] },
-            undefined,
+            render as never,
             state as never,
           )
         }
