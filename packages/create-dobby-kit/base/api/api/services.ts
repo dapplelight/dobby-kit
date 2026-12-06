@@ -51,7 +51,7 @@ import { z } from "zod"
 import type { Db } from "./db/index.ts"
 import * as schema from "./db/schema.ts" // @notifications|payments|privacy|growth|orgs|admin|ai
 import { env } from "./env.ts" // @auth
-import { plans } from "./plans.ts" // @payments
+import { type PlanId, plans } from "./plans.ts" // @payments
 import { createAppWorkflows } from "./workflows.ts" // @workflows
 // payments:begin
 
@@ -270,13 +270,23 @@ export function createServices({ db, kv }: Deps) { // @!auth
   })
   // notifications:end
   // payments:begin
+  const gatewayPlans: Partial<Record<PlanId, Partial<Record<"month" | "year", string>>>> = {
+    pro: {
+      month: env.BILLING_PRO_MONTHLY_ID,
+      ...(env.BILLING_PRO_YEARLY_ID ? { year: env.BILLING_PRO_YEARLY_ID } : {}),
+    },
+  }
+  const billingPlans: Record<string, PlanId> = {
+    [env.BILLING_PRO_MONTHLY_ID]: "pro",
+    ...(env.BILLING_PRO_YEARLY_ID ? { [env.BILLING_PRO_YEARLY_ID]: "pro" } : {}),
+  }
   const entitlements = createEntitlements(db, {
     plans,
     default: "free",
     tables: schema,
-    // Gateway plan ids → your plans, e.g. a Razorpay plan_id or Stripe price id.
+    // Gateway plan/price ids → your plans, shared with checkout below.
     billing: {
-      plans: { plan_pro_monthly: "pro" },
+      plans: billingPlans,
       subjectOf: (event) => {
         const raw = event.raw as
           | {
@@ -292,30 +302,39 @@ export function createServices({ db, kv }: Deps) { // @!auth
   })
   if (env.BILLING === "fake" && (env.APP_ENV === "production" || env.APP_ENV === "staging"))
     throw new Error(`BILLING=fake switches plans for free; not allowed in ${env.APP_ENV}.`)
-  const configuredGateways: PaymentGateway[] =
-    gateways ??
-    (env.BILLING === "razorpay" && env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET
-      ? [
-          razorpay({
-            keyId: env.RAZORPAY_KEY_ID,
-            keySecret: env.RAZORPAY_KEY_SECRET,
-            ...(env.RAZORPAY_WEBHOOK_SECRET ? { webhookSecret: env.RAZORPAY_WEBHOOK_SECRET } : {}),
-          }),
-        ]
-      : env.BILLING === "stripe" && env.STRIPE_SECRET_KEY
-        ? [
-            stripe({
-              secretKey: env.STRIPE_SECRET_KEY,
-              ...(env.STRIPE_WEBHOOK_SECRET ? { webhookSecret: env.STRIPE_WEBHOOK_SECRET } : {}),
-            }),
-          ]
-        : [])
+  let configuredGateways: PaymentGateway[]
+  if (gateways) {
+    configuredGateways = gateways
+  } else if (env.BILLING === "razorpay") {
+    if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !env.RAZORPAY_WEBHOOK_SECRET)
+      throw new Error(
+        "BILLING=razorpay requires RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET.",
+      )
+    configuredGateways = [
+      razorpay({
+        keyId: env.RAZORPAY_KEY_ID,
+        keySecret: env.RAZORPAY_KEY_SECRET,
+        webhookSecret: env.RAZORPAY_WEBHOOK_SECRET,
+      }),
+    ]
+  } else if (env.BILLING === "stripe") {
+    if (!env.STRIPE_SECRET_KEY || !env.STRIPE_WEBHOOK_SECRET)
+      throw new Error("BILLING=stripe requires STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET.")
+    configuredGateways = [
+      stripe({
+        secretKey: env.STRIPE_SECRET_KEY,
+        webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+      }),
+    ]
+  } else {
+    configuredGateways = []
+  }
   const billingMode = gateways ? (gateways[0]?.name ?? "fake") : env.BILLING
   const payments = createPayments({
     gateways: configuredGateways,
     db: sqlStore({ query: async (s, p) => query(s, p) }, { dialect: "sqlite" }),
-    // Each subscription event moves the subject's plan; checkout passes
-    // userId in metadata/notes so webhooks resolve the subject.
+    // Each subscription event moves the subject's plan; subscription checkout
+    // attaches userId in notes/metadata so webhooks resolve the subject.
     onEvent: async (event) => {
       await entitlements.applyBillingEvent(event)
     },
@@ -360,6 +379,7 @@ export function createServices({ db, kv }: Deps) { // @!auth
     offered: offeredChannels(templates, senders), // @notifications
     // payments:begin
     billingMode,
+    gatewayPlans,
     entitlements,
     payments,
     // payments:end

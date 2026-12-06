@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { type CheckoutInput, defineGateway, PaymentsError } from "@dobbykit/payments"
+import { defineGateway, PaymentsError } from "@dobbykit/payments"
 import { createServices, startPaymentInbox } from "../api/services.ts"
 import { app, createApp, openDb, post, signIn, sqlKv } from "./helpers.ts"
 
@@ -32,22 +32,27 @@ test("sign in, see the plan, upgrade", async () => {
   // notifications:end
 })
 
-test("real gateway checkout creates a session and webhooks apply the plan", async () => {
-  const seen: CheckoutInput[] = []
+test("razorpay subscription checkout, webhook upgrade, and free downgrade cancellation", async () => {
+  const rawCalls: { method: string; path: string; body: unknown }[] = []
+  const cancellations: { id: string; atPeriodEnd?: boolean }[] = []
+  const periodEnd = new Date("2027-01-01T00:00:00.000Z")
   const gateway = defineGateway(
     "razorpay",
     { methods: ["card", "upi"], features: ["subscriptions", "webhooks"], currencies: ["INR"] },
     {
-      raw: async () => ({}),
-      async createCheckout(input) {
-        seen.push(input)
+      async raw(method, path, body) {
+        rawCalls.push({ method, path, body })
+        return { id: "sub_test_123", short_url: "https://rzp.io/i/sub_test_123" }
+      },
+      async cancelSubscription(id, opts) {
+        cancellations.push({ id, ...opts })
         return {
           gateway: "razorpay",
-          gatewayId: "order_test_123",
-          amount: input.amount,
-          currency: input.currency,
-          url: "https://checkout.example.test/order_test_123",
-          raw: { id: "order_test_123" },
+          gatewayId: id,
+          status: "active",
+          currentPeriodEnd: periodEnd,
+          createdAt: new Date(),
+          raw: { id },
         }
       },
       async verifyWebhook(req) {
@@ -104,23 +109,32 @@ test("real gateway checkout creates a session and webhooks apply the plan", asyn
     user: { id: string }
   }
 
-  const checkoutRes = await send("/api/billing/checkout", { plan: "pro" }, cookie)
+  const checkoutRes = await send(
+    "/api/billing/checkout",
+    { plan: "pro", interval: "month" },
+    cookie,
+  )
   expect(checkoutRes.status).toBe(200)
   const checkoutBody = (await checkoutRes.json()) as {
     plan: string
-    checkout: { gateway: string; gatewayId: string; amount: number; currency: string; url: string }
+    checkout: { gateway: string; gatewayId: string; url: string }
   }
   expect(checkoutBody).toMatchObject({
     plan: "pro",
     checkout: {
       gateway: "razorpay",
-      gatewayId: "order_test_123",
-      amount: 49900,
-      currency: "INR",
-      url: "https://checkout.example.test/order_test_123",
+      gatewayId: "sub_test_123",
+      url: "https://rzp.io/i/sub_test_123",
     },
   })
-  expect(seen[0]?.metadata).toMatchObject({ userId: me.user.id, plan: "pro" })
+  expect(rawCalls[0]).toMatchObject({
+    method: "POST",
+    path: "/subscriptions",
+    body: {
+      plan_id: "plan_pro_monthly",
+      notes: { userId: me.user.id, plan: "pro", interval: "month" },
+    },
+  })
 
   // Bad signature is rejected with 400.
   const badWebhook = await liveApp.request("/api/webhooks/razorpay", {
@@ -141,6 +155,76 @@ test("real gateway checkout creates a session and webhooks apply the plan", asyn
     await liveApp.request("/api/billing", { headers: { cookie } })
   ).json()) as { subscription: { plan: string } }
   expect(billing.subscription.plan).toBe("pro")
+
+  // Selecting Free cancels the active gateway subscription at period end instead of overriding.
+  const downgradeRes = await send("/api/billing/checkout", { plan: "free" }, cookie)
+  expect(downgradeRes.status).toBe(200)
+  expect(await downgradeRes.json()).toMatchObject({
+    plan: "pro",
+    checkout: null,
+    cancelAtPeriodEnd: true,
+    effectiveAt: periodEnd.toISOString(),
+  })
+  expect(cancellations).toEqual([{ id: "sub_test_123", atPeriodEnd: true }])
+})
+
+test("stripe subscription checkout creates a hosted session without passing local userId as customer", async () => {
+  const rawCalls: { method: string; path: string; body: Record<string, unknown> }[] = []
+  const gateway = defineGateway(
+    "stripe",
+    { methods: ["card"], features: ["subscriptions", "webhooks"] },
+    {
+      async raw(method, path, body) {
+        rawCalls.push({ method, path, body: body as Record<string, unknown> })
+        return { id: "cs_test_123", url: "https://checkout.stripe.com/c/pay/cs_test_123" }
+      },
+    },
+  )
+
+  const codes = new Map<string, string>()
+  const { db, query } = openDb(":memory:")
+  const kv = sqlKv(db.orm)
+  const services = createServices({
+    db,
+    query,
+    kv,
+    sms: { send: async (to, msg) => void codes.set(to, msg.match(/\d{6}/)?.[0] ?? "") },
+    gateways: [gateway],
+  })
+  const liveApp = createApp({ db, query, kv }, services)
+  const send = (path: string, body: unknown, cookie = "") =>
+    liveApp.request(path, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, "x-forwarded-for": "10.1.0.2" },
+      body: JSON.stringify(body),
+    })
+
+  expect((await send("/api/auth/otp", { phone: "+919000000098" })).status).toBe(200)
+  const verifyRes = await send("/api/auth/verify", {
+    phone: "+919000000098",
+    code: codes.get("+919000000098"),
+  })
+  const cookie = (verifyRes.headers.get("set-cookie") ?? "").split(";")[0] ?? ""
+  const me = (await (await liveApp.request("/api/account/me", { headers: { cookie } })).json()) as {
+    user: { id: string }
+  }
+
+  const res = await send("/api/billing/checkout", { plan: "pro", interval: "month" }, cookie)
+  expect(res.status).toBe(200)
+  expect(await res.json()).toMatchObject({
+    plan: "pro",
+    checkout: {
+      gateway: "stripe",
+      gatewayId: "cs_test_123",
+      url: "https://checkout.stripe.com/c/pay/cs_test_123",
+    },
+  })
+  expect(rawCalls[0]?.path).toBe("/checkout/sessions")
+  expect(rawCalls[0]?.body.mode).toBe("subscription")
+  expect(rawCalls[0]?.body.customer).toBeUndefined()
+  expect(rawCalls[0]?.body.subscription_data).toEqual({
+    metadata: { userId: me.user.id, plan: "pro", interval: "month" },
+  })
 })
 
 test("startPaymentInbox schedules periodic processInbox retries", async () => {

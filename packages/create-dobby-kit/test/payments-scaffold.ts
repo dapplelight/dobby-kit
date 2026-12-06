@@ -41,13 +41,23 @@ try {
   const appTs = readFileSync(join(withPay, "api/app.ts"), "utf8")
   const envTs = readFileSync(join(withPay, "api/env.ts"), "utf8")
 
-  ok("billing route calls s.payments.checkout", billingTs.includes("s.payments.checkout("))
+  ok(
+    "billing route creates Razorpay and Stripe subscriptions and cancels on Free downgrade",
+    billingTs.includes('"/subscriptions"') &&
+      billingTs.includes('"/checkout/sessions"') &&
+      billingTs.includes("cancelSubscription("),
+  )
   ok("billing route has no NOT_IMPLEMENTED stub", !billingTs.includes("NOT_IMPLEMENTED"))
   ok("billing route keeps BILLING=fake fast path", billingTs.includes('s.billingMode === "fake"'))
-  ok("env supports fake, razorpay, and stripe", envTs.includes('"razorpay", "stripe"'))
   ok(
-    "services wires razorpay, stripe, and startPaymentInbox",
-    servicesTs.includes("razorpay(") &&
+    "env supports fake, razorpay, stripe, and gateway plan ids",
+    envTs.includes('"razorpay", "stripe"') && envTs.includes("BILLING_PRO_MONTHLY_ID"),
+  )
+  ok(
+    "services requires webhook secrets and wires razorpay, stripe, and startPaymentInbox",
+    servicesTs.includes("RAZORPAY_WEBHOOK_SECRET") &&
+      servicesTs.includes("STRIPE_WEBHOOK_SECRET") &&
+      servicesTs.includes("razorpay(") &&
       servicesTs.includes("stripe(") &&
       servicesTs.includes("export function startPaymentInbox"),
   )

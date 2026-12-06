@@ -30,18 +30,27 @@ function Billing() {
       plans={PLANS}
       subscription={data.subscription}
       usage={data.usage}
-      onSubscribe={async (plan) => {
+      onSubscribe={async (plan, interval) => {
+        const billingInterval = interval === "year" ? "year" : "month"
         const res = await (
-          await api.billing.checkout.$post({ json: { plan: plan.key as PlanId } })
+          await api.billing.checkout.$post({
+            json: { plan: plan.key as PlanId, interval: billingInterval },
+          })
         ).json()
         if (res.checkout?.url) {
           window.location.assign(res.checkout.url)
           return
         }
         await qc.invalidateQueries()
-        toast.success(
-          res.checkout ? `Checkout started (${res.checkout.gatewayId})` : `You are on ${plan.name}`,
-        )
+        if (res.cancelAtPeriodEnd) {
+          toast.success(
+            res.effectiveAt
+              ? `Subscription will end on ${new Date(res.effectiveAt).toLocaleDateString()}`
+              : "Subscription will end at the close of the current billing period",
+          )
+          return
+        }
+        toast.success(`You are on ${plan.name}`)
       }}
     />
   )

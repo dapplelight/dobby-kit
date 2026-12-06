@@ -50,6 +50,9 @@ export const envSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  /** Gateway plan or price ids for Pro (monthly and optional yearly). */
+  BILLING_PRO_MONTHLY_ID: z.string().default("plan_pro_monthly"),
+  BILLING_PRO_YEARLY_ID: z.string().optional(),
   // payments:end
   // ai:begin
   /**
