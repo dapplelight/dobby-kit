@@ -639,8 +639,8 @@ const RECIPES: RecipeSpec[] = [
       ["server", "Rate limiting has a pluggable store, on purpose"],
     ],
     verify: [
-      "check_app (runs signet-doctor's Durable Object checks)",
-      "npx signet-doctor in the Worker's directory",
+      "check_app (runs dobby-kit-doctor's Durable Object checks)",
+      "npx --package @dobbykit/server dobby-kit-doctor in the Worker's directory",
     ],
   },
   {

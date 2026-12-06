@@ -196,7 +196,7 @@ const noExport = checkApp(
   with_(api, "src/index.ts", (s) => s.replace(/^export \{ RateLimitCounter \}.*$/m, "")),
 )
 ok(
-  "check_app: signet-doctor flags the missing Durable Object export",
+  "check_app: dobby-kit-doctor flags the missing Durable Object export",
   noExport.findings.some(
     (f) => f.check === "rate-limit-do" && f.message.includes("does not export RateLimitCounter"),
   ),

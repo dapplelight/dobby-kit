@@ -155,8 +155,9 @@
     },
     "packages/db": {
       "name": "@dobbykit/db",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "bin": {
+        "dobby-kit-db-check": "./dist/migrations/cli.js",
         "signet-db-check": "./dist/migrations/cli.js",
       },
       "devDependencies": {
@@ -206,6 +207,7 @@
       "version": "0.1.13",
       "bin": {
         "kit-mcp": "./dist/bin.js",
+        "dobby-kit-mcp": "./dist/bin.js",
         "signet-mcp": "./dist/bin.js",
       },
       "dependencies": {
@@ -225,7 +227,7 @@
     },
     "packages/payments": {
       "name": "@dobbykit/payments",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "devDependencies": {
         "@electric-sql/pglite": "^0.5.16",
         "@types/bun": "^1.4.4",
@@ -237,6 +239,7 @@
       "name": "@dobbykit/server",
       "version": "0.7.10",
       "bin": {
+        "dobby-kit-doctor": "./dist/doctor/cli.js",
         "signet-doctor": "./dist/doctor/cli.js",
       },
       "devDependencies": {

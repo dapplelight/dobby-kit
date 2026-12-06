@@ -475,7 +475,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
 
     defineTool({
       name: "check_app",
-      description: `Check an app against Dobby Kit's conventions: no env read at module scope in server modules, rate limiting wired with a trust setting, signet-doctor's Durable Object binding/migration/export checks, CSRF, the error handler, the env schema against wrangler vars, Tailwind @source for the components, and (in the Dobby Kit repo) no domain vocabulary in base packages. Pass files (path -> contents, relative to the app root)${options.fs ? " or a local directory path" : ""}. Returns findings with fixes.`,
+      description: `Check an app against Dobby Kit's conventions: no env read at module scope in server modules, rate limiting wired with a trust setting, dobby-kit-doctor's Durable Object binding/migration/export checks, CSRF, the error handler, the env schema against wrangler vars, Tailwind @source for the components, and (in the Dobby Kit repo) no domain vocabulary in base packages. Pass files (path -> contents, relative to the app root)${options.fs ? " or a local directory path" : ""}. Returns findings with fixes.`,
       annotations: { title: "Check an app", ...READ },
       input: z.object({
         ...(options.fs

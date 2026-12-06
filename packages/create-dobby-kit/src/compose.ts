@@ -465,7 +465,7 @@ export async function compose(
   if (api)
     Object.assign(scripts, {
       "db:generate": "drizzle-kit generate",
-      "db:check": "signet-db-check drizzle",
+      "db:check": "dobby-kit-db-check drizzle",
     })
 
   return {
