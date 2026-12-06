@@ -5,6 +5,51 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ui: CompareSlider draws a shared behaviour
+
+- New `./behaviors/compare-slider`: `compareSlider` (the split position) plus `clampSplit` and `splitForKey`, for renderers that are not the web CompareSlider. `CompareSlider`'s props, classes and markup are unchanged.
+
+### ui: DiffView draws a shared behaviour
+
+- New `./behaviors/diff`: `parseDiff`, `pairLines`, `notesAt`, `splitPath` and `diffView` (which files are open, plus `onFileToggle`), for renderers that are not the web DiffView. `DiffView`'s props, classes and markup are unchanged.
+
+### ui: DiffView
+
+New `DiffView` (`@dobby-ai/kit-ui/components/diff-view`, also in the barrel): a unified diff, file by file, parsed in-house (`parseDiff`). Files open and close from their header (Enter and Space work), rows are tinted with a strong gutter strip, long lines scroll inside the file, and `annotations` put a toned note with the app's own buttons under any line. `layout` is `unified`, `split` or `auto` (two columns at 834px and up; phones always one). New labels: `diffSummary`, `diffLineCounts`, `diffStatus`, `diffAdded`, `diffRemoved`, `diffNoNewline`, `copyPath`, `copied`.
+
+### ui: LogView draws a shared behaviour
+
+- New `./behaviors/log-view`: `logView` (search query, at-bottom and follow state) plus `queryRegex`, `splitMatches`, `countMatches`, `joinLines`, `isFollowing`, for renderers that are not the web LogView. `LogView`'s props, classes and markup are unchanged.
+
+### native: badge, toast, empty state, bottom sheet
+
+Add token-themed Badge, Toast/Toaster with toast show and dismiss helpers, EmptyState and BottomSheet. Each exposes labels, style slots and render props. Share the existing PinComment sheet surface without changing its default appearance. Improve selected tabs in dark mode and require React Native >=0.86.
+
+### native: customise the first five parts
+
+- `HoldButton`, `LogView`, `DiffView`, `TraceWaterfall` and `ScreenTile` take render props for their visual pieces (`renderLabel`, `renderRow`, `renderLine`, `renderFileHeader`, `renderBar`, `renderCaption`, `renderViewerControls`), inner style props (`labelStyle`, `fillStyle`, `headerStyle`, `rowStyle`, `bodyStyle`, `fileStyle`, `lineStyle`, `trackStyle`, `barStyle`, `detailStyle`, `cardStyle`, `captionStyle`, `controlsStyle`) and a `labels` object for the text. Defaults draw exactly as before.
+
+### native: use UI SDK phone primitives
+
+- `@dobbykit/native` now draws `Button`, `Switch`, `Tabs`, `TextField`, `ListRow`, `ProgressBar` and `MeterBar` from the UI SDK React Native primitives, with Dobby Kit native tokens for colour, radius and type. The unstyled primitives are also exported from `@dobbykit/native/primitives`.
+- The renderer is vendored unchanged under `src/vendor/ui-sdk` (Apache-2.0, source commit in `SOURCE.md`) because it is not on npm yet. It runs on `@ui-sdk/core` 0.1.0-beta.19; the web components keep their own pin.
+
+### ui: PinComment draws a shared behaviour
+
+- New `./behaviors/pin-comment`: `pointToFraction`, `pinPercent`, `firstWords` and `clampUnit`, for renderers that are not the web PinComment. `PinComment`'s props, classes and markup are unchanged, and it still exports `pointToFraction`.
+
+### ui: ScreenTile draws a shared behaviour
+
+- New `./behaviors/screen-tile`: `screenTile` (zoom level and pan) plus `clampZoom`, `zoomPercent` and the zoom limits, for renderers that are not the web ScreenTile. `ScreenTile`'s props, classes and markup are unchanged.
+
+### ui: TraceWaterfall draws a shared behaviour
+
+- New `./behaviors/trace-waterfall`: `traceWaterfall` (collapsed parents, open step, focus) plus `buildTraceTree`, `visibleRows`, `traceTiming`, `formatTraceDuration`, `descendants`, for renderers that are not the web TraceWaterfall. `TraceWaterfall`'s props, classes and markup are unchanged.
+
+### ui: TraceWaterfall
+
+New `TraceWaterfall` (`@dobby-ai/kit-ui/domain/trace-waterfall`, not in the barrel): a run's steps on one time axis. Takes plain spans (`{ id, parentId?, name, start, end?, status: "running" | "done" | "failed", meta?, detail? }`). From 768px up it draws bars with fixed status, name and duration columns; nested steps indent under a chevron with a child count, and a collapsed parent is one line whose bar marks each hidden step. Below 768px it is a list with a thin duration bar per row, and tapping a row opens its `detail` inline. Durations under 0.1s read "< 0.1s" and keep a minimum bar width. Running bars grow with `now` and pulse; finished bars draw in once; nothing moves under reduced motion. Keyboard: Up/Down move, Left/Right collapse and expand, Enter calls `onSelect`. Also exports `buildTraceTree` and `formatTraceDuration`. New labels: `traceLabel`, `traceStep`, `traceDuration`, `traceStarted`, `traceMeta`, `traceRunning`, `traceDone`, `traceFailed`, `traceUnderFloor`, `traceHidden`, `traceEmpty`.
+
 ### cli, test, create-dobby-kit: prepare `@dobbykit/cli` and `@dobbykit/test` for public npm publishing
 
 - Remove `"private": true` from `@dobbykit/cli` and `@dobbykit/test`.
