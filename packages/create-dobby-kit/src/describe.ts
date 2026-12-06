@@ -15,7 +15,7 @@ export type DescribeTemplate = "web" | "api" | "full"
 export type DescribeTheme = "dobby" | "editorial" | "cinematic" | "finance"
 export type Page = { name: string; plan: PagePlan }
 export type Described = { template: DescribeTemplate; theme: DescribeTheme; pages: Page[] }
-const CLI = "npx @dobbykit/cli"
+const cliFor = (x: string) => `${x.replace(/ exec$/, " dlx")} @dobbykit/cli`
 
 /** How the chosen package manager spells running a script and a bin. */
 export type Runner = { run: string; x: string }
@@ -99,13 +99,14 @@ export function renderPlan(
   appName: string,
   sentence: string,
   d: Described,
-  { run }: Runner,
+  { run, x }: Runner,
 ): string {
   const head = `# Plan: ${appName}\n\n`
   if (!d.pages.length)
     return `${head}Template: ${d.template} · Theme: ${d.theme}\n\n## Pages\n\nNo page matched "${sentence}". Try words like ${NO_PAGE_WORDS}.\n`
 
-  const check = `${CLI} check`
+  const cli = cliFor(x)
+  const check = `${cli} check`
   const quote = sentence
     .split("\n")
     .map((l) => `> ${l}`)
@@ -125,7 +126,7 @@ export function renderPlan(
         "",
         "```bash",
         ...plan.blocks.map((b) =>
-          b.command.replace("bun path/to/dobby-kit/packages/cli/src/index.ts", CLI),
+          b.command.replace("bun path/to/dobby-kit/packages/cli/src/index.ts", cli),
         ),
         "```\n",
       )
