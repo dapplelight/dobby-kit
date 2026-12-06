@@ -27,14 +27,9 @@ assert.equal(new Set(ids).size, ids.length, "duplicate QA item id")
 for (const item of QA_ITEMS) {
   assert.ok(existsSync(ROOT + item.source), `${item.id}: ${item.source} does not exist`)
   const parts = item.source.replace(/\.tsx$/, "").split("/")
-  const stem = item.kind === "block" ? parts.at(-2) : parts.at(-1)
+  const stem = parts.at(-1)
   const base = item.id.replace(/--open$/, "")
-  const expected =
-    item.kind === "screen"
-      ? `${stem}/${base.split("/")[1]}`
-      : item.kind === "block"
-        ? `blocks/${stem}`
-        : stem
+  const expected = item.kind === "screen" ? `${stem}/${base.split("/")[1]}` : stem
   assert.equal(base, expected)
   assert.ok(ids.includes(base as (typeof ids)[number]), `${item.id} has no item ${base}`)
 }
@@ -68,15 +63,6 @@ for (const [kind, dir] of [
       `${source} is not in QA_ITEMS or QA_SKIP (src/qa-items.ts)`,
     )
   }
-}
-
-// blocks: every folder under src/blocks is its own item `blocks/<name>`.
-for (const entry of readdirSync(`${ROOT}packages/ui/src/blocks`, { withFileTypes: true })) {
-  if (!existsSync(`${ROOT}packages/ui/src/blocks/${entry.name}/index.tsx`)) continue
-  assert.ok(
-    ids.includes(`blocks/${entry.name}` as (typeof ids)[number]),
-    `block ${entry.name}: add it to BLOCKS (src/qa-items.ts)`,
-  )
 }
 
 // screens: every component export is its own item `<stem>/<kebab>` or is skipped.

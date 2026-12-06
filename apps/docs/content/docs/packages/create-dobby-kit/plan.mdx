@@ -9,7 +9,7 @@ npx create-dobby-kit@latest my-app --describe "a team inbox with settings and pr
 
 `--describe` scaffolds as usual, then writes two files in the new app:
 
-- `PLAN.md`: the pages, each with its block command, components, server modules and data; the data models; the recipes to apply; the build order; and the check to run after each page.
+- `PLAN.md`: the pages, each with its components, server modules and recipe; the data models; the recipes to apply; the build order; and the check to run after each page.
 - `AGENTS.md`: tells a coding agent to follow `PLAN.md` one page at a time and not to move on until the check passes.
 
 It makes no LLM call. The template (`web`, `api` or `full`) comes from keywords in the sentence, each page comes from the `plan_page` tool of [kit-mcp](/docs/packages/mcp), and the same sentence always gives the same files. A sign-in or API word picks `full` (or `api` if no page matches); theme defaults to `dobby`. `--template` and `--theme` always win, and `--describe` with `cli`, `extension` or `desktop` is an error. If nothing matches, the app is still scaffolded and `PLAN.md` lists words to try.
@@ -29,23 +29,15 @@ The Dobby Kit CLI is not on npm yet. In the commands below, replace `path/to/dob
 
 ## Pages
 
-### 1. list-detail
+### 1. add-data-editing
 
-**Blocks**
+**Components**
 
-- `list-detail`: List with search and status filters, paging, and a detail pane that becomes a sheet on phones.
-
-```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add block list-detail
-```
-
-**Data**
-
-- items: id, title, status and the fields the detail pane shows
+- `data-table`: `@dobbykit/ui/components/data-table`
 
 ## Build order
 
-1. list-detail: run its block command, wire its data, then `bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /list-detail`.
+1. add-data-editing: build `src/routes/add-data-editing.tsx` from its components, following the `add-data-editing` recipe, then `bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /add-data-editing`.
 
 ## After each page
 

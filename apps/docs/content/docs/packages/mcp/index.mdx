@@ -53,7 +53,7 @@ The agent calls four tools. Outputs are trimmed.
 ```json title="search_docs"
 { "query": "pricing plans", "limit": 3 }
 → { "hits": [
-  { "kind": "export", "title": "Pricing (function)", "ref": "@dobbykit/ui/blocks/pricing" },
+  { "kind": "export", "title": "Paywall (function)", "ref": "@dobbykit/ui/screens/billing-screens" },
   { "kind": "doc", "title": "@dobbykit/db › Pricing experiments", "ref": "signet://docs/db#pricing-experiments" }
 ] }
 ```
@@ -61,8 +61,8 @@ The agent calls four tools. Outputs are trimmed.
 ```json title="plan_page"
 { "description": "a pricing page with monthly and yearly plans", "target": "web" }
 → { "recipe": "add-plans",
-  "blocks": [{ "name": "pricing", "command": "bun path/to/dobby-kit/packages/cli/src/index.ts add block pricing" }],
-  "files": [{ "path": "src/routes/pricing.tsx" }, { "path": "src/components/signet/blocks/pricing/index.tsx" }] }
+  "components": [{ "name": "monetisation-screens", "importPath": "@dobbykit/ui/screens/monetisation-screens" }],
+  "files": [{ "path": "src/routes/add-plans.tsx" }] }
 ```
 
 ```json title="compose_component"
@@ -77,7 +77,7 @@ The agent calls four tools. Outputs are trimmed.
 → { "ok": true, "errors": 0, "warnings": 0, "findings": [] }
 ```
 
-Result: `src/routes/pricing.tsx` renders the pricing block with a monthly/yearly `PillGroup`, and `check_app` passes.
+Result: `src/routes/add-plans.tsx` renders the pricing page with a monthly/yearly `PillGroup`, and `check_app` passes.
 
 ## Tools
 
@@ -92,7 +92,7 @@ All read-only.
 | `list_components()` | Each `kit-ui` component, its import path and exports. |
 | `get_component(name)` | Props, cva variants and defaults, a usage example, contract variables it reads. |
 | `compose_component(need, limit?)` | Closest components and behaviors for a need in words, with parts and an example. |
-| `plan_page({ description, target? })` | Blocks, components, server modules, recipe, data and files to create for a page described in words. |
+| `plan_page({ description, target? })` | Components, screens, server modules, recipe and files to create for a page described in words. |
 | `list_themes()` / `get_theme(name, include_css?)` | Shipped themes, how to import one, the CSS to copy. |
 | `list_tokens(kind?)` | The theme contract: 83 required and 16 optional variables. |
 | `check_theme(css)` | Findings against the contract: missing variables, optional slots, WCAG contrast (hex, `oklch()` and `hsl()`; a colour it cannot read is an error). |
@@ -107,7 +107,7 @@ All read-only.
 
 ## Plan a page
 
-`plan_page` turns a page described in words into a file plan: the block to add, the components and server modules it uses, the matching recipe, the data it needs and the files to create. It makes no LLM call and gives the same answer every time. `target` is `web` (the default), `api` or `full`. See [Build a page with an agent](/docs/guides/build-a-page-with-an-agent) for the whole flow.
+`plan_page` turns a page described in words into a file plan: the components and screens to use, the server modules, the matching recipe and the files to create. It makes no LLM call and gives the same answer every time. `target` is `web` (the default), `api` or `full`. See [Build a page with an agent](/docs/guides/build-a-page-with-an-agent) for the whole flow.
 
 ```json
 { "description": "an analytics dashboard with a visitors chart", "target": "web" }
@@ -117,20 +117,13 @@ All read-only.
 {
   "target": "web",
   "recipe": "add-analytics",
-  "blocks": [
-    {
-      "name": "analytics-dashboard",
-      "why": "Analytics overview page: range picker, stat row, area chart and a recent-activity table, ...",
-      "command": "bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard"
-    }
-  ],
-  "components": [{ "name": "card", "importPath": "@dobbykit/ui/components/card" }],
+  "components": [{ "name": "chart", "importPath": "@dobbykit/ui/components/chart" }],
   "modules": [],
-  "data": ["stats: label, value, meta and tone for each metric"],
+  "data": [],
   "files": [
-    { "path": "src/routes/analytics-dashboard.tsx", "purpose": "Page route that renders the block with sample data" }
+    { "path": "src/routes/add-analytics.tsx", "purpose": "Page route composed from the matched components" }
   ],
-  "next": ["get_component({ name: \"badge\" })", "recipe({ task: \"add-analytics\" })", "check_app"]
+  "next": ["get_component({ name: \"chart\" })", "recipe({ task: \"add-analytics\" })", "check_app"]
 }
 ```
 

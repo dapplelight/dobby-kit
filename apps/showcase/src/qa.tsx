@@ -5,7 +5,6 @@
 import { ThemeProvider } from "@dobbykit/ui/components/theme-provider"
 import { type ReactNode, useEffect } from "react"
 import { createRoot } from "react-dom/client"
-import { blocks } from "./qa-fixtures/blocks"
 import { openStates } from "./qa-fixtures/open-states"
 import { screensA } from "./qa-fixtures/screens-a"
 import { screensB } from "./qa-fixtures/screens-b"
@@ -34,7 +33,6 @@ const render: Record<QaId, () => ReactNode> = {
   ...screensB,
   ...screensC,
   ...openStates,
-  ...blocks,
 }
 
 // `new Date()` and `Date.now()` answer with the fixed clock, so nothing reads as "3 minutes ago" tomorrow.
@@ -120,7 +118,7 @@ function App() {
       <main className="min-h-dvh bg-bg-base text-text-primary">
         <h1 className="sr-only">Dobby Kit QA: {id}</h1>
         {item ? (
-          item.kind === "screen" || item.kind === "block" ? (
+          item.kind === "screen" ? (
             render[item.id]()
           ) : (
             <div className="mx-auto max-w-3xl p-6">{render[item.id]()}</div>

@@ -268,74 +268,44 @@ try {
   ok("upgrade: an item that was never added is refused", notAdded.includes("dobby-kit add card"))
   ok("list: through the CLI", cli(n, "list").out.includes("dialog              added 9.9.9"))
 
-  // ---- blocks: validated against block.json at build, copied by `add block`
-  const blocks = Object.keys(reg.items).filter((n) => reg.items[n]?.block)
+  // ---- default upgrade skips legacy removed block records while upgrading registered items
+  const legacy = app("legacy-blocks")
+  add(legacy, reg, ["dialog"])
+  const legacyCfg = loadConfig(legacy)
+  legacyCfg.items["block:pricing"] = { version: "0.3.0", hash: "deadbeef1234" }
+  legacyCfg.files["blocks/pricing.tsx"] = "deadbeef1234"
+  writeFileSync(join(legacy, "signet.json"), `${JSON.stringify(legacyCfg, null, 2)}\n`)
+  const legacyBlockFile = join(legacy, "src/components/signet/blocks/pricing.tsx")
+  mkdirSync(join(legacy, "src/components/signet/blocks"), { recursive: true })
+  writeFileSync(legacyBlockFile, "// local pricing block\n")
+  const legacyDry = upgrade(legacy, up, [], { dryRun: true })
   ok(
-    "registry: the nine blocks are items with a description from block.json",
-    JSON.stringify(blocks.sort()) ===
-      JSON.stringify([
-        "analytics-dashboard",
-        "auth-page",
-        "checkout-summary",
-        "empty-page",
-        "error-page",
-        "list-detail",
-        "onboarding",
-        "pricing",
-        "settings",
-      ]) && blocks.every((n) => reg.items[n]?.block?.description),
-    blocks,
+    "upgrade: default dry-run skips legacy block record and plans registered item upgrade",
+    JSON.stringify(legacyDry.skipped) === JSON.stringify(["block:pricing"]) &&
+      legacyDry.files.some((f) => f.path === DIALOG && f.status === "updated"),
+    legacyDry,
   )
-  const b = app("block")
-  const rb = cli(b, "add", "block", "analytics-dashboard")
+  const legacyCli = cli(legacy, "upgrade", "--registry", join(TMP, "up2.json"))
   ok(
-    "add block: prints the usual Added line and copies the block with its components",
-    rb.code === 0 &&
-      rb.out.includes("Added ") &&
-      rb.out.includes("analytics-dashboard (kit-ui") &&
-      existsSync(join(b, "src/components/signet/blocks/analytics-dashboard/index.tsx")) &&
-      existsSync(join(b, "src/components/signet/blocks/analytics-dashboard/sample.ts")) &&
-      existsSync(join(b, "src/components/signet/components/ui/stat-strip.tsx")),
-    rb.out,
+    "upgrade: default CLI skips removed block, keeps local copy, and upgrades remaining items",
+    legacyCli.code === 0 &&
+      legacyCli.out.includes("Skipped (no longer in registry, local copies kept): block:pricing") &&
+      file(legacy, DIALOG).endsWith("// upstream: new helper\n") &&
+      readFileSync(legacyBlockFile, "utf8") === "// local pricing block\n" &&
+      loadConfig(legacy).items["block:pricing"]?.version === "0.3.0" &&
+      loadConfig(legacy).items.dialog?.version === "9.9.9",
+    legacyCli.out,
   )
-  const rn = cli(b, "add", "block", "dialog")
+  let explicitLegacyErr = ""
+  try {
+    upgrade(legacy, up, ["block:pricing"])
+  } catch (e) {
+    explicitLegacyErr = (e as Error).message
+  }
   ok(
-    "add block: a name that is not a block is refused",
-    rn.code === 1 && rn.out.includes('"dialog" is not a block'),
-    rn.out,
-  )
-  ok(
-    "add block: no name lists the blocks",
-    cli(b, "add", "block").out.includes(
-      "analytics-dashboard, list-detail, settings, auth-page, onboarding, pricing, checkout-summary, empty-page, error-page",
-    ),
-  )
-  // The Blocks 2 blocks pull in the screens they wrap, and copy their sample data.
-  const b2 = app("block2")
-  const rb2 = cli(
-    b2,
-    "add",
-    "block",
-    "auth-page",
-    "onboarding",
-    "pricing",
-    "checkout-summary",
-    "empty-page",
-    "error-page",
-  )
-  ok(
-    "add block: the six Blocks 2 blocks copy with the screens and sample data they use",
-    rb2.code === 0 &&
-      existsSync(join(b2, "src/components/signet/blocks/auth-page/index.tsx")) &&
-      existsSync(join(b2, "src/components/signet/blocks/onboarding/sample.tsx")) &&
-      existsSync(join(b2, "src/components/signet/blocks/pricing/sample.ts")) &&
-      existsSync(join(b2, "src/components/signet/blocks/checkout-summary/sample.ts")) &&
-      existsSync(join(b2, "src/components/signet/blocks/empty-page/index.tsx")) &&
-      existsSync(join(b2, "src/components/signet/blocks/error-page/index.tsx")) &&
-      existsSync(join(b2, "src/components/signet/components/screens/auth-screens.tsx")) &&
-      existsSync(join(b2, "src/components/signet/components/screens/billing-screens.tsx")) &&
-      existsSync(join(b2, "src/components/signet/components/ui/stepper.tsx")),
-    rb2.out,
+    "upgrade: explicitly naming a removed block still reports it missing",
+    explicitLegacyErr.includes('No item "block:pricing"'),
+    explicitLegacyErr,
   )
 
   // ---- every item, copied with rewritten imports, typechecks in an app

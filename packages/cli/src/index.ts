@@ -37,9 +37,6 @@ Commands:
                        Backend modules (auth, db, payments, notify, admin) go to
                        src/server/ and are wired into src/app.ts, src/env.ts and
                        .env.example; their npm packages are installed
-  add block <name...>  Copy a page-level block (analytics-dashboard, list-detail,
-                       settings, auth-page, onboarding, pricing, checkout-summary,
-                       empty-page, error-page) and the components it uses
   upgrade [name...]    Merge upstream changes into added items (default: all),
                        then run the codemods your installed Dobby Kit versions need
   diff <name>          Show what changed upstream since the item was copied
@@ -236,30 +233,14 @@ async function main(): Promise<number> {
   const tty = interactive(o.json)
   if (o.command === "add")
     return framed("add", tty, async () => {
-      // `add block <name...>`: same copy, but the names must be page-level blocks.
-      const block = o.names[0] === "block"
-      if (block) o.names.shift()
       if (!o.names.length && tty)
         o.names = await ask(
           autocompleteMultiselect({
-            message: block ? "Which blocks?" : "Which items? Type to filter",
-            options: Object.keys(reg.items)
-              .filter((n) => !block || reg.items[n]?.block)
-              .map((value) => ({ value })),
+            message: "Which items? Type to filter",
+            options: Object.keys(reg.items).map((value) => ({ value })),
             required: true,
           }),
         )
-      if (block) {
-        if (!o.names.length)
-          throw new SignetCliError(
-            `Usage: dobby-kit add block <name...>. Blocks: ${Object.keys(reg.items)
-              .filter((n) => reg.items[n]?.block)
-              .join(", ")}`,
-          )
-        for (const n of o.names)
-          if (!reg.items[n]?.block)
-            throw new SignetCliError(`"${n}" is not a block. Run dobby-kit add block for the list.`)
-      }
       if (!o.names.length) throw new SignetCliError("Usage: dobby-kit add <name...>")
       const config = {
         ...(o.dir !== undefined && { dir: o.dir }),
@@ -338,6 +319,10 @@ async function main(): Promise<number> {
       `\n  ${o.dryRun ? "Would upgrade" : "Upgraded"} to kit-ui ${reg.version}.${
         changed.length ? `\n${lines.join("\n")}` : " Everything is current."
       }${r.added.length ? `\n  New dependencies: ${r.added.join(", ")}` : ""}${
+        r.skipped.length
+          ? `\n  Skipped (no longer in registry, local copies kept): ${r.skipped.join(", ")}`
+          : ""
+      }${
         bad.some((f) => f.status === "conflict")
           ? "\n\n  Resolve the <<<<<<< app / >>>>>>> kit-ui markers, then run your checks."
           : ""

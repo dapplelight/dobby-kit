@@ -1,9 +1,9 @@
 ---
 title: "Build a page with an agent"
-description: "Describe a page, get a file plan, add the block, wire the data, check the app."
+description: "Describe a page, get a file plan, compose the components, wire the data, check the app."
 ---
 
-Describe the page in words and the agent gets a plan: which block to add, which components and server modules it uses, what data it needs and which files to create. This guide builds an analytics dashboard that shows "Projects" and "Active users".
+Describe the page in words and the agent gets a plan: which components and screens to use, which server modules back it, the matching recipe and which files to create. This guide builds an analytics dashboard that shows "Projects" and "Active users".
 
 ## 1. Install the MCP server
 
@@ -17,47 +17,45 @@ Ask for the page in plain words.
 { "description": "an analytics dashboard with a visitors chart", "target": "web" }
 ```
 
-`plan_page` answers with the block, its command, the components, the matching recipe, the data and the files. It makes no LLM call, so the same description always gives the same plan.
+`plan_page` answers with the matching components, server modules, recipe and files. It makes no LLM call, so the same description always gives the same plan.
 
 ```json
 {
   "target": "web",
   "recipe": "add-analytics",
-  "blocks": [
-    {
-      "name": "analytics-dashboard",
-      "command": "bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard"
-    }
-  ],
-  "data": [
-    "stats: label, value, meta and tone for each metric",
-    "series: label and value for each point of the chart"
+  "components": [
+    { "name": "chart", "importPath": "@dobbykit/ui/components/chart" },
+    { "name": "stat-strip", "importPath": "@dobbykit/ui/components/stat-strip" }
   ],
   "files": [
-    { "path": "src/routes/analytics-dashboard.tsx", "purpose": "Page route that renders the block with sample data" }
+    { "path": "src/routes/add-analytics.tsx", "purpose": "Page route composed from the matched components" }
   ]
 }
 ```
 
 Use `target: "api"` for the server side and `target: "full"` for both. If nothing matches, the plan is empty and `hint` suggests `compose_component` or `search_docs`.
 
-## 3. Run the block commands
+## 3. Compose the route from components
 
-Run each command in `blocks`. The CLI is not on npm yet, so the commands run it from a clone of the repo: `path/to/dobby-kit` is your clone ([run from source](/docs/packages/cli#run-from-source-today)).
-
-```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add block analytics-dashboard
-```
-
-This copies the block and the components it uses into your app. The [Page Blocks guide](/docs/guides/blocks) lists what every block takes and how to restyle it.
-
-Then create the route from `files`. It renders the block with its sample data first:
+Import the matched components from `@dobbykit/ui` (or copy them in with the CLI; see [Own a component's source](/docs/guides/add-component-source)) and create the route from `files`:
 
 ```tsx
-import { AnalyticsDashboard } from "@/components/signet/blocks/analytics-dashboard"
+import { StatStrip } from "@dobbykit/ui/components/stat-strip"
+import { createFileRoute } from "@tanstack/react-router"
 
-export function DashboardPage() {
-  return <AnalyticsDashboard />
+export const Route = createFileRoute("/add-analytics")({
+  component: DashboardPage,
+})
+
+function DashboardPage() {
+  return (
+    <StatStrip
+      items={[
+        { label: "Projects", value: "1,207" },
+        { label: "Active users", value: "3,912" },
+      ]}
+    />
+  )
 }
 ```
 
@@ -69,23 +67,7 @@ Call `recipe` with the id from the plan. It returns the install line, the doc se
 { "task": "add-analytics" }
 ```
 
-Replace the sample data with your own, shaped like the plan's `data` lines. Here that is `stats` for "Projects" and "Active users", `series` for the chart and `rows` for recent activity.
-
-```tsx
-import { AnalyticsDashboard } from "@dobbykit/ui/blocks/analytics-dashboard"
-import { rows, series } from "./data"
-
-<AnalyticsDashboard
-  data={{
-    stats: [
-      { label: "Projects", value: "1,207" },
-      { label: "Active users", value: "3,912" },
-    ],
-    series,
-    rows,
-  }}
-/>
-```
+Wire the route to your backend data using the modules listed in the plan.
 
 ## 5. Run check_app, then the CLI check
 
@@ -100,6 +82,6 @@ Fix every finding, rerun until it exits 0. Each finding has a file, a line, a ru
 ## Next
 
 <Cards>
-  <Card title="Page Blocks" href="/docs/guides/blocks" description="Every block, its props and its parts." />
+  <Card title="Components" href="/docs/components/button" description="Every component, with props and examples." />
   <Card title="MCP server" href="/docs/packages/mcp" description="All the tools an agent can call." />
 </Cards>

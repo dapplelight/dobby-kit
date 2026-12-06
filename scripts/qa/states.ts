@@ -954,145 +954,6 @@ const status: State[] = [
   ),
 ]
 
-const settingsSave = [fill("Workspace name", "Northwind South"), press("Save changes")]
-const toDelete = [press("Delete workspace")]
-const blockLoads = (item: QaId): State[] => [
-  { item, state: "loading", query: "load=loading", shows: '[data-state="loading"]' },
-  { item, state: "load failed", query: "load=error", shows: '[data-state="error"]' },
-]
-const blocks: State[] = [
-  ...blockLoads("blocks/analytics-dashboard"),
-  {
-    item: "blocks/analytics-dashboard",
-    state: "empty",
-    query: "variant=empty",
-    shows: "text=No data yet",
-  },
-  {
-    item: "blocks/analytics-dashboard",
-    state: "range open",
-    steps: [click('role=combobox[name="Date range"]')],
-    shows: "role=listbox",
-  },
-  ...blockLoads("blocks/auth-page"),
-  {
-    item: "blocks/auth-page",
-    state: "sign up",
-    query: "variant=sign-up",
-    shows: "text=Create your account",
-  },
-  { item: "blocks/auth-page", state: "verify", query: "variant=verify", shows: "[data-input-otp]" },
-  ...replies("blocks/auth-page", { pending: "sending code", failed: "send failed" }, toCodeStep, {
-    pending: SPINNING,
-    failed: FAILED,
-  }),
-  {
-    item: "blocks/auth-page",
-    state: "wrong code",
-    query: "variant=verify",
-    steps: [outcome("fail"), ...code],
-    shows: FAILED,
-  },
-  ...blockLoads("blocks/checkout-summary"),
-  {
-    item: "blocks/checkout-summary",
-    state: "empty",
-    query: "variant=empty",
-    shows: "text=Your cart is empty",
-  },
-  ...replies(
-    "blocks/checkout-summary",
-    { pending: "paying", failed: "payment failed" },
-    [click("role=button[name=/^Pay /]")],
-    { pending: "role=button[name=/^Pay /][disabled]", failed: FAILED },
-  ),
-  ...blockLoads("blocks/empty-page"),
-  ...blockLoads("blocks/error-page"),
-  {
-    item: "blocks/error-page",
-    state: "server error",
-    query: "variant=500",
-    shows: "text=Something went wrong",
-  },
-  ...blockLoads("blocks/list-detail"),
-  {
-    item: "blocks/list-detail",
-    state: "empty",
-    query: "variant=empty",
-    shows: "text=No projects yet",
-  },
-  {
-    item: "blocks/list-detail",
-    state: "no matches",
-    steps: [type('[aria-label="Search projects"]', "zzz")],
-    shows: "text=No matches",
-  },
-  {
-    item: "blocks/list-detail",
-    state: "selected",
-    steps: [click("[data-slot=list-detail-list] li button")],
-    shows: '[data-slot=list-detail-list] li button[aria-current="true"]',
-  },
-  {
-    item: "blocks/list-detail",
-    state: "page 2",
-    steps: [click("role=button[name=/next/i]")],
-    shows: "text=6–",
-  },
-  ...blockLoads("blocks/onboarding"),
-  {
-    item: "blocks/onboarding",
-    state: "second step",
-    steps: [press("Continue")],
-    shows: button("Back"),
-  },
-  ...replies(
-    "blocks/onboarding",
-    { pending: "continuing", failed: "continue failed" },
-    [press("Continue")],
-    { pending: "button:disabled >> text=Continue", failed: FAILED },
-  ),
-  {
-    item: "blocks/onboarding",
-    state: "last step",
-    steps: [press("Continue"), press("Continue")],
-    shows: button("Finish"),
-  },
-  ...blockLoads("blocks/pricing"),
-  { item: "blocks/pricing", state: "empty", query: "variant=empty", shows: "[data-block=pricing]" },
-  {
-    item: "blocks/pricing",
-    state: "yearly",
-    steps: [click('role=tab[name="Yearly"]')],
-    shows: 'role=tab[name="Yearly"][selected=true]',
-  },
-  ...replies(
-    "blocks/pricing",
-    { pending: "choosing", failed: "choice failed" },
-    [click("[data-slot=pricing-plan] button")],
-    { pending: "[data-slot=pricing-plan] button:disabled", failed: FAILED },
-  ),
-  ...blockLoads("blocks/settings"),
-  {
-    item: "blocks/settings",
-    state: "unsaved",
-    steps: [fill("Workspace name", "Northwind South")],
-    shows: `${button("Save changes")}[disabled=false]`,
-  },
-  { item: "blocks/settings", state: "saved", steps: settingsSave, shows: "text=Changes saved" },
-  ...replies("blocks/settings", { pending: "saving", failed: "save failed" }, settingsSave, {
-    pending: "button:disabled [class*=animate-spin]",
-    failed: FAILED,
-  }),
-  {
-    item: "blocks/settings",
-    state: "name required",
-    steps: [fill("Workspace name", ""), press("Save changes")],
-    shows: "text=Enter a workspace name.",
-  },
-  { item: "blocks/settings", state: "delete confirm", steps: toDelete, shows: "role=alertdialog" },
-]
-
 const choosing =
   (selector: string, value: string): Step =>
   (page) =>
@@ -1104,12 +965,6 @@ const both = (item: QaId, action: string, steps: Step[], pending = SPINNING, fai
     pending,
     failed,
   })
-const typedName: Step[] = [
-  ...toDelete,
-  (page) => page.getByRole("alertdialog").getByRole("textbox").fill("Acme Studio"),
-]
-/** The confirmation's own delete button, enabled once the name matches. */
-const ARMED = "role=alertdialog >> role=button[name=/^Delete/][disabled=false]"
 
 const pending = (item: QaId, action: string, steps: Step[], shows: string): State => ({
   item,
@@ -1213,21 +1068,12 @@ const others: State[] = [
     [choosing('role=combobox[name="API status"]', "degraded")],
     "text=Saving…",
   ),
-  ...both("blocks/onboarding", "skip", [press("Skip for now")]),
   {
     item: "admin-screens/admin-screen",
     state: "bulk delete confirm",
     steps: [click('role=checkbox[name="Select all rows"]'), press("Delete")],
     shows: "role=alertdialog",
   },
-  ...both(
-    "blocks/settings",
-    "notifications save",
-    [click('role=switch[name="Weekly summary"]'), press("Save changes", 1)],
-    "button:disabled [class*=animate-spin]",
-  ),
-  { item: "blocks/settings", state: "delete name typed", steps: typedName, shows: ARMED },
-  pending("blocks/settings", "delete", [...typedName, agree], BUSY_CONFIRM),
 ]
 
 export const STATES: readonly State[] = [
@@ -1241,6 +1087,5 @@ export const STATES: readonly State[] = [
   ...monetisation,
   ...orgs,
   ...status,
-  ...blocks,
   ...others,
 ]

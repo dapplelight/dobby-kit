@@ -1,10 +1,10 @@
 // Registry of everything the QA gallery (qa.html?item=<id>) can render. No React here, so the
 // bun test can import it. The fixtures live in ./qa-fixtures/*; qa.tsx must have one per id
 // (a missing one is a type error). test/qa-items.ts fails when a component file or screen
-// export under packages/ui/src/components/{ui,domain,screens}, or a block under src/blocks, is
+// export under packages/ui/src/components/{ui,domain,screens} is
 // neither registered nor listed in QA_SKIP, so a new component cannot be missed silently.
 
-export type QaKind = "ui" | "domain" | "screen" | "block"
+export type QaKind = "ui" | "domain" | "screen"
 export type QaItem = { id: QaId; kind: QaKind; source: string }
 
 const DIR = "packages/ui/src/components"
@@ -158,19 +158,6 @@ const SCREENS = {
   "workflow-screens": ["workflow-run-timeline", "approval-inbox-card"],
 } as const
 
-/** The page blocks under packages/ui/src/blocks, one item each, id `blocks/<name>`. */
-const BLOCKS = [
-  "analytics-dashboard",
-  "auth-page",
-  "checkout-summary",
-  "empty-page",
-  "error-page",
-  "list-detail",
-  "onboarding",
-  "pricing",
-  "settings",
-] as const
-
 /** Items with a popup that opens only on interaction, pictured open as a second item `<id>--open`. */
 const OPEN = [
   "command",
@@ -185,7 +172,6 @@ type BaseId =
   | (typeof UI)[number]
   | (typeof DOMAIN)[number]
   | { [S in keyof Screens]: `${S}/${Screens[S][number]}` }[keyof Screens]
-  | `blocks/${(typeof BLOCKS)[number]}`
 export type QaId = BaseId | `${(typeof OPEN)[number]}--open`
 
 const BASE_ITEMS: readonly QaItem[] = [
@@ -198,11 +184,6 @@ const BASE_ITEMS: readonly QaItem[] = [
       source: `${DIR}/screens/${stem}.tsx`,
     })),
   ),
-  ...BLOCKS.map((name) => ({
-    id: `blocks/${name}` as const,
-    kind: "block" as const,
-    source: `packages/ui/src/blocks/${name}/index.tsx`,
-  })),
 ]
 
 export const QA_ITEMS: readonly QaItem[] = [
@@ -333,7 +314,6 @@ export const QA_UNPICTURED: readonly { item: QaId | "every item"; states: string
     item: "subscription-charts/subscription-charts",
     states: "loading, load errors or an audience save in flight: it has no state for them",
   },
-  { item: "blocks/settings", states: "a refused delete: nothing is drawn for it" },
 ]
 
 /** The modes the page accepts. Must equal MODES in packages/test/src/playwright.ts (the bun test checks). */

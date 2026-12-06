@@ -58,8 +58,6 @@ None left: no source file imports Radix and it is not a peer dependency.
 | Kanban `render` prop | `components/domain/kanban.tsx` (`renderAs`) | Hand-written element cloning | Move | UI SDK's primitive helpers do this. Which handlers win must not change. |
 | Upload drop zone | `components/domain/upload.tsx` | Own drag over and drop handling around a file input | Move | UI SDK has a file input with a drop zone. Sending the file stays Dobby Kit's. |
 | CSV import | `components/domain/csv-import.tsx` | Native file input, selects and checkboxes; a link click to download | Keep | Native controls. |
-| List and detail block | `blocks/list-detail/index.tsx` | Up and down keys between rows; focus returns to the row when the sheet closes | Keep | A block is a page an app copies and edits; a few lines it can read. |
-| Onboarding block | `blocks/onboarding/index.tsx` | Focus moves to the heading on each step | Keep | One line. |
 | Native form controls | `components/screens/`, `components/ui/data-grid.tsx`, `components/ui/schema-form.tsx` | `select`, date, colour and checkbox inputs, `details` | Keep | The platform's behaviour. Swapping them would change how they look. |
 | Focus and select helpers in screens | `account-screens`, `auth-screens`, `collab-screens`, `growth-screens`, `org-screens` | `autoFocus` and select all on focus | Keep | Native attributes and one-line calls. |
 | Timers, copy and share | `account-screens`, `admin-screens`, `auth-screens`, `funnel-screens`, `growth-screens`, `org-screens` | Resend countdown, search delay, clipboard and share calls | Keep | App logic over browser APIs, not component behaviour. |
@@ -78,7 +76,7 @@ None left: no source file imports Radix and it is not a peer dependency.
 | Tables | `components/ui/data-table.tsx`, `data-grid.tsx`, `components/domain/job-runs.tsx` | `@tanstack/react-table` | Keep | Data model, not interaction. |
 | Editor | `components/ui/rich-text-editor.tsx` | TipTap | Keep | A document editor; UI SDK does not replace it. |
 | Forms | `components/ui/schema-form.tsx` | AutoForm and TanStack Form | Keep | Form state and validation. |
-| Charts | `components/ui/chart.tsx`, `subscription-charts`, `cost-dashboard`, `blocks/analytics-dashboard` | Recharts | Keep | Drawing, not interaction. |
+| Charts | `components/ui/chart.tsx`, `subscription-charts`, `cost-dashboard` | Recharts | Keep | Drawing, not interaction. |
 | Markdown | `components/ui/markdown.tsx` | `react-markdown` | Keep | Rendering only. |
 
 ## Comparing before and after a move
@@ -88,6 +86,5 @@ Capture with `bun run qa --out <dir>` before and after, then `bun run qa:compare
 Not pictured open, so check these by hand when their parts move:
 
 - The dialogs inside screens that open from a button: the new API key dialog (`ApiKeysManager`) and the admin record dialog (`AdminPanel`). The `dialog` item covers the Dialog itself.
-- The sheet in the list and detail block: blocks are not QA items.
 - The tooltip on a cut-off select item, and any other hover, pressed or mid-drag state.
 - Motion: screenshots have animations switched off.

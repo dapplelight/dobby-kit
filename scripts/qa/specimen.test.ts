@@ -57,13 +57,11 @@ test("each state has its own rows under the item, named in headings and alt text
   expect(html).not.toContain("<h3>Dark")
 })
 
-test("every state names a QA item, once, and every block has loading and error", () => {
+test("every state names a QA item, once", () => {
   const ids: readonly string[] = QA_ITEMS.map((i) => i.id)
   const names = STATES.map((s) => `${s.item} ${s.state}`)
   expect(new Set(names).size).toBe(names.length)
   expect(STATES.filter((s) => !ids.includes(s.item))).toEqual([])
   // A state is reached by a query, a press, or both: with neither it is only the default again.
   expect(STATES.filter((s) => !s.query && !s.steps?.length)).toEqual([])
-  for (const id of ids.filter((i) => i.startsWith("blocks/")))
-    expect(names).toEqual(expect.arrayContaining([`${id} loading`, `${id} load failed`]))
 })
