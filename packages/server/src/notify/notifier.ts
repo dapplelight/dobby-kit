@@ -407,12 +407,23 @@ export function kvNotifyStore(
     setPrefs: (u, prefs) => put(`${p}:prefs:${u}`, prefs),
     async createDelivery(d) {
       const key = `${p}:d:${d.id}`
+      const claimKey = `${p}:claim:${d.id}`
+      let claimed = false
       if (kv.incr) {
-        if ((await kv.incr(`${p}:claim:${d.id}`, historyTtl)) !== 1) return false
+        if ((await kv.incr(claimKey, historyTtl)) !== 1) return false
+        claimed = true
       } else if (await kv.get(key)) return false
-      await put(key, d, historyTtl)
-      const list = (await json<string[]>(ids(d.userId))) ?? []
-      await put(ids(d.userId), [d.id, ...list].slice(0, max), historyTtl)
+      let wroteRecord = false
+      try {
+        await put(key, d, historyTtl)
+        wroteRecord = true
+        const list = (await json<string[]>(ids(d.userId))) ?? []
+        await put(ids(d.userId), [d.id, ...list].slice(0, max), historyTtl)
+      } catch (err) {
+        if (wroteRecord) await kv.delete(key).catch(() => {})
+        if (claimed) await kv.delete(claimKey).catch(() => {})
+        throw err
+      }
       return true
     },
     getDelivery: (id) => json<Delivery>(`${p}:d:${id}`),
@@ -882,7 +893,18 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
           const r = rendered as RenderedInApp
           payload.inbox = { id, event, category: t.category, ...r, createdAt: at }
         }
-        await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
+        try {
+          await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
+        } catch (err) {
+          await store
+            .updateDelivery(id, {
+              status: "failed",
+              reason: "PAYLOAD_STORE_FAILED",
+              updatedAt: iso(),
+            })
+            .catch(() => {})
+          throw err
+        }
       }
       emit("notify.queued", { id, event, channel })
       if (enqueue) {

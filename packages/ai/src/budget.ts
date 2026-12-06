@@ -62,8 +62,9 @@ export function memoryBudgetStore(): BudgetStore {
   return {
     spent,
     // Synchronous, so the check and the add cannot interleave with another call.
+    // 1e-12 tolerance prevents IEEE-754 drift (e.g. 0.4 + 0.74 === 1.1400000000000001 > 1.14).
     reserve(key, usd, capUsd, windowSeconds, now) {
-      if (spent(key, windowSeconds, now) + usd > capUsd) return false
+      if (spent(key, windowSeconds, now) + usd > capUsd + 1e-12) return false
       record(key, usd, now)
       return true
     },
@@ -182,8 +183,9 @@ export function createBudgetLedger(
     key?: string,
   ): Promise<SpendVerdict> => {
     // A full window refuses even with no estimate (`>=`), else a call without
-    // `maxCostUsd` would slip through at exactly the cap.
-    const over = (spent: number, cap: number) => spent >= cap || spent + estimateUsd > cap
+    // `maxCostUsd` would slip through at exactly the cap. 1e-12 guards float drift.
+    const over = (spent: number, cap: number) =>
+      spent >= cap - 1e-12 || spent + estimateUsd > cap + 1e-12
     if (over(await store.spent(GLOBAL, windowSeconds, now), windowUsd))
       return refuse("global", GLOBAL, now)
     if (key === undefined || options.perKeyUsd === undefined) return { ok: true }
