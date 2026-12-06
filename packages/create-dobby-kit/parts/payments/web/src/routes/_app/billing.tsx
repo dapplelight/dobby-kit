@@ -10,12 +10,12 @@ export const Route = createFileRoute("/_app/billing")({
   component: Billing,
 })
 
-// What each plan allows (definePlans) plus what the page shows (PLAN_DISPLAY),
-// both from api/plans.ts. The current plan and usage come from the API, from // @api
-// kit-db entitlements. With BILLING=fake, checkout switches at once. // @api
-// both from src/lib/plans.ts, a copy of your API's. The current plan and usage // @!api
-// come from the API. // @!api
-const PLANS = plansFromEntitlements(plans, PLAN_DISPLAY)
+// What each plan allows (definePlans) comes from api/plans.ts, while prices, // @api
+// currency and intervals come from GET /api/billing so the page stays in sync // @api
+// with checkout. With BILLING=fake, checkout switches at once. // @api
+// What each plan allows (definePlans) plus default display (PLAN_DISPLAY) come // @!api
+// from src/lib/plans.ts, a copy of your API's; GET /api/billing supplies the // @!api
+// live catalog, current plan and usage. // @!api
 
 function Billing() {
   const qc = useQueryClient()
@@ -25,9 +25,11 @@ function Billing() {
   }).data
   if (!data) return null
 
+  const billingPlans = plansFromEntitlements(plans, data.plans ?? PLAN_DISPLAY)
+
   return (
     <BillingScreen
-      plans={PLANS}
+      plans={billingPlans}
       subscription={data.subscription}
       usage={data.usage}
       onSubscribe={async (plan, interval) => {

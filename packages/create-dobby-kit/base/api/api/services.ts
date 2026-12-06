@@ -51,7 +51,7 @@ import { z } from "zod"
 import type { Db } from "./db/index.ts"
 import * as schema from "./db/schema.ts" // @notifications|payments|privacy|growth|orgs|admin|ai
 import { env } from "./env.ts" // @auth
-import { type PlanId, plans } from "./plans.ts" // @payments
+import { PLAN_DISPLAY, type PlanDisplay, type PlanId, plans } from "./plans.ts" // @payments
 import { createAppWorkflows } from "./workflows.ts" // @workflows
 // payments:begin
 
@@ -169,6 +169,15 @@ export type Deps = {
   // payments:begin
   /** Payment gateways override (e.g. a stub in tests). Default: from BILLING env vars. */
   gateways?: PaymentGateway[]
+  /** Billing catalog config override (e.g. in tests). Default: from BILLING_* env vars. */
+  billing?: {
+    currency?: string
+    proMonthlyId?: string
+    proMonthlyAmount?: number
+    proYearlyId?: string
+    proYearlyAmount?: number
+    proLegacyIds?: string[]
+  }
   // payments:end
   /** Request logs, spans and health routes. Absent: none of them, and no /health. */
   observability?: ObservabilityConfig
@@ -189,7 +198,7 @@ export type ObservabilityConfig = {
 
 /** Everything the routes use, built once per process. */
 // auth:begin
-export function createServices({ db, query, kv, sms, gateways }: Deps) { // @payments
+export function createServices({ db, query, kv, sms, gateways, billing }: Deps) { // @payments
 export function createServices({ db, kv, sms }: Deps) { // @!payments
 // auth:end
 export function createServices({ db, kv }: Deps) { // @!auth
@@ -270,15 +279,87 @@ export function createServices({ db, kv }: Deps) { // @!auth
   })
   // notifications:end
   // payments:begin
-  const gatewayPlans: Partial<Record<PlanId, Partial<Record<"month" | "year", string>>>> = {
+  const billingMode = gateways ? (gateways[0]?.name ?? "fake") : env.BILLING
+  const proMonthlyId = (billing?.proMonthlyId ?? env.BILLING_PRO_MONTHLY_ID)?.trim() || undefined
+  const proYearlyId = (billing?.proYearlyId ?? env.BILLING_PRO_YEARLY_ID)?.trim() || undefined
+  const proLegacyIds = (
+    billing?.proLegacyIds ??
+    env.BILLING_PRO_LEGACY_IDS.split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
+  )
+    .map((id) => id.trim())
+    .filter(Boolean)
+  const billingCurrency = (billing?.currency ?? env.BILLING_CURRENCY).toUpperCase()
+  const proMonthlyAmount = billing?.proMonthlyAmount ?? env.BILLING_PRO_MONTHLY_AMOUNT
+  const proYearlyAmount = billing?.proYearlyAmount ?? env.BILLING_PRO_YEARLY_AMOUNT
+
+  if (billingMode === "fake" && (env.APP_ENV === "production" || env.APP_ENV === "staging"))
+    throw new Error(`BILLING=fake switches plans for free; not allowed in ${env.APP_ENV}.`)
+  if (billingMode !== "fake" && !proMonthlyId)
+    throw new Error(
+      `BILLING=${billingMode} requires BILLING_PRO_MONTHLY_ID (a real gateway plan or price id).`,
+    )
+
+  type CatalogPrice = { amount: number; currency: string; gatewayPlanId?: string }
+  type CatalogPlan = Omit<PlanDisplay, "prices"> & {
+    prices?: Partial<Record<"month" | "year", CatalogPrice>>
+  }
+  const proPrices: Partial<Record<"month" | "year", CatalogPrice>> = {
+    month: {
+      amount: proMonthlyAmount,
+      currency: billingCurrency,
+      ...(proMonthlyId ? { gatewayPlanId: proMonthlyId } : {}),
+    },
+    ...(proYearlyId
+      ? {
+          year: {
+            amount: proYearlyAmount,
+            currency: billingCurrency,
+            gatewayPlanId: proYearlyId,
+          },
+        }
+      : {}),
+  }
+  const catalogPlans: Record<PlanId, CatalogPlan> = {
+    free: { name: PLAN_DISPLAY.free.name, description: PLAN_DISPLAY.free.description },
     pro: {
-      month: env.BILLING_PRO_MONTHLY_ID,
-      ...(env.BILLING_PRO_YEARLY_ID ? { year: env.BILLING_PRO_YEARLY_ID } : {}),
+      name: PLAN_DISPLAY.pro.name,
+      description: PLAN_DISPLAY.pro.description,
+      prices: proPrices,
     },
   }
+  const publicPlans: Record<PlanId, PlanDisplay> = {
+    free: { name: catalogPlans.free.name, description: catalogPlans.free.description },
+    pro: {
+      name: catalogPlans.pro.name,
+      description: catalogPlans.pro.description,
+      prices: {
+        ...(proPrices.month
+          ? { month: { amount: proPrices.month.amount, currency: proPrices.month.currency } }
+          : {}),
+        ...(proPrices.year
+          ? { year: { amount: proPrices.year.amount, currency: proPrices.year.currency } }
+          : {}),
+      },
+    },
+  }
+  const billingCatalog = { plans: catalogPlans, publicPlans }
+  // Historical gateway plan/price ids stay mapped to Pro independently of the
+  // active checkout ids so existing subscribers' renewals remain recognized.
   const billingPlans: Record<string, PlanId> = {
-    [env.BILLING_PRO_MONTHLY_ID]: "pro",
-    ...(env.BILLING_PRO_YEARLY_ID ? { [env.BILLING_PRO_YEARLY_ID]: "pro" } : {}),
+    ...Object.fromEntries(proLegacyIds.map((id) => [id, "pro" as const])),
+    ...(proMonthlyId ? { [proMonthlyId]: "pro" } : {}),
+    ...(proYearlyId ? { [proYearlyId]: "pro" } : {}),
+  }
+  const billingSubjectOf = (event: { raw?: unknown }) => {
+    const raw = event.raw as
+      | {
+          payload?: { subscription?: { entity?: { notes?: { userId?: string } } } }
+          data?: { object?: { metadata?: { userId?: string } } }
+        }
+      | undefined
+    return raw?.payload?.subscription?.entity?.notes?.userId ?? raw?.data?.object?.metadata?.userId
   }
   const entitlements = createEntitlements(db, {
     plans,
@@ -287,21 +368,9 @@ export function createServices({ db, kv }: Deps) { // @!auth
     // Gateway plan/price ids → your plans, shared with checkout below.
     billing: {
       plans: billingPlans,
-      subjectOf: (event) => {
-        const raw = event.raw as
-          | {
-              payload?: { subscription?: { entity?: { notes?: { userId?: string } } } }
-              data?: { object?: { metadata?: { userId?: string } } }
-            }
-          | undefined
-        return (
-          raw?.payload?.subscription?.entity?.notes?.userId ?? raw?.data?.object?.metadata?.userId
-        )
-      },
+      subjectOf: billingSubjectOf,
     },
   })
-  if (env.BILLING === "fake" && (env.APP_ENV === "production" || env.APP_ENV === "staging"))
-    throw new Error(`BILLING=fake switches plans for free; not allowed in ${env.APP_ENV}.`)
   let configuredGateways: PaymentGateway[]
   if (gateways) {
     configuredGateways = gateways
@@ -329,7 +398,6 @@ export function createServices({ db, kv }: Deps) { // @!auth
   } else {
     configuredGateways = []
   }
-  const billingMode = gateways ? (gateways[0]?.name ?? "fake") : env.BILLING
   const payments = createPayments({
     gateways: configuredGateways,
     db: sqlStore({ query: async (s, p) => query(s, p) }, { dialect: "sqlite" }),
@@ -337,6 +405,8 @@ export function createServices({ db, kv }: Deps) { // @!auth
     // attaches userId in notes/metadata so webhooks resolve the subject.
     onEvent: async (event) => {
       await entitlements.applyBillingEvent(event)
+      const userId = billingSubjectOf(event)
+      if (userId) await kv.delete(`billing:checkout:${userId}:${event.gateway}`)
     },
   })
   // payments:end
@@ -379,7 +449,7 @@ export function createServices({ db, kv }: Deps) { // @!auth
     offered: offeredChannels(templates, senders), // @notifications
     // payments:begin
     billingMode,
-    gatewayPlans,
+    billingCatalog,
     entitlements,
     payments,
     // payments:end

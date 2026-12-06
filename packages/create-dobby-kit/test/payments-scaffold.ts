@@ -42,21 +42,28 @@ try {
   const envTs = readFileSync(join(withPay, "api/env.ts"), "utf8")
 
   ok(
-    "billing route creates Razorpay and Stripe subscriptions and cancels on Free downgrade",
+    "billing route serves shared catalog, deduplicates checkout, and cancels all active subscriptions",
     billingTs.includes('"/subscriptions"') &&
       billingTs.includes('"/checkout/sessions"') &&
-      billingTs.includes("cancelSubscription("),
+      billingTs.includes("cancelSubscription(") &&
+      billingTs.includes("s.billingCatalog.publicPlans") &&
+      billingTs.includes("ALREADY_SUBSCRIBED"),
   )
   ok("billing route has no NOT_IMPLEMENTED stub", !billingTs.includes("NOT_IMPLEMENTED"))
   ok("billing route keeps BILLING=fake fast path", billingTs.includes('s.billingMode === "fake"'))
   ok(
-    "env supports fake, razorpay, stripe, and gateway plan ids",
-    envTs.includes('"razorpay", "stripe"') && envTs.includes("BILLING_PRO_MONTHLY_ID"),
+    "env requires real BILLING_PRO_MONTHLY_ID in live modes and supports legacy/catalog config",
+    envTs.includes('"razorpay", "stripe"') &&
+      envTs.includes("BILLING_PRO_MONTHLY_ID") &&
+      !envTs.includes('.default("plan_pro_monthly")') &&
+      envTs.includes("BILLING_PRO_LEGACY_IDS") &&
+      envTs.includes("BILLING_CURRENCY"),
   )
   ok(
-    "services requires webhook secrets and wires razorpay, stripe, and startPaymentInbox",
+    "services requires webhook secrets and wires razorpay, stripe, billingCatalog, and startPaymentInbox",
     servicesTs.includes("RAZORPAY_WEBHOOK_SECRET") &&
       servicesTs.includes("STRIPE_WEBHOOK_SECRET") &&
+      servicesTs.includes("billingCatalog") &&
       servicesTs.includes("razorpay(") &&
       servicesTs.includes("stripe(") &&
       servicesTs.includes("export function startPaymentInbox"),

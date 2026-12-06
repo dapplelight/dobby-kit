@@ -337,15 +337,22 @@ Before production:
   from `@dobbykit/server/notify/channels` (Indian numbers need DLT
   template ids).
 <!-- payments:begin -->
-- **Taking real payments.** Set `BILLING=razorpay` with `RAZORPAY_*` keys (or
-  `BILLING=stripe` with `STRIPE_*` keys). `POST /api/billing/checkout` creates
-  a gateway checkout session through `@dobbykit/payments` and returns it to the
+- **Taking real payments.** Set `BILLING=razorpay` with `RAZORPAY_KEY_ID`,
+  `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (or `BILLING=stripe` with
+  `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`) and a real
+  `BILLING_PRO_MONTHLY_ID` (Stripe `price_...` or Razorpay `plan_...`; required
+  in live billing modes). Optionally set `BILLING_PRO_YEARLY_ID` to enable
+  yearly checkout, `BILLING_CURRENCY` / `BILLING_PRO_MONTHLY_AMOUNT` /
+  `BILLING_PRO_YEARLY_AMOUNT` so `GET /api/billing` and checkout stay in sync,
+  and `BILLING_PRO_LEGACY_IDS` (comma-separated historical plan/price ids) when
+  rotating prices so existing subscribers' renewals remain recognized in
+  `billing.plans` (`api/services.ts`). `POST /api/billing/checkout` creates a
+  gateway checkout session through `@dobbykit/payments` and returns it to the
   browser. Gateway webhooks arrive at `/api/webhooks/razorpay` (or
   `/api/webhooks/stripe`); kit-payments verifies them, stores them in the
   webhook inbox (retried automatically by `startPaymentInbox` in
   `api/server.ts`), and each subscription event moves the user's plan through
-  `entitlements.applyBillingEvent`. Map your gateway plan ids to plans in
-  `billing.plans` (`api/services.ts`).
+  `entitlements.applyBillingEvent`.
 <!-- payments:end -->
 <!-- privacy:begin -->
 - **Privacy requests.** Users open export and erasure requests from Privacy.
