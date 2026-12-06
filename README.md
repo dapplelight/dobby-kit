@@ -121,11 +121,11 @@ Every export path and symbol is listed on one page in [API.md](API.md).
 | `@dobbykit/config` | Biome preset and tsconfig bases (`react`, `worker`) |
 | `create-dobby-kit` | Scaffolder for a web app, a Worker API or both in one project |
 | `@dobbykit/mcp` | MCP server: gives AI agents Dobby Kit's docs, exports, components, themes, checks and recipes |
+| `@dobbykit/cli` | CLI: `add`, `upgrade`, `diff`, `list`, `theme`, `conformance`, `check` |
+| `@dobbykit/test` | Testing kit: fake providers, Playwright visual-regression helpers, dev overlay and demo mode |
 
 All of these are public on npm (`create-dobby-kit` unscoped, the rest under
-`@dobbykit`). Two workspace packages are not published: `@dobbykit/cli`
-(`add`, `check`, `conformance`; run it from a clone, see its README) and
-`@dobbykit/test` (internal test helpers).
+`@dobbykit`).
 
 Each package has its own README with design notes.
 

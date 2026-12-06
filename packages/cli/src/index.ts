@@ -67,8 +67,8 @@ Options:
   -h, --help
 
 Examples:
-  bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
-  bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
+  npx @dobbykit/cli add dialog
+  npx @dobbykit/cli upgrade --dry-run
 `
 
 function parseArgs(argv: string[]) {

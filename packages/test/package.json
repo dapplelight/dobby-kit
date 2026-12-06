@@ -1,7 +1,6 @@
 {
   "name": "@dobbykit/test",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "Testing kit for Dobby Kit apps: fake providers with the real interfaces (payments, app stores, notifications, AI, clock), Playwright helpers with visual regression across themes, a dev overlay and demo mode.",
   "keywords": [

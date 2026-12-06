@@ -100,16 +100,10 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
     plan.startsWith(`# Plan: my-app\n\n> ${s}\n\nTemplate: web · Theme: dobby\n`),
     plan.slice(0, 120),
   )
-  ok(
-    "path/to/dobby-kit is explained before the first command",
-    plan.indexOf("replace `path/to/dobby-kit` with your clone") > 0 &&
-      plan.indexOf("replace `path/to/dobby-kit` with your clone") < plan.indexOf("## Pages"),
-  )
+  ok("no clone path placeholder in the plan", !plan.includes("path/to/dobby-kit"))
   ok(
     "the block command is in a bash fence",
-    plan.includes(
-      "```bash\nbun path/to/dobby-kit/packages/cli/src/index.ts add block pricing\n```",
-    ),
+    plan.includes("```bash\nnpx @dobbykit/cli add block pricing\n```"),
   )
   ok("components carry their import path", /- `tabs`: `@dobbykit\/ui\/components\/tabs`/.test(plan))
   ok("data lines come from plan_page", plan.includes("- plans: name, price per interval"))
@@ -117,9 +111,7 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
   ok("recipes link the recipe tool", plan.includes('Call `recipe({ task: "add-plans" })`.'))
   ok(
     "after each page: dobby-kit check, then the tests",
-    plan.includes(
-      "bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /<page>\nnpm run test",
-    ),
+    plan.includes("npx @dobbykit/cli check --pages /<page>\nnpm run test"),
   )
 }
 
