@@ -160,6 +160,7 @@
       "name": "@dobbykit/db",
       "version": "0.3.4",
       "bin": {
+        "dobby-kit-db-check": "./dist/migrations/cli.js",
         "signet-db-check": "./dist/migrations/cli.js",
       },
       "devDependencies": {

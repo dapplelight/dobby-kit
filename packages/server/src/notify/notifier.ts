@@ -877,17 +877,7 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
         createdAt: at,
         updatedAt: at,
       })
-      if (!created) {
-        // The queue may have refused the first hand-off, so a repeat hands a
-        // never-attempted delivery over again. No payload means the first call
-        // is still writing it, or it expired. In-process sends have no hand-off
-        // to refuse, and repeating one could send twice.
-        const prev = enqueue ? await store.getDelivery(id) : null
-        if (prev?.status !== "queued" || prev.attempts > 0 || !(await store.getPayload(id))) {
-          results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
-          continue
-        }
-      } else {
+      const stagePayload = async () => {
         const payload: Payload = { channel, to, rendered }
         if (channel === "inApp") {
           const r = rendered as RenderedInApp
@@ -905,6 +895,26 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
             .catch(() => {})
           throw err
         }
+      }
+      if (!created) {
+        // The queue may have refused the first hand-off, or putPayload may have
+        // failed before any send attempt. Recover on same-key retry.
+        const prev = enqueue ? await store.getDelivery(id) : null
+        const recoverablePayloadFail =
+          prev?.status === "failed" && prev.attempts === 0 && prev.reason === "PAYLOAD_STORE_FAILED"
+        if (recoverablePayloadFail) {
+          if (!(await store.getPayload(id))) await stagePayload()
+          await store.updateDelivery(id, { status: "queued", reason: undefined, updatedAt: iso() })
+        } else if (
+          prev?.status !== "queued" ||
+          prev.attempts > 0 ||
+          !(await store.getPayload(id))
+        ) {
+          results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
+          continue
+        }
+      } else {
+        await stagePayload()
       }
       emit("notify.queued", { id, event, channel })
       if (enqueue) {

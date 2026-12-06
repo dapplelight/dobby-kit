@@ -112,19 +112,23 @@ export function qs(params: Record<string, QueryValue | readonly QueryValue[]>): 
 function combineSignals(
   caller: AbortSignal | null | undefined,
   clock: AbortSignal,
-): { signal: AbortSignal; cleanup: () => void } {
-  if (!caller) return { signal: clock, cleanup: () => {} }
+): { signal: AbortSignal; cleanupClock: () => void; cleanupAll: () => void } {
+  if (!caller) return { signal: clock, cleanupClock: () => {}, cleanupAll: () => {} }
   if (typeof AbortSignal.any === "function") {
-    return { signal: AbortSignal.any([caller, clock]), cleanup: () => {} }
+    return {
+      signal: AbortSignal.any([caller, clock]),
+      cleanupClock: () => {},
+      cleanupAll: () => {},
+    }
   }
   const merged = new AbortController()
   if (caller.aborted) {
     merged.abort(caller.reason)
-    return { signal: merged.signal, cleanup: () => {} }
+    return { signal: merged.signal, cleanupClock: () => {}, cleanupAll: () => {} }
   }
   if (clock.aborted) {
     merged.abort(clock.reason)
-    return { signal: merged.signal, cleanup: () => {} }
+    return { signal: merged.signal, cleanupClock: () => {}, cleanupAll: () => {} }
   }
   const onCaller = () => merged.abort(caller.reason)
   const onClock = () => merged.abort(clock.reason)
@@ -132,7 +136,10 @@ function combineSignals(
   clock.addEventListener("abort", onClock, { once: true })
   return {
     signal: merged.signal,
-    cleanup: () => {
+    cleanupClock: () => {
+      clock.removeEventListener("abort", onClock)
+    },
+    cleanupAll: () => {
       caller.removeEventListener("abort", onCaller)
       clock.removeEventListener("abort", onClock)
     },
@@ -155,7 +162,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     }
     const clock = new AbortController()
     const timer = setTimeout(() => clock.abort(), ms)
-    const { signal, cleanup } = combineSignals(init.signal, clock.signal)
+    const { signal, cleanupClock, cleanupAll } = combineSignals(init.signal, clock.signal)
     // Raced as well as signalled: a fetch that ignores the signal must still reject.
     let onAbort: (() => void) | undefined
     const expired = new Promise<never>((_, reject) => {
@@ -167,8 +174,11 @@ export function createApiClient(opts: ApiClientOptions = {}) {
       signal.addEventListener("abort", onAbort, { once: true })
     })
     const requestId = new Headers(init.headers).get("x-request-id") ?? undefined
+    let settledOk = false
     try {
-      return await Promise.race([fetch(url, { ...init, signal }), expired])
+      const res = await Promise.race([fetch(url, { ...init, signal }), expired])
+      settledOk = true
+      return res
     } catch (cause) {
       // Only our clock makes a TimeoutError; the caller's own abort stays an abort.
       if (clock.signal.aborted && !init.signal?.aborted) throw new TimeoutError(ms, requestId)
@@ -177,7 +187,9 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     } finally {
       clearTimeout(timer)
       if (onAbort) signal.removeEventListener("abort", onAbort)
-      cleanup()
+      // Keep caller cancellation wired while the response body may still stream.
+      if (settledOk) cleanupClock()
+      else cleanupAll()
     }
   }
 
@@ -352,7 +364,7 @@ export function createRpcClient<C>(
       let res: Response
       const clock = new AbortController()
       const timer = ms > 0 ? setTimeout(() => clock.abort(), ms) : undefined
-      const { signal, cleanup } = combineSignals(init.signal, clock.signal)
+      const { signal, cleanupClock, cleanupAll } = combineSignals(init.signal, clock.signal)
       // Raced as well as signalled: a custom fetch (a service binding, a test's
       // app.request) may ignore the signal.
       let onAbort: (() => void) | undefined
@@ -364,6 +376,7 @@ export function createRpcClient<C>(
         onAbort = () => reject(signal.reason)
         signal.addEventListener("abort", onAbort, { once: true })
       })
+      let settledOk = false
       try {
         res = await Promise.race([
           withToken(opts, (auth) =>
@@ -376,6 +389,7 @@ export function createRpcClient<C>(
           ),
           expired,
         ])
+        settledOk = true
       } catch (cause) {
         // Only our clock makes a TimeoutError; the caller's own abort stays an abort.
         const err =
@@ -390,7 +404,8 @@ export function createRpcClient<C>(
       } finally {
         clearTimeout(timer)
         if (onAbort) signal.removeEventListener("abort", onAbort)
-        cleanup()
+        if (settledOk) cleanupClock()
+        else cleanupAll()
       }
       if (res.status === 401) {
         const err = await toAuthError(res)
