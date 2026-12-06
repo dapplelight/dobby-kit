@@ -3,6 +3,7 @@ import { expect, test } from "bun:test"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { sheetHtml } from "./sheets"
 
 // 1x1 transparent PNG
 const PNG = Buffer.from(
@@ -101,3 +102,47 @@ test("a fixture run gets a sheet PNG and a report that ranks critical above mino
   expect(md).toContain("- sheets/fixture-card.png")
   rmSync(dir, { recursive: true })
 }, 120_000)
+
+test("sheetHtml derives theme rows from manifest shots with placeholders for missing pairs", () => {
+  const dir = mkdtempSync(join(tmpdir(), "qa-sheets-html-"))
+  mkdirSync(join(dir, "shots"))
+  const pngPath = "shots/card__editorial__light__mobile.png"
+  writeFileSync(join(dir, pngPath), PNG)
+  const html = sheetHtml(
+    dir,
+    [
+      {
+        item: "card",
+        theme: "editorial",
+        mode: "light",
+        viewport: "mobile",
+        png: pngPath,
+        axe: null,
+        violations: 0,
+        consoleErrors: [],
+        overflow: false,
+        error: null,
+      },
+      {
+        item: "card",
+        theme: "dobby",
+        mode: "dark",
+        viewport: "desktop",
+        png: null,
+        axe: null,
+        violations: 0,
+        consoleErrors: [],
+        overflow: false,
+        error: "timeout",
+      },
+    ],
+    "card",
+  )
+  expect(html).toContain(`<img src="../${pngPath}" width="390">`)
+  expect(html).toContain("editorial · light · desktop 1280 · 50%")
+  expect(html).toContain("editorial · dark · mobile 390 · 100%")
+  expect(html).toContain("dobby · dark · desktop 1280 · 50%")
+  expect(html).toContain("No shot: timeout")
+  expect(html).toContain("Not captured")
+  rmSync(dir, { recursive: true })
+})

@@ -518,18 +518,22 @@ function hexOf(value: unknown, name: string): string {
   throw new Error(`${name}: not a colour value`)
 }
 
+const RETIRED_BASES = new Set(["editorial", "cinematic", "finance"])
+
 /**
  * Read DTCG JSON (as `toDesignTokens` writes it, or hand-edited) back into a
  * theme `toCss` can emit. Unknown groups are ignored; `base` falls back to the
- * `$extensions` entry, then dobby.
+ * `$extensions` entry, then dobby. Recognized retired base names migrate to dobby.
  */
 export function fromDesignTokens(json: DesignTokens, base?: Base): Theme {
-  const ext = (json.$extensions as Record<string, { brand?: string; base?: Base }> | undefined)?.[
+  const ext = (json.$extensions as Record<string, { brand?: string; base?: string }> | undefined)?.[
     EXT
   ]
+  const rawBase = base ?? ext?.base ?? "dobby"
+  const resolvedBase = RETIRED_BASES.has(rawBase) ? "dobby" : (rawBase as Base)
   const theme: Theme = {
     brand: ext?.brand ? normalizeHex(ext.brand) : "#000000",
-    base: base ?? ext?.base ?? "dobby",
+    base: resolvedBase,
     adjustments: [],
   }
   if (!(theme.base in RECIPES)) throw new Error(`Unknown base "${theme.base}"`)

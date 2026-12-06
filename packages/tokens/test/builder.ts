@@ -261,6 +261,32 @@ for (const base of BASES) {
   const hand = fromDesignTokens({ light: { primary: { $type: "color", $value: "#123" } } })
   ok("imports plain hex values", hand.light?.["--primary"] === "#112233")
 
+  // Recognized retired bases migrate to dobby while preserving brand, colors, and density.
+  for (const retired of ["editorial", "cinematic", "finance"] as const) {
+    const legacy = fromDesignTokens({
+      $extensions: { "in.dapplelight.signet": { brand: "#c2410c", base: retired } },
+      light: { primary: { $type: "color", $value: "#112233" } },
+      dark: { primary: { $type: "color", $value: "#445566" } },
+      density: { button: { $type: "number", $value: DENSITY.compact, $description: "compact" } },
+    })
+    ok(
+      `retired base "${retired}" migrates to dobby while preserving tokens`,
+      legacy.base === "dobby" &&
+        legacy.brand === "#c2410c" &&
+        legacy.light?.["--primary"] === "#112233" &&
+        legacy.dark?.["--primary"] === "#445566" &&
+        legacy.density?.button === "compact",
+      legacy,
+    )
+  }
+  let unknownThrew = false
+  try {
+    fromDesignTokens({ $extensions: { "in.dapplelight.signet": { base: "bogus" } } })
+  } catch {
+    unknownThrew = true
+  }
+  ok("unknown non-retired base still throws", unknownThrew)
+
   const f = toFigmaVariables(buildTheme({ brand: "#c2410c", density: { all: "spacious" } }))
   const ids = new Set(f.variables.map((v) => v.id))
   const perVar = new Map<string, Set<string>>()
