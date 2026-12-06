@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/db",
-  "version": "0.3.4",
+  "version": "0.3.6",
   "license": "MIT",
   "description": "Drizzle helpers: sortable ids, money, encrypted fields, per-user scoping, audit trail, migration checks.",
   "keywords": [
@@ -12,7 +12,7 @@
     "encryption",
     "audit"
   ],
-  "homepage": "https://signet.dapplelight.in/",
+  "homepage": "https://github.com/dapplelight/dobby-kit",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dapplelight/dobby-kit.git",
@@ -166,6 +166,7 @@
     }
   },
   "bin": {
+    "dobby-kit-db-check": "./dist/migrations/cli.js",
     "signet-db-check": "./dist/migrations/cli.js"
   },
   "scripts": {

@@ -73,18 +73,14 @@ for (const name of THEME_NAMES) {
 }
 
 // Spot values, so a parser change cannot quietly shift every colour.
-ok("editorial light background", NATIVE_THEMES.editorial.light.background === "#faf9f7")
-ok("editorial dark bg-base", NATIVE_THEMES.editorial.dark.bgBase === "#0d0d0b")
-ok("editorial radius md = 10px", NATIVE_THEMES.editorial.radius.md === 10)
-ok("editorial spacing = 4px", NATIVE_THEMES.editorial.spacing === 4)
-ok(
-  "finance inherits editorial",
-  NATIVE_THEMES.finance.light.primary === NATIVE_THEMES.editorial.light.primary,
-)
+ok("dobby light background", NATIVE_THEMES.dobby.light.background === "#f6f5f1")
+ok("dobby dark bg-base", NATIVE_THEMES.dobby.dark.bgBase === "#0a0a09")
+ok("dobby radius md = 8px", NATIVE_THEMES.dobby.radius.md === 8)
+ok("dobby spacing = 4px", NATIVE_THEMES.dobby.spacing === 4)
 ok(
   "color-mix resolves to rgba",
-  NATIVE_THEMES.editorial.light.accentPrimarySubtle === "rgba(17, 126, 58, 0.1)",
-  NATIVE_THEMES.editorial.light.accentPrimarySubtle,
+  NATIVE_THEMES.dobby.light.accentPrimarySubtle === "rgba(13, 123, 67, 0.1)",
+  NATIVE_THEMES.dobby.light.accentPrimarySubtle,
 )
 
 ok("nearest256 pure red", nearest256("#ff0000") === 196)
@@ -94,10 +90,9 @@ ok("ansiCode truecolor bg", ansiCode("#0a0b0c", "bg") === "\x1b[48;2;10;11;12m")
 ok("RESET", RESET === "\x1b[0m")
 ok(
   "RN useColorScheme values: dark is dark, null/unspecified/undefined are light",
-  nativeTheme("editorial", "dark").colors.background === NATIVE_THEMES.editorial.dark.background &&
+  nativeTheme("dobby", "dark").colors.background === NATIVE_THEMES.dobby.dark.background &&
     ([null, "unspecified", undefined] as const).every(
-      (v) =>
-        nativeTheme("editorial", v).colors.background === NATIVE_THEMES.editorial.light.background,
+      (v) => nativeTheme("dobby", v).colors.background === NATIVE_THEMES.dobby.light.background,
     ),
 )
 let threw = false

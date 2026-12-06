@@ -24,7 +24,7 @@ const out = (r: { stdout: Buffer; stderr: Buffer }) =>
 
 rmSync(DIR, { recursive: true, force: true })
 try {
-  await $`bun run ${ROOT}/packages/create-dobby-kit/src/index.ts ${DIR} --template extension --theme cinematic`
+  await $`bun run ${ROOT}/packages/create-dobby-kit/src/index.ts ${DIR} --template extension --theme dobby`
     .cwd("/tmp")
     .quiet()
   const files = readdirSync(DIR)
@@ -105,7 +105,7 @@ try {
 
   const assets = readdirSync(join(dist, "assets"))
   const css = readFileSync(join(dist, "assets", assets.find((f) => f.endsWith(".css"))!), "utf8")
-  ok("bundle carries the cinematic theme", css.includes("--primary:#6d28d9"))
+  ok("bundle carries the dobby theme", css.includes("--primary:#0d7b43"))
   ok("bundle contains kit-ui component classes", css.includes("data-slot"))
 } finally {
   rmSync(DIR, { recursive: true, force: true })

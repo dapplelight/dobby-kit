@@ -1,6 +1,6 @@
 // Theme builder: pick a brand colour, see the components in the theme it
 // builds, light and dark, and download it as CSS, W3C Design Tokens or Figma
-// Variables. ?brand=e11d48&base=cinematic&density=compact links straight to a theme.
+// Variables. ?brand=e11d48&base=dobby&density=compact links straight to a theme.
 import {
   type Base,
   buildTheme,
@@ -26,7 +26,7 @@ import { applyTheme } from "./themes"
 const params = new URLSearchParams(location.search)
 if (params.has("dark"))
   document.documentElement.classList.toggle("dark", params.get("dark") === "1")
-const BASES: Base[] = ["dobby", "editorial", "cinematic", "finance"]
+const BASES: Base[] = ["dobby"]
 const LEVELS: DensityLevel[] = ["compact", "comfortable", "spacious"]
 const initialBase = (BASES as string[]).includes(params.get("base") ?? "")
   ? (params.get("base") as Base)

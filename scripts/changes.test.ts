@@ -13,7 +13,7 @@ const ok = (name: string, c: boolean) => {
   console.log(c ? "  PASS" : "  FAIL", name)
 }
 
-const tmp = mkdtempSync(join(tmpdir(), "signet-changes-"))
+const tmp = mkdtempSync(join(tmpdir(), "dobby-kit-changes-"))
 const run = (...args: string[]) =>
   spawnSync("bun", [join(ROOT, "scripts/changes.ts"), ...args], {
     env: { ...process.env, CHANGES_ROOT: tmp },

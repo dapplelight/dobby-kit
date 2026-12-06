@@ -1,4 +1,4 @@
-import { ApiError, createApiClient, errorCopy } from "@dobbykit/lib/api"
+import { ApiError, createApiClient, errorCopy, isNetworkError } from "@dobbykit/lib/api"
 import { queryDefaults } from "@dobbykit/lib/api/query-client"
 import { QueryClient } from "@tanstack/react-query"
 import { analytics } from "./analytics"
@@ -25,7 +25,7 @@ export const api = createApiClient({
 /** What to tell the person: the server's own message for a refusal, else Dobby Kit's default copy. */
 export function messageOf(e: unknown): string {
   if (e instanceof ApiError && e.code && e.status < 500) return e.message
-  return errorCopy(e instanceof ApiError ? e.code : undefined).detail
+  return errorCopy(e instanceof ApiError || isNetworkError(e) ? e.code : undefined).detail
 }
 
 /** The signed-in user, as /api/account/me returns them. */

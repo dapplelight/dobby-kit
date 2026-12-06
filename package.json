@@ -11,6 +11,7 @@
   ],
   "scripts": {
     "typecheck": "bun run --filter '*' typecheck",
+    "test:oracles": "vitest run --config vitest.oracle.config.ts",
     "gen:api": "bun run scripts/gen-api.ts",
     "changes": "bun run scripts/changes.ts",
     "build:all": "bun run --cwd packages/tokens build && bun run --cwd packages/lib build && bun run --cwd packages/ui build && bun run --cwd packages/server build && bun run --cwd packages/spec build && bun run --cwd packages/ai build && bun run --cwd packages/db build && bun run --cwd packages/payments build && bun run --cwd packages/test build && bun run --cwd packages/mcp build && bun run --cwd packages/cli build",
@@ -26,11 +27,14 @@
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
     "@tailwindcss/cli": "^4.3.5",
+    "@tanstack/oracles": "^0.0.1",
     "@tanstack/react-form": "^1.33.5",
     "ai": "^7.0.176",
     "axe-core": "^4.14.1",
+    "fast-check": "^4",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
+    "vitest": "^4.1",
     "zod": "^4.6.7"
   }
 }

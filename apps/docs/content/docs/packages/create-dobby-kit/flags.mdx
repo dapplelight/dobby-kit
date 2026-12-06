@@ -13,7 +13,7 @@ description: "Every create-dobby-kit flag, platform and API target."
 | `--with` | parts, comma-separated | none | Adds parts to a starter, or to the basics. What they need comes too. |
 | `--without` | parts, comma-separated | none | Leaves parts out. Alone, it starts from `full`. |
 | `--ui`, `--api` | flag | both halves | Only the web half, or only the API half. Not together, and not with `--starter mobile`. |
-| `--theme`, `-t` | `dobby`, `editorial`, `cinematic`, `finance` | `dobby`, or asked | Apps with a web or mobile UI. |
+| `--theme`, `-t` | `dobby` | `dobby`, or asked | Apps with a web or mobile UI. |
 | `--target` | `cloudflare`, `bun`, `deno`, `node`, `vercel` | `cloudflare` for `--platform api`; `bun` for composed apps | Runs the API. Composed apps take `bun`, `deno` or `node`. |
 | `--mcp`, `--no-mcp` | flag | asks on a terminal, else `--mcp` | Apps with an API. Serve routes to agents at `/mcp`. |
 | `--pm` | `bun`, `npm`, `pnpm`, `yarn`, `deno` | the one that ran it, else `bun` | Sets the printed commands, the CI workflow and the README. `--starter mobile` takes `bun` or `npm`. |
@@ -57,11 +57,11 @@ Folder layouts: [Project structure](/docs/project-structure).
 npx create-dobby-kit@latest my-api --platform api --target bun --no-mcp
 
 # a starter with an extra part and a theme
-npx create-dobby-kit@latest my-app --starter saas --with ai --theme finance
+npx create-dobby-kit@latest my-app --starter saas --with ai --theme dobby
 
 # the API half only, with teams
 npx create-dobby-kit@latest my-api --api --with orgs
 
 # an Expo app and its API
-npx create-dobby-kit@latest my-app --starter mobile --theme cinematic
+npx create-dobby-kit@latest my-app --starter mobile --theme dobby
 ```

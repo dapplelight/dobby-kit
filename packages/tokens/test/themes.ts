@@ -15,7 +15,7 @@ import { THEME_OPTIONAL, THEME_REQUIRED, validateTheme } from "../src/theme"
 
 const ROOT = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "")
 const TMP = `${ROOT}/.themebuild`
-const THEMES = ["dobby", "editorial", "cinematic", "finance"] as const
+const THEMES = ["dobby"] as const
 /** Stock Tailwind shades an app might use directly; a theme must not repaint them. */
 const STOCK = [
   "red-500",
@@ -102,7 +102,12 @@ for (const marker of [
   )
 }
 
-// The classes the components actually use must differ between themes.
+// The classes the components actually use must differ when a theme overrides
+// the type scale, radius or spacing (proving utilities read theme vars).
+const alt = await compile(
+  "alt",
+  `${readFileSync(`${ROOT}/packages/tokens/src/themes/dobby.css`, "utf8")}\n@theme inline {\n  --text-xs: 0.875rem;\n  --text-sm: 1rem;\n  --text-base: 1.125rem;\n  --radius-md: 0.125rem;\n  --radius-lg: 0.1875rem;\n  --spacing: calc(0.3rem * var(--density, 1) * var(--density-component, 1));\n}\n`,
+)
 for (const [cls, prop] of [
   ["text-sm", "font-size"],
   ["text-xs", "font-size"],
@@ -110,9 +115,9 @@ for (const [cls, prop] of [
   ["rounded-lg", "border-radius"],
   ["rounded-md", "border-radius"],
 ] as const) {
-  const e = resolve(css.editorial, cls, prop)
-  const c = resolve(css.cinematic, cls, prop)
-  ok(`.${cls} adapts`, !!e && !!c && e !== c, `(${e} vs ${c})`)
+  const a = resolve(css.dobby, cls, prop)
+  const b = resolve(alt, cls, prop)
+  ok(`.${cls} adapts`, !!a && !!b && a !== b, `(${a} vs ${b})`)
 }
 
 // No utility may resolve to an undefined custom property.
@@ -130,38 +135,27 @@ for (const t of THEMES) {
 // A pill is a pill in every theme — this one SHOULD match.
 ok(
   "rounded-full is theme-invariant",
-  resolve(css.editorial, "rounded-full", "border-radius") ===
-    resolve(css.cinematic, "rounded-full", "border-radius"),
+  resolve(css.dobby, "rounded-full", "border-radius") ===
+    resolve(alt, "rounded-full", "border-radius"),
 )
 
 // Density. --spacing is INLINED at build time, not a runtime var, so it cannot
 // be flipped by overriding a CSS variable — but it does differ per theme.
-const density = (t: string, cls: string, prop: string) =>
-  css[t].match(new RegExp(`\\.${cls} \\{\\s*${prop}: ([^;]+)`))?.[1]
+const density = (sheet: string, cls: string, prop: string) =>
+  sheet.match(new RegExp(`\\.${cls} \\{\\s*${prop}: ([^;]+)`))?.[1]
 for (const [cls, prop] of [
   ["h-8", "height"],
   ["px-3", "padding-inline"],
   ["size-4", "width"],
 ] as const) {
-  const e = density("editorial", cls, prop)
-  const c = density("cinematic", cls, prop)
-  ok(`.${cls} density adapts per theme`, !!e && !!c && e !== c, `(${e} vs ${c})`)
+  const a = density(css.dobby, cls, prop)
+  const b = density(alt, cls, prop)
+  ok(`.${cls} density adapts per theme`, !!a && !!b && a !== b, `(${a} vs ${b})`)
 }
 
-// The finance overlay carries the money slots; category colours belong to apps.
-ok("finance overlay inherits editorial radius", /\.rounded-lg \{[^}]*0\.75rem/.test(css.finance))
-ok("finance overlay adds the money slots", /--color-money-credit/.test(css.finance))
+// Product category colours belong to apps, never to a shipped theme.
 ok("no product category tokens in any theme", !Object.values(css).some((c) => /--cat-/.test(c)))
-
-// Domain tokens must not leak into a theme that does not own them.
-ok(
-  "cinematic carries no finance --cat-* tokens",
-  !/--cat-(needs|wants|investments)/.test(css.cinematic),
-)
-ok(
-  "editorial carries no finance --cat-* tokens",
-  !/--cat-(needs|wants|investments)/.test(css.editorial),
-)
+ok("dobby carries no domain --cat-* tokens", !/--cat-(needs|wants|investments)/.test(css.dobby))
 
 // Themes set semantic tokens and leave Tailwind's stock palette alone, so an
 // app's bg-red-500 is Tailwind's red under every theme. editorial once remapped
@@ -247,19 +241,15 @@ for (const t of THEMES) {
 }
 
 // Generic slots are in every base theme, so apps can rely on them under any theme.
-for (const t of ["dobby", "editorial", "cinematic"]) {
+for (const t of THEMES) {
   const absent = OPTIONAL_GENERIC.filter((v) => !defines(source(t), v))
   ok(`${t} provides the generic optional slots`, absent.length === 0, absent.join(" "))
 }
-// Domain slots stay in the domain overlay — the same rule as --cat-*.
-for (const t of ["dobby", "editorial", "cinematic"]) {
+// Domain slots stay out of base themes — the same rule as --cat-*.
+for (const t of THEMES) {
   const leaked = OPTIONAL_DOMAIN.filter((v) => defines(source(t), v) || css[t].includes(v))
   ok(`${t} carries no domain optional slots`, leaked.length === 0, leaked.join(" "))
 }
-ok(
-  "finance provides the money slots",
-  OPTIONAL_DOMAIN.every((v) => defines(source("finance"), v)),
-)
 
 // --- validateTheme: names the holes Tailwind drops without a word ---
 const same = (a: readonly string[], b: readonly string[]) => a.join() === b.join()
@@ -285,22 +275,20 @@ const empty = validateTheme("")
 ok("validateTheme: empty CSS misses every required var", !empty.ok && empty.missing.length === 83)
 const holes = ["--color-ring", "--color-input", "--color-muted"]
 const holed = validateTheme(
-  source("editorial").replace(new RegExp(`^\\s*(${holes.join("|")}):.*$`, "gm"), ""),
+  source("dobby").replace(new RegExp(`^\\s*(${holes.join("|")}):.*$`, "gm"), ""),
 )
 ok(
   "validateTheme: three deleted vars are exactly the missing ones",
   !holed.ok && same(holed.missing, [...holes].sort()),
   holed.missing.join(" "),
 )
-const typo = validateTheme(
-  source("editorial").replace(/^(\s*)--color-primary:/m, "$1--color-primay:"),
-)
+const typo = validateTheme(source("dobby").replace(/^(\s*)--color-primary:/m, "$1--color-primay:"))
 ok(
   "validateTheme: a typo'd name is extra and the real one missing",
   same(typo.extra, ["--color-primay"]) && same(typo.missing, ["--color-primary"]),
   JSON.stringify(typo),
 )
-const long = `/* --color-ring: #000; */\n${source("finance")}`.replace(/^\s*--color-ring:.*$/gm, "")
+const long = `/* --color-ring: #000; */\n${source("dobby")}`.replace(/^\s*--color-ring:.*$/gm, "")
 ok(
   "validateTheme: a commented-out definition does not count",
   long.length > 10_000 && same(validateTheme(long).missing, ["--color-ring"]),

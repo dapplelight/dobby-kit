@@ -3,11 +3,11 @@
 @import "fumadocs-ui/css/preset.css";
 /* Dobby Kit's own tokens drive the live previews. Fumadocs' chrome uses its
    --color-fd-* variables, so the two don't collide. */
-@import "@dobbykit/tokens/editorial.css";
+@import "@dobbykit/tokens/dobby.css";
 @import "@dobbykit/tokens/base.css";
 @source "../../../packages/ui/src";
 
-/* Dobby Kit's editorial theme shifts the type scale down a step (text-sm is
+/* Dobby Kit's dobby theme shifts the type scale down a step (text-sm is
    13px) for dense app screens. The docs site, previews included, uses
    Tailwind's default scale, as shadcn/ui does. */
 @theme {

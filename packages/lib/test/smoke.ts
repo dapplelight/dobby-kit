@@ -587,5 +587,111 @@ ok(
     (caught as ApiError).message === "Response was not valid JSON",
 )
 
+// --- combineSignals fallback (without AbortSignal.any / WeakRef) ---
+{
+  const origAny = AbortSignal.any
+  const origWeakRef = globalThis.WeakRef
+  try {
+    ;(AbortSignal as unknown as { any: unknown }).any = undefined
+    ;(globalThis as unknown as { WeakRef: unknown }).WeakRef = undefined
+
+    let capturedSignal: AbortSignal | undefined
+    globalThis.fetch = (async (_url, init) => {
+      capturedSignal = init?.signal ?? undefined
+      return new Response(null, { status: 204 })
+    }) as typeof fetch
+
+    const callerNoWeakRef = new AbortController()
+    await createApiClient({ timeoutMs: 1000 }).delete("/no-weakref", {
+      signal: callerNoWeakRef.signal,
+    })
+    ok(
+      "combineSignals fallback works without AbortSignal.any and WeakRef",
+      capturedSignal instanceof AbortSignal && !capturedSignal.aborted,
+    )
+
+    // Caller abort still propagates without WeakRef
+    let streamSignal: AbortSignal | undefined
+    globalThis.fetch = (async (_url, init) => {
+      streamSignal = init?.signal ?? undefined
+      return new Response(new ReadableStream({ start() {} }), { status: 200 })
+    }) as typeof fetch
+    const callerAbortNoWeakRef = new AbortController()
+    const streamRes = await createApiClient({ timeoutMs: 1000 }).send("/stream-no-weakref", {
+      signal: callerAbortNoWeakRef.signal,
+    })
+    callerAbortNoWeakRef.abort("stop")
+    ok(
+      "combineSignals without WeakRef still propagates caller abort to streaming response",
+      streamSignal?.aborted === true && streamSignal?.reason === "stop",
+    )
+    void streamRes
+  } finally {
+    ;(AbortSignal as unknown as { any: unknown }).any = origAny
+    ;(globalThis as unknown as { WeakRef: unknown }).WeakRef = origWeakRef
+  }
+}
+
+// --- combineSignals fallback keeps caller abort alive after Response wrapper GC ---
+{
+  const origAny = AbortSignal.any
+  try {
+    ;(AbortSignal as unknown as { any: unknown }).any = undefined
+
+    let readerSignal: AbortSignal | undefined
+    globalThis.fetch = (async (_url, init) => {
+      readerSignal = init?.signal ?? undefined
+      return new Response(new ReadableStream({ start() {} }), { status: 200 })
+    }) as typeof fetch
+
+    const callerForReader = new AbortController()
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+    {
+      const res = await createApiClient({ timeoutMs: 1000 }).send("/stream-reader", {
+        signal: callerForReader.signal,
+      })
+      reader = res.body?.getReader()
+    }
+    const bunGc = (globalThis as { Bun?: { gc?: (sync?: boolean) => void } }).Bun?.gc
+    if (typeof bunGc === "function") {
+      bunGc(true)
+      await new Promise((r) => setTimeout(r, 20))
+      bunGc(true)
+    }
+    callerForReader.abort("reader-stop")
+    ok(
+      "combineSignals keeps caller abort wired for active body reader after Response GC",
+      readerSignal?.aborted === true && readerSignal?.reason === "reader-stop" && Boolean(reader),
+    )
+
+    let cloneSignal: AbortSignal | undefined
+    globalThis.fetch = (async (_url, init) => {
+      cloneSignal = init?.signal ?? undefined
+      return new Response(new ReadableStream({ start() {} }), { status: 200 })
+    }) as typeof fetch
+
+    const callerForClone = new AbortController()
+    let cloned: Response | undefined
+    {
+      const res = await createApiClient({ timeoutMs: 1000 }).send("/stream-clone", {
+        signal: callerForClone.signal,
+      })
+      cloned = res.clone()
+    }
+    if (typeof bunGc === "function") {
+      bunGc(true)
+      await new Promise((r) => setTimeout(r, 20))
+      bunGc(true)
+    }
+    callerForClone.abort("clone-stop")
+    ok(
+      "combineSignals keeps caller abort wired for cloned Response after original wrapper GC",
+      cloneSignal?.aborted === true && cloneSignal?.reason === "clone-stop" && Boolean(cloned),
+    )
+  } finally {
+    ;(AbortSignal as unknown as { any: unknown }).any = origAny
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

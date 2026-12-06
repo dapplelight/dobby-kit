@@ -1,7 +1,7 @@
 /**
  * check_theme and check_app: pure functions over file contents. The theme
  * checks are CONTRACT.md plus `tokens/test/contrast.ts` (vendored into
- * `generated/`), the Durable Object checks are `signet-doctor`'s own `diagnose`.
+ * `generated/`), the Durable Object checks are `dobby-kit-doctor`'s own `diagnose`.
  */
 
 import { block, PAIRS, ratio, resolve, toHexColour } from "./generated/contrast.js"
@@ -337,7 +337,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
     }
   }
 
-  // 3. signet-doctor: the Durable Object rate limiter's binding, migration and export.
+  // 3. dobby-kit-doctor: the Durable Object rate limiter's binding, migration and export.
   if (wranglerText !== null || /durableObjectStore\s*\(/.test(allCode)) {
     ran.push("rate-limit-do")
     const dir = wranglerPath?.includes("/")
@@ -445,9 +445,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
   }
 
   // 8. No domain vocabulary in a base package (when checking the Dobby Kit repo itself).
-  const baseThemes = paths.filter((p) =>
-    /tokens\/src\/themes\/(?:dobby|editorial|cinematic)\.css$/.test(p),
-  )
+  const baseThemes = paths.filter((p) => /tokens\/src\/themes\/dobby\.css$/.test(p))
   const uiBarrel = paths.find((p) => /(?:^|\/)packages\/ui\/src\/index\.ts$/.test(p))
   if (baseThemes.length || uiBarrel) {
     ran.push("domain-vocabulary")
@@ -462,7 +460,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
           check: "domain-vocabulary",
           file: p,
           message: `${d} is a domain slot in a base theme.`,
-          fix: "Move it to tokens/src/themes/finance.css (or the product's own theme).",
+          fix: "Move it to the product's own theme.",
         })
     }
     if (uiBarrel && /from\s+["']\.\/components\/domain\//.test(text(uiBarrel)))

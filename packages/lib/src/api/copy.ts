@@ -273,6 +273,12 @@ export const DEFAULT_ERROR_COPY: Record<ErrorCode, ErrorCopy> = {
   },
 }
 
+const NETWORK_ERROR_COPY: ErrorCopy = {
+  title: "You're offline",
+  detail: "Check your connection and try again.",
+  action: "retry",
+}
+
 /**
  * Copy for a code from an ApiError. Unknown or missing codes get the table's
  * INTERNAL_ERROR copy, else Dobby Kit's — so the UI always has something to show,
@@ -288,9 +294,7 @@ export function errorCopy(
   copy: { readonly [code: string]: ErrorCopy<string> } = DEFAULT_ERROR_COPY,
 ): ErrorCopy<string> {
   const table = copy as Record<string, ErrorCopy<string> | undefined>
-  return (
-    (code !== undefined && Object.hasOwn(table, code) ? table[code] : undefined) ??
-    table.INTERNAL_ERROR ??
-    DEFAULT_ERROR_COPY.INTERNAL_ERROR
-  )
+  if (code !== undefined && Object.hasOwn(table, code) && table[code]) return table[code]
+  if (code === "NETWORK_ERROR") return NETWORK_ERROR_COPY
+  return table.INTERNAL_ERROR ?? DEFAULT_ERROR_COPY.INTERNAL_ERROR
 }

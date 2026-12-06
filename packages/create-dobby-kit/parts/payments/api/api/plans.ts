@@ -9,6 +9,13 @@ export const plans = definePlans({
 })
 export type PlanId = keyof typeof plans
 
+export type PlanPrice = { amount: number; currency: string }
+export type PlanDisplay = {
+  name: string
+  description: string
+  prices?: Partial<Record<"month" | "year", PlanPrice>>
+}
+
 /**
  * What the billing page shows for each plan, merged with `plans` by
  * `plansFromEntitlements`. Amounts in minor units (paise).
@@ -20,4 +27,4 @@ export const PLAN_DISPLAY = {
     description: "A hundred projects, export, priority support",
     prices: { month: { amount: 49900, currency: "INR" } },
   },
-} satisfies Record<PlanId, { name: string; description: string; prices?: object }>
+} satisfies Record<PlanId, PlanDisplay>

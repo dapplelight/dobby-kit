@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/tokens",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "license": "MIT",
   "description": "Dobby Kit design tokens. One theme file per design system; all themes satisfy CONTRACT.md.",
   "keywords": [
@@ -10,7 +10,7 @@
     "theme",
     "css-variables"
   ],
-  "homepage": "https://signet.dapplelight.in/",
+  "homepage": "https://github.com/dapplelight/dobby-kit",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dapplelight/dobby-kit.git",
@@ -27,9 +27,6 @@
     },
     "./base.css": "./dist/base.css",
     "./dobby.css": "./dist/themes/dobby.css",
-    "./editorial.css": "./dist/themes/editorial.css",
-    "./cinematic.css": "./dist/themes/cinematic.css",
-    "./finance.css": "./dist/themes/finance.css",
     "./native": {
       "types": "./dist/native.d.ts",
       "import": "./dist/native.js",

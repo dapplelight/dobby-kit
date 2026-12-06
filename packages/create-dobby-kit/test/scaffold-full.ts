@@ -50,12 +50,12 @@ async function installFromLocalPacks(dir: string) {
   writeFileSync(join(dir, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`)
 }
 
-// --- bun, finance, MCP on: everything, including the browser ---------------
+// --- bun, dobby, MCP on: everything, including the browser -----------------
 
 const DIR = join("/tmp", "__scaffold_full__")
 rmSync(DIR, { recursive: true, force: true })
 try {
-  await $`bun run ${CLI} ${DIR} --template full --theme finance`.cwd("/tmp").quiet()
+  await $`bun run ${CLI} ${DIR} --template full --theme dobby`.cwd("/tmp").quiet()
   const all = files(DIR)
   const pkg = JSON.parse(readFileSync(join(DIR, "package.json"), "utf8"))
   const appTs = readFileSync(join(DIR, "api/app.ts"), "utf8")
@@ -107,10 +107,7 @@ try {
       'import type { AppType } from "../../api/app.ts"',
     ),
   )
-  ok(
-    "finance theme selected",
-    readFileSync(join(DIR, "src/app.css"), "utf8").includes("finance.css"),
-  )
+  ok("dobby theme selected", readFileSync(join(DIR, "src/app.css"), "utf8").includes("dobby.css"))
   ok(
     "MCP by default: the dependency, the mount, its test",
     !!pkg.dependencies["@modelcontextprotocol/server"] &&
@@ -145,8 +142,8 @@ try {
     .map((f) => readFileSync(join(DIR, "dist/assets", f), "utf8"))
     .join("")
   ok(
-    "bundle carries the finance tokens and the screens' classes",
-    css.includes("--money-credit") && css.includes("data-slot"),
+    "bundle carries the dobby tokens and the screens' classes",
+    css.includes("--primary:#0d7b43") && css.includes("data-slot"),
   )
 
   // `dev` is a Bun script (not `a & b`, which Windows shells lack): both the

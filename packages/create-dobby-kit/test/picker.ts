@@ -153,13 +153,13 @@ ok(
     "bunx create-dobby-kit",
     "demo",
     { template: "full", starter: "saas" },
-    "finance",
+    "custom",
     true,
-  ) === "bunx create-dobby-kit demo --starter saas --theme finance --mcp" &&
+  ) === "bunx create-dobby-kit demo --starter saas --theme custom --mcp" &&
     command("bunx create-dobby-kit", "demo", { template: "web" }, "dobby") ===
       "bunx create-dobby-kit demo" &&
-    command("bunx create-dobby-kit", "demo", { template: "web" }, "editorial") ===
-      "bunx create-dobby-kit demo --theme editorial" &&
+    command("bunx create-dobby-kit", "demo", { template: "web" }, "custom") ===
+      "bunx create-dobby-kit demo --theme custom" &&
     command("bunx create-dobby-kit", "demo", { template: "api" }, undefined, false) ===
       "bunx create-dobby-kit demo --platform api --no-mcp" &&
     command(
@@ -172,14 +172,14 @@ ok(
 )
 ok(
   "summary: what, starter, the parts installed (needs too), theme, MCP",
-  eq(summary("web", { template: "full", starter: "saas" }, saas, "finance", true), [
+  eq(summary("web", { template: "full", starter: "saas" }, saas, "dobby", true), [
     "Web app (site + server)",
     "Starter: SaaS — teams, billing, admin, notifications",
     "Features: Sign-in, Account page, Teams & roles, Admin panel, Notifications, Privacy, Billing",
-    "Theme: finance",
+    "Theme: dobby",
     "AI coding agents (MCP): yes",
   ]),
-  JSON.stringify(summary("web", { template: "full", starter: "saas" }, saas, "finance", true)),
+  JSON.stringify(summary("web", { template: "full", starter: "saas" }, saas, "dobby", true)),
 )
 ok(
   "summary: Sign-in + billing is an API, with no theme",
@@ -201,7 +201,7 @@ ok(
 )
 ok(
   "summary: the web basics is a web app, no server",
-  eq(summary("web", { template: "web" }, [], "editorial"), ["Web app", "Theme: editorial"]),
+  eq(summary("web", { template: "web" }, [], "dobby"), ["Web app", "Theme: dobby"]),
 )
 // A flag that answered a question is kept and the question is not asked.
 let asked = 0
@@ -211,12 +211,12 @@ const answers = [
   await answer(hasApi({ template: "full", starter: "saas" }), true, yes), // --mcp
   await answer(hasApi({ template: "api" }), undefined, yes), // no flag: asked
   await answer(hasApi({ template: "web" }), undefined, yes), // no API: not asked
-  await answer(hasUi("web"), "finance", async () => (asked++, "editorial")), // --theme
-  await answer(hasUi("api"), undefined, async () => (asked++, "editorial")), // no UI
+  await answer(hasUi("web"), "dobby", async () => (asked++, "custom")), // --theme
+  await answer(hasUi("api"), undefined, async () => (asked++, "custom")), // no UI
 ]
 ok(
   "--mcp / --no-mcp / --theme with the picker: kept, not asked; asked only where it applies",
-  eq(answers, [false, true, true, undefined, "finance", undefined]) && asked === 1,
+  eq(answers, [false, true, true, undefined, "dobby", undefined]) && asked === 1,
   JSON.stringify({ answers, asked }),
 )
 const NAMES = mkdtempSync(join(tmpdir(), "csa-names-"))

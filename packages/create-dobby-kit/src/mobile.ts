@@ -21,8 +21,8 @@ export const MOBILE_PKG = {
     test: "jest",
   },
   dependencies: {
-    "@dobbykit/lib": "^0.4.2",
-    "@dobbykit/tokens": "^0.4.0",
+    "@dobbykit/lib": "^0.4.13",
+    "@dobbykit/tokens": "^0.4.5",
     "@expo/vector-icons": "^15.0.2",
     "@tanstack/react-query": "^5.108.0",
     expo: "~58.0.26",

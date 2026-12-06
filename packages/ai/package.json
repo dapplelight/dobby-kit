@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/ai",
-  "version": "0.6.9",
+  "version": "0.6.10",
   "license": "MIT",
   "description": "Provider-agnostic structured LLM calls with budget caps, caching and failover.",
   "keywords": [
@@ -10,7 +10,7 @@
     "budget",
     "cache"
   ],
-  "homepage": "https://signet.dapplelight.in/",
+  "homepage": "https://github.com/dapplelight/dobby-kit",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dapplelight/dobby-kit.git",

@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/server",
-  "version": "0.7.10",
+  "version": "0.7.12",
   "license": "MIT",
   "description": "Dobby Kit backend primitives. Auth first.",
   "keywords": [
@@ -11,7 +11,7 @@
     "cloudflare-workers",
     "oauth"
   ],
-  "homepage": "https://signet.dapplelight.in/",
+  "homepage": "https://github.com/dapplelight/dobby-kit",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dapplelight/dobby-kit.git",
@@ -398,6 +398,7 @@
     "dist"
   ],
   "bin": {
+    "dobby-kit-doctor": "./dist/doctor/cli.js",
     "signet-doctor": "./dist/doctor/cli.js"
   }
 }

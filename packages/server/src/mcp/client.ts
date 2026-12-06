@@ -26,7 +26,7 @@ export type McpClientOptions = {
   token?: string | (() => string | Promise<string>)
   /** Default: "legacy" (2025-11-25), which every current server answers. */
   era?: "legacy" | "modern"
-  /** Default `{ name: "signet-mcp-client", version: "1" }`. */
+  /** Default `{ name: "dobby-kit-mcp-client", version: "1" }`. */
   clientInfo?: { name: string; version: string }
   /** Extra headers on every request. */
   headers?: Record<string, string>
@@ -140,7 +140,7 @@ export function createMcpClient(options: McpClientOptions): McpClient {
   const url = String(options.url)
   const doFetch = options.fetch ?? ((req: Request) => fetch(req))
   const era = options.era ?? "legacy"
-  const clientInfo = options.clientInfo ?? { name: "signet-mcp-client", version: "1" }
+  const clientInfo = options.clientInfo ?? { name: "dobby-kit-mcp-client", version: "1" }
   let nextId = 1
   let session: Promise<{ version: string; sessionId?: string }> | undefined
 
