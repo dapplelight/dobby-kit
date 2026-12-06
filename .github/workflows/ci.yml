@@ -127,11 +127,20 @@ jobs:
       - run: node test/node-smoke.mjs
         working-directory: packages/server
 
+  oracles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build:all
+      - run: bun run test:oracles
+
   # A red PR gets one comment with each failed job's log tail, because the
   # public APIs hide the error text (probe results in failure-comment.yml).
   failure-comment:
     if: failure()
-    needs: [check, db-postgres, playwright, node-smoke]
+    needs: [check, db-postgres, playwright, node-smoke, oracles]
     permissions:
       actions: read
       pull-requests: write

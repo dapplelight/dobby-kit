@@ -21,9 +21,9 @@ export const DESKTOP_PKG = {
     test: "bun test src",
   },
   dependencies: {
-    "@dobbykit/lib": "^0.4.1",
-    "@dobbykit/tokens": "^0.4.0",
-    "@dobbykit/ui": "^0.5.0 || ^0.6.0 || ^0.7.0",
+    "@dobbykit/lib": "^0.4.13",
+    "@dobbykit/tokens": "^0.4.5",
+    "@dobbykit/ui": "^0.12.2",
     "@tauri-apps/api": "^2.0.0",
     "@tauri-apps/plugin-opener": "^2.0.0",
     "@tauri-apps/plugin-store": "^2.0.0",

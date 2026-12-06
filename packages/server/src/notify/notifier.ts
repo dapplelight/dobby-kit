@@ -407,12 +407,23 @@ export function kvNotifyStore(
     setPrefs: (u, prefs) => put(`${p}:prefs:${u}`, prefs),
     async createDelivery(d) {
       const key = `${p}:d:${d.id}`
+      const claimKey = `${p}:claim:${d.id}`
+      let claimed = false
       if (kv.incr) {
-        if ((await kv.incr(`${p}:claim:${d.id}`, historyTtl)) !== 1) return false
+        if ((await kv.incr(claimKey, historyTtl)) !== 1) return false
+        claimed = true
       } else if (await kv.get(key)) return false
-      await put(key, d, historyTtl)
-      const list = (await json<string[]>(ids(d.userId))) ?? []
-      await put(ids(d.userId), [d.id, ...list].slice(0, max), historyTtl)
+      let wroteRecord = false
+      try {
+        await put(key, d, historyTtl)
+        wroteRecord = true
+        const list = (await json<string[]>(ids(d.userId))) ?? []
+        await put(ids(d.userId), [d.id, ...list].slice(0, max), historyTtl)
+      } catch (err) {
+        if (wroteRecord) await kv.delete(key).catch(() => {})
+        if (claimed) await kv.delete(claimKey).catch(() => {})
+        throw err
+      }
       return true
     },
     getDelivery: (id) => json<Delivery>(`${p}:d:${id}`),
@@ -575,6 +586,7 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
   const required = new Set(o.required ?? DEFAULT_REQUIRED)
   const defer = o.defer ?? processDefer()
   const policy: RetryPolicy = { attempts: 3, backoff: "exponential", baseSeconds: 2, ...o.retry }
+  const recovering = new Set<string>()
   const emit = (e: string, d: Record<string, unknown>) => {
     try {
       o.onEvent?.(e, d)
@@ -866,23 +878,70 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
         createdAt: at,
         updatedAt: at,
       })
-      if (!created) {
-        // The queue may have refused the first hand-off, so a repeat hands a
-        // never-attempted delivery over again. No payload means the first call
-        // is still writing it, or it expired. In-process sends have no hand-off
-        // to refuse, and repeating one could send twice.
-        const prev = enqueue ? await store.getDelivery(id) : null
-        if (prev?.status !== "queued" || prev.attempts > 0 || !(await store.getPayload(id))) {
-          results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
-          continue
-        }
-      } else {
+      const stagePayload = async () => {
         const payload: Payload = { channel, to, rendered }
         if (channel === "inApp") {
           const r = rendered as RenderedInApp
           payload.inbox = { id, event, category: t.category, ...r, createdAt: at }
         }
-        await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
+        try {
+          await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
+        } catch (err) {
+          await store
+            .updateDelivery(id, {
+              status: "failed",
+              reason: "PAYLOAD_STORE_FAILED",
+              updatedAt: iso(),
+            })
+            .catch(() => {})
+          throw err
+        }
+      }
+      if (!created) {
+        // The queue may have refused the first hand-off, or putPayload may have
+        // failed before any send attempt. Recover on same-key retry.
+        const prev = enqueue ? await store.getDelivery(id) : null
+        const recoverablePayloadFail =
+          prev?.status === "failed" && prev.attempts === 0 && prev.reason === "PAYLOAD_STORE_FAILED"
+        if (recoverablePayloadFail) {
+          if (recovering.has(id)) {
+            results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
+            continue
+          }
+          recovering.add(id)
+          try {
+            // Re-check latest state so a concurrent delivery cannot be reset to
+            // queued, and always overwrite any stale payload with the freshly
+            // validated recipient and rendered content.
+            const latest = await store.getDelivery(id)
+            if (
+              latest?.status !== "failed" ||
+              latest.attempts !== 0 ||
+              latest.reason !== "PAYLOAD_STORE_FAILED"
+            ) {
+              results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
+              continue
+            }
+            await stagePayload()
+            await store.updateDelivery(id, {
+              to: channel === "push" || channel === "inApp" ? channel : maskAddress(to),
+              status: "queued",
+              reason: undefined,
+              updatedAt: iso(),
+            })
+          } finally {
+            recovering.delete(id)
+          }
+        } else if (
+          prev?.status !== "queued" ||
+          prev.attempts > 0 ||
+          !(await store.getPayload(id))
+        ) {
+          results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
+          continue
+        }
+      } else {
+        await stagePayload()
       }
       emit("notify.queued", { id, event, channel })
       if (enqueue) {

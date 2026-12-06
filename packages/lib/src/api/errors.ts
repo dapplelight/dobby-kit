@@ -80,3 +80,22 @@ export class AuthError extends Error {
 export function isAuthError(e: unknown): e is AuthError {
   return e instanceof AuthError
 }
+
+/**
+ * The request never reached the server: the device is offline, DNS failed, or
+ * the connection dropped (`fetch` rejected with a `TypeError`). Separate from
+ * `ApiError` (just like `AuthError`) so forms do not treat it as a validation
+ * error, while `code: "NETWORK_ERROR"` lets `errorCopy` show offline guidance
+ * instead of blaming the server.
+ */
+export class NetworkError extends Error {
+  readonly name = "NetworkError"
+  readonly code = "NETWORK_ERROR" as const
+  constructor(cause?: unknown, message = "Unable to reach the server") {
+    super(message, cause !== undefined ? { cause } : undefined)
+  }
+}
+
+export function isNetworkError(e: unknown): e is NetworkError {
+  return e instanceof NetworkError
+}
