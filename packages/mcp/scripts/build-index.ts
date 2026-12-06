@@ -98,9 +98,31 @@ for (const dir of pkgDirs) {
 
 // ---------------------------------------------------------------- source parsing
 
-/** A module specifier relative to `from`, resolved to a source file. */
+const sourceOf = (dir: string, target: Target) => {
+  const built =
+    typeof target === "string" ? target : (target.import ?? target.types ?? target.default ?? "")
+  const src = built.replace("./dist/", "./src/").replace(/\.d\.ts$|\.js$/, ".ts")
+  for (const c of [src, src.replace(/\.ts$/, ".tsx")]) {
+    const abs = join(ROOT, "packages", dir, c)
+    if (existsSync(abs)) return abs
+  }
+  return null
+}
+
+const workspaceExports = new Map<string, string>()
+for (const dir of pkgDirs) {
+  const p = pkgJson(dir)
+  for (const [sub, target] of Object.entries(p.exports ?? {})) {
+    if (sub.endsWith(".css")) continue
+    const abs = sourceOf(dir, target)
+    if (!abs) continue
+    workspaceExports.set(sub === "." ? p.name : `${p.name}${sub.slice(1)}`, abs)
+  }
+}
+
+/** A module specifier relative to `from` (or a workspace package export), resolved to a source file. */
 function resolveModule(from: string, spec: string): string | null {
-  if (!spec.startsWith(".")) return null
+  if (!spec.startsWith(".")) return workspaceExports.get(spec) ?? null
   const base = resolve(dirname(from), spec.replace(/\.js$/, ""))
   for (const c of [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`])
     if (existsSync(c)) return c
@@ -301,16 +323,6 @@ function fileSummary(file: string): string {
 // ---------------------------------------------------------------- exports
 
 const exportsIndex: ExportPath[] = []
-const sourceOf = (dir: string, target: Target) => {
-  const built =
-    typeof target === "string" ? target : (target.import ?? target.types ?? target.default ?? "")
-  const src = built.replace("./dist/", "./src/").replace(/\.d\.ts$|\.js$/, ".ts")
-  for (const c of [src, src.replace(/\.ts$/, ".tsx")]) {
-    const abs = join(ROOT, "packages", dir, c)
-    if (existsSync(abs)) return abs
-  }
-  return null
-}
 for (const dir of pkgDirs) {
   const p = pkgJson(dir)
   for (const [sub, target] of Object.entries(p.exports ?? {}).sort(([a], [b]) =>

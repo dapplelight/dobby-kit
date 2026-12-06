@@ -85,7 +85,7 @@ export function buildRegistry(uiDir: string): Registry {
 
   const entries = new Map<string, string>() // file -> item name
   for (const [key, target] of Object.entries(pkg.exports)) {
-    if (key === ".") continue
+    if (key === "." || key.startsWith("./behaviors/")) continue
     const name = key.split("/").pop() as string
     const file = resolveFile(target.import.replace(/^\.\/dist\//, "").replace(/\.js$/, ""))
     for (const [f, n] of entries)

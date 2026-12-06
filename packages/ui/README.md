@@ -122,6 +122,11 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   board whose cards move between columns by pointer drag or keyboard (Space
   picks up, arrows move, Space drops, Escape cancels), announced in a live
   region; the board is a plain `{ column: ids[] }` object.
+  `domain/trace-waterfall` is a run timeline: plain spans
+  (`{ id, parentId?, name, start, end?, status, meta?, detail? }`) as bars on
+  a time axis from 768px up, nested under collapsible parents, and as a list
+  with a thin duration bar per row on phones (tap opens the row's detail).
+  Arrow keys move and fold, Enter calls `onSelect`.
 - Hooks, one subpath each: `hooks/use-media-query`, `hooks/use-debounce`,
   `hooks/use-local-storage` (JSON, SSR-safe, synced across tabs),
   `hooks/use-copy` (clipboard with a `copied` flag) and
@@ -347,7 +352,7 @@ Demo: `data-edit.html` in the showcase.
 
 ### Run traces and review rows
 
-`stage-rail`, `decision-callout`, `log-view` and `logo-stack` are in the main
+`stage-rail`, `decision-callout`, `diff-view`, `log-view` and `logo-stack` are in the main
 barrel.
 `action-row` and `fold` are imported from their own paths; `fold` renders
 Markdown, so it needs the optional peers `markdown` needs.
@@ -373,6 +378,18 @@ import { ActionRow } from "@dobbykit/ui/components/action-row"
 import { StageRail } from "@dobbykit/ui"
 
 <StageRail aria-label="Run progress" stages={["Plan", "Build", "Verify"]} current={1} />
+```
+
+`DiffView`: a unified diff, file by file, with notes (and your buttons) under
+any line. Two columns at 834px and up, one on phones.
+
+```tsx
+import { DiffView } from "@dobbykit/ui"
+
+<DiffView
+  diff={gitDiffText}
+  annotations={[{ file: "src/app.ts", line: 12, tone: "info", content: "Renamed here.", actions: <Button size="sm">OK</Button> }]}
+/>
 ```
 
 `LogView`: a live log that follows new lines until the reader scrolls up,
@@ -462,6 +479,7 @@ without an app changing. Each component's source starts with its recipe:
 | `screens/collab-screens` | combobox (mention picker: aria-activedescendant, arrows, Enter/Tab, Escape) + live-region |
 | `domain/amount` | money-format + tone (colour from the `--money-*` slots) |
 | `domain/kanban` | controllable-state + live-region + drag + keyboard-move |
+| `domain/trace-waterfall` | roving-focus (tree) + tooltip + reduced-motion |
 | `screens/admin-screens` | selection + controllable-state + popup + focus-trap + dismiss + roving-focus (tabs) + field-wiring |
 
 `@dobbykit/ui/behaviors` exports the behaviours a new component

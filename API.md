@@ -101,6 +101,15 @@ MCP server that gives AI agents all of Dobby Kit: docs, exports, components, the
 | `@dobbykit/mcp/generated` | — |  |
 | `@dobbykit/mcp/plan` | planPage, PlanTarget, PagePlan | `plan_page`: a page described in words to a file plan |
 
+## @dobbykit/native
+
+Dobby Kit for React Native: kit parts drawn from the shared definitions with RN primitives and native tokens. Spike.
+
+| Import | Exports | What |
+|---|---|---|
+| `@dobbykit/native` | — |  |
+| `@dobbykit/native/primitives` | — |  |
+
 ## @dobbykit/payments
 
 One payment model over Razorpay, Stripe, Cashfree, PhonePe, PayU, Paddle, Lemon Squeezy, PayPal, Hyperswitch, Dodo Payments, the App Store and Google Play, with a webhook inbox, a double-entry ledger and reconciliation.
@@ -259,16 +268,23 @@ Dobby Kit design tokens. One theme file per design system; all themes satisfy CO
 
 Dobby Kit component kit — token-driven React primitives.
 
-`import { X } from "@dobbykit/ui/components/<name>"` — 63 components:
+`import { X } from "@dobbykit/ui/components/<name>"` — 67 components:
 
-`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `log-view` · `logo-stack` · `markdown` · `metric-headline` · `pagination` · `pill-group` · `popover` · `privacy-mask` · `progress` · `radio-group` · `rich-text-editor` · `schema-form` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
+`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `compare-slider` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `diff-view` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `log-view` · `logo-stack` · `markdown` · `metric-headline` · `pagination` · `pill-group` · `pin-comment` · `popover` · `privacy-mask` · `progress` · `radio-group` · `rich-text-editor` · `schema-form` · `screen-tile` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
 
 Barrel import also works: `import { Button, Card } from "@dobbykit/ui"`.
 
 | Import | Exports | What |
 |---|---|---|
 | `@dobbykit/ui` | — |  |
-| `@dobbykit/ui/behaviors` | — |  |
+| `@dobbykit/ui/behaviors` | COMPARE_STEP, COMPARE_BIG_STEP, clampSplit, splitForKey, compareSlider, defineComponent, … | re-exports compare-slider, define, diff, hold, log-view, motion, screen-tile, trace-waterfall |
+| `@dobbykit/ui/behaviors/compare-slider` | COMPARE_STEP, COMPARE_BIG_STEP, clampSplit, splitForKey, compareSlider |  |
+| `@dobbykit/ui/behaviors/diff` | parseDiff, pairLines, notesAt, splitPath, diffView, DiffLineKind, … |  |
+| `@dobbykit/ui/behaviors/hold` | HOLD_MS, holdButton |  |
+| `@dobbykit/ui/behaviors/log-view` | NEAR_BOTTOM, toLine, queryRegex, splitMatches, countMatches, joinLines, … |  |
+| `@dobbykit/ui/behaviors/pin-comment` | clampUnit, pointToFraction, pinPercent, firstWords, PinPoint |  |
+| `@dobbykit/ui/behaviors/screen-tile` | MIN_ZOOM, MAX_ZOOM, ZOOM_STEP, clampZoom, zoomPercent, screenTile, … |  |
+| `@dobbykit/ui/behaviors/trace-waterfall` | FLOOR_MS, MIN_BAR, NICE_STEPS, buildTraceTree, formatTraceDuration, descendants, … |  |
 | `@dobbykit/ui/blocks/analytics-dashboard` | DEFAULT_DASHBOARD_LABELS, DEFAULT_DASHBOARD_RANGES, AnalyticsDashboard, BlockState, DashboardLabels, AnalyticsDashboardProps |  |
 | `@dobbykit/ui/blocks/auth-page` | DEFAULT_AUTH_BLOCK_LABELS, SAMPLE_PROVIDERS, Auth, BlockState, AuthBlockLabels, AuthProps |  |
 | `@dobbykit/ui/blocks/checkout-summary` | DEFAULT_CHECKOUT_LABELS, checkoutTotal, CheckoutSummary, BlockState, CheckoutItem, CheckoutLabels, … |  |
@@ -282,6 +298,7 @@ Barrel import also works: `import { Button, Card } from "@dobbykit/ui"`.
 | `@dobbykit/ui/domain/csv-import` | autoMatch, validateRows, DEFAULT_CSV_IMPORT_LABELS, CsvImport, CsvField, CsvSchema, … |  |
 | `@dobbykit/ui/domain/job-runs` | JobRun |  |
 | `@dobbykit/ui/domain/kanban` | — |  |
+| `@dobbykit/ui/domain/trace-waterfall` | — |  |
 | `@dobbykit/ui/domain/trend-chip` | — |  |
 | `@dobbykit/ui/domain/upload` | xhrUpload, UploadTarget, UploadTransport |  |
 | `@dobbykit/ui/hooks/use-channel` | createRealtimeClient, useChannel, usePresence, useRecordChanges, PresenceMember, StateEntry, … |  |
