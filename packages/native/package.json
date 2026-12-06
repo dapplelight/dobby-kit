@@ -1,0 +1,32 @@
+{
+  "name": "@dobbykit/native",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Dobby Kit for React Native: kit parts drawn from the shared definitions with RN primitives and native tokens. Spike.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./primitives": "./src/ui-sdk.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts && bun run test/screen-tile.ts && bun run test/compare-slider.ts && bun run test/pin-comment.ts && bun run test/pin-comment-render.tsx && bun run test/custom-parts.tsx && bun run test/basics-2.tsx && bun run test/popups.tsx"
+  },
+  "dependencies": {
+    "@dobbykit/tokens": "workspace:*",
+    "@dobbykit/ui": "workspace:*",
+    "@ui-sdk/core": "file:vendor/ui-sdk-core-48d03005.tgz"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-native": ">=0.86"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "^19.3.0",
+    "react-native": "0.88.1"
+  }
+}

@@ -1,0 +1,31 @@
+---
+title: "Native"
+description: "React Native components backed by Dobby Kit's shared behaviour definitions and native theme tokens."
+maturity: "beta"
+---
+
+```bash
+npm i @dobbykit/native @dobbykit/tokens @dobbykit/ui
+```
+
+## Quick start
+
+```tsx
+import { Button, DiffView, HoldButton, PinComment } from "@dobbykit/native"
+
+export function Actions({ onDelete }: { onDelete: () => void }) {
+  return (
+    <HoldButton theme="editorial" onConfirm={onDelete}>
+      Hold to delete
+    </HoldButton>
+  )
+}
+```
+
+Every component reads colours, radii and spacing from `@dobbykit/tokens/native` and shares its state and logic with `@dobbykit/ui/behaviors/*`.
+
+## Components
+
+- **Core**: `Button`, `Badge`, `Switch`, `Tabs`, `TextField`, `ListRow`, `EmptyState`, `ProgressBar`, `MeterBar`, `BottomSheet`, `Toast`, `Toaster`, `toast`
+- **Review & inspection**: `DiffView`, `LogView`, `TraceWaterfall`, `CompareSlider`, `PinComment`, `ScreenTile`, `HoldButton`
+- **Primitives**: `@dobbykit/native/primitives`
