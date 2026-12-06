@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/ai",
-  "version": "0.6.9",
+  "version": "0.6.10",
   "license": "MIT",
   "description": "Provider-agnostic structured LLM calls with budget caps, caching and failover.",
   "keywords": [

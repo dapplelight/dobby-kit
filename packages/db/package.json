@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/db",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "license": "MIT",
   "description": "Drizzle helpers: sortable ids, money, encrypted fields, per-user scoping, audit trail, migration checks.",
   "keywords": [
