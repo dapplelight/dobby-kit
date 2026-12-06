@@ -124,6 +124,16 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
 // An explicit template wins over the picked one; api never gets a theme.
 ok("--template full wins", describeApp("a team inbox", { template: "full" }).template === "full")
 ok("--theme wins", describeApp("an invoice list", { theme: "cinematic" }).theme === "cinematic")
+ok(
+  "dashboard with a backend API stays full",
+  describeApp("a dashboard with a backend API", {}).template === "full",
+  describeApp("a dashboard with a backend API", {}),
+)
+ok(
+  "explicit api-only wording picks api",
+  describeApp("an api-only service with webhooks", {}).template === "api",
+  describeApp("an api-only service with webhooks", {}),
+)
 
 const agents = renderAgents("my-app", describeApp("a pricing page", {}), runner)
 ok("AGENTS.md is under 30 lines", agents.split("\n").length < 30, agents.split("\n").length)
@@ -191,8 +201,8 @@ try {
   )
   ok(
     "more than five pages: five, then and N more",
-    /Planned \d+ pages in PLAN\.md: [^.]+, [^.]+, [^.]+, [^.]+, [^.]+ and \d+ more\./.test(
-      text(many),
+    text(many).includes(
+      "Planned 9 pages in PLAN.md: add-auth, cost-dashboard, add-subscription-charts, payments, add-growth and 4 more.",
     ),
     text(many),
   )

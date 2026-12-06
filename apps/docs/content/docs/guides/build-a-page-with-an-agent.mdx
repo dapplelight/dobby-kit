@@ -41,8 +41,13 @@ Import the matched components from `@dobbykit/ui` (or copy them in with the CLI;
 
 ```tsx
 import { StatStrip } from "@dobbykit/ui/components/stat-strip"
+import { createFileRoute } from "@tanstack/react-router"
 
-export function DashboardPage() {
+export const Route = createFileRoute("/add-analytics")({
+  component: DashboardPage,
+})
+
+function DashboardPage() {
   return (
     <StatStrip
       items={[

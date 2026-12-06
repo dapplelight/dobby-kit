@@ -319,6 +319,10 @@ async function main(): Promise<number> {
       `\n  ${o.dryRun ? "Would upgrade" : "Upgraded"} to kit-ui ${reg.version}.${
         changed.length ? `\n${lines.join("\n")}` : " Everything is current."
       }${r.added.length ? `\n  New dependencies: ${r.added.join(", ")}` : ""}${
+        r.skipped.length
+          ? `\n  Skipped (no longer in registry, local copies kept): ${r.skipped.join(", ")}`
+          : ""
+      }${
         bad.some((f) => f.status === "conflict")
           ? "\n\n  Resolve the <<<<<<< app / >>>>>>> kit-ui markers, then run your checks."
           : ""

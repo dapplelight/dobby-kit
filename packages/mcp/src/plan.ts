@@ -21,6 +21,12 @@ export type PagePlan = {
 
 const SERVER = "@dobbykit/server"
 
+/** Explicit domain capabilities so pricing queries rank pricing screens ahead of incidental summary mentions. */
+const COMPONENT_KEYWORDS: Record<string, string> = {
+  "monetisation-screens": "pricing plans paywall subscription tiers",
+  "billing-screens": "pricing plans billing paywall invoice subscription",
+}
+
 const STOP = new Set(
   "page pages screen view the and for with from that this each into about our your app site show shows need needs want like new add make build create".split(
     " ",
@@ -65,6 +71,7 @@ export function planPage(index: SignetIndex, description: string, target: PlanTa
             name: c.name,
             score:
               hits(words, c.name, 5) +
+              hits(words, COMPONENT_KEYWORDS[c.name] ?? "", 4) +
               hits(words, c.summary, 2) +
               hits(words, c.exports.join(" "), 1),
           })),

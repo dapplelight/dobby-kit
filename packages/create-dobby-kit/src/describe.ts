@@ -22,8 +22,9 @@ export type Runner = { run: string; x: string }
 
 // ponytail: keyword lists, not a classifier. A sentence that names none gets web and dobby.
 const BACKEND =
-  /\b(api|backend|server|endpoints?|webhooks?|database|login|sign[- ]?(in|up)|accounts?|billing|payments?|subscriptions?|admin|auth\w*)\b/i
-const API_ONLY = /\b(backend\s+api|api\s+only|api\s+server)\b/i
+  /\b(api|backend|server|endpoints?|webhooks?|rate[- ]?limit\w*|database|login|sign[- ]?(in|up)|accounts?|billing|payments?|subscriptions?|admin|auth\w*)\b/i
+const API_ONLY = /\bapi[- ]only\b/i
+const API_SERVER = /\b(backend\s+api|api\s+server)\b/i
 const FINANCE =
   /\b(invoices?|expenses?|budgets?|bank\w*|ledger|accounting|finance|financial|payroll|money|transactions?|payments?)\b/i
 const CINEMATIC =
@@ -61,7 +62,10 @@ export function describeApp(
       template = "api"
     } else {
       const web = pagesFor(sentence, "web")
-      template = !BACKEND.test(sentence) ? "web" : web.length ? "full" : "api"
+      const hasWebPage = API_SERVER.test(sentence)
+        ? segments(sentence).some((part) => !BACKEND.test(part) && pagesFor(part, "web").length > 0)
+        : web.length > 0
+      template = !BACKEND.test(sentence) ? "web" : hasWebPage ? "full" : "api"
       if (template === "web") pages = web
     }
   }

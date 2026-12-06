@@ -169,6 +169,8 @@ export type UpgradeResult = {
   files: FileUpgrade[]
   /** New dependencies the upgrade pulled in. */
   added: string[]
+  /** Added items no longer in the registry (e.g. removed blocks): skipped and preserved locally. */
+  skipped: string[]
   missingPeers: Record<string, string>
   git: boolean
 }
@@ -224,10 +226,15 @@ export function upgrade(
   const wanted = names.length ? names : Object.keys(c.items)
   for (const n of wanted)
     if (!c.items[n]) throw new SignetCliError(`"${n}" is not added. Run dobby-kit add ${n}.`)
-  const items = resolve(reg, wanted)
+  // Default `dobby-kit upgrade` skips legacy items removed from the registry (e.g. removed blocks)
+  // so their local copies stay intact while remaining registered items still upgrade.
+  const skipped = names.length ? [] : wanted.filter((n) => !reg.items[n])
+  const present = names.length ? wanted : wanted.filter((n) => !!reg.items[n])
+  const items = resolve(reg, present)
   const res: UpgradeResult = {
     files: [],
     added: items.filter((n) => !c.items[n]),
+    skipped,
     missingPeers: {},
     git: !!Bun.which("git"),
   }

@@ -49,8 +49,13 @@ For each page, in build order, the agent composes the route from the components 
 
 ```tsx
 import { Card, CardContent, CardHeader, CardTitle } from "@dobbykit/ui/components/card"
+import { createFileRoute } from "@tanstack/react-router"
 
-export function InboxPage() {
+export const Route = createFileRoute("/add-data-editing")({
+  component: InboxPage,
+})
+
+function InboxPage() {
   return (
     <Card>
       <CardHeader>

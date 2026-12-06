@@ -268,6 +268,46 @@ try {
   ok("upgrade: an item that was never added is refused", notAdded.includes("dobby-kit add card"))
   ok("list: through the CLI", cli(n, "list").out.includes("dialog              added 9.9.9"))
 
+  // ---- default upgrade skips legacy removed block records while upgrading registered items
+  const legacy = app("legacy-blocks")
+  add(legacy, reg, ["dialog"])
+  const legacyCfg = loadConfig(legacy)
+  legacyCfg.items["block:pricing"] = { version: "0.3.0", hash: "deadbeef1234" }
+  legacyCfg.files["blocks/pricing.tsx"] = "deadbeef1234"
+  writeFileSync(join(legacy, "signet.json"), `${JSON.stringify(legacyCfg, null, 2)}\n`)
+  const legacyBlockFile = join(legacy, "src/components/signet/blocks/pricing.tsx")
+  mkdirSync(join(legacy, "src/components/signet/blocks"), { recursive: true })
+  writeFileSync(legacyBlockFile, "// local pricing block\n")
+  const legacyDry = upgrade(legacy, up, [], { dryRun: true })
+  ok(
+    "upgrade: default dry-run skips legacy block record and plans registered item upgrade",
+    JSON.stringify(legacyDry.skipped) === JSON.stringify(["block:pricing"]) &&
+      legacyDry.files.some((f) => f.path === DIALOG && f.status === "updated"),
+    legacyDry,
+  )
+  const legacyCli = cli(legacy, "upgrade", "--registry", join(TMP, "up2.json"))
+  ok(
+    "upgrade: default CLI skips removed block, keeps local copy, and upgrades remaining items",
+    legacyCli.code === 0 &&
+      legacyCli.out.includes("Skipped (no longer in registry, local copies kept): block:pricing") &&
+      file(legacy, DIALOG).endsWith("// upstream: new helper\n") &&
+      readFileSync(legacyBlockFile, "utf8") === "// local pricing block\n" &&
+      loadConfig(legacy).items["block:pricing"]?.version === "0.3.0" &&
+      loadConfig(legacy).items.dialog?.version === "9.9.9",
+    legacyCli.out,
+  )
+  let explicitLegacyErr = ""
+  try {
+    upgrade(legacy, up, ["block:pricing"])
+  } catch (e) {
+    explicitLegacyErr = (e as Error).message
+  }
+  ok(
+    "upgrade: explicitly naming a removed block still reports it missing",
+    explicitLegacyErr.includes('No item "block:pricing"'),
+    explicitLegacyErr,
+  )
+
   // ---- every item, copied with rewritten imports, typechecks in an app
   // Inside the package so its npm imports resolve from the workspace's node_modules.
   const all = join(PKG, ".typecheck-app")

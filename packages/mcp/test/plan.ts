@@ -53,10 +53,26 @@ ok(
 )
 ok(
   "web: next points at get_component, recipe and check_app",
-  web.next.includes(`get_component({ name: "${web.components[0]?.name}" })`) &&
-    web.next.includes('recipe({ task: "add-plans" })') &&
-    web.next.includes("check_app"),
+  JSON.stringify(web.next) ===
+    JSON.stringify([
+      'get_component({ name: "monetisation-screens" })',
+      'recipe({ task: "add-plans" })',
+      "check_app",
+    ]),
   web.next,
+)
+ok(
+  "pricing query ranks pricing screens ahead of experiment-screens",
+  (() => {
+    const p = planPage(INDEX, "pricing", "web")
+    const names = p.components.map((c) => c.name)
+    return (
+      (names[0] === "billing-screens" || names[0] === "monetisation-screens") &&
+      names.indexOf("monetisation-screens") < names.indexOf("experiment-screens") &&
+      names.indexOf("billing-screens") < names.indexOf("experiment-screens")
+    )
+  })(),
+  planPage(INDEX, "pricing", "web").components,
 )
 
 const api = planPage(INDEX, "a pricing page with monthly and yearly plans", "api")
