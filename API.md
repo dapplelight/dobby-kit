@@ -285,15 +285,6 @@ Barrel import also works: `import { Button, Card } from "@dobbykit/ui"`.
 | `@dobbykit/ui/behaviors/pin-comment` | clampUnit, pointToFraction, pinPercent, firstWords, PinPoint |  |
 | `@dobbykit/ui/behaviors/screen-tile` | MIN_ZOOM, MAX_ZOOM, ZOOM_STEP, clampZoom, zoomPercent, screenTile, … |  |
 | `@dobbykit/ui/behaviors/trace-waterfall` | FLOOR_MS, MIN_BAR, NICE_STEPS, buildTraceTree, formatTraceDuration, descendants, … |  |
-| `@dobbykit/ui/blocks/analytics-dashboard` | DEFAULT_DASHBOARD_LABELS, DEFAULT_DASHBOARD_RANGES, AnalyticsDashboard, BlockState, DashboardLabels, AnalyticsDashboardProps |  |
-| `@dobbykit/ui/blocks/auth-page` | DEFAULT_AUTH_BLOCK_LABELS, SAMPLE_PROVIDERS, Auth, BlockState, AuthBlockLabels, AuthProps |  |
-| `@dobbykit/ui/blocks/checkout-summary` | DEFAULT_CHECKOUT_LABELS, checkoutTotal, CheckoutSummary, BlockState, CheckoutItem, CheckoutLabels, … |  |
-| `@dobbykit/ui/blocks/empty-page` | DEFAULT_EMPTY_PAGE_LABELS, EmptyPage, BlockState, EmptyPageLabels, EmptyPageProps |  |
-| `@dobbykit/ui/blocks/error-page` | DEFAULT_ERROR_PAGE_LABELS, ErrorPage, BlockState, ErrorPageLabels, ErrorPageProps |  |
-| `@dobbykit/ui/blocks/list-detail` | DEFAULT_LIST_DETAIL_LABELS, DEFAULT_LIST_DETAIL_FILTERS, ListDetail, BlockState, ListDetailLabels, ListDetailProps |  |
-| `@dobbykit/ui/blocks/onboarding` | DEFAULT_ONBOARDING_LABELS, Onboarding, BlockState, OnboardingStep, OnboardingLabels, OnboardingProps |  |
-| `@dobbykit/ui/blocks/pricing` | DEFAULT_PRICING_LABELS, Pricing, BlockState, PricingInterval, PricingPlan, PricingLabels, … |  |
-| `@dobbykit/ui/blocks/settings` | SAMPLE_GENERAL, SAMPLE_NOTIFICATIONS, DEFAULT_SETTINGS_LABELS, Settings, BlockState, GeneralValues, … |  |
 | `@dobbykit/ui/domain/amount` | — |  |
 | `@dobbykit/ui/domain/csv-import` | autoMatch, validateRows, DEFAULT_CSV_IMPORT_LABELS, CsvImport, CsvField, CsvSchema, … |  |
 | `@dobbykit/ui/domain/job-runs` | JobRun |  |
