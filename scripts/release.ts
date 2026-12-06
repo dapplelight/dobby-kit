@@ -35,6 +35,8 @@ const ORDER = [
   "ai",
   "spec",
   "mcp",
+  "test",
+  "cli",
   "create-dobby-kit",
 ] as const
 

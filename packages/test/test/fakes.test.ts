@@ -109,6 +109,17 @@ describe("outbox edge cases", () => {
     expect(outbox.messages).toHaveLength(2)
   })
 
+  test("concurrent sends with the same idempotency key are recorded once", async () => {
+    const { outbox, senders } = fakeSenders()
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        senders.sms.send("+1", { text: "x" }, { idempotencyKey: "concurrent-k" }),
+      ),
+    )
+    expect(outbox.messages).toHaveLength(1)
+    expect(new Set(results.map((r) => r.id))).toEqual(new Set([outbox.messages[0]?.id]))
+  })
+
   test("a throwing listener does not break the send or other listeners", async () => {
     const { outbox, senders } = fakeSenders()
     const seen: string[] = []

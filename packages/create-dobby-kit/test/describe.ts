@@ -100,16 +100,10 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
     plan.startsWith(`# Plan: my-app\n\n> ${s}\n\nTemplate: web · Theme: dobby\n`),
     plan.slice(0, 120),
   )
-  ok(
-    "path/to/dobby-kit is explained before the first command",
-    plan.indexOf("replace `path/to/dobby-kit` with your clone") > 0 &&
-      plan.indexOf("replace `path/to/dobby-kit` with your clone") < plan.indexOf("## Pages"),
-  )
+  ok("no clone path placeholder in the plan", !plan.includes("path/to/dobby-kit"))
   ok(
     "the block command is in a bash fence",
-    plan.includes(
-      "```bash\nbun path/to/dobby-kit/packages/cli/src/index.ts add block pricing\n```",
-    ),
+    plan.includes("```bash\nnpx @dobbykit/cli add block pricing\n```"),
   )
   ok("components carry their import path", /- `tabs`: `@dobbykit\/ui\/components\/tabs`/.test(plan))
   ok("data lines come from plan_page", plan.includes("- plans: name, price per interval"))
@@ -117,9 +111,35 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
   ok("recipes link the recipe tool", plan.includes('Call `recipe({ task: "add-plans" })`.'))
   ok(
     "after each page: dobby-kit check, then the tests",
-    plan.includes(
-      "bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /<page>\nnpm run test",
-    ),
+    plan.includes("npx @dobbykit/cli check --pages /<page>\nnpm run test"),
+  )
+
+  const bunPlan = renderPlan("my-app", s, describeApp(s, {}), { run: "bun run", x: "bunx" })
+  ok(
+    "bun plan uses bunx @dobbykit/cli for block commands and check",
+    bunPlan.includes("```bash\nbunx @dobbykit/cli add block pricing\n```") &&
+      bunPlan.includes("bunx @dobbykit/cli check --pages /<page>\nbun run test"),
+  )
+
+  const pnpmPlan = renderPlan("my-app", s, describeApp(s, {}), { run: "pnpm run", x: "pnpm exec" })
+  ok(
+    "pnpm plan uses pnpm dlx @dobbykit/cli",
+    pnpmPlan.includes("pnpm dlx @dobbykit/cli add block pricing") &&
+      pnpmPlan.includes("pnpm dlx @dobbykit/cli check --pages /<page>\npnpm run test"),
+  )
+
+  const yarnPlan = renderPlan("my-app", s, describeApp(s, {}), { run: "yarn run", x: "yarn exec" })
+  ok(
+    "yarn plan uses bunx @dobbykit/cli",
+    yarnPlan.includes("bunx @dobbykit/cli add block pricing") &&
+      yarnPlan.includes("bunx @dobbykit/cli check --pages /<page>\nyarn run test"),
+  )
+
+  const denoPlan = renderPlan("my-app", s, describeApp(s, {}), { run: "deno task", x: "deno x" })
+  ok(
+    "deno plan uses bunx @dobbykit/cli",
+    denoPlan.includes("bunx @dobbykit/cli add block pricing") &&
+      denoPlan.includes("bunx @dobbykit/cli check --pages /<page>\ndeno task test"),
   )
 }
 

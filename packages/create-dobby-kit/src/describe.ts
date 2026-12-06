@@ -15,7 +15,12 @@ export type DescribeTemplate = "web" | "api" | "full"
 export type DescribeTheme = "dobby"
 export type Page = { name: string; plan: PagePlan }
 export type Described = { template: DescribeTemplate; theme: DescribeTheme; pages: Page[] }
-const CLI = "bun path/to/dobby-kit/packages/cli/src/index.ts"
+const cliFor = (x: string) => {
+  if (x === "bunx" || x === "npx") return `${x} @dobbykit/cli`
+  if (x === "pnpm exec") return "pnpm dlx @dobbykit/cli"
+  // yarn dlx / deno x do not provide Bun runtime APIs that @dobbykit/cli uses.
+  return "bunx @dobbykit/cli"
+}
 
 /** How the chosen package manager spells running a script and a bin. */
 export type Runner = { run: string; x: string }
@@ -87,21 +92,20 @@ export function renderPlan(
   appName: string,
   sentence: string,
   d: Described,
-  { run }: Runner,
+  { run, x }: Runner,
 ): string {
   const head = `# Plan: ${appName}\n\n`
   if (!d.pages.length)
     return `${head}Template: ${d.template} · Theme: ${d.theme}\n\n## Pages\n\nNo page matched "${sentence}". Try words like ${NO_PAGE_WORDS}.\n`
 
-  // ponytail: cli is private (not on npm), so every command is the run-from-source form; swap for `npx @dobbykit/cli` once it is published
-  const check = `${CLI} check`
+  const cli = cliFor(x)
+  const check = `${cli} check`
   const quote = sentence
     .split("\n")
     .map((l) => `> ${l}`)
     .join("\n")
   const lines: string[] = [
     `${head}${quote}\n\nTemplate: ${d.template} · Theme: ${d.theme}\n`,
-    "The Dobby Kit CLI is not on npm yet. In the commands below, replace `path/to/dobby-kit` with your clone of https://github.com/dapplelight/dobby-kit, after running `bun install` and `bun run --cwd packages/cli build` in it.\n",
     "## Pages\n",
   ]
 
@@ -111,7 +115,14 @@ export function renderPlan(
     lines.push("**Blocks**\n")
     if (plan.blocks.length) {
       for (const b of plan.blocks) lines.push(`- \`${b.name}\`: ${b.why}`)
-      lines.push("", "```bash", ...plan.blocks.map((b) => b.command), "```\n")
+      lines.push(
+        "",
+        "```bash",
+        ...plan.blocks.map((b) =>
+          b.command.replace("bun path/to/dobby-kit/packages/cli/src/index.ts", cli),
+        ),
+        "```\n",
+      )
     } else lines.push("- None: this page is API only.\n")
     lines.push("**Components**\n")
     lines.push(

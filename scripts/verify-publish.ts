@@ -26,7 +26,20 @@ const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 const TMP = "/tmp/dobby-kit-verify-publish"
 // The @dobbykit/* packages. create-dobby-kit (unscoped, a CLI) has
 // its own scaffold tests and is not installed here.
-const PKGS = ["config", "lib", "tokens", "db", "payments", "server", "ai", "ui", "spec", "mcp"]
+const PKGS = [
+  "config",
+  "lib",
+  "tokens",
+  "db",
+  "payments",
+  "server",
+  "ai",
+  "ui",
+  "spec",
+  "mcp",
+  "test",
+  "cli",
+]
 
 rmSync(TMP, { recursive: true, force: true })
 mkdirSync(TMP, { recursive: true })
