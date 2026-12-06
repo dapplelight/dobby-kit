@@ -114,6 +114,9 @@ const signalCleanupRegistry =
     ? new FinalizationRegistry<() => void>((cleanup) => cleanup())
     : null
 
+const bodySignalControllers =
+  typeof WeakMap === "function" ? new WeakMap<object, AbortController>() : null
+
 function combineSignals(
   caller: AbortSignal | null | undefined,
   clock: AbortSignal,
@@ -136,22 +139,34 @@ function combineSignals(
     merged.abort(clock.reason)
     return { signal: merged.signal, cleanupAll: noop, attachResponse: noop }
   }
-  const ref = new WeakRef(merged)
+  const weakRef = typeof WeakRef === "function" ? new WeakRef(merged) : null
+  // Hold the controller strongly while headers are in-flight (or when WeakRef is
+  // unavailable); never reference `merged` inside inner closures so the shared
+  // lexical environment cannot pin it after `strongCtrl` is cleared.
+  let strongCtrl: AbortController | null = merged
   let cleaned = false
-  const onClock = () => {
-    const ctrl = ref.deref()
-    if (ctrl) ctrl.abort(clock.reason)
-  }
-  const onCaller = () => {
-    const ctrl = ref.deref()
-    if (ctrl) ctrl.abort(caller.reason)
-    else cleanupAll()
-  }
+  let registeredToken: object | undefined
+  const getCtrl = () => strongCtrl ?? weakRef?.deref()
   const cleanupAll = () => {
     if (cleaned) return
     cleaned = true
+    strongCtrl = null
+    if (registeredToken) {
+      signalCleanupRegistry?.unregister(registeredToken)
+      registeredToken = undefined
+    }
     caller.removeEventListener("abort", onCaller)
     clock.removeEventListener("abort", onClock)
+  }
+  const onClock = () => {
+    const ctrl = getCtrl()
+    cleanupAll()
+    ctrl?.abort(clock.reason)
+  }
+  const onCaller = () => {
+    const ctrl = getCtrl()
+    cleanupAll()
+    ctrl?.abort(caller.reason)
   }
   caller.addEventListener("abort", onCaller, { once: true })
   clock.addEventListener("abort", onClock, { once: true })
@@ -160,11 +175,22 @@ function combineSignals(
     cleanupAll,
     attachResponse(res: Response) {
       clock.removeEventListener("abort", onClock)
-      if (!res.body) {
+      if (cleaned) return
+      const body = res.body
+      if (!body) {
         cleanupAll()
         return
       }
-      signalCleanupRegistry?.register(res, cleanupAll)
+      if (weakRef && bodySignalControllers && strongCtrl) {
+        // Tie controller lifetime to the underlying body stream (kept alive by
+        // active readers and Response.clone() tees), not the Response wrapper.
+        bodySignalControllers.set(body, strongCtrl)
+        strongCtrl = null
+      }
+      if (signalCleanupRegistry) {
+        registeredToken = {}
+        signalCleanupRegistry.register(body, cleanupAll, registeredToken)
+      }
     },
   }
 }
