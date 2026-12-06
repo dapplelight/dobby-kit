@@ -4,7 +4,7 @@
  * strings, lengths as numbers (px at a 16px root).
  *
  *   import { nativeTheme } from "@dobbykit/tokens/native"
- *   const t = nativeTheme("editorial", colorScheme ?? "light")
+ *   const t = nativeTheme("dobby", colorScheme ?? "light")
  *   <View style={{ backgroundColor: t.colors.background, borderRadius: t.radius.md }} />
  *
  * Generated from the theme CSS by `scripts/gen-native.ts`; never edit
@@ -16,7 +16,7 @@ import data from "./native-themes.js"
 export type ThemeName = keyof typeof data
 export type Mode = "light" | "dark"
 /** Contract colour names in camelCase (`--color-card-foreground` -> `cardForeground`). */
-export type NativeColors = Record<keyof (typeof data)["editorial"]["light"], string> &
+export type NativeColors = Record<keyof (typeof data)["dobby"]["light"], string> &
   Record<string, string>
 export type NativeTokens = {
   light: NativeColors

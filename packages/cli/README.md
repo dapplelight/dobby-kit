@@ -199,10 +199,10 @@ registry or app directory.
 ## Theme
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic --out src/brand.css
+bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base dobby --out src/brand.css
 ```
 
-`theme <hex> [--base dobby|editorial|cinematic|finance] [--out <file>]`
+`theme <hex> [--base dobby] [--out <file>]`
 generates a whole theme from one brand colour; `theme --help` lists the rest.
 
 ## Commands

@@ -13,7 +13,7 @@ const LINUX_ONLY =
 // .dark block) drive a small page, so the screenshots differ per theme and mode.
 const THEMES_DIR = join(import.meta.dirname, "../../../tokens/src/themes")
 const PAGE = `<!doctype html><html><head><script>
-  const t = new URLSearchParams(location.search).get("theme") || "editorial";
+  const t = new URLSearchParams(location.search).get("theme") || "dobby";
   document.write('<link rel="stylesheet" href="/themes/' + t + '.css">');
 </script><style>
   body { margin: 0; padding: 24px; background: var(--background); color: var(--foreground); font: 16px sans-serif }

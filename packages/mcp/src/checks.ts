@@ -445,9 +445,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
   }
 
   // 8. No domain vocabulary in a base package (when checking the Dobby Kit repo itself).
-  const baseThemes = paths.filter((p) =>
-    /tokens\/src\/themes\/(?:dobby|editorial|cinematic)\.css$/.test(p),
-  )
+  const baseThemes = paths.filter((p) => /tokens\/src\/themes\/dobby\.css$/.test(p))
   const uiBarrel = paths.find((p) => /(?:^|\/)packages\/ui\/src\/index\.ts$/.test(p))
   if (baseThemes.length || uiBarrel) {
     ran.push("domain-vocabulary")
@@ -462,7 +460,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
           check: "domain-vocabulary",
           file: p,
           message: `${d} is a domain slot in a base theme.`,
-          fix: "Move it to tokens/src/themes/finance.css (or the product's own theme).",
+          fix: "Move it to the product's own theme.",
         })
     }
     if (uiBarrel && /from\s+["']\.\/components\/domain\//.test(text(uiBarrel)))

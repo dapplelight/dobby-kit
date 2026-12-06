@@ -13,7 +13,7 @@ npm i @dobbykit/tokens
 <Step>
 ### Generate it from the CLI
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic > src/brand.css
+bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base dobby > src/brand.css
 ```
 Import `src/brand.css` in place of the base theme.
 </Step>
@@ -22,7 +22,7 @@ Import `src/brand.css` in place of the base theme.
 ```ts title="scripts/theme.ts"
 import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dobbykit/tokens/theme"
 
-const theme = buildTheme({ brand: "#e11d48", base: "cinematic" }) // mode: "light" | "dark" | "both"
+const theme = buildTheme({ brand: "#e11d48", base: "dobby" }) // mode: "light" | "dark" | "both"
 console.log(toCss(theme))           // overrides the base's colours in light and dark
 console.log(theme.adjustments)      // tokens moved to reach WCAG 4.5:1 (text) or 3:1 (focus, charts)
 const json = toDesignTokens(theme)   // W3C Design Tokens JSON

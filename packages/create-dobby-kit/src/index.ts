@@ -58,7 +58,7 @@ import {
   type What,
 } from "./picker.js"
 
-const THEMES = ["dobby", "editorial", "cinematic", "finance"] as const
+const THEMES = ["dobby"] as const
 type Theme = (typeof THEMES)[number]
 // --template is the old name for --platform, kept working; its `full` is now `--starter full`.
 const TEMPLATES = [...PLATFORMS, "full"] as const
@@ -487,9 +487,9 @@ Options:
   -h, --help
 
 Examples:
-  bun create-dobby-kit my-app --theme cinematic
+  bun create-dobby-kit my-app --theme dobby
   bun create-dobby-kit my-api --platform api --target bun
-  bun create-dobby-kit my-app --starter full --theme finance
+  bun create-dobby-kit my-app --starter full --theme dobby
   bun create-dobby-kit my-app --with payments,notifications
   bun create-dobby-kit my-app --without admin,privacy
   bun create-dobby-kit my-api --api --with orgs
