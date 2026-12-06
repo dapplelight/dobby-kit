@@ -16,14 +16,24 @@ import { createApp } from "./app.ts"
 import { pruneKv, sqlKv } from "./db/kv.ts"
 import { openDb } from "./db/open.ts"
 import { env } from "./env.ts"
+import { createServices, startPaymentInbox } from "./services.ts" // @payments
 import { createAppWorkflows } from "./workflows.ts" // @workflows
 
 const { db, query } = openDb(env.DATABASE_PATH)
 // OBSERVABILITY=on adds request logs, spans and /health/live and /health/ready.
 const serviceName = "__APP_NAME__"
 const observability = env.OBSERVABILITY === "on" ? { serviceName } : undefined
-const app = createApp({ db, query, kv: sqlKv(db.orm), observability })
+const kv = sqlKv(db.orm)
+// payments:begin
+const services = createServices({ db, query, kv })
+const app = createApp({ db, query, kv, observability }, services)
+// payments:end
+const app = createApp({ db, query, kv, observability }) // @!payments
 setInterval(() => pruneKv(db.orm), 60 * 60 * 1000)
+// payments:begin
+// Retry failed or pending payment webhooks in the inbox every minute.
+startPaymentInbox(services.payments)
+// payments:end
 // workflows:begin
 // The workflow runner (api/workflows.ts): every second it takes the runs that
 // are due, including any a restart cut short. The same on Bun, Deno and Node.

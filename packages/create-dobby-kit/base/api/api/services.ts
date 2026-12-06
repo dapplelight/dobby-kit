@@ -15,8 +15,9 @@ import { createOrgs } from "@dobbykit/db/orgs"
 import { createPrivacy } from "@dobbykit/db/privacy"
 // privacy:end
 // payments:begin
-import { createPayments, sqlStore } from "@dobbykit/payments"
+import { createPayments, type PaymentGateway, sqlStore } from "@dobbykit/payments"
 import { razorpay } from "@dobbykit/payments/razorpay"
+import { stripe } from "@dobbykit/payments/stripe"
 // payments:end
 import type { KeyValue } from "@dobbykit/server/adapters"
 // auth:begin
@@ -50,11 +51,11 @@ import { z } from "zod"
 import type { Db } from "./db/index.ts"
 import * as schema from "./db/schema.ts" // @notifications|payments|privacy|growth|orgs|admin|ai
 import { env } from "./env.ts" // @auth
-import { plans } from "./plans.ts" // @payments
+import { PLAN_DISPLAY, type PlanDisplay, type PlanId, plans } from "./plans.ts" // @payments
 import { createAppWorkflows } from "./workflows.ts" // @workflows
 // payments:begin
 
-export { PLAN_DISPLAY, type PlanId, plans } from "./plans.ts"
+export { PLAN_DISPLAY, type PlanDisplay, type PlanId, plans } from "./plans.ts"
 // payments:end
 // privacy:begin
 
@@ -165,6 +166,19 @@ export type Deps = {
   /** Sends one-time codes. Default: printed to the console, development only. */
   sms?: SmsSender
   // auth:end
+  // payments:begin
+  /** Payment gateways override (e.g. a stub in tests). Default: from BILLING env vars. */
+  gateways?: PaymentGateway[]
+  /** Billing catalog config override (e.g. in tests). Default: from BILLING_* env vars. */
+  billing?: {
+    currency?: string
+    proMonthlyId?: string
+    proMonthlyAmount?: number
+    proYearlyId?: string
+    proYearlyAmount?: number
+    proLegacyIds?: string[]
+  }
+  // payments:end
   /** Request logs, spans and health routes. Absent: none of them, and no /health. */
   observability?: ObservabilityConfig
 }
@@ -184,7 +198,7 @@ export type ObservabilityConfig = {
 
 /** Everything the routes use, built once per process. */
 // auth:begin
-export function createServices({ db, query, kv, sms }: Deps) { // @payments
+export function createServices({ db, query, kv, sms, gateways, billing }: Deps) { // @payments
 export function createServices({ db, kv, sms }: Deps) { // @!payments
 // auth:end
 export function createServices({ db, kv }: Deps) { // @!auth
@@ -265,33 +279,134 @@ export function createServices({ db, kv }: Deps) { // @!auth
   })
   // notifications:end
   // payments:begin
+  const billingMode = gateways ? (gateways[0]?.name ?? "fake") : env.BILLING
+  const proMonthlyId = (billing?.proMonthlyId ?? env.BILLING_PRO_MONTHLY_ID)?.trim() || undefined
+  const proYearlyId = (billing?.proYearlyId ?? env.BILLING_PRO_YEARLY_ID)?.trim() || undefined
+  const proLegacyIds = (
+    billing?.proLegacyIds ??
+    env.BILLING_PRO_LEGACY_IDS.split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
+  )
+    .map((id) => id.trim())
+    .filter(Boolean)
+  const billingCurrency = (billing?.currency ?? env.BILLING_CURRENCY).toUpperCase()
+  const proMonthlyAmount = billing?.proMonthlyAmount ?? env.BILLING_PRO_MONTHLY_AMOUNT
+  const proYearlyAmount = billing?.proYearlyAmount ?? env.BILLING_PRO_YEARLY_AMOUNT
+
+  if (billingMode === "fake" && (env.APP_ENV === "production" || env.APP_ENV === "staging"))
+    throw new Error(`BILLING=fake switches plans for free; not allowed in ${env.APP_ENV}.`)
+  if (billingMode !== "fake" && !proMonthlyId)
+    throw new Error(
+      `BILLING=${billingMode} requires BILLING_PRO_MONTHLY_ID (a real gateway plan or price id).`,
+    )
+
+  type CatalogPrice = { amount: number; currency: string; gatewayPlanId?: string }
+  type CatalogPlan = Omit<PlanDisplay, "prices"> & {
+    prices?: Partial<Record<"month" | "year", CatalogPrice>>
+  }
+  const proPrices: Partial<Record<"month" | "year", CatalogPrice>> = {
+    month: {
+      amount: proMonthlyAmount,
+      currency: billingCurrency,
+      ...(proMonthlyId ? { gatewayPlanId: proMonthlyId } : {}),
+    },
+    ...(proYearlyId
+      ? {
+          year: {
+            amount: proYearlyAmount,
+            currency: billingCurrency,
+            gatewayPlanId: proYearlyId,
+          },
+        }
+      : {}),
+  }
+  const catalogPlans: Record<PlanId, CatalogPlan> = {
+    free: { name: PLAN_DISPLAY.free.name, description: PLAN_DISPLAY.free.description },
+    pro: {
+      name: PLAN_DISPLAY.pro.name,
+      description: PLAN_DISPLAY.pro.description,
+      prices: proPrices,
+    },
+  }
+  const publicPlans: Record<PlanId, PlanDisplay> = {
+    free: { name: catalogPlans.free.name, description: catalogPlans.free.description },
+    pro: {
+      name: catalogPlans.pro.name,
+      description: catalogPlans.pro.description,
+      prices: {
+        ...(proPrices.month
+          ? { month: { amount: proPrices.month.amount, currency: proPrices.month.currency } }
+          : {}),
+        ...(proPrices.year
+          ? { year: { amount: proPrices.year.amount, currency: proPrices.year.currency } }
+          : {}),
+      },
+    },
+  }
+  const billingCatalog = { plans: catalogPlans, publicPlans }
+  // Historical gateway plan/price ids stay mapped to Pro independently of the
+  // active checkout ids so existing subscribers' renewals remain recognized.
+  const billingPlans: Record<string, PlanId> = {
+    ...Object.fromEntries(proLegacyIds.map((id) => [id, "pro" as const])),
+    ...(proMonthlyId ? { [proMonthlyId]: "pro" } : {}),
+    ...(proYearlyId ? { [proYearlyId]: "pro" } : {}),
+  }
+  const billingSubjectOf = (event: { raw?: unknown }) => {
+    const raw = event.raw as
+      | {
+          payload?: { subscription?: { entity?: { notes?: { userId?: string } } } }
+          data?: { object?: { metadata?: { userId?: string } } }
+        }
+      | undefined
+    return raw?.payload?.subscription?.entity?.notes?.userId ?? raw?.data?.object?.metadata?.userId
+  }
   const entitlements = createEntitlements(db, {
     plans,
     default: "free",
     tables: schema,
-    // Gateway plan ids → your plans, e.g. a Razorpay plan_id.
-    billing: { plans: { plan_pro_monthly: "pro" } },
+    // Gateway plan/price ids → your plans, shared with checkout below.
+    billing: {
+      plans: billingPlans,
+      subjectOf: billingSubjectOf,
+    },
   })
-  if (env.BILLING === "fake" && (env.APP_ENV === "production" || env.APP_ENV === "staging"))
-    throw new Error(`BILLING=fake switches plans for free; not allowed in ${env.APP_ENV}.`)
+  let configuredGateways: PaymentGateway[]
+  if (gateways) {
+    configuredGateways = gateways
+  } else if (env.BILLING === "razorpay") {
+    if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !env.RAZORPAY_WEBHOOK_SECRET)
+      throw new Error(
+        "BILLING=razorpay requires RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET.",
+      )
+    configuredGateways = [
+      razorpay({
+        keyId: env.RAZORPAY_KEY_ID,
+        keySecret: env.RAZORPAY_KEY_SECRET,
+        webhookSecret: env.RAZORPAY_WEBHOOK_SECRET,
+      }),
+    ]
+  } else if (env.BILLING === "stripe") {
+    if (!env.STRIPE_SECRET_KEY || !env.STRIPE_WEBHOOK_SECRET)
+      throw new Error("BILLING=stripe requires STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET.")
+    configuredGateways = [
+      stripe({
+        secretKey: env.STRIPE_SECRET_KEY,
+        webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+      }),
+    ]
+  } else {
+    configuredGateways = []
+  }
   const payments = createPayments({
-    gateways:
-      env.BILLING === "razorpay" && env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET
-        ? [
-            razorpay({
-              keyId: env.RAZORPAY_KEY_ID,
-              keySecret: env.RAZORPAY_KEY_SECRET,
-              ...(env.RAZORPAY_WEBHOOK_SECRET
-                ? { webhookSecret: env.RAZORPAY_WEBHOOK_SECRET }
-                : {}),
-            }),
-          ]
-        : [],
+    gateways: configuredGateways,
     db: sqlStore({ query: async (s, p) => query(s, p) }, { dialect: "sqlite" }),
-    // Each subscription event moves the subject's plan; link the subject at
-    // checkout with the gateway's notes (see README, "Taking real payments").
+    // Each subscription event moves the subject's plan; subscription checkout
+    // attaches userId in notes/metadata so webhooks resolve the subject.
     onEvent: async (event) => {
       await entitlements.applyBillingEvent(event)
+      const userId = billingSubjectOf(event)
+      if (userId) await kv.delete(`billing:checkout:${userId}:${event.gateway}`)
     },
   })
   // payments:end
@@ -333,6 +448,8 @@ export function createServices({ db, kv }: Deps) { // @!auth
     notifier, // @notifications
     offered: offeredChannels(templates, senders), // @notifications
     // payments:begin
+    billingMode,
+    billingCatalog,
     entitlements,
     payments,
     // payments:end
@@ -380,3 +497,31 @@ export function createServices({ db, kv }: Deps) { // @!auth
 }
 
 export type Services = ReturnType<typeof createServices>
+// payments:begin
+
+/**
+ * Retry failed or pending payment webhooks on a schedule. Skips a tick if the
+ * previous run is still in flight; returns a stop function.
+ */
+export function startPaymentInbox(
+  payments: Pick<Services["payments"], "processInbox">,
+  options: { intervalMs?: number; onError?: (err: unknown) => void } = {},
+): () => void {
+  const intervalMs = options.intervalMs ?? 60_000
+  const onError = options.onError ?? ((err: unknown) => console.error("payments inbox:", err))
+  let running = false
+  const tick = () => {
+    if (running) return
+    running = true
+    void payments
+      .processInbox()
+      .catch(onError)
+      .finally(() => {
+        running = false
+      })
+  }
+  tick()
+  const timer = setInterval(tick, intervalMs)
+  return () => clearInterval(timer)
+}
+// payments:end
