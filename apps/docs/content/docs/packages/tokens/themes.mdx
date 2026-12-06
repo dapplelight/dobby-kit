@@ -7,7 +7,7 @@ description: "CSS theme files and base styles. Pick one theme, then import base.
 
 ```css title="src/app.css"
 @import "tailwindcss";
-@import "@dobbykit/tokens/cinematic.css"; /* pick one theme */
+@import "@dobbykit/tokens/dobby.css"; /* pick one theme */
 @import "@dobbykit/tokens/base.css";      /* after the theme */
 ```
 
@@ -19,36 +19,14 @@ Dark mode: the `dark` class on any ancestor. Every theme defines light and dark.
 | --- | --- |
 | `@dobbykit/tokens/base.css` | Body defaults, scrollbars, focus outline, overlay animations, reduced-motion rule. Import after a theme. |
 | `@dobbykit/tokens/dobby.css` | The default. Warm off-white (near-black in dark), neutral chrome, green primary action. |
-| `@dobbykit/tokens/editorial.css` | Warm neutrals, green accent, dense data-first geometry. |
-| `@dobbykit/tokens/cinematic.css` | Dark-first, cool neutrals, violet accent, sharp radii, large type scale, slow motion. |
-| `@dobbykit/tokens/finance.css` | Editorial plus optional money slots: `--money-credit`, `--money-debit`, `--money-transfer`. |
 
 ### Pick a theme
 
-Import exactly one theme file. `finance.css` already imports `editorial.css`, so do not import both.
+Import the shipped theme file (or your own generated theme):
 
-<Tabs items={["Dobby", "Editorial", "Cinematic", "Finance"]}>
-  <Tab value="Dobby">
 ```css
 @import "@dobbykit/tokens/dobby.css";
 ```
-  </Tab>
-  <Tab value="Editorial">
-```css
-@import "@dobbykit/tokens/editorial.css";
-```
-  </Tab>
-  <Tab value="Cinematic">
-```css
-@import "@dobbykit/tokens/cinematic.css";
-```
-  </Tab>
-  <Tab value="Finance">
-```css
-@import "@dobbykit/tokens/finance.css";
-```
-  </Tab>
-</Tabs>
 
 ## The contract
 

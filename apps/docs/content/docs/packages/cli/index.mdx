@@ -211,13 +211,13 @@ With `--json` the result has the same shape as the MCP `check_app` tool, plus th
 ## Theme
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic --out src/brand.css
+bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base dobby --out src/brand.css
 bun path/to/dobby-kit/packages/cli/src/index.ts theme --import tokens.json --out src/brand.css
 ```
 
 | Flag | Values | Default | |
 | --- | --- | --- | --- |
-| `--base` | `dobby`, `editorial`, `cinematic`, `finance` | `editorial` | Shipped theme to layer over. |
+| `--base` | `dobby` | `dobby` | Shipped theme to layer over. |
 | `--mode` | `light`, `dark`, `both` | `both` | |
 | `--density` | `compact`, `comfortable`, `spacious` | none | For the whole app. |
 | `--format` | `css`, `tokens`, `figma` | `css` | `tokens` is W3C Design Tokens JSON; `figma` is the Variables API body. |

@@ -1043,7 +1043,7 @@ every failure either way.
 
 A 429 carries `code: "RATE_LIMITED"` and the `requestId`, like every other error.
 
-**Check the setup with `npx signet-doctor [dir]`.** The Durable Object needs a
+**Check the setup with `npx --package @dobbykit/server dobby-kit-doctor [dir]`.** The Durable Object needs a
 binding and a migration in wrangler config and an export from the Worker entry —
 three places no library can reach, each failing differently when wrong. The
 doctor checks all three, that the code's `c.env.X` matches the binding, and that

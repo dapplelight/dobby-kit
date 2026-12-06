@@ -14,7 +14,7 @@ const ok = (name: string, c: boolean, out = "") => {
   if (!c && out) console.log(out)
 }
 
-const tmp = mkdtempSync(join(tmpdir(), "signet-props-test-"))
+const tmp = mkdtempSync(join(tmpdir(), "dobby-kit-props-test-"))
 
 /** A built package: export path -> [js, d.ts]. */
 function pkg(name: string, modules: Record<string, [string, string]>) {

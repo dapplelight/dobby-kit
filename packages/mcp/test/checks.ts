@@ -41,12 +41,20 @@ ok(
 )
 
 // --- check_theme ------------------------------------------------------------
-for (const t of ["editorial", "cinematic"]) {
-  const r = checkTheme(theme(t))
-  ok(`check_theme: ${t} passes`, r.ok && r.contrast.checked > 20, r.findings)
+const dobby = theme("dobby")
+for (const [name, css] of [
+  ["dobby", dobby],
+  [
+    "custom fixture",
+    dobby
+      .replace('[data-theme="dobby"]', '[data-theme="custom"]')
+      .replace(/--primary:\s*#0d7b43;/, "--primary: #6d28d9;"),
+  ],
+] as const) {
+  const r = checkTheme(css)
+  ok(`check_theme: ${name} passes`, r.ok && r.contrast.checked > 20, r.findings)
 }
-const editorial = theme("editorial")
-const noRing = checkTheme(editorial.replace(/^\s*--color-ring:.*$/m, ""))
+const noRing = checkTheme(dobby.replace(/^\s*--color-ring:.*$/m, ""))
 ok(
   "check_theme: a missing required variable is named",
   noRing.findings.some(
@@ -54,9 +62,7 @@ ok(
   ),
   noRing.findings,
 )
-const pale = checkTheme(
-  editorial.replace(/(:root\s*\{[\s\S]*?--text-primary:)[^;]+;/, "$1 #dddddd;"),
-)
+const pale = checkTheme(dobby.replace(/(:root\s*\{[\s\S]*?--text-primary:)[^;]+;/, "$1 #dddddd;"))
 ok(
   "check_theme: low contrast fails with the ratio",
   pale.findings.some(
@@ -65,7 +71,7 @@ ok(
   pale.findings,
 )
 const withText = (value: string) =>
-  checkTheme(editorial.replace(/(:root\s*\{[\s\S]*?--text-primary:)[^;]+;/, `$1 ${value};`))
+  checkTheme(dobby.replace(/(:root\s*\{[\s\S]*?--text-primary:)[^;]+;/, `$1 ${value};`))
 const failsText = (r: ReturnType<typeof checkTheme>, says: RegExp) =>
   !r.ok && r.findings.some((f) => f.check === "contrast" && says.test(f.message))
 for (const value of ["oklch(0.95 0 0)", "oklch(95% 0 0 / 100%)", "hsl(0 0% 95%)", "#eee"]) {
@@ -99,13 +105,13 @@ ok(
   lastDecl.findings,
 )
 const stock = checkTheme(
-  editorial.replace("@theme inline {", "@theme inline {\n  --color-red-500: #ff0000;"),
+  dobby.replace("@theme inline {", "@theme inline {\n  --color-red-500: #ff0000;"),
 )
 ok(
   "check_theme: repainting stock red fails",
   stock.findings.some((f) => f.check === "contract.stock-palette"),
 )
-const sourced = checkTheme(`${editorial}\n@source "../../ui/src";`)
+const sourced = checkTheme(`${dobby}\n@source "../../ui/src";`)
 ok(
   "check_theme: @source in a theme fails",
   sourced.findings.some((f) => f.check === "contract.no-source"),
@@ -120,7 +126,7 @@ ok(
 const files = (list: { path: string; content: string }[]) =>
   Object.fromEntries(list.map((f) => [f.path, f.content]))
 const api = files(scaffoldFiles("my-api", "api", "dobby"))
-const web = files(scaffoldFiles("my-app", "web", "cinematic"))
+const web = files(scaffoldFiles("my-app", "web", "dobby"))
 const clean = checkApp(api)
 ok("check_app: the api template is clean", clean.ok && clean.warnings === 0, clean.findings)
 for (const c of [
@@ -196,7 +202,7 @@ const noExport = checkApp(
   with_(api, "src/index.ts", (s) => s.replace(/^export \{ RateLimitCounter \}.*$/m, "")),
 )
 ok(
-  "check_app: signet-doctor flags the missing Durable Object export",
+  "check_app: dobby-kit-doctor flags the missing Durable Object export",
   noExport.findings.some(
     (f) => f.check === "rate-limit-do" && f.message.includes("does not export RateLimitCounter"),
   ),
@@ -229,8 +235,7 @@ ok(
 )
 
 const repo = {
-  "packages/tokens/src/themes/editorial.css": editorial,
-  "packages/tokens/src/themes/cinematic.css": theme("cinematic"),
+  "packages/tokens/src/themes/dobby.css": dobby,
   "packages/ui/src/index.ts": readFileSync(`${ROOT}packages/ui/src/index.ts`, "utf8"),
 }
 const repoResult = checkApp(repo)
@@ -244,7 +249,7 @@ ok(
   has(
     checkApp({
       ...repo,
-      "packages/tokens/src/themes/editorial.css": `${editorial}\n:root { --money-credit: green; }`,
+      "packages/tokens/src/themes/dobby.css": `${dobby}\n:root { --money-credit: green; }`,
     }),
     "domain-vocabulary",
   ),
@@ -268,7 +273,7 @@ const walk = (dir: string): string[] =>
 const tmp = mkdtempSync(join(tmpdir(), "kit-mcp-"))
 try {
   for (const [name, template, theme] of [
-    ["web-app", "web", "cinematic"],
+    ["web-app", "web", "dobby"],
     ["api-app", "api", "dobby"],
   ] as const) {
     execFileSync(

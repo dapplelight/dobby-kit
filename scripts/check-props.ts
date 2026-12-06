@@ -186,7 +186,7 @@ const arg = (flag: string) => {
   const i = process.argv.indexOf(flag)
   return i < 0 ? undefined : resolve(process.argv[i + 1] ?? "")
 }
-const work = realpathSync(mkdtempSync(join(tmpdir(), "signet-props-")))
+const work = realpathSync(mkdtempSync(join(tmpdir(), "dobby-kit-props-")))
 try {
   const base = arg("--base") ?? (await published(work))
   const all = await compare(realpathSync(base), realpathSync(arg("--head") ?? UI), work)

@@ -12,7 +12,7 @@
  * No dependencies: plain functions, safe in a browser, a Worker or a CLI.
  */
 
-export type Base = "dobby" | "editorial" | "cinematic" | "finance"
+export type Base = "dobby"
 export type Mode = "light" | "dark"
 export type DensityLevel = "compact" | "comfortable" | "spacious"
 /** Runtime CSS variables of one mode, e.g. `{ "--primary": "#12833c" }`. */
@@ -178,7 +178,7 @@ type Recipe = {
   textMuted: number
   hint: number
   disabled: number
-  /** cinematic tints --accent with the brand; editorial keeps it neutral. */
+  /** Whether to tint --accent with the brand (false keeps it neutral). */
   brandAccent: boolean
   /** --card / --popover: which surface they use. */
   card: "bg" | "surface"
@@ -229,95 +229,8 @@ const DOBBY: Record<Mode, Recipe> = {
   },
 }
 
-const EDITORIAL: Record<Mode, Recipe> = {
-  light: {
-    chroma: 0.006,
-    bg: 0.985,
-    surface: 0.957,
-    elevated: 0.93,
-    borderSubtle: 0.93,
-    border: 0.872,
-    borderStrong: 0.8,
-    input: 0.872,
-    muted: 0.93,
-    text: 0.21,
-    secondary: 0.43,
-    textMuted: 0.5,
-    hint: 0.52,
-    disabled: 0.8,
-    brandAccent: false,
-    card: "surface",
-    popover: "bg",
-    secondaryBg: "elevated",
-  },
-  dark: {
-    chroma: 0.006,
-    bg: 0.15,
-    surface: 0.19,
-    elevated: 0.215,
-    borderSubtle: 0.245,
-    border: 0.285,
-    borderStrong: 0.345,
-    input: 0.3,
-    muted: 0.225,
-    text: 0.94,
-    secondary: 0.7,
-    textMuted: 0.64,
-    hint: 0.62,
-    disabled: 0.34,
-    brandAccent: false,
-    card: "surface",
-    popover: "elevated",
-    secondaryBg: "elevated",
-  },
-}
-
 const RECIPES: Record<Base, Record<Mode, Recipe>> = {
   dobby: DOBBY,
-  editorial: EDITORIAL,
-  finance: EDITORIAL,
-  cinematic: {
-    light: {
-      chroma: 0.012,
-      bg: 1,
-      surface: 0.97,
-      elevated: 0.94,
-      borderSubtle: 0.93,
-      border: 0.88,
-      borderStrong: 0.78,
-      input: 0.88,
-      muted: 0.955,
-      text: 0.14,
-      secondary: 0.38,
-      textMuted: 0.5,
-      hint: 0.52,
-      disabled: 0.82,
-      brandAccent: true,
-      card: "bg",
-      popover: "bg",
-      secondaryBg: "surface",
-    },
-    dark: {
-      chroma: 0.014,
-      bg: 0.12,
-      surface: 0.16,
-      elevated: 0.19,
-      borderSubtle: 0.21,
-      border: 0.25,
-      borderStrong: 0.32,
-      input: 0.3,
-      muted: 0.18,
-      text: 0.97,
-      secondary: 0.74,
-      textMuted: 0.64,
-      hint: 0.62,
-      disabled: 0.3,
-      brandAccent: true,
-      card: "surface",
-      popover: "elevated",
-      secondaryBg: "elevated",
-    },
-  },
 }
 
 /** Status hues stay universal (green good, red bad...); only their lightness follows the theme. */
@@ -474,26 +387,20 @@ function buildMode(brand: string, base: Base, mode: Mode, adjustments: Adjustmen
   v["--accent-primary"] = primary
   v["--accent-primary-fg"] = v["--primary-fg"] as string
   v["--accent-primary-subtle"] = withAlpha(primary, dark ? 0.12 : 0.1)
-  if (base === "finance") {
-    v["--money-credit"] = v["--accent-green"] as string
-    v["--money-debit"] = v["--text-primary"] as string
-    v["--money-transfer"] = v["--text-muted"] as string
-  }
   return v
 }
 
 /**
  * Derive a full colour theme from one brand colour.
  *
- *   const t = buildTheme({ brand: "#e11d48", base: "cinematic" })
+ *   const t = buildTheme({ brand: "#e11d48", base: "dobby" })
  *   writeFileSync("src/brand.css", toCss(t))
  *   t.adjustments  // tokens moved to reach their contrast floor
  */
 export function buildTheme(options: BuildThemeOptions): Theme {
   const brand = normalizeHex(options.brand)
-  const base = options.base ?? "editorial"
-  if (!(base in RECIPES))
-    throw new Error(`Unknown base "${base}". Use dobby, editorial, cinematic or finance.`)
+  const base = options.base ?? "dobby"
+  if (!(base in RECIPES)) throw new Error(`Unknown base "${base}". Use dobby.`)
   const mode = options.mode ?? "both"
   const adjustments: Adjustment[] = []
   const theme: Theme = { brand, base, adjustments }
@@ -507,9 +414,6 @@ export function buildTheme(options: BuildThemeOptions): Theme {
 
 const DARK_SELECTOR: Record<Base, string> = {
   dobby: '.dark,\n  [data-theme="dobby"]',
-  editorial: '.dark,\n  [data-theme="ui"]',
-  finance: '.dark,\n  [data-theme="ui"]',
-  cinematic: '.dark,\n  [data-theme="cinematic"]',
 }
 
 const densityVars = (d: Density | undefined): Vars =>
@@ -614,18 +518,22 @@ function hexOf(value: unknown, name: string): string {
   throw new Error(`${name}: not a colour value`)
 }
 
+const RETIRED_BASES = new Set(["editorial", "cinematic", "finance"])
+
 /**
  * Read DTCG JSON (as `toDesignTokens` writes it, or hand-edited) back into a
  * theme `toCss` can emit. Unknown groups are ignored; `base` falls back to the
- * `$extensions` entry, then editorial.
+ * `$extensions` entry, then dobby. Recognized retired base names migrate to dobby.
  */
 export function fromDesignTokens(json: DesignTokens, base?: Base): Theme {
-  const ext = (json.$extensions as Record<string, { brand?: string; base?: Base }> | undefined)?.[
+  const ext = (json.$extensions as Record<string, { brand?: string; base?: string }> | undefined)?.[
     EXT
   ]
+  const rawBase = base ?? ext?.base ?? "dobby"
+  const resolvedBase = RETIRED_BASES.has(rawBase) ? "dobby" : (rawBase as Base)
   const theme: Theme = {
     brand: ext?.brand ? normalizeHex(ext.brand) : "#000000",
-    base: base ?? ext?.base ?? "editorial",
+    base: resolvedBase,
     adjustments: [],
   }
   if (!(theme.base in RECIPES)) throw new Error(`Unknown base "${theme.base}"`)

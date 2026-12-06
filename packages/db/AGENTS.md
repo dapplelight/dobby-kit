@@ -21,7 +21,7 @@ Two cases: you are **writing app code** that uses the package, or you are
   from `./admin`, never hand-rolled unscoped queries. `authorize` decides;
   leave the secret-column defaults on and add `hidden` for anything else
   private.
-- New migration? Run `signet-db-check` on the new SQL files before committing.
+- New migration? Run `dobby-kit-db-check` on the new SQL files before committing.
 - Errors are `SignetDbError`; branch on `e.code`, and the message says how to
   fix it.
 

@@ -30,7 +30,7 @@ const ok = (n: string, c: boolean, d = "") => {
 
 rmSync(DIR, { recursive: true, force: true })
 try {
-  await $`bun run ${ROOT}/packages/create-dobby-kit/src/index.ts ${DIR} --theme cinematic`
+  await $`bun run ${ROOT}/packages/create-dobby-kit/src/index.ts ${DIR} --theme dobby`
     .cwd("/tmp")
     .quiet()
   ok("scaffolds", readdirSync(DIR).length > 0)
@@ -79,7 +79,7 @@ try {
   )
 
   const appCss = readFileSync(join(DIR, "src/app.css"), "utf8")
-  ok("theme substituted", appCss.includes("cinematic.css"))
+  ok("theme substituted", appCss.includes("dobby.css"))
   const html = readFileSync(join(DIR, "index.html"), "utf8")
   ok("app name substituted", html.includes(`<title>${NAME}</title>`))
   // Check the real placeholder tokens, not any "__" — the test app is named
@@ -139,7 +139,7 @@ try {
   ok("bundle mounts sonner's Toaster", js.includes("data-sonner-toaster"))
   ok(
     "bundle carries locales/en.json with the theme substituted",
-    js.includes("Running on the cinematic theme") && js.includes("Replace this page"),
+    js.includes("Running on the dobby theme") && js.includes("Replace this page"),
   )
   const en = readFileSync(join(DIR, "src/locales/en.json"), "utf8")
   ok("en.json has no placeholder", !anyPlaceholder(en))
@@ -161,23 +161,18 @@ try {
 
   const cssFile = readdirSync(join(DIR, "dist/assets")).find((f) => f.endsWith(".css"))!
   const css = readFileSync(join(DIR, "dist/assets", cssFile), "utf8")
-  // Cinematic values, not editorial ones — proves the theme reached the bundle.
+  // Dobby values — proves the theme reached the bundle.
   ok(
-    "bundle carries cinematic type scale",
-    css.includes(".text-sm{font-size:1rem"),
-    "(editorial would be 0.8125rem)",
+    "bundle carries dobby type scale",
+    css.includes(".text-sm{font-size:.8125rem") || css.includes(".text-sm{font-size:0.8125rem"),
   )
   ok(
-    "bundle carries cinematic radius",
-    css.includes(".rounded-lg{border-radius:.1875rem"),
-    "(editorial would be .75rem)",
+    "bundle carries dobby radius",
+    css.includes(".rounded-lg{border-radius:.625rem") ||
+      css.includes(".rounded-lg{border-radius:0.625rem"),
   )
-  ok(
-    "bundle carries cinematic primary",
-    css.includes("--primary:#6d28d9"),
-    "(editorial would be #16a34a)",
-  )
-  ok("bundle carries cinematic font", css.includes('--font-sans:"Inter"'))
+  ok("bundle carries dobby primary", css.includes("--primary:#0d7b43"))
+  ok("bundle carries dobby font", css.includes('--font-sans:"Geist Variable"'))
   // The Toaster's surface points at the contract's popover token, and that
   // token is emitted — an unresolved var would draw sonner's own white box.
   ok(

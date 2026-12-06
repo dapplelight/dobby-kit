@@ -42,8 +42,7 @@ bun install
 bun run dev
 ```
 
-Open `http://localhost:5173`. `--theme` is `dobby` (default), `editorial`,
-`cinematic` or `finance`; `--template api` scaffolds a Hono Worker instead.
+Open `http://localhost:5173`. `--theme` is `dobby` (default); `--template api` scaffolds a Hono Worker instead.
 Details in [packages/create-dobby-kit](packages/create-dobby-kit/README.md).
 
 To add Dobby Kit to an existing Vite + React + Tailwind v4 app:
@@ -96,10 +95,9 @@ theme; **16 more are optional** named slots (chart colours, focus ring, brand
 accents). `bun run test` in `packages/tokens` compiles every theme against the
 real components to prove the utilities resolve differently.
 
-Shipped themes: `dobby` (the default: warm off-white, near-black in dark, green
-primary action), `editorial` (calm, light-first), `cinematic` (dark-first,
-sharp radii, large type), and `finance`, an overlay that adds a spend-category
-palette to editorial. Swap one for another by changing the import.
+Shipped theme: `dobby` (the default: warm off-white, near-black in dark, green
+primary action). You can also generate a custom theme from any brand colour with
+`@dobbykit/tokens/theme` and swap it in by changing the import.
 
 To make your own, copy `packages/tokens/src/themes/dobby.css`, change the
 values and check it against the contract. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -110,7 +108,7 @@ Every export path and symbol is listed on one page in [API.md](API.md).
 
 | Package | What it is |
 |---|---|
-| `@dobbykit/tokens` | Themes (`dobby`, `editorial`, `cinematic`, `finance`) and base styles |
+| `@dobbykit/tokens` | Theme (`dobby`), theme builder, and base styles |
 | `@dobbykit/ui` | 63 token-driven React components, plus 9 page blocks and 19 screen modules |
 | `@dobbykit/lib` | Client: API client and error envelope, format, form, analytics, crypto |
 | `@dobbykit/server` | Workers/Hono: auth, http, env, middleware, notify, MCP, OAuth resource server, observability |

@@ -52,7 +52,10 @@ import { paywallRoutes } from "./routes/paywall.ts" // @!admin
 // privacy:begin
 import { privacyRoutes } from "./routes/privacy.ts"
 // privacy:end
-import { createServices, type Deps, TRUST } from "./services.ts" // @auth
+// auth:begin
+import { createServices, type Deps, type Services, TRUST } from "./services.ts" // @payments
+import { createServices, type Deps, TRUST } from "./services.ts" // @!payments
+// auth:end
 import { approvalRequest } from "./workflows.ts" // @workflows
 import { type Deps, TRUST } from "./services.ts" // @!auth
 
@@ -86,8 +89,14 @@ const INVITE_PREVIEW = /^\/api\/orgs\/invites\/[^/]+$/
  * The API. server.ts serves it (and the built web app) under Bun; tests call
  * `createApp(deps).request(...)` with an in-memory database.
  */
+// payments:begin
+export function createApp(deps: Deps, services?: Services) {
+  const s = services ?? createServices(deps)
+  // payments:end
+  // !payments:begin
 export function createApp(deps: Deps) {
   const s = createServices(deps) // @auth
+  // !payments:end
   const base = new Hono<AppEnv>().use("*", requestId())
   // Off unless server.ts passes `observability` (OBSERVABILITY=on): then a span
   // and a JSON log line pair per request, both carrying the trace id, and
@@ -105,18 +114,16 @@ export function createApp(deps: Deps) {
   }
   // Blocks cross-site form posts riding the session cookie. The web app is
   // served from this same origin, so nothing else needs trusting.
-  base.use("/api/*", csrfMiddleware()) // @!mobile
-  // mobile:begin
-  // Not the mobile token routes: they read the refresh token from the body
-  // (a form post, as OAuth has it), never the cookie, so a forged post has
-  // nothing to ride.
+  base.use("/api/*", csrfMiddleware()) // @!mobile|payments
+  // mobile|payments:begin
+  // Skip CSRF on routes that never read the session cookie.
   const csrf = csrfMiddleware()
-  base.use("/api/*", (c, next) =>
-    c.req.path === "/api/mobile/token" || c.req.path === "/api/mobile/revoke"
-      ? next()
-      : csrf(c, next),
-  )
-  // mobile:end
+  base.use("/api/*", (c, next) => {
+    if (c.req.path === "/api/mobile/token" || c.req.path === "/api/mobile/revoke") return next() // @mobile
+    if (c.req.path.startsWith("/api/webhooks/")) return next() // @payments
+    return csrf(c, next)
+  })
+  // mobile|payments:end
   base.use("/api/*", rateLimit<AppEnv>({ store: memoryStore(), trust: TRUST, max: 300 }))
   // auth:begin
   for (const path of SIGNED_IN) base.use(`${path}/*`, requireUser(s))

@@ -32,13 +32,13 @@ const FIXTURES: [string, string, string, string[]][] = [
   [
     "an invoice dashboard with a visitors chart, a login screen and a checkout",
     "full",
-    "finance",
+    "dobby",
     ["analytics-dashboard", "auth-page", "checkout-summary"],
   ],
   [
     "a movie gallery with an onboarding flow and a not found page",
     "web",
-    "cinematic",
+    "dobby",
     ["onboarding", "error-page"],
   ],
   [
@@ -153,7 +153,7 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
 
 // An explicit template wins over the picked one; api never gets a theme.
 ok("--template full wins", describeApp("a team inbox", { template: "full" }).template === "full")
-ok("--theme wins", describeApp("an invoice list", { theme: "cinematic" }).theme === "cinematic")
+ok("--theme wins", describeApp("an invoice list", { theme: "dobby" }).theme === "dobby")
 
 const agents = renderAgents("my-app", describeApp("a pricing page", {}), runner)
 ok("AGENTS.md is under 30 lines", agents.split("\n").length < 30, agents.split("\n").length)

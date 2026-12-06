@@ -5,7 +5,8 @@ import { z } from "zod"
 // never from process.env directly. Bun loads the env file on its own;
 // create-dobby-kit wrote one with fresh secrets. It is gitignored, so set
 // these on your host too.
-export const envSchema = z.object({
+const baseEnvSchema = z.object({ // @payments
+export const envSchema = z.object({ // @!payments
   APP_ENV: z.enum(["development", "staging", "production"]).default("development"),
   PORT: z.coerce.number().default(3000),
   /** The SQLite file. ":memory:" for a throwaway database. */
@@ -25,10 +26,10 @@ export const envSchema = z.object({
   // payments:begin
   /**
    * "fake": Upgrade switches the plan at once and no money moves. Refused in
-   * staging and production. "razorpay": webhooks through kit-payments
-   * (see README).
+   * staging and production. "razorpay" or "stripe": real checkout and webhooks
+   * through kit-payments (see README).
    */
-  BILLING: z.enum(["fake", "razorpay"]).default("fake"),
+  BILLING: z.enum(["fake", "razorpay", "stripe"]).default("fake"),
   // payments:end
   // orgs:begin
   /**
@@ -48,6 +49,33 @@ export const envSchema = z.object({
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  /**
+   * Active gateway plan/price id for Pro monthly checkout (e.g. Stripe
+   * `price_...` or Razorpay `plan_...`). Required when BILLING is "razorpay"
+   * or "stripe".
+   */
+  BILLING_PRO_MONTHLY_ID: z.string().optional(),
+  /**
+   * Optional active gateway plan/price id for Pro yearly checkout. When set,
+   * yearly billing is exposed in the billing catalog and checkout route.
+   */
+  BILLING_PRO_YEARLY_ID: z.string().optional(),
+  /**
+   * Comma-separated historical gateway plan/price ids that still map to Pro
+   * in billing.plans so existing subscribers' renewals remain recognized
+   * after rotating BILLING_PRO_MONTHLY_ID or BILLING_PRO_YEARLY_ID.
+   */
+  BILLING_PRO_LEGACY_IDS: z.string().default(""),
+  /**
+   * Catalog currency (ISO 4217) and Pro prices in minor units (paise/cents)
+   * served by GET /api/billing and used by checkout. Keep these aligned with
+   * the gateway plan/price ids above.
+   */
+  BILLING_CURRENCY: z.string().min(3).max(3).default("INR"),
+  BILLING_PRO_MONTHLY_AMOUNT: z.coerce.number().int().positive().default(49900),
+  BILLING_PRO_YEARLY_AMOUNT: z.coerce.number().int().positive().default(499000),
   // payments:end
   // ai:begin
   /**
@@ -62,6 +90,21 @@ export const envSchema = z.object({
   MCP: z.enum(["on", "off"]).default("on"),
   // mcp:end
 })
+// payments:begin
+
+export const envSchema = baseEnvSchema.superRefine((data, ctx) => {
+  if (
+    (data.BILLING === "razorpay" || data.BILLING === "stripe") &&
+    !data.BILLING_PRO_MONTHLY_ID?.trim()
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["BILLING_PRO_MONTHLY_ID"],
+      message: `BILLING=${data.BILLING} requires BILLING_PRO_MONTHLY_ID (a real gateway plan or price id).`,
+    })
+  }
+})
+// payments:end
 
 export type Env = z.infer<typeof envSchema>
 

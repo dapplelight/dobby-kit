@@ -11,7 +11,7 @@
  */
 
 import { isErrorEnvelope } from "./contract.js"
-import { ApiError, AuthError, TimeoutError } from "./errors.js"
+import { ApiError, AuthError, NetworkError, TimeoutError } from "./errors.js"
 import { isRetryable } from "./query-client.js"
 
 export type ApiClientOptions = {
@@ -104,29 +104,141 @@ export function qs(params: Record<string, QueryValue | readonly QueryValue[]>): 
   return s ? `?${s}` : ""
 }
 
+/**
+ * Combine a caller's AbortSignal with our timeout clock without requiring
+ * `AbortSignal.any` (missing on React Native / Hermes and older mobile browsers).
+ * Always call `cleanup()` in `finally` to detach listeners from the caller's signal.
+ */
+const signalCleanupRegistry =
+  typeof FinalizationRegistry === "function"
+    ? new FinalizationRegistry<() => void>((cleanup) => cleanup())
+    : null
+
+const bodySignalControllers =
+  typeof WeakMap === "function" ? new WeakMap<object, AbortController>() : null
+
+function combineSignals(
+  caller: AbortSignal | null | undefined,
+  clock: AbortSignal,
+): {
+  signal: AbortSignal
+  cleanupAll: () => void
+  attachResponse: (res: Response) => void
+} {
+  const noop = () => {}
+  if (!caller) return { signal: clock, cleanupAll: noop, attachResponse: noop }
+  if (typeof AbortSignal.any === "function") {
+    return { signal: AbortSignal.any([caller, clock]), cleanupAll: noop, attachResponse: noop }
+  }
+  const merged = new AbortController()
+  if (caller.aborted) {
+    merged.abort(caller.reason)
+    return { signal: merged.signal, cleanupAll: noop, attachResponse: noop }
+  }
+  if (clock.aborted) {
+    merged.abort(clock.reason)
+    return { signal: merged.signal, cleanupAll: noop, attachResponse: noop }
+  }
+  const weakRef = typeof WeakRef === "function" ? new WeakRef(merged) : null
+  // Hold the controller strongly while headers are in-flight (or when WeakRef is
+  // unavailable); never reference `merged` inside inner closures so the shared
+  // lexical environment cannot pin it after `strongCtrl` is cleared.
+  let strongCtrl: AbortController | null = merged
+  let cleaned = false
+  let registeredToken: object | undefined
+  const getCtrl = () => strongCtrl ?? weakRef?.deref()
+  const cleanupAll = () => {
+    if (cleaned) return
+    cleaned = true
+    strongCtrl = null
+    if (registeredToken) {
+      signalCleanupRegistry?.unregister(registeredToken)
+      registeredToken = undefined
+    }
+    caller.removeEventListener("abort", onCaller)
+    clock.removeEventListener("abort", onClock)
+  }
+  const onClock = () => {
+    const ctrl = getCtrl()
+    cleanupAll()
+    ctrl?.abort(clock.reason)
+  }
+  const onCaller = () => {
+    const ctrl = getCtrl()
+    cleanupAll()
+    ctrl?.abort(caller.reason)
+  }
+  caller.addEventListener("abort", onCaller, { once: true })
+  clock.addEventListener("abort", onClock, { once: true })
+  return {
+    signal: merged.signal,
+    cleanupAll,
+    attachResponse(res: Response) {
+      clock.removeEventListener("abort", onClock)
+      if (cleaned) return
+      const body = res.body
+      if (!body) {
+        cleanupAll()
+        return
+      }
+      if (weakRef && bodySignalControllers && strongCtrl) {
+        // Tie controller lifetime to the underlying body stream (kept alive by
+        // active readers and Response.clone() tees), not the Response wrapper.
+        bodySignalControllers.set(body, strongCtrl)
+        strongCtrl = null
+      }
+      if (signalCleanupRegistry) {
+        registeredToken = {}
+        signalCleanupRegistry.register(body, cleanupAll, registeredToken)
+      }
+    },
+  }
+}
+
 export function createApiClient(opts: ApiClientOptions = {}) {
   const baseUrl = (opts.baseUrl ?? "").replace(/\/$/, "")
   const ms = opts.timeoutMs ?? 0
 
   /** `fetch`, with `timeoutMs` applied to the response headers. Unset: plain `fetch`. */
   async function fetchTimed(url: string, init: RequestInit): Promise<Response> {
-    if (!(ms > 0)) return fetch(url, init)
+    if (!(ms > 0)) {
+      try {
+        return await fetch(url, init)
+      } catch (cause) {
+        if (!init.signal?.aborted && cause instanceof TypeError) throw new NetworkError(cause)
+        throw cause
+      }
+    }
     const clock = new AbortController()
     const timer = setTimeout(() => clock.abort(), ms)
-    const signal = init.signal ? AbortSignal.any([init.signal, clock.signal]) : clock.signal
+    const { signal, cleanupAll, attachResponse } = combineSignals(init.signal, clock.signal)
     // Raced as well as signalled: a fetch that ignores the signal must still reject.
+    let onAbort: (() => void) | undefined
     const expired = new Promise<never>((_, reject) => {
-      if (signal.aborted) reject(signal.reason)
-      signal.addEventListener("abort", () => reject(signal.reason), { once: true })
+      if (signal.aborted) {
+        reject(signal.reason)
+        return
+      }
+      onAbort = () => reject(signal.reason)
+      signal.addEventListener("abort", onAbort, { once: true })
     })
     const requestId = new Headers(init.headers).get("x-request-id") ?? undefined
+    let settledRes: Response | undefined
     try {
-      return await Promise.race([fetch(url, { ...init, signal }), expired])
+      settledRes = await Promise.race([fetch(url, { ...init, signal }), expired])
+      return settledRes
     } catch (cause) {
       // Only our clock makes a TimeoutError; the caller's own abort stays an abort.
-      throw clock.signal.aborted && !init.signal?.aborted ? new TimeoutError(ms, requestId) : cause
+      if (clock.signal.aborted && !init.signal?.aborted) throw new TimeoutError(ms, requestId)
+      if (!init.signal?.aborted && cause instanceof TypeError) throw new NetworkError(cause)
+      throw cause
     } finally {
       clearTimeout(timer)
+      if (onAbort) signal.removeEventListener("abort", onAbort)
+      // Keep caller cancellation wired while the response body may still stream,
+      // and release when empty or garbage-collected.
+      if (settledRes) attachResponse(settledRes)
+      else cleanupAll()
     }
   }
 
@@ -301,13 +413,19 @@ export function createRpcClient<C>(
       let res: Response
       const clock = new AbortController()
       const timer = ms > 0 ? setTimeout(() => clock.abort(), ms) : undefined
-      const signal = init.signal ? AbortSignal.any([init.signal, clock.signal]) : clock.signal
+      const { signal, cleanupAll, attachResponse } = combineSignals(init.signal, clock.signal)
       // Raced as well as signalled: a custom fetch (a service binding, a test's
       // app.request) may ignore the signal.
+      let onAbort: (() => void) | undefined
       const expired = new Promise<never>((_, reject) => {
-        if (signal.aborted) reject(signal.reason)
-        signal.addEventListener("abort", () => reject(signal.reason), { once: true })
+        if (signal.aborted) {
+          reject(signal.reason)
+          return
+        }
+        onAbort = () => reject(signal.reason)
+        signal.addEventListener("abort", onAbort, { once: true })
       })
+      let settledRes: Response | undefined
       try {
         res = await Promise.race([
           withToken(opts, (auth) =>
@@ -320,15 +438,23 @@ export function createRpcClient<C>(
           ),
           expired,
         ])
+        settledRes = res
       } catch (cause) {
         // Only our clock makes a TimeoutError; the caller's own abort stays an abort.
         const err =
-          clock.signal.aborted && !init.signal?.aborted ? new TimeoutError(ms, requestId) : cause
+          clock.signal.aborted && !init.signal?.aborted
+            ? new TimeoutError(ms, requestId)
+            : !init.signal?.aborted && cause instanceof TypeError
+              ? new NetworkError(cause)
+              : cause
         if (!idempotent || attempt >= retries || init.signal?.aborted) throw err
         await sleep(500 * 2 ** attempt)
         continue
       } finally {
         clearTimeout(timer)
+        if (onAbort) signal.removeEventListener("abort", onAbort)
+        if (settledRes) attachResponse(settledRes)
+        else cleanupAll()
       }
       if (res.status === 401) {
         const err = await toAuthError(res)

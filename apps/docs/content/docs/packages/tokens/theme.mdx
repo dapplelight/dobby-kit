@@ -9,13 +9,13 @@ description: "One brand colour in, every colour token of a theme out, contrast-c
 import { writeFileSync } from "node:fs"
 import { buildTheme, toCss } from "@dobbykit/tokens/theme"
 
-const theme = buildTheme({ brand: "#e11d48", base: "cinematic" })
+const theme = buildTheme({ brand: "#e11d48", base: "dobby" })
 
 writeFileSync("src/brand.css", toCss(theme))
 console.log(theme.adjustments) // tokens moved to reach contrast
 ```
 
-Import `brand.css` in place of the base theme, before `base.css`. Or from the [CLI](/docs/packages/cli): `bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic > src/brand.css`.
+Import `brand.css` in place of the base theme, before `base.css`. Or from the [CLI](/docs/packages/cli): `bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base dobby > src/brand.css`.
 
 Text tokens reach WCAG 4.5:1 on every surface they sit on; focus and chart colours 3:1. A pale brand comes back darker in light mode, with the change listed in `adjustments`. The result overrides colours only: radius, type, spacing and motion stay the base theme's.
 
@@ -41,7 +41,7 @@ Text tokens reach WCAG 4.5:1 on every surface they sit on; focus and chart colou
 | Option | Type | Default | |
 | --- | --- | --- | --- |
 | `brand` | `string` | required | `#rgb` or `#rrggbb`. |
-| `base` | `"dobby" \| "editorial" \| "cinematic" \| "finance"` | `"editorial"` | Shipped theme to layer over. Throws on others. |
+| `base` | `"dobby"` | `"dobby"` | Shipped theme to layer over. Throws on others. |
 | `mode` | `"light" \| "dark" \| "both"` | `"both"` | Which modes to build. |
 | `density` | `Density` | none | `all` or a slot, each `compact`, `comfortable` or `spacious`. |
 
