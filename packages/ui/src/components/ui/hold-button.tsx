@@ -81,19 +81,29 @@ function HoldButton({
   React.useEffect(() => {
     hold.setOptions({ id, holdMs, disabled, onConfirm })
   })
-  React.useEffect(() => () => hold.destroy(), [hold])
+  React.useEffect(
+    () => () => {
+      hold.api.release()
+      hold.destroy()
+    },
+    [hold],
+  )
 
   React.useEffect(() => {
     if (!ref.current) return
     // ponytail: bindHold keeps its own (no-op) timer beside the definition's; a
     // DOM-only input binder without timing would drop it.
-    return bindHold(ref.current, {
+    const unbind = bindHold(ref.current, {
       delay: holdMs,
       disabled: () => hold.get().done || hold.get().disabled,
       onPress: () => hold.api.press(),
       onEnd: () => hold.api.release(),
       onHold: () => false,
     })
+    return () => {
+      unbind()
+      hold.api.release()
+    }
   }, [hold, holdMs])
 
   const root = hold.part("root").attrs

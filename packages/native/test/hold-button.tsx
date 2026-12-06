@@ -33,5 +33,12 @@ ok("early release: nothing fired", early === 0 && !b.get().holding && !b.get().d
 const c = holdButton({ id: "c", holdMs: 10, disabled: true, onConfirm: () => early++ })
 ok("disabled refuses press", !c.api.press())
 
+let afterDestroy = 0
+const d = holdButton({ id: "d", holdMs: 30, onConfirm: () => afterDestroy++ })
+d.api.press()
+d.destroy()
+await wait(60)
+ok("destroy cancels pending hold timer", afterDestroy === 0, afterDestroy)
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

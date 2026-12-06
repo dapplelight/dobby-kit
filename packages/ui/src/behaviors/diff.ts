@@ -39,6 +39,76 @@ export interface DiffFile {
 
 const HUNK_RE = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/
 
+function pushUtf8(bytes: number[], cp: number): void {
+  if (cp <= 0x7f) {
+    bytes.push(cp)
+  } else if (cp <= 0x7ff) {
+    bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f))
+  } else if (cp <= 0xffff) {
+    bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f))
+  } else {
+    bytes.push(
+      0xf0 | (cp >> 18),
+      0x80 | ((cp >> 12) & 0x3f),
+      0x80 | ((cp >> 6) & 0x3f),
+      0x80 | (cp & 0x3f),
+    )
+  }
+}
+
+function decodeUtf8(bytes: readonly number[]): string {
+  let out = ""
+  for (let i = 0; i < bytes.length; ) {
+    const b0 = bytes[i++] as number
+    if (b0 < 0x80) {
+      out += String.fromCharCode(b0)
+    } else if (b0 >= 0xc2 && b0 <= 0xdf && i < bytes.length) {
+      const b1 = bytes[i] as number
+      if ((b1 & 0xc0) === 0x80) {
+        i++
+        out += String.fromCharCode(((b0 & 0x1f) << 6) | (b1 & 0x3f))
+      } else {
+        out += "\ufffd"
+      }
+    } else if (b0 >= 0xe0 && b0 <= 0xef && i + 1 < bytes.length) {
+      const b1 = bytes[i] as number
+      const b2 = bytes[i + 1] as number
+      const cp = ((b0 & 0x0f) << 12) | ((b1 & 0x3f) << 6) | (b2 & 0x3f)
+      if (
+        (b1 & 0xc0) === 0x80 &&
+        (b2 & 0xc0) === 0x80 &&
+        cp >= 0x800 &&
+        !(cp >= 0xd800 && cp <= 0xdfff)
+      ) {
+        i += 2
+        out += String.fromCharCode(cp)
+      } else {
+        out += "\ufffd"
+      }
+    } else if (b0 >= 0xf0 && b0 <= 0xf4 && i + 2 < bytes.length) {
+      const b1 = bytes[i] as number
+      const b2 = bytes[i + 1] as number
+      const b3 = bytes[i + 2] as number
+      const cp = ((b0 & 0x07) << 18) | ((b1 & 0x3f) << 12) | ((b2 & 0x3f) << 6) | (b3 & 0x3f)
+      if (
+        (b1 & 0xc0) === 0x80 &&
+        (b2 & 0xc0) === 0x80 &&
+        (b3 & 0xc0) === 0x80 &&
+        cp >= 0x10000 &&
+        cp <= 0x10ffff
+      ) {
+        i += 3
+        out += String.fromCodePoint(cp)
+      } else {
+        out += "\ufffd"
+      }
+    } else {
+      out += "\ufffd"
+    }
+  }
+  return out
+}
+
 function decodeGitPath(raw: string): string {
   if (!(raw.startsWith('"') && raw.endsWith('"'))) return raw
   const bytes: number[] = []
@@ -46,7 +116,9 @@ function decodeGitPath(raw: string): string {
   for (let i = 0; i < inner.length; i++) {
     const ch = inner[i]
     if (ch !== "\\") {
-      for (const b of new TextEncoder().encode(ch)) bytes.push(b)
+      const cp = inner.codePointAt(i) as number
+      pushUtf8(bytes, cp)
+      if (cp > 0xffff) i++
       continue
     }
     const next = inner[++i]
@@ -70,10 +142,42 @@ function decodeGitPath(raw: string): string {
       '"': 34,
       "\\": 92,
     }
-    if (next in esc) bytes.push(esc[next])
-    else for (const b of new TextEncoder().encode(next)) bytes.push(b)
+    if (next in esc) bytes.push(esc[next] as number)
+    else {
+      const cp = inner.codePointAt(i) as number
+      pushUtf8(bytes, cp)
+      if (cp > 0xffff) i++
+    }
   }
-  return new TextDecoder().decode(new Uint8Array(bytes))
+  return decodeUtf8(bytes)
+}
+
+function parseDiffGitHeader(line: string): [string | null, string | null] {
+  const rest = line.slice("diff --git ".length)
+  if (rest.startsWith('"')) {
+    const m = /^("(?:\\.|[^"])+") (.+)$/.exec(rest)
+    if (m) return [stripPrefix(m[1] as string, true), stripPrefix(m[2] as string, true)]
+  }
+  if (rest.endsWith('"')) {
+    const m = /^(.+) ("(?:\\.|[^"])+")$/.exec(rest)
+    if (m) return [stripPrefix(m[1] as string, true), stripPrefix(m[2] as string, true)]
+  }
+  if (rest.startsWith("a/") && rest.length >= 5 && (rest.length - 5) % 2 === 0) {
+    const half = (rest.length - 5) / 2
+    if (
+      rest.slice(2 + half, 5 + half) === " b/" &&
+      rest.slice(2, 2 + half) === rest.slice(5 + half)
+    ) {
+      const path = rest.slice(2, 2 + half)
+      return [path, path]
+    }
+  }
+  if (rest.startsWith("a/")) {
+    const sep = rest.indexOf(" b/")
+    if (sep > 2) return [rest.slice(2, sep), rest.slice(sep + 3)]
+  }
+  const m = /^(\S+) (\S+)$/.exec(rest)
+  return [m?.[1] ? stripPrefix(m[1], true) : null, m?.[2] ? stripPrefix(m[2], true) : null]
 }
 
 function stripPrefix(p: string, isGit: boolean): string | null {
@@ -139,9 +243,13 @@ export function parseDiff(text: string): DiffFile[] {
       if (last) last.noNewline = true
     } else if (line.startsWith("diff --git ")) {
       const f = startFile(true)
-      const m = /^diff --git ("(?:\\.|[^"])+"|\S+) ("(?:\\.|[^"])+"|\S+)$/.exec(line)
-      f.oldPath = m?.[1] ? stripPrefix(m[1], true) : null
-      f.newPath = m?.[2] ? stripPrefix(m[2], true) : null
+      const [oldPath, newPath] = parseDiffGitHeader(line)
+      f.oldPath = oldPath
+      f.newPath = newPath
+    } else if (line.startsWith("rename from ") && file) {
+      file.oldPath = decodeGitPath(line.slice(12))
+    } else if (line.startsWith("rename to ") && file) {
+      file.newPath = decodeGitPath(line.slice(10))
     } else if (line.startsWith("--- ")) {
       const f = file && !file.hunks.length ? file : startFile(false)
       f.oldPath = stripPrefix(line.slice(4), isGit)

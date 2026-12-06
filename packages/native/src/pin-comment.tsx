@@ -68,7 +68,7 @@ export interface PinCommentProps {
   defaultAdding?: boolean
   onAddingChange?: (adding: boolean) => void
   /** Heard when the sheet's Post button sends a comment. */
-  onPostComment?: (pinId: string, text: string) => void
+  onPostComment?: (pinId: string, text: string) => void | Promise<void>
   /** Heard when the sheet's Resolve (or Reopen) button is pressed. */
   onResolve?: (pinId: string, resolved: boolean) => void
   /** Width over height of the image. Default 16 / 10. */
@@ -197,15 +197,20 @@ export function PinComment({
   const label = (p: Pin, n: number) =>
     l.pin(n, firstWords(p.comments?.[0]?.text ?? p.note) || undefined)
 
-  const post = () => {
+  const post = async () => {
     const text = draft.trim()
     if (!text || !pin) return
-    onPostComment?.(pin.id, text)
-    setDrafts((prev) => {
-      const next = { ...prev }
-      delete next[pin.id]
-      return next
-    })
+    const pinId = pin.id
+    try {
+      await Promise.resolve(onPostComment?.(pinId, text))
+      setDrafts((prev) => {
+        const next = { ...prev }
+        delete next[pinId]
+        return next
+      })
+    } catch {
+      // Keep the draft when posting fails so the user can retry.
+    }
   }
 
   const button = (

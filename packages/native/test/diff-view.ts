@@ -73,5 +73,71 @@ ok(
   toggled,
 )
 
+// Quoted UTF-8 Git paths decode without TextEncoder / TextDecoder globals (Hermes).
+const g = globalThis as { TextDecoder?: unknown; TextEncoder?: unknown }
+const savedDecoder = g.TextDecoder
+const savedEncoder = g.TextEncoder
+g.TextDecoder = undefined
+g.TextEncoder = undefined
+try {
+  const utf8Diff = `diff --git "a/caf\\303\\251/\\346\\227\\245 \\360\\237\\232\\200.ts" "b/caf\\303\\251/\\346\\227\\245 \\360\\237\\232\\200.ts"
+--- "a/caf\\303\\251/\\346\\227\\245 \\360\\237\\232\\200.ts"
++++ "b/caf\\303\\251/\\346\\227\\245 \\360\\237\\232\\200.ts"
+@@ -1 +1 @@
+-old
++new
+`
+  const utf8Files = parseDiff(utf8Diff)
+  ok(
+    "quoted UTF-8 git path decodes without TextDecoder",
+    utf8Files.length === 1 && utf8Files[0]?.path === "café/日 🚀.ts",
+    utf8Files[0]?.path,
+  )
+} finally {
+  g.TextDecoder = savedDecoder
+  g.TextEncoder = savedEncoder
+}
+
+// Rename-only, mode-only, and binary diffs with unquoted spaces and no ---/+++ headers.
+const headerOnlyDiff = `diff --git a/old dir/file name.ts b/new dir/file name.ts
+similarity index 100%
+rename from old dir/file name.ts
+rename to new dir/file name.ts
+diff --git a/my folder/my script.sh b/my folder/my script.sh
+old mode 100644
+new mode 100755
+diff --git a/my folder/my image.png b/my folder/my image.png
+index 1234567..89abcdef 100644
+Binary files a/my folder/my image.png and b/my folder/my image.png differ
+diff --git a/my folder/new image.png b/my folder/new image.png
+new file mode 100644
+index 0000000..89abcdef
+Binary files /dev/null and b/my folder/new image.png differ
+`
+const headerOnly = parseDiff(headerOnlyDiff)
+ok(
+  "rename-only with unquoted spaces",
+  headerOnly[0]?.status === "renamed" &&
+    headerOnly[0]?.oldPath === "old dir/file name.ts" &&
+    headerOnly[0]?.newPath === "new dir/file name.ts" &&
+    headerOnly[0]?.path === "new dir/file name.ts",
+  headerOnly[0],
+)
+ok(
+  "mode-only with unquoted spaces",
+  headerOnly[1]?.status === "modified" && headerOnly[1]?.path === "my folder/my script.sh",
+  headerOnly[1],
+)
+ok(
+  "binary modified with unquoted spaces",
+  headerOnly[2]?.status === "modified" && headerOnly[2]?.path === "my folder/my image.png",
+  headerOnly[2],
+)
+ok(
+  "binary added with unquoted spaces",
+  headerOnly[3]?.status === "added" && headerOnly[3]?.path === "my folder/new image.png",
+  headerOnly[3],
+)
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

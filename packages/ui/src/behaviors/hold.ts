@@ -3,7 +3,7 @@
 // It owns the state (holding, done), the timing (`holdMs`) and the event
 // (`onConfirm`, once). A renderer only turns its own input into `api.press()`
 // and `api.release()` and draws `holding` / `done` with its own primitives.
-import { defineComponent } from "./define.js"
+import { type ComponentInstance, defineComponent } from "./define.js"
 
 /** How long a press must last before `onConfirm` runs, in milliseconds. */
 export const HOLD_MS = 1200
@@ -30,7 +30,7 @@ export interface HoldApi {
   release(): void
 }
 
-export const holdButton = defineComponent<HoldOptions, HoldState, HoldApi>({
+const baseHoldButton = defineComponent<HoldOptions, HoldState, HoldApi>({
   name: "hold-button",
   options: { holdMs: "number", disabled: "boolean", onConfirm: "callback" },
   state: (o) => ({
@@ -73,3 +73,19 @@ export const holdButton = defineComponent<HoldOptions, HoldState, HoldApi>({
     }),
   }),
 })
+
+export function holdButton(
+  options: HoldOptions & { id: string },
+): ComponentInstance<HoldState, HoldApi, HoldOptions> {
+  const instance = baseHoldButton(options)
+  return {
+    ...instance,
+    get api() {
+      return instance.api
+    },
+    destroy() {
+      instance.api.release()
+      instance.destroy()
+    },
+  }
+}

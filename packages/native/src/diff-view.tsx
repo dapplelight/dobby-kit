@@ -44,7 +44,7 @@ export interface DiffViewProps {
   /** Called when a file opens or closes. */
   onFileToggle?: (path: string, open: boolean) => void
   /** Shows a copy button on each file header; called with the file's path. */
-  onCopyPath?: (path: string) => void
+  onCopyPath?: (path: string) => void | Promise<void>
   /** Default "editorial". */
   theme?: ThemeName
   /** Defaults to the OS scheme. */
@@ -357,9 +357,13 @@ export function DiffView({
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={copied ? l.copied : l.copyPath(file.path)}
-                    onPress={() => {
-                      onCopyPath(file.path)
-                      setCopiedPath(file.path)
+                    onPress={async () => {
+                      try {
+                        await Promise.resolve(onCopyPath(file.path))
+                        setCopiedPath(file.path)
+                      } catch {
+                        // Leave copy state unchanged when copying fails.
+                      }
                     }}
                     style={({ pressed }) => ({
                       width: 44,

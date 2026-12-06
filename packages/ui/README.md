@@ -390,6 +390,8 @@ import { DiffView } from "@dobbykit/ui"
   diff={gitDiffText}
   annotations={[{ file: "src/app.ts", line: 12, tone: "info", content: "Renamed here.", actions: <Button size="sm">OK</Button> }]}
 />
+```
+
 `LogView`: a live log that follows new lines until the reader scrolls up,
 then offers "Jump to latest". Search marks every match; copy takes it all.
 

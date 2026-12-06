@@ -22,6 +22,7 @@ const GROUPS: [string, [string, string][]][] = [
     "Frontend",
     [
       ["ui", "UI"],
+      ["native", "Native"],
       ["tokens", "Tokens"],
       ["lib", "Client Lib"],
     ],
