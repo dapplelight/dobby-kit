@@ -21,21 +21,119 @@ import { renderElement } from "@ui-sdk/react/primitive"
 import type * as React from "react"
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react"
 import { slotRender } from "../../lib/sdk-part.js"
 import { cn } from "../../lib/utils.js"
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
 
-function assignRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value)
-  else if (ref && "current" in ref) (ref as React.MutableRefObject<T | null>).current = value
+function setRef<T>(ref: React.Ref<T> | undefined, value: T | null): (() => void) | undefined {
+  if (typeof ref === "function") {
+    const cleanup = ref(value)
+    return typeof cleanup === "function" ? cleanup : undefined
+  }
+  if (ref && "current" in ref) {
+    ;(ref as React.MutableRefObject<T | null>).current = value
+  }
+  return undefined
+}
+
+const composedPopupRefs = new WeakMap<object, WeakMap<object, React.RefCallback<HTMLElement>>>()
+
+function composePopupRef(
+  a: React.Ref<HTMLElement> | undefined,
+  b: React.Ref<HTMLElement> | undefined,
+): React.Ref<HTMLElement> | undefined {
+  if (!a) return b
+  if (!b) return a
+  if (a === b) return a
+  let inner = composedPopupRefs.get(a)
+  if (!inner) {
+    inner = new WeakMap()
+    composedPopupRefs.set(a, inner)
+  }
+  let composed = inner.get(b)
+  if (!composed) {
+    composed = (el: HTMLElement | null) => {
+      const cleanupA = setRef(a, el)
+      const cleanupB = setRef(b, el)
+      if (el === null) return
+      return () => {
+        if (cleanupA) cleanupA()
+        else setRef(a, null)
+        if (cleanupB) cleanupB()
+        else setRef(b, null)
+      }
+    }
+    inner.set(b, composed)
+  }
+  return composed
+}
+
+type ControllerContentIdEntry = {
+  owner: object | undefined
+  value: string | undefined
+  listeners: Set<() => void>
+}
+
+const controllerContentIds = new WeakMap<object, ControllerContentIdEntry>()
+
+function getControllerContentIdEntry(controller: object): ControllerContentIdEntry {
+  let entry = controllerContentIds.get(controller)
+  if (!entry) {
+    entry = { owner: undefined, value: undefined, listeners: new Set() }
+    controllerContentIds.set(controller, entry)
+  }
+  return entry
+}
+
+function setControllerContentId(
+  controller: object | undefined,
+  owner: object,
+  id: string | undefined,
+) {
+  if (!controller) return
+  const entry = getControllerContentIdEntry(controller)
+  entry.owner = owner
+  if (entry.value === id) return
+  entry.value = id
+  for (const listener of entry.listeners) listener()
+}
+
+function clearControllerContentId(controller: object | undefined, owner: object) {
+  if (!controller) return
+  const entry = controllerContentIds.get(controller)
+  if (!entry || entry.owner !== owner) return
+  entry.owner = undefined
+  if (entry.value === undefined) return
+  entry.value = undefined
+  for (const listener of entry.listeners) listener()
+}
+
+const noopSubscribe = () => () => {}
+
+function useControllerContentId(controller: object | undefined): string | undefined {
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      if (!controller) return () => {}
+      const { listeners } = getControllerContentIdEntry(controller)
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+    [controller],
+  )
+  const getSnapshot = () => (controller ? controllerContentIds.get(controller)?.value : undefined)
+  return useSyncExternalStore(controller ? subscribe : noopSubscribe, getSnapshot, () => undefined)
 }
 
 type SwipeDirection = "down" | "up" | "left" | "right"
@@ -61,6 +159,7 @@ function useDrawer() {
 }
 
 function Drawer({
+  controller,
   modal = true,
   showSwipeHandle = false,
   snapPoints,
@@ -70,16 +169,32 @@ function Drawer({
   showSwipeHandle?: boolean
   swipeDirection?: SwipeDirection
 }) {
-  const [contentId, setContentId] = useState<string | undefined>(undefined)
+  const [contentId, setLocalContentId] = useState<string | undefined>(undefined)
+  const ownerRef = useRef({})
+  const controllerRef = useRef(controller)
+  controllerRef.current = controller
+  const setContentId = useCallback((id: string | undefined) => {
+    setLocalContentId(id)
+    setControllerContentId(controllerRef.current, ownerRef.current, id)
+  }, [])
+  useIsomorphicLayoutEffect(() => {
+    if (!controller) return
+    const owner = ownerRef.current
+    setControllerContentId(controller, owner, contentId)
+    return () => {
+      clearControllerContentId(controller, owner)
+    }
+  }, [controller, contentId])
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0
   const contextValue = useMemo(
     () => ({ modal, hasSnapPoints, showSwipeHandle, swipeDirection, contentId, setContentId }),
-    [modal, hasSnapPoints, showSwipeHandle, swipeDirection, contentId],
+    [modal, hasSnapPoints, showSwipeHandle, swipeDirection, contentId, setContentId],
   )
 
   return (
     <DrawerContext.Provider value={contextValue}>
       <DrawerPrimitive
+        controller={controller}
         modal={modal}
         snapPoints={snapPoints}
         side={SIDE[swipeDirection]}
@@ -91,14 +206,18 @@ function Drawer({
 
 function DrawerTrigger({
   className,
+  controller,
   render,
   ...props
 }: Omit<React.ComponentProps<typeof DrawerTriggerPrimitive>, "className"> & {
   className?: string
 }) {
-  const contentId = useContext(DrawerContext)?.contentId
+  const contextContentId = useContext(DrawerContext)?.contentId
+  const controlledContentId = useControllerContentId(controller)
+  const contentId = controller ? controlledContentId : contextContentId
   return (
     <DrawerTriggerPrimitive
+      controller={controller}
       data-slot="drawer-trigger"
       className={className}
       render={(p: Record<string, unknown>, s: { open: boolean }) =>
@@ -241,6 +360,18 @@ function DrawerContent({
   const { modal, hasSnapPoints, showSwipeHandle, swipeDirection, setContentId } = useDrawer()
   const swipeAxis = swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
   const popupRef = useRef<HTMLElement | null>(null)
+  const trackPopup = useCallback(
+    (el: HTMLElement | null) => {
+      popupRef.current = el
+      setContentId(el?.id || undefined)
+      if (!el) return
+      return () => {
+        if (popupRef.current === el) popupRef.current = null
+        setContentId(undefined)
+      }
+    },
+    [setContentId],
+  )
 
   useIsomorphicLayoutEffect(() => {
     setContentId(popupRef.current?.id || undefined)
@@ -256,10 +387,7 @@ function DrawerContent({
             "div",
             {
               ...p,
-              ref: (el: HTMLElement | null) => {
-                popupRef.current = el
-                assignRef(p.ref as React.Ref<HTMLElement> | undefined, el)
-              },
+              ref: composePopupRef(trackPopup, p.ref as React.Ref<HTMLElement> | undefined),
               "data-slot": "drawer-popup",
               "data-nested-drawer-open": p["data-nested-open"],
             },

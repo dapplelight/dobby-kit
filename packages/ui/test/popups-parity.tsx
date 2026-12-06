@@ -10,6 +10,7 @@ GlobalRegistrator.register()
 
 const { act, cleanup, fireEvent, render, screen } = await import("@testing-library/react")
 const { default: userEvent } = await import("@testing-library/user-event")
+const { createDrawerController } = await import("@ui-sdk/react/drawer")
 const D = await import("../src/components/ui/drawer")
 const C = await import("../src/components/ui/combobox")
 
@@ -388,6 +389,117 @@ await t("Drawer: custom render id stays synced with trigger aria-controls", asyn
   same("settled popup id", popup()?.id, "settings-drawer")
   same("settled trigger aria-controls", trigger().getAttribute("aria-controls"), "settings-drawer")
 })
+
+await t(
+  "Drawer: uncontrolled closed drawer syncs custom render id on open and clears on close",
+  async () => {
+    render(
+      <D.Drawer>
+        <D.DrawerTrigger>Open uncontrolled</D.DrawerTrigger>
+        <D.DrawerContent render={<section id="uncontrolled-settings" />}>
+          <D.DrawerTitle>Settings</D.DrawerTitle>
+        </D.DrawerContent>
+      </D.Drawer>,
+    )
+    const btn = trigger()
+    same("starts collapsed", btn.getAttribute("aria-expanded"), "false")
+    await openSheet()
+    same("uncontrolled open popup id", popup()?.id, "uncontrolled-settings")
+    same(
+      "uncontrolled open trigger aria-controls",
+      btn.getAttribute("aria-controls"),
+      "uncontrolled-settings",
+    )
+    await press("{Escape}")
+    same("collapsed after Escape", btn.getAttribute("aria-expanded"), "false")
+    ok("popup unmounted after close", popup() === null)
+  },
+)
+
+await t(
+  "Drawer: popup ref stays stable across re-renders and invokes React 19 ref cleanup",
+  async () => {
+    let attaches = 0
+    let cleanups = 0
+    const callerRef = (el: HTMLElement | null) => {
+      if (el) attaches++
+      return () => {
+        cleanups++
+      }
+    }
+    const { rerender } = render(
+      <D.Drawer open>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent ref={callerRef} data-count="1">
+          <D.DrawerTitle>Stable ref</D.DrawerTitle>
+        </D.DrawerContent>
+      </D.Drawer>,
+    )
+    await tick()
+    same("attached once on mount", attaches, 1)
+    same("not cleaned up while open", cleanups, 0)
+
+    rerender(
+      <D.Drawer open>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent ref={callerRef} data-count="2">
+          <D.DrawerTitle>Stable ref</D.DrawerTitle>
+        </D.DrawerContent>
+      </D.Drawer>,
+    )
+    await tick()
+    same("still attached only once after re-render", attaches, 1)
+    same("cleanup not triggered on unrelated re-render", cleanups, 0)
+
+    rerender(
+      <D.Drawer open={false}>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent ref={callerRef} data-count="2">
+          <D.DrawerTitle>Stable ref</D.DrawerTitle>
+        </D.DrawerContent>
+      </D.Drawer>,
+    )
+    await tick()
+    same("React 19 ref cleanup invoked on close", cleanups, 1)
+  },
+)
+
+await t(
+  "Drawer: controller-linked trigger inside an open drawer uses target drawer aria-controls",
+  async () => {
+    const targetController = createDrawerController()
+    render(
+      <>
+        <D.Drawer defaultOpen>
+          <D.DrawerTrigger>Open outer</D.DrawerTrigger>
+          <D.DrawerContent render={<section id="outer-drawer" />}>
+            <D.DrawerTitle>Outer</D.DrawerTitle>
+            <D.DrawerTrigger controller={targetController}>Open target</D.DrawerTrigger>
+          </D.DrawerContent>
+        </D.Drawer>
+        <D.Drawer controller={targetController}>
+          <D.DrawerContent render={<section id="target-drawer" />}>
+            <D.DrawerTitle>Target</D.DrawerTitle>
+          </D.DrawerContent>
+        </D.Drawer>
+      </>,
+    )
+    await tick()
+    const targetTrigger = screen.getByRole("button", { name: "Open target" })
+    ok(
+      "closed controller trigger does not borrow outer drawer id",
+      targetTrigger.getAttribute("aria-controls") !== "outer-drawer",
+    )
+    await u.click(targetTrigger)
+    await tick()
+    same(
+      "open controller trigger controls target drawer id",
+      targetTrigger.getAttribute("aria-controls"),
+      "target-drawer",
+    )
+    same("open controller trigger expanded", targetTrigger.getAttribute("aria-expanded"), "true")
+  },
+)
 
 // ---- Combobox ----
 
