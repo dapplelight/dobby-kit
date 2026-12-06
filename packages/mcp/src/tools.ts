@@ -379,14 +379,14 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
     defineTool({
       name: "build_theme",
       description:
-        "Build a whole theme from one brand colour: primary, surfaces, text, borders, status accents, charts, focus (and money on finance), light and dark, derived in OKLCH on top of a shipped base theme. Text tokens are guaranteed WCAG 4.5:1 on their backgrounds; tokens moved to get there are listed in adjustments. format css gives a theme file to import in place of the base; tokens gives W3C Design Tokens JSON; figma gives the Figma Variables API body. Optional per-component density (compact, comfortable, spacious).",
+        "Build a whole theme from one brand colour: primary, surfaces, text, borders, status accents, charts, focus, light and dark, derived in OKLCH on top of a shipped base theme. Text tokens are guaranteed WCAG 4.5:1 on their backgrounds; tokens moved to get there are listed in adjustments. format css gives a theme file to import in place of the base; tokens gives W3C Design Tokens JSON; figma gives the Figma Variables API body. Optional per-component density (compact, comfortable, spacious).",
       annotations: { title: "Build a theme", ...READ },
       input: z.object({
         brand: z
           .string()
           .regex(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "a hex colour like #e11d48")
           .describe("Brand colour, #rgb or #rrggbb"),
-        base: z.enum(["dobby", "editorial", "cinematic", "finance"]).default("editorial"),
+        base: z.enum(["dobby"]).default("dobby"),
         mode: z.enum(["light", "dark", "both"]).default("both"),
         density: z
           .record(z.enum(["all", ...DENSITY_SLOTS]), z.enum(["compact", "comfortable", "spacious"]))

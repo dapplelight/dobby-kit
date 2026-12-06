@@ -38,7 +38,7 @@ function files(dir: string, base = dir): string[] {
 
 rmSync(DIR, { recursive: true, force: true })
 try {
-  await $`bun run ${CLI} ${DIR} --template desktop --theme cinematic`.cwd("/tmp").quiet()
+  await $`bun run ${CLI} ${DIR} --template desktop --theme dobby`.cwd("/tmp").quiet()
   const all = files(DIR)
 
   ok(
@@ -64,7 +64,7 @@ try {
     (f) => !/\.(png|ico|icns)$/.test(f) && /__(APP_NAME|APP_ID|THEME|PM_\w+)__/.test(read(f)),
   )
   ok("no placeholders left", left.length === 0, left.join(","))
-  ok("cinematic theme selected", read("src/app.css").includes("cinematic.css"))
+  ok("dobby theme selected", read("src/app.css").includes("dobby.css"))
 
   const conf = JSON.parse(read("src-tauri/tauri.conf.json"))
   const cap = JSON.parse(read("src-tauri/capabilities/default.json"))

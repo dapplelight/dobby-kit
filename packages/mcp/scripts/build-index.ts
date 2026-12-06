@@ -365,7 +365,7 @@ function contractSection(from: string, to: string, kind: TokenInfo["kind"]): Tok
             .trim()
         : kind === "optional"
           ? "Optional — generic slots"
-          : "Optional — domain slots (finance.css only)"
+          : "Optional — domain slots (app-owned)"
     for (const [n] of (block[1] as string).matchAll(/--[a-z0-9-]+/g))
       if (!out.some((t) => t.name === n)) out.push({ name: n, kind, group })
   }

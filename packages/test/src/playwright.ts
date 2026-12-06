@@ -21,7 +21,7 @@ import { issueSession } from "@dobbykit/server/auth/session"
 import { expect, type Page, type PageAssertionsToHaveScreenshotOptions } from "@playwright/test"
 
 /** The themes in `@dobbykit/tokens`, the default first. */
-export const THEMES = ["dobby", "editorial", "cinematic", "finance"] as const
+export const THEMES = ["dobby"] as const
 export const MODES = ["light", "dark"] as const
 export type Mode = (typeof MODES)[number]
 
@@ -59,7 +59,7 @@ export type AcrossThemesOptions = {
 }
 
 /**
- * Screenshot the current page in every theme and mode (4 × 2 by default) and
+ * Screenshot the current page in every shipped theme and mode (1 × 2 by default) and
  * compare each with its stored baseline, `<name>-<theme>-<mode>.png`. Every
  * combination is checked before the test fails (soft assertions), so one run
  * shows all the breakage. Animations are disabled and fonts awaited.

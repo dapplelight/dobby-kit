@@ -12,7 +12,7 @@ import { INDEX } from "@dobbykit/mcp/generated"
 import { type PagePlan, planPage } from "@dobbykit/mcp/plan"
 
 export type DescribeTemplate = "web" | "api" | "full"
-export type DescribeTheme = "dobby" | "editorial" | "cinematic" | "finance"
+export type DescribeTheme = "dobby"
 export type Page = { name: string; plan: PagePlan }
 export type Described = { template: DescribeTemplate; theme: DescribeTheme; pages: Page[] }
 const CLI = "bun path/to/dobby-kit/packages/cli/src/index.ts"
@@ -23,10 +23,6 @@ export type Runner = { run: string; x: string }
 // ponytail: keyword lists, not a classifier. A sentence that names none gets web and dobby.
 const BACKEND =
   /\b(api|backend|server|endpoints?|webhooks?|database|login|sign[- ]?(in|up)|accounts?|billing|payments?|subscriptions?|admin|auth\w*)\b/i
-const FINANCE =
-  /\b(invoices?|expenses?|budgets?|bank\w*|ledger|accounting|finance|financial|payroll|money|transactions?|payments?)\b/i
-const CINEMATIC =
-  /\b(videos?|films?|movies?|cinema\w*|stream\w*|gallery|photos?|music|trailers?|showcase|portfolio)\b/i
 
 export const NO_PAGE_WORDS = "dashboard, settings, pricing, inbox"
 
@@ -61,15 +57,7 @@ export function describeApp(
     if (template === "web") pages = web
   }
   pages ??= pagesFor(sentence, template)
-  const theme =
-    want.theme ??
-    (template === "api"
-      ? "dobby"
-      : FINANCE.test(sentence)
-        ? "finance"
-        : CINEMATIC.test(sentence)
-          ? "cinematic"
-          : "dobby")
+  const theme: DescribeTheme = want.theme ?? "dobby"
   return { template, theme, pages }
 }
 

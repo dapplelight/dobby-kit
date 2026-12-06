@@ -207,14 +207,9 @@ if (import.meta.main) check()
 
 function check() {
   const TINTED = tinted()
-  const EDITORIAL_DARK = /\.dark,\s*\[data-theme="ui"\]\s*\{/
   for (const [file, darkSel, base] of [
     ["dobby.css", /\.dark,\s*\[data-theme="dobby"\]\s*\{/],
-    ["editorial.css", EDITORIAL_DARK],
-    ["cinematic.css", /\[data-theme="cinematic"\]\s*\{/],
-    // finance.css is an overlay: it @imports editorial.css, so layer it on top.
-    ["finance.css", EDITORIAL_DARK, "editorial.css"],
-  ] as const) {
+  ] as readonly [string, RegExp, string?][]) {
     const css = readFileSync(new URL(file, dir), "utf8")
     const baseCss = base ? readFileSync(new URL(base, dir), "utf8") : ""
     const light = { ...block(baseCss, /:root\s*\{/), ...block(css, /:root\s*\{/) }

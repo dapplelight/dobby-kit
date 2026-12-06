@@ -25,7 +25,7 @@ dobby-kit theme <hex> [options]
 dobby-kit theme --import tokens.json [--out file]
 
 Options:
-  --base <name>       dobby | editorial | cinematic | finance (default: editorial)
+  --base <name>       dobby (default: dobby)
   --mode <mode>       light | dark | both (default: both)
   --density <level>   compact | comfortable | spacious, for the whole app
   --format <format>   css | tokens | figma (default: css)
@@ -33,7 +33,7 @@ Options:
   --out <file>        Write here instead of stdout
 
 Example:
-  dobby-kit theme "#e11d48" --base cinematic --out src/brand.css
+  dobby-kit theme "#e11d48" --base dobby --out src/brand.css
 `
 
 export function theme(args: string[]): number {
@@ -67,7 +67,7 @@ export function theme(args: string[]): number {
     else
       t = buildTheme({
         brand,
-        base: (o.base ?? "editorial") as Base,
+        base: (o.base ?? "dobby") as Base,
         mode: (o.mode ?? "both") as Mode | "both",
         ...(o.density ? { density: { all: o.density as DensityLevel } } : {}),
       })

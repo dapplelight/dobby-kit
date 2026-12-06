@@ -39,7 +39,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 }
 
 const ROOT = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "")
-const BASES: Base[] = ["dobby", "editorial", "cinematic", "finance"]
+const BASES: Base[] = ["dobby"]
 
 // --- colour math -------------------------------------------------------------
 ok("#abc expands", normalizeHex("#ABC") === "#aabbcc")
@@ -116,7 +116,7 @@ for (const brand of brands) {
         const r = ratio(resolve(v, a ?? ""), resolve(v, b ?? ""))
         if (r === null || r < min) misses.push(`${brand} ${base} ${mode} ${fg} on ${bg}: ${r}`)
       }
-      // Optional money slots exist on finance themes only.
+      // Optional money slots are not emitted on base themes.
       for (const [fg, bg, min] of PAIRS)
         if (v[fg] !== undefined || !fg.startsWith("--money-")) need(fg, bg, min)
       for (const x of TINTED) {
@@ -156,7 +156,6 @@ for (const brand of brands) {
       need("--accent-red-fg", "--accent-red", 4.5)
       need("--focus-ring", "--bg-base", 3)
       for (let i = 1; i <= 6; i++) need(`--chart-${i}`, "--bg-base", 3)
-      if (base === "finance") need("--money-credit", "--bg-base", 4.5)
     }
   }
 }
@@ -168,7 +167,7 @@ ok(
 
 // --- shape -------------------------------------------------------------------
 // Every colour variable a shipped theme sets (not overlay, shadow or --cat-*) is built.
-for (const base of ["dobby", "editorial", "cinematic"] as const) {
+for (const base of BASES) {
   const css = readFileSync(`${ROOT}/packages/tokens/src/themes/${base}.css`, "utf8")
   const want = Object.keys(block(css, /:root\s*\{/)).filter(
     (k) => !/^--(color-|shadow-|bg-overlay|cat-)/.test(k),
@@ -177,11 +176,7 @@ for (const base of ["dobby", "editorial", "cinematic"] as const) {
   const missing = want.filter((k) => !t.light?.[k] || !t.dark?.[k])
   ok(`${base}: builds every colour variable the theme sets`, missing.length === 0, missing)
 }
-ok("money slots only on finance", !buildTheme({ brand: "#123456" }).light?.["--money-credit"])
-ok(
-  "finance has money slots",
-  !!buildTheme({ brand: "#123456", base: "finance" }).dark?.["--money-debit"],
-)
+ok("no domain money slots on dobby", !buildTheme({ brand: "#123456" }).light?.["--money-credit"])
 const lightOnly = buildTheme({ brand: "#123456", mode: "light" })
 ok("mode: light builds light only", !!lightOnly.light && !lightOnly.dark)
 const yellow = buildTheme({ brand: "#facc15" })
@@ -192,7 +187,7 @@ ok(
 )
 ok(
   "a readable brand is kept as --primary",
-  buildTheme({ brand: "#6d28d9", base: "cinematic" }).light?.["--primary"] === "#6d28d9",
+  buildTheme({ brand: "#6d28d9", base: "dobby" }).light?.["--primary"] === "#6d28d9",
 )
 
 // --- CSS ---------------------------------------------------------------------
@@ -201,12 +196,7 @@ for (const base of BASES) {
   const css = toCss(t)
   ok(`${base}: CSS imports its base`, css.includes(`@import "@dobbykit/tokens/${base}.css";`))
   const light = block(css, /:root\s*\{/)
-  const darkSel =
-    base === "cinematic"
-      ? /\[data-theme="cinematic"\]\s*\{/
-      : base === "dobby"
-        ? /\.dark,\s*\[data-theme="dobby"\]\s*\{/
-        : /\.dark,\s*\[data-theme="ui"\]\s*\{/
+  const darkSel = /\.dark,\s*\[data-theme="dobby"\]\s*\{/
   const dark = block(css, darkSel)
   ok(
     `${base}: CSS carries both modes in the base's own selectors`,
@@ -229,7 +219,7 @@ const compile = async (name: string, theme: string, classes = "bg-primary text-t
   return readFileSync(`${TMP}/${name}.out.css`, "utf8")
 }
 {
-  const t = buildTheme({ brand: "#0ea5e9", base: "cinematic" })
+  const t = buildTheme({ brand: "#0ea5e9", base: "dobby" })
   const out = await compile(
     "built",
     toCss(t).replace("@dobbykit/tokens/", "../packages/tokens/src/themes/"),
@@ -295,9 +285,6 @@ for (const base of BASES) {
 // theme's exact old unit times n, with both multipliers defaulting to 1.
 const UNIT = {
   dobby: "0.25rem",
-  editorial: "0.25rem",
-  cinematic: "0.3rem",
-  finance: "0.25rem",
 } as const
 for (const t of BASES) {
   const out = await compile(t, `@import "../packages/tokens/src/themes/${t}.css";`)

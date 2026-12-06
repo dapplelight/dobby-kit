@@ -10,7 +10,7 @@ import { QA_ITEMS } from "../../apps/showcase/src/qa-items"
 
 const ROOT = resolve(import.meta.dir, "../..")
 const USAGE = "Usage: bun run scripts/qa/sheets.ts <run-dir>"
-const THEMES = ["dobby", "editorial", "cinematic", "finance"]
+const THEMES = ["dobby"]
 const MODES = ["light", "dark"]
 const VIEWPORTS = [
   { name: "mobile", width: 390, scaledTo: 390 },

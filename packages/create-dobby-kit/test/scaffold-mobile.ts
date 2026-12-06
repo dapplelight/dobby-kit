@@ -50,7 +50,7 @@ async function installFromPacks(dir: string) {
 
 rmSync(DIR, { recursive: true, force: true })
 try {
-  await $`bun run ${CLI} ${DIR} --starter mobile --theme cinematic`.cwd("/tmp").quiet()
+  await $`bun run ${CLI} ${DIR} --starter mobile --theme dobby`.cwd("/tmp").quiet()
   const all = files(DIR)
 
   ok(
@@ -90,7 +90,7 @@ try {
     (f) => !/\.(png|tgz)$/.test(f) && /__(APP_NAME|APP_ID|THEME|PM_\w+)__/.test(read(f)),
   )
   ok("no placeholders left", left.length === 0, left.join(","))
-  ok("cinematic theme selected", read("mobile/src/lib/theme.tsx").includes('"cinematic"'))
+  ok("dobby theme selected", read("mobile/src/lib/theme.tsx").includes('"dobby"'))
 
   const config = read("mobile/app.config.ts")
   ok(

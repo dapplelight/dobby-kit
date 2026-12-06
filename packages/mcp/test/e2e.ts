@@ -263,16 +263,15 @@ try {
 
   const lt = await call("list_themes")
   ok(
-    "list_themes: dobby, editorial, cinematic, finance",
-    ["dobby", "editorial", "cinematic", "finance"].every((n) =>
-      lt.json?.themes?.some((t: any) => t.name === n),
-    ),
+    "list_themes: dobby",
+    lt.json?.themes?.length === 1 && lt.json.themes[0]?.name === "dobby",
+    lt.json,
   )
 
-  const gt = await call("get_theme", { name: "finance", include_css: true })
+  const gt = await call("get_theme", { name: "dobby", include_css: true })
   ok(
-    "get_theme: finance is an overlay of editorial, with its CSS",
-    gt.json?.overlayOf === "editorial" && gt.json.css.includes("--money-credit"),
+    "get_theme: dobby returns its CSS",
+    gt.json?.name === "dobby" && gt.json.css.includes("--primary:"),
     gt.json,
   )
 
@@ -283,18 +282,18 @@ try {
     tk.json?.counts,
   )
 
-  const editorialCss = (await call("get_theme", { name: "editorial", include_css: true })).json.css
-  const ct = await call("check_theme", { css: editorialCss })
+  const dobbyCss = gt.json.css
+  const ct = await call("check_theme", { css: dobbyCss })
   ok(
-    "check_theme: editorial passes over the wire",
+    "check_theme: dobby passes over the wire",
     ct.json?.ok === true && ct.json.contrast.checked > 20,
     ct.json,
   )
 
-  const bt = await call("build_theme", { brand: "#facc15", base: "cinematic" })
+  const bt = await call("build_theme", { brand: "#facc15", base: "dobby" })
   ok(
     "build_theme: CSS, contrast clean, pale brand adjusted",
-    bt.json?.css?.includes('@import "@dobbykit/tokens/cinematic.css"') &&
+    bt.json?.css?.includes('@import "@dobbykit/tokens/dobby.css"') &&
       bt.json.contrast.checked > 20 &&
       bt.json.contrast.failed.length === 0 &&
       bt.json.adjustments.some((a: { token: string }) => a.token === "--primary"),
@@ -348,14 +347,14 @@ try {
     bad.r,
   )
 
-  const sf = await call("scaffold_files", { name: "my-app", template: "web", theme: "cinematic" })
+  const sf = await call("scaffold_files", { name: "my-app", template: "web", theme: "dobby" })
   const css = sf.json?.files?.find((f: any) => f.path === "src/app.css")?.content ?? ""
   const pkg = JSON.parse(
     sf.json?.files?.find((f: any) => f.path === "package.json")?.content ?? "{}",
   )
   ok(
     "scaffold_files: the theme is filled in",
-    css.includes('@import "@dobbykit/tokens/cinematic.css"'),
+    css.includes('@import "@dobbykit/tokens/dobby.css"'),
     css,
   )
   ok(

@@ -8,7 +8,7 @@ description: "Theme colours as terminal escapes, truecolor or 256-colour."
 ```ts
 import { ansi } from "@dobbykit/tokens/ansi"
 
-const c = ansi("editorial", {
+const c = ansi("dobby", {
   mode: "dark",
   depth: process.env.COLORTERM ? "truecolor" : "256",
 })
@@ -47,7 +47,7 @@ Returns `hex` (opaque `#rrggbb` per token), and `fg` / `bg`: one function per to
 import { ansi } from "@dobbykit/tokens/ansi"
 
 const plain = (text: string) => text
-const c = ansi("cinematic")
+const c = ansi("dobby")
 const ok = process.env.NO_COLOR ? plain : c.fg.accentGreen
 
 console.log(ok("12 orders shipped"))
