@@ -109,39 +109,62 @@ export function qs(params: Record<string, QueryValue | readonly QueryValue[]>): 
  * `AbortSignal.any` (missing on React Native / Hermes and older mobile browsers).
  * Always call `cleanup()` in `finally` to detach listeners from the caller's signal.
  */
+const signalCleanupRegistry =
+  typeof FinalizationRegistry === "function"
+    ? new FinalizationRegistry<() => void>((cleanup) => cleanup())
+    : null
+
 function combineSignals(
   caller: AbortSignal | null | undefined,
   clock: AbortSignal,
-): { signal: AbortSignal; cleanupClock: () => void; cleanupAll: () => void } {
-  if (!caller) return { signal: clock, cleanupClock: () => {}, cleanupAll: () => {} }
+): {
+  signal: AbortSignal
+  cleanupAll: () => void
+  attachResponse: (res: Response) => void
+} {
+  const noop = () => {}
+  if (!caller) return { signal: clock, cleanupAll: noop, attachResponse: noop }
   if (typeof AbortSignal.any === "function") {
-    return {
-      signal: AbortSignal.any([caller, clock]),
-      cleanupClock: () => {},
-      cleanupAll: () => {},
-    }
+    return { signal: AbortSignal.any([caller, clock]), cleanupAll: noop, attachResponse: noop }
   }
   const merged = new AbortController()
   if (caller.aborted) {
     merged.abort(caller.reason)
-    return { signal: merged.signal, cleanupClock: () => {}, cleanupAll: () => {} }
+    return { signal: merged.signal, cleanupAll: noop, attachResponse: noop }
   }
   if (clock.aborted) {
     merged.abort(clock.reason)
-    return { signal: merged.signal, cleanupClock: () => {}, cleanupAll: () => {} }
+    return { signal: merged.signal, cleanupAll: noop, attachResponse: noop }
   }
-  const onCaller = () => merged.abort(caller.reason)
-  const onClock = () => merged.abort(clock.reason)
+  const ref = new WeakRef(merged)
+  let cleaned = false
+  const onClock = () => {
+    const ctrl = ref.deref()
+    if (ctrl) ctrl.abort(clock.reason)
+  }
+  const onCaller = () => {
+    const ctrl = ref.deref()
+    if (ctrl) ctrl.abort(caller.reason)
+    else cleanupAll()
+  }
+  const cleanupAll = () => {
+    if (cleaned) return
+    cleaned = true
+    caller.removeEventListener("abort", onCaller)
+    clock.removeEventListener("abort", onClock)
+  }
   caller.addEventListener("abort", onCaller, { once: true })
   clock.addEventListener("abort", onClock, { once: true })
   return {
     signal: merged.signal,
-    cleanupClock: () => {
+    cleanupAll,
+    attachResponse(res: Response) {
       clock.removeEventListener("abort", onClock)
-    },
-    cleanupAll: () => {
-      caller.removeEventListener("abort", onCaller)
-      clock.removeEventListener("abort", onClock)
+      if (!res.body) {
+        cleanupAll()
+        return
+      }
+      signalCleanupRegistry?.register(res, cleanupAll)
     },
   }
 }
@@ -162,7 +185,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     }
     const clock = new AbortController()
     const timer = setTimeout(() => clock.abort(), ms)
-    const { signal, cleanupClock, cleanupAll } = combineSignals(init.signal, clock.signal)
+    const { signal, cleanupAll, attachResponse } = combineSignals(init.signal, clock.signal)
     // Raced as well as signalled: a fetch that ignores the signal must still reject.
     let onAbort: (() => void) | undefined
     const expired = new Promise<never>((_, reject) => {
@@ -174,11 +197,10 @@ export function createApiClient(opts: ApiClientOptions = {}) {
       signal.addEventListener("abort", onAbort, { once: true })
     })
     const requestId = new Headers(init.headers).get("x-request-id") ?? undefined
-    let settledOk = false
+    let settledRes: Response | undefined
     try {
-      const res = await Promise.race([fetch(url, { ...init, signal }), expired])
-      settledOk = true
-      return res
+      settledRes = await Promise.race([fetch(url, { ...init, signal }), expired])
+      return settledRes
     } catch (cause) {
       // Only our clock makes a TimeoutError; the caller's own abort stays an abort.
       if (clock.signal.aborted && !init.signal?.aborted) throw new TimeoutError(ms, requestId)
@@ -187,8 +209,9 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     } finally {
       clearTimeout(timer)
       if (onAbort) signal.removeEventListener("abort", onAbort)
-      // Keep caller cancellation wired while the response body may still stream.
-      if (settledOk) cleanupClock()
+      // Keep caller cancellation wired while the response body may still stream,
+      // and release when empty or garbage-collected.
+      if (settledRes) attachResponse(settledRes)
       else cleanupAll()
     }
   }
@@ -364,7 +387,7 @@ export function createRpcClient<C>(
       let res: Response
       const clock = new AbortController()
       const timer = ms > 0 ? setTimeout(() => clock.abort(), ms) : undefined
-      const { signal, cleanupClock, cleanupAll } = combineSignals(init.signal, clock.signal)
+      const { signal, cleanupAll, attachResponse } = combineSignals(init.signal, clock.signal)
       // Raced as well as signalled: a custom fetch (a service binding, a test's
       // app.request) may ignore the signal.
       let onAbort: (() => void) | undefined
@@ -376,7 +399,7 @@ export function createRpcClient<C>(
         onAbort = () => reject(signal.reason)
         signal.addEventListener("abort", onAbort, { once: true })
       })
-      let settledOk = false
+      let settledRes: Response | undefined
       try {
         res = await Promise.race([
           withToken(opts, (auth) =>
@@ -389,7 +412,7 @@ export function createRpcClient<C>(
           ),
           expired,
         ])
-        settledOk = true
+        settledRes = res
       } catch (cause) {
         // Only our clock makes a TimeoutError; the caller's own abort stays an abort.
         const err =
@@ -404,7 +427,7 @@ export function createRpcClient<C>(
       } finally {
         clearTimeout(timer)
         if (onAbort) signal.removeEventListener("abort", onAbort)
-        if (settledOk) cleanupClock()
+        if (settledRes) attachResponse(settledRes)
         else cleanupAll()
       }
       if (res.status === 401) {

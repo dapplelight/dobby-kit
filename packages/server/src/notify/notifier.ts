@@ -586,6 +586,7 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
   const required = new Set(o.required ?? DEFAULT_REQUIRED)
   const defer = o.defer ?? processDefer()
   const policy: RetryPolicy = { attempts: 3, backoff: "exponential", baseSeconds: 2, ...o.retry }
+  const recovering = new Set<string>()
   const emit = (e: string, d: Record<string, unknown>) => {
     try {
       o.onEvent?.(e, d)
@@ -903,8 +904,34 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
         const recoverablePayloadFail =
           prev?.status === "failed" && prev.attempts === 0 && prev.reason === "PAYLOAD_STORE_FAILED"
         if (recoverablePayloadFail) {
-          if (!(await store.getPayload(id))) await stagePayload()
-          await store.updateDelivery(id, { status: "queued", reason: undefined, updatedAt: iso() })
+          if (recovering.has(id)) {
+            results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
+            continue
+          }
+          recovering.add(id)
+          try {
+            // Re-check latest state so a concurrent delivery cannot be reset to
+            // queued, and always overwrite any stale payload with the freshly
+            // validated recipient and rendered content.
+            const latest = await store.getDelivery(id)
+            if (
+              latest?.status !== "failed" ||
+              latest.attempts !== 0 ||
+              latest.reason !== "PAYLOAD_STORE_FAILED"
+            ) {
+              results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
+              continue
+            }
+            await stagePayload()
+            await store.updateDelivery(id, {
+              to: channel === "push" || channel === "inApp" ? channel : maskAddress(to),
+              status: "queued",
+              reason: undefined,
+              updatedAt: iso(),
+            })
+          } finally {
+            recovering.delete(id)
+          }
         } else if (
           prev?.status !== "queued" ||
           prev.attempts > 0 ||
