@@ -652,10 +652,11 @@ ok(
       })
       reader = res.body?.getReader()
     }
-    if (typeof Bun !== "undefined" && typeof Bun.gc === "function") {
-      Bun.gc(true)
+    const bunGc = (globalThis as { Bun?: { gc?: (sync?: boolean) => void } }).Bun?.gc
+    if (typeof bunGc === "function") {
+      bunGc(true)
       await new Promise((r) => setTimeout(r, 20))
-      Bun.gc(true)
+      bunGc(true)
     }
     callerForReader.abort("reader-stop")
     ok(
@@ -677,10 +678,10 @@ ok(
       })
       cloned = res.clone()
     }
-    if (typeof Bun !== "undefined" && typeof Bun.gc === "function") {
-      Bun.gc(true)
+    if (typeof bunGc === "function") {
+      bunGc(true)
       await new Promise((r) => setTimeout(r, 20))
-      Bun.gc(true)
+      bunGc(true)
     }
     callerForClone.abort("clone-stop")
     ok(
