@@ -44,7 +44,7 @@ test("dashboard", async ({ page }) => {
 
 | Option | Type | Default | |
 | --- | --- | --- | --- |
-| `path` | `string` | `"/__signet/seed"` | Demo mode's seed route. Throws on a non-2xx answer; returns the JSON. |
+| `path` | `string` | `"/__dobbykit/seed"` | Demo mode's seed route. Throws on a non-2xx answer; returns the JSON. |
 
 ### expectAcrossThemes(page, name, options?)
 
@@ -57,7 +57,7 @@ Compares each screenshot with `<name>-<theme>-<mode>.png`. All six are checked b
 | `apply` | `ApplyTheme` | `applyTheme` | Your own theme switch. |
 | `screenshot` | `toHaveScreenshot` options | none | `fullPage`, `mask`, `maxDiffPixelRatio` and so on. Animations are disabled and the caret hidden. |
 
-The default `applyTheme` sets `signet-theme` in localStorage, reloads with `?theme=<name>&dark=<0|1>`, then makes the `.dark` class match.
+The default `applyTheme` sets `dobbykit-theme` in localStorage, reloads with `?theme=<name>&dark=<0|1>`, then makes the `.dark` class match.
 
 Baselines differ by OS and browser build. Write them with `--update-snapshots` on the machine or CI image that checks them.
 

@@ -30,7 +30,7 @@ const PACKAGES = join(PKG, "..")
 const CLI = join(PKG, "src/index.ts")
 const reg = JSON.parse(readFileSync(join(PKG, "dist/registry.json"), "utf8")) as Registry
 const TEMPLATE = join(PACKAGES, "create-dobby-kit/template-api")
-const TMP = join(tmpdir(), "signet-cli-modules-test")
+const TMP = join(tmpdir(), "dobbykit-cli-modules-test")
 const MODULES = ["auth", "db", "payments", "notify", "admin"]
 
 const cli = (root: string, ...args: string[]) => {
@@ -298,17 +298,17 @@ registerIngest({}, "/b", { sink: null, userId: () => "u" })
     rewritten + ap.out,
   )
   ok(
-    "codemods: recorded in signet.json and not run again",
+    "codemods: recorded in dobbykit.json and not run again",
     loadConfig(cm).codemods?.length === 3 && !cli(cm, "upgrade").out.includes("Codemod:"),
   )
-  // Apps made before the rename already hold these ids in signet.json; a new
+  // Apps made before the rename already hold these ids in dobbykit.json; a new
   // name would run each codemod a second time.
   ok(
     "codemods: recorded ids keep their pre-rename names",
     JSON.stringify(loadConfig(cm).codemods?.slice().sort()) ===
       JSON.stringify([
-        "signet-ai@0.4.0/generate-text-output", // legacy-name
-        "signet-db@0.1.0/set-plan-precedence", // legacy-name
+        "dobbykit-ai@0.4.0/generate-text-output", // legacy-name
+        "dobbykit-db@0.1.0/set-plan-precedence", // legacy-name
         "signet-server@0.4.1/ingest-user-id", // legacy-name
       ]),
     JSON.stringify(loadConfig(cm).codemods),

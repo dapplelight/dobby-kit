@@ -36,10 +36,10 @@ export const orders = sqliteTable("orders", {
 ```
 ```bash
 npx drizzle-kit generate --dialect sqlite --schema src/db/schema.ts
-npx signet-db-check
+npx dobby-kit-db-check
 npx wrangler d1 migrations apply app-db --local
 ```
-`signet-db-check` fails on SQL that loses data or breaks running code. Drop `--local` to apply to production.
+`dobby-kit-db-check` fails on SQL that loses data or breaks running code. Drop `--local` to apply to production.
 </Step>
 <Step>
 ### Connect

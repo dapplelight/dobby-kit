@@ -27,8 +27,8 @@
  */
 
 import { and, count, desc, eq, inArray, sql, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { bucket, type FlagRule, type FlagSubject, matchesRule } from "./flags.js"
 import { type Actor, audited } from "./scoped.js"
 
@@ -123,7 +123,7 @@ type AnyOrm = any
 type Cols = Record<string, any>
 
 const KEY = /^[a-z0-9][a-z0-9._-]{0,63}$/i
-const bad = (message: string) => new SignetDbError("BAD_VALUE", message)
+const bad = (message: string) => new DobbyKitDbError("BAD_VALUE", message)
 
 /** Check variants: 2 to 10, unique keys, positive weights, JSON values. */
 export function checkVariants(variants: unknown): Variant[] {
@@ -185,7 +185,7 @@ export function twoProportionTest(c1: number, n1: number, c2: number, n2: number
   return Math.min(1, 2 * (1 - phi(Math.abs(z))))
 }
 
-export function createExperiments(db: SignetDb<unknown>, options: ExperimentsOptions) {
+export function createExperiments(db: DobbyKitDb<unknown>, options: ExperimentsOptions) {
   const { experiments: T, experimentExposures: X } = options.tables
   const tc = T as unknown as Cols
   const xc = X as unknown as Cols
@@ -218,7 +218,7 @@ export function createExperiments(db: SignetDb<unknown>, options: ExperimentsOpt
 
   const must = async (key: string) => {
     const e = await get(key)
-    if (!e) throw new SignetDbError("NOT_FOUND", `No experiment "${key}".`)
+    if (!e) throw new DobbyKitDbError("NOT_FOUND", `No experiment "${key}".`)
     return e
   }
 
@@ -259,7 +259,7 @@ export function createExperiments(db: SignetDb<unknown>, options: ExperimentsOpt
       throw bad(`Experiment key "${key}" must be 1-64 letters, digits, ".", "_" or "-".`)
     const values = checkInput(input)
     if (!values.variants || !values.goal) throw bad("An experiment needs variants and a goal.")
-    if (await get(key)) throw new SignetDbError("CONFLICT", `Experiment "${key}" exists.`)
+    if (await get(key)) throw new DobbyKitDbError("CONFLICT", `Experiment "${key}" exists.`)
     try {
       await audited(db, { actor }).insert(T, {
         key,
@@ -272,7 +272,7 @@ export function createExperiments(db: SignetDb<unknown>, options: ExperimentsOpt
         updatedBy: actor.id,
       } as never)
     } catch (err) {
-      if (await get(key)) throw new SignetDbError("CONFLICT", `Experiment "${key}" exists.`)
+      if (await get(key)) throw new DobbyKitDbError("CONFLICT", `Experiment "${key}" exists.`)
       throw err
     }
     return (await get(key)) as Experiment
@@ -293,7 +293,7 @@ export function createExperiments(db: SignetDb<unknown>, options: ExperimentsOpt
       and(eq(tc.key, key), inArray(tc.status, from)),
     )
     if (!row)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "CONFLICT",
         `Cannot ${what} "${key}": it is ${(await get(key))?.status ?? e.status}.`,
       )
@@ -379,7 +379,7 @@ export function createExperiments(db: SignetDb<unknown>, options: ExperimentsOpt
       opts: { goal?: string; alpha?: number } = {},
     ): Promise<ExperimentResults> {
       if (!options.events)
-        throw new SignetDbError(
+        throw new DobbyKitDbError(
           "BAD_CONFIG",
           "Pass `events` (the analyticsEvents table) for results.",
         )

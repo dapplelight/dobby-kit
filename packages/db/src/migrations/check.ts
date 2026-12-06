@@ -5,7 +5,7 @@
  * Works on drizzle-kit output (statements split by `--> statement-breakpoint`)
  * and plain `;`-separated SQL. SQLite table rebuilds (`__new_x` copied, `x`
  * dropped, `__new_x` renamed to `x`) are not flagged. To accept a finding, put
- * `-- signet-allow: <kind>` (or `-- signet-allow: all`) in the statement.
+ * `-- dobbykit-allow: <kind>` (or `-- dobbykit-allow: all`) in the statement.
  */
 
 export type MigrationIssueKind =
@@ -58,7 +58,7 @@ export function checkMigrationSql(sql: string, file = "<sql>"): MigrationIssue[]
 
   const issues: MigrationIssue[] = []
   for (const { text, line } of statements) {
-    const allow = [...text.matchAll(/--\s*signet-allow:\s*([\w-]+)/gi)].map((m) =>
+    const allow = [...text.matchAll(/--\s*dobbykit-allow:\s*([\w-]+)/gi)].map((m) =>
       m[1]?.toLowerCase(),
     )
     const code = text

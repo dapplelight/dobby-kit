@@ -355,7 +355,7 @@ ok(
     const r = await requestPhoneOtp(base, { phone: "9876543210", ip: "1.1.1.1" })
     const code = lastCode()
     ok("otp: request sends to the E.164 number", r.ok && sent[0]?.to === "+919876543210")
-    const stored = [...((await otpKv.get("signet-otp:c:+919876543210")) ?? "")].join("")
+    const stored = [...((await otpKv.get("dobbykit-otp:c:+919876543210")) ?? "")].join("")
     ok("otp: the code is not stored in plain text", stored.length > 0 && !stored.includes(code))
     ok(
       "otp: wrong code",
@@ -585,7 +585,7 @@ ok(
   ok("apikey: token has the prefix", token.startsWith("app_") && token.length === 68)
   ok("apikey: returned info has no hash", !("hash" in key) && key.start === token.slice(0, 10))
   const dump =
-    JSON.stringify(await Promise.all([...["signet-key:u:k1"]].map((k) => keyKv.get(k)))) +
+    JSON.stringify(await Promise.all([...["dobbykit-key:u:k1"]].map((k) => keyKv.get(k)))) +
     JSON.stringify((await keys.listByUser("k1"))[0])
   ok("apikey: only the hash is stored, never the token", !dump.includes(token))
   const listed = await listApiKeys(keys, "k1")

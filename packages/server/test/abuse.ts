@@ -326,7 +326,7 @@ const spend: AiSpendStore = {
   async setCap(input, opts) {
     if (input.scope === "global" && input.subject && input.subject !== "*") {
       const e = new Error('A global cap has subject "*".') as Error & { code: string }
-      e.name = "SignetDbError"
+      e.name = "DobbyKitDbError"
       e.code = "BAD_VALUE"
       throw e
     }

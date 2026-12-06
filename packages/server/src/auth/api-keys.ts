@@ -47,7 +47,7 @@ export type ApiKeyStore = {
  * until revoked by an exact store. Use SQL where that matters.
  */
 export function kvApiKeyStore(kv: KeyValue, opts: { prefix?: string } = {}): ApiKeyStore {
-  const prefix = opts.prefix ?? "signet-key"
+  const prefix = opts.prefix ?? "dobbykit-key"
   const rec = (hash: string) => `${prefix}:h:${hash}`
   // lastUsedAt in its own key, so a touch racing a revoke cannot rewrite the record back.
   const used = (hash: string) => `${prefix}:used:${hash}`

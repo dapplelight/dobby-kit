@@ -26,7 +26,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 }
 
 class FakeOrgError extends Error {
-  readonly name = "SignetDbError"
+  readonly name = "DobbyKitDbError"
   constructor(
     readonly status: 400 | 403 | 404 | 409,
     readonly code: string,

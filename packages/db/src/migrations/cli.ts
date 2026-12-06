@@ -32,7 +32,7 @@ const issues = files.flatMap((f) => checkMigrationSql(readFileSync(f, "utf8"), f
 if (issues.length) {
   console.error(formatIssues(issues))
   console.error(
-    `\n${issues.length} risky change(s) in ${files.length} file(s). Add "-- signet-allow: <kind>" to a statement to accept it.`,
+    `\n${issues.length} risky change(s) in ${files.length} file(s). Add "-- dobbykit-allow: <kind>" to a statement to accept it.`,
   )
   process.exit(1)
 }

@@ -28,9 +28,9 @@
  */
 
 import { and, desc, eq, isNull, ne, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
+import type { DobbyKitDb } from "./db.js"
 import { PROMOTIONAL } from "./entitlements.js"
-import { SignetDbError } from "./errors.js"
+import { DobbyKitDbError } from "./errors.js"
 import { newId } from "./id.js"
 import {
   type OfferHistory,
@@ -356,14 +356,14 @@ export function timelineKind(e: CustomerEventLike): TimelineKind | undefined {
   }
 }
 
-const bad = (m: string) => new SignetDbError("BAD_VALUE", m)
+const bad = (m: string) => new DobbyKitDbError("BAD_VALUE", m)
 const text = (v: unknown, name: string, max: number) => {
   if (typeof v !== "string" || !v.trim() || v.length > max)
     throw bad(`${name} is required, at most ${max} characters.`)
   return v.trim()
 }
 
-export function createCustomers(db: SignetDb<unknown>, options: CustomersOptions) {
+export function createCustomers(db: DobbyKitDb<unknown>, options: CustomersOptions) {
   const T = options.tables
   const ic = T.customerIdentities as unknown as Cols
   const ec = T.customerEvents as unknown as Cols
@@ -801,7 +801,7 @@ export function createCustomers(db: SignetDb<unknown>, options: CustomersOptions
             )
             .limit(1)
         ).length > 0
-    if (!owned) throw new SignetDbError("NOT_FOUND", "No such payment for this customer.")
+    if (!owned) throw new DobbyKitDbError("NOT_FOUND", "No such payment for this customer.")
     const id = `refund|${gateway}|${paymentId}`
     const created = await o
       .insert(T.customerRequests)
@@ -943,7 +943,7 @@ export function createCustomers(db: SignetDb<unknown>, options: CustomersOptions
   ): Promise<{ id: string; plan: string; expiresAt: Date }> {
     const grant = options.entitlements.grantPromotional
     if (!grant)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "FORBIDDEN",
         "Pass createEntitlements(...) to grant promotional plans.",
       )
@@ -988,7 +988,7 @@ export function createCustomers(db: SignetDb<unknown>, options: CustomersOptions
     { actor }: { actor: Actor },
   ): Promise<boolean> {
     const end = options.entitlements.endPromotional
-    if (!end) throw new SignetDbError("FORBIDDEN", "Pass createEntitlements(...) to end grants.")
+    if (!end) throw new DobbyKitDbError("FORBIDDEN", "Pass createEntitlements(...) to end grants.")
     if (!(await end.call(options.entitlements, subject, id, { actor }))) return false
     await o
       .insert(T.customerEvents)

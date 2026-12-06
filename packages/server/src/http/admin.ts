@@ -50,10 +50,10 @@ type AdminErrorLike = Error & {
   details?: { formErrors: string[]; fieldErrors: Record<string, string[]> }
 }
 
-// By shape: kit-db's AdminError is a SignetDbError with an HTTP status.
+// By shape: kit-db's AdminError is a DobbyKitDbError with an HTTP status.
 const isAdminError = (e: unknown): e is AdminErrorLike =>
   e instanceof Error &&
-  e.name === "SignetDbError" &&
+  e.name === "DobbyKitDbError" &&
   typeof (e as { status?: unknown }).status === "number" &&
   typeof (e as { code?: unknown }).code === "string"
 

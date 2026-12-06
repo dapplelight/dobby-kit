@@ -272,7 +272,7 @@ describe.each(backends)("collab on $name", (backend) => {
     const { db, a, tasks, ct } = await setup()
     await scoped(db, { orgId: a.id }).insert(tasks, { title: "Nightly import" })
     const rows = await (db.orm as any).select().from(ct.recordVersions)
-    expect(rows.map((v: { actorId: string }) => v.actorId)).toContain("signet-db") // legacy-name
+    expect(rows.map((v: { actorId: string }) => v.actorId)).toContain("dobbykit-db") // legacy-name
     expect(rows.map((v: { actorType: string }) => v.actorType)).toEqual(["user", "system"])
   })
 

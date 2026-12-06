@@ -36,7 +36,7 @@ export type Outbox<T> = {
 
 type Entry<T> = { id: string; item: T }
 
-export function createOutbox<T>({ storage, key = "signet-outbox" }: OutboxOptions): Outbox<T> {
+export function createOutbox<T>({ storage, key = "dobbykit-outbox" }: OutboxOptions): Outbox<T> {
   const read = async (): Promise<Entry<T>[]> => {
     const raw = await storage.get(key)
     if (!raw) return []

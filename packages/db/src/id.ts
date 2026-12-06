@@ -8,7 +8,7 @@
  * carry 80 random bits from `crypto.getRandomValues`.
  */
 
-import { SignetDbError } from "./errors.js"
+import { DobbyKitDbError } from "./errors.js"
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
@@ -40,7 +40,7 @@ export function idTime(id: string): Date {
   for (const ch of id.slice(0, 10).toUpperCase()) {
     const v = ALPHABET.indexOf(ch)
     if (v < 0)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_ID",
         `"${id}" is not an id from newId(): expected 26 Crockford base32 characters.`,
       )

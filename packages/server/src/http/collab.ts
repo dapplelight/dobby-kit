@@ -60,10 +60,10 @@ export type CollabRoutesOptions = {
   userId: (c: Context) => string | null | undefined | Promise<string | null | undefined>
 }
 
-/** kit-db's OrgError (by shape): a SignetDbError with an HTTP status. */
+/** kit-db's OrgError (by shape): a DobbyKitDbError with an HTTP status. */
 const isStatusError = (e: unknown): e is Error & { status: ApiErrorStatus; code: string } =>
   e instanceof Error &&
-  e.name === "SignetDbError" &&
+  e.name === "DobbyKitDbError" &&
   typeof (e as { status?: unknown }).status === "number" &&
   typeof (e as { code?: unknown }).code === "string"
 

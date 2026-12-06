@@ -24,7 +24,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 }
 
 class FakeDbError extends Error {
-  readonly name = "SignetDbError"
+  readonly name = "DobbyKitDbError"
   constructor(
     readonly code: string,
     message: string,
@@ -117,7 +117,7 @@ const req = (path: string, init: RequestInit & { user?: string } = {}) =>
     headers: {
       "content-type": "application/json",
       "cf-ipcountry": "in",
-      "x-signet-anonymous-id": "v_1",
+      "x-dobbykit-anonymous-id": "v_1",
       ...(init.user ? { "x-user": init.user } : {}),
       ...(init.headers as Record<string, string>),
     },
@@ -156,7 +156,7 @@ const req = (path: string, init: RequestInit & { user?: string } = {}) =>
     )) === "fs_paid",
   )
   const [body, sig] = token.split(".")
-  const forged = `${btoa(JSON.stringify({ p: "signet-funnel-redeem", sid: "fs_other", exp: 9e9 })).replace(/=+$/, "")}.${sig}`
+  const forged = `${btoa(JSON.stringify({ p: "dobbykit-funnel-redeem", sid: "fs_other", exp: 9e9 })).replace(/=+$/, "")}.${sig}`
   ok(
     "a body swapped under the signature is refused",
     (await readRedemptionToken(o, forged)) === null,
@@ -313,7 +313,7 @@ const req = (path: string, init: RequestInit & { user?: string } = {}) =>
   const buyer = setCookie.split(";")[0] ?? ""
   ok(
     "checkout: sets an HttpOnly, SameSite=Lax, Secure cookie scoped to the mount",
-    buyer.startsWith("signet_funnel=fs_new.") &&
+    buyer.startsWith("dobbykit_funnel=fs_new.") &&
       /HttpOnly/i.test(setCookie) &&
       /SameSite=Lax/i.test(setCookie) &&
       /Secure/i.test(setCookie) &&

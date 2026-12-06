@@ -19,7 +19,7 @@
 
 import { getTableName, inArray, type Table } from "drizzle-orm"
 import { columnsOf } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import { DobbyKitDbError } from "./errors.js"
 import { dbOfOps, type Ops, type Scope } from "./scoped.js"
 import { MANAGED_KEYS, toZod } from "./zod.js"
 
@@ -66,7 +66,7 @@ export async function bulkInsert<S extends Scope>(
   const cols = columnsOf(table)
   const keyCol = cols[options.key]
   if (!keyCol)
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "UNKNOWN_KEY",
       `bulkInsert: ${getTableName(table)} has no column "${options.key}". Pass the JS key of a unique column as \`key\`.`,
     )

@@ -2,8 +2,8 @@
  * add / upgrade / diff / list against an app directory. No process.exit and no
  * console here: each returns what happened, and src/index.ts prints it.
  *
- * State lives in the app: signet.json records each added item and the hash of
- * every file as copied (its base), and .signet/base/ keeps those base copies,
+ * State lives in the app: dobbykit.json records each added item and the hash of
+ * every file as copied (its base), and .dobbykit/base/ keeps those base copies,
  * because a 3-way merge on upgrade needs the original, not just its hash.
  */
 
@@ -15,7 +15,7 @@ import { IMPORT, type Registry } from "./registry.js"
 export type Config = {
   /** Where items are copied, relative to the app root. */
   dir: string
-  /** Import prefix that points at `dir`, e.g. @/components/signet. Empty keeps relative imports. */
+  /** Import prefix that points at `dir`, e.g. @/components/dobbykit. Empty keeps relative imports. */
   alias: string
   /** Added items: kit-ui version and item hash at the time of the last add or upgrade. */
   items: Record<string, { version: string; hash: string }>
@@ -25,11 +25,11 @@ export type Config = {
   codemods?: string[]
 }
 
-export const CONFIG = "signet.json"
-export const BASE_DIR = ".signet/base"
-export const DEFAULTS = { dir: "src/components/signet", alias: "@/components/signet" }
+export const CONFIG = "dobbykit.json"
+export const BASE_DIR = ".dobbykit/base"
+export const DEFAULTS = { dir: "src/components/dobbykit", alias: "@/components/dobbykit" }
 
-export class SignetCliError extends Error {}
+export class DobbyKitCliError extends Error {}
 
 const read = (p: string) => (existsSync(p) ? readFileSync(p, "utf8") : undefined)
 const write = (p: string, s: string) => {
@@ -54,7 +54,7 @@ export const saveConfig = (root: string, c: Config) =>
 /** The file as the app gets it: relative imports become `alias/<path>`. */
 export function transform(reg: Registry, path: string, alias: string): string {
   const f = reg.files[path]
-  if (!f) throw new SignetCliError(`registry has no file ${path}`)
+  if (!f) throw new DobbyKitCliError(`registry has no file ${path}`)
   if (!alias) return f.content
   return f.content.replace(IMPORT, (m, pre: string, q: string, spec: string) => {
     const target = f.imports[spec]
@@ -72,7 +72,7 @@ export function resolve(reg: Registry, names: string[]): string[] {
     const item = reg.items[n]
     if (!item) {
       const near = Object.keys(reg.items).filter((k) => k.includes(n) || n.includes(k))
-      throw new SignetCliError(
+      throw new DobbyKitCliError(
         `No item "${n}".${near.length ? ` Did you mean: ${near.join(", ")}?` : ""} Run dobby-kit list.`,
       )
     }
@@ -183,7 +183,7 @@ export function merge3(
   labels: [string, string, string],
 ): [string, number] | undefined {
   if (!Bun.which("git")) return undefined
-  const dir = mkdtempSync(join(tmpdir(), "signet-merge-"))
+  const dir = mkdtempSync(join(tmpdir(), "dobbykit-merge-"))
   try {
     const [o, b, t] = ["ours", "base", "theirs"].map((n) => join(dir, n)) as [
       string,
@@ -203,7 +203,8 @@ export function merge3(
       t,
     ])
     // Exit code is the number of conflicts; git reports errors as negative (>127 here).
-    if (r.exitCode > 127) throw new SignetCliError(`git merge-file failed: ${r.stderr.toString()}`)
+    if (r.exitCode > 127)
+      throw new DobbyKitCliError(`git merge-file failed: ${r.stderr.toString()}`)
     return [r.stdout.toString(), r.exitCode]
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -225,7 +226,7 @@ export function upgrade(
   const p = paths(root, c, reg)
   const wanted = names.length ? names : Object.keys(c.items)
   for (const n of wanted)
-    if (!c.items[n]) throw new SignetCliError(`"${n}" is not added. Run dobby-kit add ${n}.`)
+    if (!c.items[n]) throw new DobbyKitCliError(`"${n}" is not added. Run dobby-kit add ${n}.`)
   // Default `dobby-kit upgrade` skips legacy items removed from the registry (e.g. removed blocks)
   // so their local copies stay intact while remaining registered items still upgrade.
   const skipped = names.length ? [] : wanted.filter((n) => !reg.items[n])
@@ -281,7 +282,7 @@ export function upgrade(
 
 /** Unified diff of a -> b, via git (or diff -u without it). */
 export function unifiedDiff(a: string, b: string, label: string): string {
-  const dir = mkdtempSync(join(tmpdir(), "signet-diff-"))
+  const dir = mkdtempSync(join(tmpdir(), "dobbykit-diff-"))
   try {
     writeFileSync(join(dir, "a"), a)
     writeFileSync(join(dir, "b"), b)
@@ -301,7 +302,8 @@ export function unifiedDiff(a: string, b: string, label: string): string {
 /** What changed upstream since the copy, per file (base -> current registry). */
 export function diff(root: string, reg: Registry, name: string): string {
   const c = loadConfig(root)
-  if (!c.items[name]) throw new SignetCliError(`"${name}" is not added. Run dobby-kit add ${name}.`)
+  if (!c.items[name])
+    throw new DobbyKitCliError(`"${name}" is not added. Run dobby-kit add ${name}.`)
   const p = paths(root, c, reg)
   return resolve(reg, [name])
     .slice(-1)

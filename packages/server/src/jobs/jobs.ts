@@ -114,7 +114,7 @@ export type EnqueueOptions = {
 
 export type EnqueueResult = { id: string; enqueued: boolean }
 
-const RUNTIME = Symbol.for("signet.jobs.runtime")
+const RUNTIME = Symbol.for("dobbykit.jobs.runtime")
 
 export type Job<S extends Schema = Schema> = JobDefinition<S> & {
   /** Validate and send. Needs a `createJobs({ jobs: [this] })` first. */
@@ -178,7 +178,7 @@ export type DeadLetterSink = {
  * instant can drop one id from the index (the entry itself survives). Use a
  * table-backed sink if that matters.
  */
-export function kvDeadLetter(store: KeyValue, prefix = "signet-job:dead"): DeadLetterSink {
+export function kvDeadLetter(store: KeyValue, prefix = "dobbykit-job:dead"): DeadLetterSink {
   const index = async (): Promise<string[]> => JSON.parse((await store.get(prefix)) ?? "[]")
   const get = async (id: string) => {
     const raw = await store.get(`${prefix}:${id}`)
@@ -409,8 +409,8 @@ export function createJobs(options: CreateJobsOptions): Jobs {
         `Job "${job.name}" has a budget: pass createJobs({ budgetStore }).`,
       )
   const running = new Map<string, AbortController>()
-  const statusKey = (id: string) => `signet-job:status:${id}`
-  const cancelKey = (id: string) => `signet-job:cancel:${id}`
+  const statusKey = (id: string) => `dobbykit-job:status:${id}`
+  const cancelKey = (id: string) => `dobbykit-job:cancel:${id}`
   const readStatus = async (id: string): Promise<JobStatus | null> => {
     const raw = await store.get(statusKey(id))
     return raw ? (JSON.parse(raw) as JobStatus) : null
@@ -432,15 +432,15 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     if (patch.state !== "retrying" && patch.state !== "dead" && !patch.error) delete next.error
     await store.set(statusKey(m.id), JSON.stringify(next), { ttlSeconds: stepTtlSeconds })
   }
-  const limits = options.rateLimitStore ?? kvRateLimitStore(store, "signet-job:rl")
+  const limits = options.rateLimitStore ?? kvRateLimitStore(store, "dobbykit-job:rl")
   const dead = options.deadLetter ?? kvDeadLetter(store)
   const byName = new Map<string, AnyJob>()
   for (const job of options.jobs) {
     if (byName.has(job.name)) throw new JobError("DUPLICATE_JOB", `Two jobs named "${job.name}".`)
     byName.set(job.name, job)
   }
-  const pausedKey = (name: string) => `signet-job:paused:${name}`
-  const doneKey = (id: string) => `signet-job:done:${id}`
+  const pausedKey = (name: string) => `dobbykit-job:paused:${name}`
+  const doneKey = (id: string) => `dobbykit-job:done:${id}`
   const stepDeps = {
     store,
     now,
@@ -461,7 +461,7 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     return job
   }
 
-  const enqueueKey = (name: string, key: string) => `signet-job:key:${name}:${key}`
+  const enqueueKey = (name: string, key: string) => `dobbykit-job:key:${name}:${key}`
 
   /** True the first time a key is seen. Exact with `incr`, approximate without. */
   const claimKey = async (name: string, key: string) => {
@@ -517,7 +517,7 @@ export function createJobs(options: CreateJobsOptions): Jobs {
     const c = job.concurrency
     if (!c) return async () => {}
     const lease = Math.max(60, Math.ceil(job.timeoutSeconds ?? 900))
-    const base = `signet-job:slot:${job.name}:${c.key(input)}`
+    const base = `dobbykit-job:slot:${job.name}:${c.key(input)}`
     const claim = async () => {
       for (let i = 0; i < c.limit; i++) {
         const k = `${base}:${i}`

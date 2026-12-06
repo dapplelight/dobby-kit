@@ -65,7 +65,7 @@ for (const [label, trust, ua, want] of cases) {
       .get("/", (c) => c.text("ok"))
     for (let i = 0; i < N; i++)
       await app.request("/", {
-        headers: { ...spoof().headers, "x-captcha-token": "signet-captcha-test-pass" },
+        headers: { ...spoof().headers, "x-captcha-token": "dobbykit-captcha-test-pass" },
       })
     ok(
       `requireCaptcha, ${label}: verifier saw ${want ? 1 : N} distinct IPs`,

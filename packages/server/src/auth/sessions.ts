@@ -66,7 +66,7 @@ function randomId(): string {
  * `SessionStore` over SQL. Revoking by id is always exact.
  */
 export function kvSessionStore(kv: KeyValue, opts: { prefix?: string } = {}): SessionStore {
-  const prefix = opts.prefix ?? "signet-sess"
+  const prefix = opts.prefix ?? "dobbykit-sess"
   const rec = (id: string) => `${prefix}:s:${id}`
   // lastSeen lives in its own key so a touch racing a revoke cannot rewrite the record back.
   const seen = (id: string) => `${prefix}:seen:${id}`

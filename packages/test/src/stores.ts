@@ -265,8 +265,8 @@ export function fakeAppStore(
 
   return {
     config: {
-      issuerId: "signet-test-issuer",
-      keyId: "SIGNETTEST",
+      issuerId: "dobbykit-test-issuer",
+      keyId: "DOBBYKITTEST",
       privateKey: pem(ec("prime256v1").privateKey),
       bundleId,
       trustedRoots: [createHash("sha256").update(rootDer).digest("hex")],
@@ -434,12 +434,12 @@ export function fakeGooglePlay(
   const packageName = options.packageName ?? "com.example.app"
   const now = options.now ?? Date.now
   const audience = options.url ?? "https://app.example.test/webhooks/googleplay"
-  const pushEmail = "push@signet-test.iam.gserviceaccount.test"
+  const pushEmail = "push@dobbykit-test.iam.gserviceaccount.test"
   const sa = generateKeyPairSync("rsa", { modulusLength: 2048 })
   const google = generateKeyPairSync("rsa", { modulusLength: 2048 })
   const api = `/androidpublisher/v3/applications/${packageName}`
   const f = fakeFetch({
-    "POST /token": { access_token: "ya29.signet-test", expires_in: 3600 },
+    "POST /token": { access_token: "ya29.dobbykit-test", expires_in: 3600 },
     "GET /oauth2/v3/certs": {
       keys: [
         {
@@ -525,7 +525,7 @@ export function fakeGooglePlay(
     config: {
       packageName,
       serviceAccount: {
-        client_email: "api@signet-test.iam.gserviceaccount.test",
+        client_email: "api@dobbykit-test.iam.gserviceaccount.test",
         private_key: pem(sa.privateKey),
       },
       pubsub: { audience, serviceAccountEmail: pushEmail },

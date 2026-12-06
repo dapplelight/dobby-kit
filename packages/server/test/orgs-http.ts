@@ -23,9 +23,9 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
   c ? (pass++, console.log("  PASS", n)) : (fail++, console.log("  FAIL", n, d))
 }
 
-/** Like kit-db's OrgError: a SignetDbError with an HTTP status. */
+/** Like kit-db's OrgError: a DobbyKitDbError with an HTTP status. */
 class FakeOrgError extends Error {
-  readonly name = "SignetDbError"
+  readonly name = "DobbyKitDbError"
   constructor(
     readonly status: 403 | 404 | 409,
     readonly code: string,
@@ -200,7 +200,7 @@ ok(
 ok("subdomain", (await j(await call("/api/whoami", { host: "bolt.app.example" }))).org === "org_b")
 ok("header by slug", (await j(await call("/api/whoami", { org: "acme" }))).org === "org_a")
 ok("header by id", (await j(await call("/api/whoami", { org: "org_b" }))).org === "org_b")
-ok("cookie", (await j(await call("/api/whoami", { cookie: "signet_org=org_b" }))).org === "org_b")
+ok("cookie", (await j(await call("/api/whoami", { cookie: "dobbykit_org=org_b" }))).org === "org_b")
 ok("path param", (await j(await call("/t/bolt/where"))).org === "org_b")
 ok(
   "domain beats header",
@@ -364,7 +364,7 @@ const acc = await call(
 )
 ok(
   "accept joins and switches",
-  acc.status === 200 && (acc.headers.get("set-cookie") ?? "").includes("signet_org=org_a"),
+  acc.status === 200 && (acc.headers.get("set-cookie") ?? "").includes("dobbykit_org=org_a"),
 )
 ok("zed is in A only", !!(await membership("org_a", "zed")) && !(await membership("org_b", "zed")))
 const inv2 = await j(
@@ -400,7 +400,7 @@ const s2 = await call("/api/orgs/switch", { user: "alice" }, send("POST", { orgI
 ok(
   "switch sets the cookie",
   s2.status === 200 &&
-    /signet_org=org_a; Path=\/; HttpOnly; SameSite=Lax/.test(s2.headers.get("set-cookie") ?? ""),
+    /dobbykit_org=org_a; Path=\/; HttpOnly; SameSite=Lax/.test(s2.headers.get("set-cookie") ?? ""),
 )
 const created = await call("/api/orgs", { user: "zed" }, send("POST", { name: "Zeta" }))
 ok("create org", created.status === 201 && (await j(created)).role === "owner")

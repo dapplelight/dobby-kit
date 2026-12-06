@@ -390,7 +390,7 @@ export function kvNotifyStore(
   kv: KeyValue,
   opts: { prefix?: string; maxItems?: number; historyTtlSeconds?: number } = {},
 ): NotifyStore {
-  const p = opts.prefix ?? "signet-notify"
+  const p = opts.prefix ?? "dobbykit-notify"
   const max = opts.maxItems ?? 200
   const historyTtl = opts.historyTtlSeconds ?? 90 * 86400
   const json = async <T>(key: string): Promise<T | null> => {
@@ -1180,7 +1180,7 @@ export function notifyJob<T extends Templates>(
 ): Job<z.ZodObject<{ id: z.ZodString }>> {
   const retry = { attempts: 5, backoff: "exponential", baseSeconds: 30, ...opts.retry } as const
   const job = defineJob({
-    name: opts.name ?? "signet-notify.deliver",
+    name: opts.name ?? "dobbykit-notify.deliver",
     input: zod.object({ id: zod.string().min(1) }),
     retry,
     run: async ({ id }, ctx) => {

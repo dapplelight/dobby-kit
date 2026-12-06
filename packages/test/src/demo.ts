@@ -10,14 +10,14 @@
  *     store: demo?.notifyStore ?? kvNotifyStore(kv),
  *     ...
  *   })
- *   app.all("/__signet/*", async (c) => (await demo?.handle(c.req.raw)) ?? c.notFound())
+ *   app.all("/__dobbykit/*", async (c) => (await demo?.handle(c.req.raw)) ?? c.notFound())
  *
  * `handle` serves what the dev overlay and the Playwright helpers call:
- *   GET  /__signet/dev    user, plan, entitlements, flags, outbox (JSON)
- *   POST /__signet/seed   replace the data with the body
- *   POST /__signet/reset  back to the seed: outbox, notify store, gateways,
+ *   GET  /__dobbykit/dev    user, plan, entitlements, flags, outbox (JSON)
+ *   POST /__dobbykit/seed   replace the data with the body
+ *   POST /__dobbykit/reset  back to the seed: outbox, notify store, gateways,
  *                         payments store and clock all start over
- *   POST /__signet/pay    { gateway, checkoutId, status? }: finish a fake checkout
+ *   POST /__dobbykit/pay    { gateway, checkoutId, status? }: finish a fake checkout
  *                         and deliver its signed webhook to `payments`
  */
 import { createPayments, memoryStore, type Payments, type PaymentsStore } from "@dobbykit/payments"
@@ -42,9 +42,9 @@ export type DevState = {
   demo?: boolean
 }
 
-/** True when `SIGNET_DEMO` is "1" or "true". Pass the env object; nothing is read at import time. */
+/** True when `DOBBYKIT_DEMO` is "1" or "true". Pass the env object; nothing is read at import time. */
 export const isDemo = (env: Record<string, string | undefined>) =>
-  env.SIGNET_DEMO === "1" || env.SIGNET_DEMO === "true"
+  env.DOBBYKIT_DEMO === "1" || env.DOBBYKIT_DEMO === "true"
 
 export type DemoOptions<D> = {
   /** Your seed data. Deep-copied; `demo.data` is the live copy and `reset()` restores it. */
@@ -61,7 +61,7 @@ export type DemoOptions<D> = {
   appEnv?: string
   /** A public demo deployment that should never touch real providers. */
   allowProduction?: boolean
-  /** Called after `/__signet/seed` and `/__signet/reset`, to load `data` into your store. */
+  /** Called after `/__dobbykit/seed` and `/__dobbykit/reset`, to load `data` into your store. */
   onSeed?: (data: D) => void | Promise<void>
 }
 
@@ -82,7 +82,7 @@ export type Demo<D> = {
   data: D
   state: DevState
   reset(): Promise<void>
-  /** Answers the `/__signet/*` routes, or null for any other request. */
+  /** Answers the `/__dobbykit/*` routes, or null for any other request. */
   handle(request: Request): Promise<Response | null>
 }
 
@@ -143,18 +143,18 @@ export async function createDemo<D = unknown>(options: DemoOptions<D> = {}): Pro
     async handle(request) {
       const { pathname } = new URL(request.url)
       const method = request.method.toUpperCase()
-      if (pathname === "/__signet/dev" && method === "GET")
+      if (pathname === "/__dobbykit/dev" && method === "GET")
         return Response.json({ ...state, outbox: outbox.messages.slice(-20) })
-      if (pathname === "/__signet/seed" && method === "POST") {
+      if (pathname === "/__dobbykit/seed" && method === "POST") {
         demo.data = (await request.json()) as D
         await options.onSeed?.(demo.data)
         return Response.json({ ok: true })
       }
-      if (pathname === "/__signet/reset" && method === "POST") {
+      if (pathname === "/__dobbykit/reset" && method === "POST") {
         await demo.reset()
         return Response.json({ ok: true })
       }
-      if (pathname === "/__signet/pay" && method === "POST") {
+      if (pathname === "/__dobbykit/pay" && method === "POST") {
         const b = (await request.json()) as {
           gateway: keyof typeof gateways
           checkoutId: string

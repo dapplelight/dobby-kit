@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import { eq } from "drizzle-orm"
 import { createCipher, generateKey, isCiphertext } from "../src/cipher"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import { audited, scoped } from "../src/scoped"
 import { deleteUser, exportUser } from "../src/user-data"
 import { backends, type Instance } from "./harness"
@@ -39,7 +39,7 @@ describe.each(backends)("$name", (backend) => {
     const insert = a.insert(S.notes, { title: "x", price: 1, userId: "user-b" } as never)
     expect(insert).rejects.toThrow(/not the scope's/)
     const update = a.update(S.notes, { userId: "user-b" } as never)
-    await update.catch((e) => expect(isSignetDbError(e, "CROSS_USER_WRITE")).toBe(true))
+    await update.catch((e) => expect(isDobbyKitDbError(e, "CROSS_USER_WRITE")).toBe(true))
     await expect(update).rejects.toThrow()
   })
 

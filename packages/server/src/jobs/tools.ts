@@ -22,7 +22,7 @@ const err = (code: string, message: string) =>
       content: [{ type: "text" as const, text: `${code}: ${message}` }],
       structuredContent: { success: false, error: message, code },
     },
-    Symbol.for("signet.mcp.rawResult"),
+    Symbol.for("dobbykit.mcp.rawResult"),
     { value: true, enumerable: false },
   )
 

@@ -1,15 +1,15 @@
 ---
 title: "React"
-description: "useSignetChat: a chat hook for a streamChat route, with usage."
+description: "useDobbyKitChat: a chat hook for a streamChat route, with usage."
 ---
 
 ## Usage
 ```tsx
-import { useSignetChat } from "@dobbykit/ai/react"
+import { useDobbyKitChat } from "@dobbykit/ai/react"
 import { getCsrfToken } from "./csrf"
 
 export function SupportChat() {
-  const { messages, sendMessage, status, stop, usage } = useSignetChat({
+  const { messages, sendMessage, status, stop, usage } = useDobbyKitChat({
     api: "/api/chat",
     headers: () => ({ "x-csrf-token": getCsrfToken() }),
   })
@@ -29,12 +29,12 @@ Needs `ai` and `@ai-sdk/react`. The server half is `streamChat` in Chat.
 ## API
 | Export | What it does |
 | --- | --- |
-| `useSignetChat(options?)` | `useChat` pointed at a `streamChat` route, plus `usage` |
+| `useDobbyKitChat(options?)` | `useChat` pointed at a `streamChat` route, plus `usage` |
 | `sumUsage(messages)` | Sums `metadata.usage` over assistant messages |
-| `UseSignetChatOptions` | Type |
+| `UseDobbyKitChatOptions` | Type |
 | `ChatMessage` | Type, re-exported from Chat |
 
-### useSignetChat(options)
+### useDobbyKitChat(options)
 | Option | Type | Default | |
 | --- | --- | --- | --- |
 | `api` | `string` | `"/api/chat"` | Route that returns `streamChat(...)` |

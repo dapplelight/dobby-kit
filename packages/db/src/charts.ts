@@ -35,8 +35,8 @@
  */
 
 import { and, eq, lt, sql, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { newId } from "./id.js"
 import { minorDigits } from "./money.js"
 import type { OfferingProduct } from "./offerings.js"
@@ -145,7 +145,7 @@ type Cols = Record<string, any>
 
 const DAY = 86_400_000
 const MAX_DAYS = 731
-const bad = (m: string) => new SignetDbError("BAD_VALUE", m)
+const bad = (m: string) => new DobbyKitDbError("BAD_VALUE", m)
 const ORDER: Record<string, number> = {
   trial: 1,
   purchase: 2,
@@ -220,7 +220,7 @@ type Row = {
   n: number
 }
 
-export function createCharts(db: SignetDb<unknown>, options: ChartsOptions) {
+export function createCharts(db: DobbyKitDb<unknown>, options: ChartsOptions) {
   const E = options.tables.customerEvents
   const ec = E as unknown as Cols
   const A = options.tables.chartAudiences
@@ -289,7 +289,7 @@ export function createCharts(db: SignetDb<unknown>, options: ChartsOptions) {
   async function audienceFilter(id: string): Promise<ChartFilter> {
     if (!A) throw bad("Saved audiences need the chartAudiences table.")
     const [r] = await o.select().from(A).where(eq(ac.id, id)).limit(1)
-    if (!r) throw new SignetDbError("NOT_FOUND", `No audience ${id}.`)
+    if (!r) throw new DobbyKitDbError("NOT_FOUND", `No audience ${id}.`)
     return checkFilter(r.filter as Cols)
   }
 

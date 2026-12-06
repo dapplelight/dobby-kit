@@ -33,8 +33,8 @@ import {
   sql,
   type Table,
 } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 
 export { type AnalyticsToolsOptions, analyticsTools } from "./analytics-tools.js"
 
@@ -115,7 +115,7 @@ type AnyOrm = any
 // biome-ignore lint/suspicious/noExplicitAny: analytics columns are known by name
 type Cols = Record<string, any>
 
-const bad = (msg: string) => new SignetDbError("BAD_INPUT", msg)
+const bad = (msg: string) => new DobbyKitDbError("BAD_INPUT", msg)
 const ms = (t: Time) => (t instanceof Date ? t.getTime() : t)
 const PROP = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 const MAX_PROPS = 20
@@ -140,7 +140,7 @@ const bucketShift = (bucket: Bucket, utcOffsetMinutes: number) =>
 const bucketStart = (ts: number, size: number, shift: number) =>
   Math.floor((ts + shift) / size) * size - shift
 
-export function createAnalyticsStore(db: SignetDb<unknown>, options: AnalyticsStoreOptions) {
+export function createAnalyticsStore(db: DobbyKitDb<unknown>, options: AnalyticsStoreOptions) {
   const o = db.orm as AnyOrm
   const T = options.table
   const C = T as unknown as Cols

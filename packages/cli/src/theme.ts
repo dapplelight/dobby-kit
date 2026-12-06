@@ -18,7 +18,7 @@ import {
   toDesignTokens,
   toFigmaVariables,
 } from "@dobbykit/tokens/theme"
-import { SignetCliError } from "./core.js"
+import { DobbyKitCliError } from "./core.js"
 
 const HELP = `
 dobby-kit theme <hex> [options]
@@ -47,7 +47,7 @@ export function theme(args: string[]): number {
     }
     if (a.startsWith("--")) {
       const v = args[++i]
-      if (v === undefined) throw new SignetCliError(`${a} needs a value.`)
+      if (v === undefined) throw new DobbyKitCliError(`${a} needs a value.`)
       o[a.slice(2)] = v
     } else brand = a
   }
@@ -56,9 +56,9 @@ export function theme(args: string[]): number {
     return 1
   }
   if (o.mode && !["light", "dark", "both"].includes(o.mode))
-    throw new SignetCliError(`Unknown mode "${o.mode}". Use light, dark or both.`)
+    throw new DobbyKitCliError(`Unknown mode "${o.mode}". Use light, dark or both.`)
   if (o.density && !(o.density in DENSITY))
-    throw new SignetCliError(
+    throw new DobbyKitCliError(
       `Unknown density "${o.density}". Use compact, comfortable or spacious.`,
     )
   let t: Theme
@@ -72,7 +72,7 @@ export function theme(args: string[]): number {
         ...(o.density ? { density: { all: o.density as DensityLevel } } : {}),
       })
   } catch (err) {
-    throw new SignetCliError(err instanceof Error ? err.message : String(err))
+    throw new DobbyKitCliError(err instanceof Error ? err.message : String(err))
   }
   const format = o.format ?? "css"
   const out =
@@ -84,7 +84,7 @@ export function theme(args: string[]): number {
           ? `${JSON.stringify(toFigmaVariables(t), null, 2)}\n`
           : null
   if (out === null)
-    throw new SignetCliError(`Unknown format "${format}". Use css, tokens or figma.`)
+    throw new DobbyKitCliError(`Unknown format "${format}". Use css, tokens or figma.`)
   if (o.out) writeFileSync(o.out, out)
   else process.stdout.write(out)
   // Adjustments go to stderr so stdout stays a clean file.

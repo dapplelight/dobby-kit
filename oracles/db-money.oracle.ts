@@ -26,7 +26,7 @@
 
 import { oracleProperty, pass, violation } from "@tanstack/oracles"
 import fc from "fast-check"
-import { SignetDbError } from "../packages/db/src/errors.ts"
+import { DobbyKitDbError } from "../packages/db/src/errors.ts"
 import {
   addMoney,
   compareMoney,
@@ -125,7 +125,7 @@ oracleProperty({
     try {
       addMoney(ma, { amount: h.b, currency: h.otherCurrency })
     } catch (err) {
-      mismatchCode = err instanceof SignetDbError ? err.code : String(err)
+      mismatchCode = err instanceof DobbyKitDbError ? err.code : String(err)
     }
 
     const digits = minorDigits(h.currency)

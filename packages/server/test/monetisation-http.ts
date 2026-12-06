@@ -23,7 +23,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 }
 
 class FakeDbError extends Error {
-  readonly name = "SignetDbError"
+  readonly name = "DobbyKitDbError"
   constructor(
     readonly code: string,
     message: string,

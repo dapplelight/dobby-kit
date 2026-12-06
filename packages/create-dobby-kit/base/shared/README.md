@@ -89,7 +89,7 @@ invite links. A person sees the orgs they belong to and nothing else.
   `member` (sees the member list), from kit-db's `DEFAULT_ORG_ROLES`. No
   one can hand out a role with more permissions than their own, and an org
   always keeps an owner.
-- Which org a request is for: in development, the `signet_org` cookie the
+- Which org a request is for: in development, the `dobbykit_org` cookie the
   switcher sets, or an `x-org` header. In production, also the org's custom
   domain, or `<slug>.<ORG_ROOT_DOMAIN>` when you set `ORG_ROOT_DOMAIN`.
 - Every org write (create, settings, roles, members, invites) is in the

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm"
 import { createCipher, generateKey, isCiphertext } from "../src/cipher"
 import * as pgc from "../src/columns/pg"
 import * as sqc from "../src/columns/sqlite"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import { drainOutbox } from "../src/outbox"
 import {
   assertWebhookUrl,
@@ -347,7 +347,7 @@ test("assertWebhookUrl refuses private hosts and credentials", () => {
     try {
       assertWebhookUrl(bad)
     } catch (e) {
-      threw = isSignetDbError(e, "BAD_VALUE")
+      threw = isDobbyKitDbError(e, "BAD_VALUE")
     }
     expect([bad, threw]).toEqual([bad, true])
   }

@@ -1,7 +1,7 @@
 /** The shape of `generated/index.ts`, written by `scripts/build-index.ts` from the repo. */
 
 export type Doc = {
-  /** Short name: `signet://docs/<name>`. */
+  /** Short name: `dobbykit://docs/<name>`. */
   name: string
   /** Repo-relative path of the source file. */
   path: string
@@ -101,7 +101,7 @@ export type ScaffoldTemplate = {
   devDependencies: Record<string, string>
 }
 
-export type SignetIndex = {
+export type DobbyKitIndex = {
   packages: PackageInfo[]
   docs: Doc[]
   exports: ExportPath[]

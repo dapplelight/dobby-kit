@@ -215,8 +215,8 @@ await t("PrivacyMaskProvider default key and storageKey=false", async () => {
   )
   await userEvent.click(screen.getByRole("button", { name: "Hide values" }))
   ok(
-    "PrivacyMaskProvider: default key is signet-privacy-mask",
-    localStorage.getItem("signet-privacy-mask") === "1",
+    "PrivacyMaskProvider: default key is dobbykit-privacy-mask",
+    localStorage.getItem("dobbykit-privacy-mask") === "1",
   )
   unmount()
   localStorage.clear()
@@ -712,7 +712,7 @@ await t("ThemeToggle", async () => {
     "ThemeToggle: Dark applies .dark to <html>",
     document.documentElement.classList.contains("dark"),
   )
-  ok("ThemeToggle: and stores the choice", localStorage.getItem("signet-theme") === "dark")
+  ok("ThemeToggle: and stores the choice", localStorage.getItem("dobbykit-theme") === "dark")
   await userEvent.click(screen.getByRole("radio", { name: "Light" }))
   ok("ThemeToggle: Light removes .dark", !document.documentElement.classList.contains("dark"))
 })

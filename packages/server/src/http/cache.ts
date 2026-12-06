@@ -129,7 +129,7 @@ export type ResponseCacheOptions = {
   varyBy?: string
   /** Runs the background refresh. Default: `c.executionCtx.waitUntil` on Workers, else fire and forget. */
   defer?: Defer
-  /** Key prefix. Default "signet-rc". */
+  /** Key prefix. Default "dobbykit-rc". */
   prefix?: string
 }
 
@@ -150,7 +150,7 @@ export async function cachedResponse<R extends Response>(
   render: () => R | Promise<R>,
 ): Promise<R> {
   const raw = `${opts.key ?? `${c.req.method} ${c.req.url}`}\n${opts.varyBy ?? ""}`
-  const key = `${opts.prefix ?? "signet-rc"}:${await digest(new TextEncoder().encode(raw).buffer as ArrayBuffer)}`
+  const key = `${opts.prefix ?? "dobbykit-rc"}:${await digest(new TextEncoder().encode(raw).buffer as ArrayBuffer)}`
   const ttl = opts.freshSeconds + opts.staleSeconds
 
   const mark = (res: Response, state: "HIT" | "STALE" | "MISS") => {

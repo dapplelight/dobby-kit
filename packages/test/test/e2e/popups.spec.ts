@@ -9,7 +9,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { expect, type Page, test } from "@playwright/test"
 
-const OUT = mkdtempSync(join(tmpdir(), "signet-popups-"))
+const OUT = mkdtempSync(join(tmpdir(), "dobbykit-popups-"))
 const HTML = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/popups.css"></head><body><div id="root"></div><script type="module" src="/popups-page.js"></script></body></html>`
 let origin = ""
 const server = createServer((req, res) => {

@@ -5,7 +5,7 @@
  */
 
 import type { ConformanceReport } from "@dobbykit/spec/conformance"
-import { SignetCliError } from "./core.js"
+import { DobbyKitCliError } from "./core.js"
 import { interactive, spinner } from "./prompt.js"
 
 const USAGE =
@@ -39,17 +39,17 @@ export async function conformance(args: string[]): Promise<number> {
     if (a === "--json") json = true
     else if (key) {
       const v = args[++i]
-      if (v === undefined) throw new SignetCliError(`${a} needs a value.`)
+      if (v === undefined) throw new DobbyKitCliError(`${a} needs a value.`)
       opts[key] = v
-    } else if (a.startsWith("-")) throw new SignetCliError(`Unknown option "${a}".`)
+    } else if (a.startsWith("-")) throw new DobbyKitCliError(`Unknown option "${a}".`)
     else if (baseUrl === undefined) baseUrl = a
-    else throw new SignetCliError(USAGE)
+    else throw new DobbyKitCliError(USAGE)
   }
-  if (baseUrl === undefined) throw new SignetCliError(USAGE)
+  if (baseUrl === undefined) throw new DobbyKitCliError(USAGE)
   try {
     new URL(baseUrl)
   } catch {
-    throw new SignetCliError(`"${baseUrl}" is not a URL. Example: http://localhost:3000`)
+    throw new DobbyKitCliError(`"${baseUrl}" is not a URL. Example: http://localhost:3000`)
   }
 
   // Lazy, so every other command still runs when this module cannot load.

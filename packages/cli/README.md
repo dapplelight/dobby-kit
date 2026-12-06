@@ -20,18 +20,18 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
 ```
 
 This copies `dialog` and what it imports from kit-ui (`button`, `utils`)
-into `src/components/signet/`, keeping kit-ui's layout
+into `src/components/dobbykit/`, keeping kit-ui's layout
 (`components/ui/dialog.tsx`, `lib/utils.ts`), and rewrites relative imports
 to your alias:
 
 ```ts
-import { cn } from "@/components/signet/lib/utils"
+import { cn } from "@/components/dobbykit/lib/utils"
 ```
 
 Then import from your copy instead of the package:
 
 ```ts
-import { Dialog } from "@/components/signet/components/ui/dialog"
+import { Dialog } from "@/components/dobbykit/components/ui/dialog"
 ```
 
 It prints the npm packages the copies need that your `package.json` lacks, as
@@ -83,7 +83,7 @@ changes into your edited copies, and `diff auth` shows them.
 ## Codemods
 
 The `upgrade` command also migrates your own code when a Dobby Kit package you
-have installed needs it, once per app (recorded in `signet.json`):
+have installed needs it, once per app (recorded in `dobbykit.json`):
 
 - kit-ai 0.4: `generateObject` from `ai` becomes
   `generateText({ output: Output.object({ schema }) })`, reads of
@@ -100,12 +100,12 @@ reported and skipped.
 
 ## Configuration
 
-`signet.json` at the app root. `add` creates it on first use:
+`dobbykit.json` at the app root. `add` creates it on first use:
 
 ```json
 {
-  "dir": "src/components/signet",
-  "alias": "@/components/signet",
+  "dir": "src/components/dobbykit",
+  "alias": "@/components/dobbykit",
   "items": { "dialog": { "version": "0.2.2", "hash": "…" } },
   "files": { "components/ui/dialog.tsx": "…" }
 }
@@ -117,8 +117,8 @@ reported and skipped.
 - `items` and `files`: written by the CLI, the kit-ui version and content
   hash each copy started from.
 
-`.signet/base/` holds the copies exactly as they were written. Upgrades merge
-against them, so commit both `signet.json` and `.signet/`.
+`.dobbykit/base/` holds the copies exactly as they were written. Upgrades merge
+against them, so commit both `dobbykit.json` and `.dobbykit/`.
 
 ## Upgrade
 
@@ -163,7 +163,7 @@ Dobby Kit's `errorHandler`, a warning) and `raw-colour` (a hex, `rgb()` or stock
 Tailwind colour where a theme token belongs).
 
 `pages` opens each page at 390 and 1280 px, saves a screenshot to
-`.signet/check/` and runs axe; every violation is an error `axe/<id>`. It uses
+`.dobbykit/check/` and runs axe; every violation is an error `axe/<id>`. It uses
 the app's own `@playwright/test` and `axe-core` (add both as dev dependencies,
 run `bunx playwright install chromium` once) and needs the dev server running.
 

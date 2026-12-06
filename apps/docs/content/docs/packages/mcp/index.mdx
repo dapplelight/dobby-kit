@@ -54,7 +54,7 @@ The agent calls four tools. Outputs are trimmed.
 { "query": "pricing plans", "limit": 3 }
 → { "hits": [
   { "kind": "export", "title": "Paywall (function)", "ref": "@dobbykit/ui/screens/billing-screens" },
-  { "kind": "doc", "title": "@dobbykit/db › Pricing experiments", "ref": "signet://docs/db#pricing-experiments" }
+  { "kind": "doc", "title": "@dobbykit/db › Pricing experiments", "ref": "dobbykit://docs/db#pricing-experiments" }
 ] }
 ```
 
@@ -131,37 +131,37 @@ Every key is always present. When nothing matches, the arrays are empty and `hin
 
 ## Resources and prompts
 
-Every doc is a resource at `signet://docs/<name>`: `signet`, `api`, `conventions`, `migration`, `changelog`, `contributing`, `publishing`, `repo-guide`, `contract`, `analytics`, and one per package README.
+Every doc is a resource at `dobbykit://docs/<name>`: `signet`, `api`, `conventions`, `migration`, `changelog`, `contributing`, `publishing`, `repo-guide`, `contract`, `analytics`, and one per package README.
 
 | Prompt | Arguments |
 | --- | --- |
-| `build-signet-app` | idea, template |
+| `build-dobbykit-app` | idea, template |
 | `review-against-signet` | target |
-| `add-signet-feature` | feature, app |
+| `add-dobbykit-feature` | feature, app |
 
 ## Host it over HTTP
 
 On any fetch host (Workers, Bun, Deno):
 
 ```ts
-import { signetMcpFetch } from "@dobbykit/mcp"
+import { dobbyKitMcpFetch } from "@dobbykit/mcp"
 
-export default { fetch: signetMcpFetch() }
+export default { fetch: dobbyKitMcpFetch() }
 ```
 
 Or as a route on a Hono app:
 
 ```ts
-import { signetMcpOptions } from "@dobbykit/mcp"
+import { dobbyKitMcpOptions } from "@dobbykit/mcp"
 import { mountMcp } from "@dobbykit/server/mcp/hono"
 import { Hono } from "hono"
 
 const app = new Hono()
 
-mountMcp(app, "/mcp", signetMcpOptions())
+mountMcp(app, "/mcp", dobbyKitMcpOptions())
 ```
 
-`signetMcpOptions({ tools, resources, prompts })` adds your own beside Dobby Kit's. A hosted server offers `check_app` with `files` only.
+`dobbyKitMcpOptions({ tools, resources, prompts })` adds your own beside Dobby Kit's. A hosted server offers `check_app` with `files` only.
 
 ### Your database, as tools
 
@@ -169,7 +169,7 @@ Pass a kit-db instance and the tables an agent may reach (each needs a `userId` 
 
 ```ts
 import { agentTools } from "@dobbykit/db/agent"
-import { signetMcpOptions } from "@dobbykit/mcp"
+import { dobbyKitMcpOptions } from "@dobbykit/mcp"
 import { mountMcp } from "@dobbykit/server/mcp/hono"
 import { requireToken } from "@dobbykit/server/oauth-rs/hono"
 import { app } from "./app"
@@ -178,7 +178,7 @@ import { resourceMetadataUrl, verifier } from "./oauth"
 import { notes, orders } from "./schema"
 
 mountMcp(app, "/mcp", {
-  ...signetMcpOptions({ db: { db, agentTools, tables: [orders, notes] } }),
+  ...dobbyKitMcpOptions({ db: { db, agentTools, tables: [orders, notes] } }),
   middleware: [requireToken({ verifier, resourceMetadataUrl })],
 })
 ```
@@ -190,4 +190,4 @@ mountMcp(app, "/mcp", {
 | `userId` | token `sub` | `(caller) => ...` to pick another. With no identity there are no db tools. |
 | `scopes` | none | `{ read: [...], write: [...] }`. Without it any caller with a verified `sub` runs every db tool. Name `read` always, and `write` when `allowWrites` is true. |
 
-Tools are built per request, so each user sees only their own rows. Use `mountMcp` or `resolveMcpServer`, not `signetMcpFetch`, with a database.
+Tools are built per request, so each user sees only their own rows. Use `mountMcp` or `resolveMcpServer`, not `dobbyKitMcpFetch`, with a database.

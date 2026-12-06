@@ -51,7 +51,7 @@ const engine = createAnalyticsEngine({ dataset: env.EVENTS, onEvent: (name, data
 | `LIMITS` | Engine limits: 20 blobs, 5120 bytes per blob, 20 doubles, 96-byte index. |
 | `analyticsContext(headers)` | Read `anonymousId` and `sessionId` from request headers. |
 | `serverTracker(sink, context)` | `track(name, props)`, `identify(userId, traits)` and `context` for one request. |
-| `ANALYTICS_HEADERS` | Header names `x-signet-anonymous-id` and `x-signet-session-id`. |
+| `ANALYTICS_HEADERS` | Header names `x-dobbykit-anonymous-id` and `x-dobbykit-session-id`. |
 | `httpSink(config)` | Batch and POST events to a collector, with `flush()`. |
 | `memorySink()` | Keeps events in `events`. For tests. |
 | `consoleSink(log?)` | Logs each event. For local dev. |

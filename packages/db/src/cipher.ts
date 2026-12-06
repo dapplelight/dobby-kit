@@ -10,7 +10,7 @@
  * Keys come from config, never from env at module scope.
  */
 
-import { SignetDbError } from "./errors.js"
+import { DobbyKitDbError } from "./errors.js"
 
 const PREFIX = "enc:v1:"
 
@@ -63,7 +63,7 @@ export function isCiphertext(value: unknown): value is string {
  */
 export function assertCiphertext(value: string): string {
   if (!isCiphertext(value)) {
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "PLAINTEXT_WRITE",
       "Refusing to write plaintext to an encrypted() column. Write through scoped() or audited() on a db with a cipher, or pass the value through cipher.encrypt() first.",
     )
@@ -80,13 +80,13 @@ export function createCipher(config: CipherConfig): Cipher {
   const { keys, current, onStaleKey, onUndecrypted } = config
   for (const id of Object.keys(keys)) {
     if (!/^[\w.-]+$/.test(id))
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_CIPHER_CONFIG",
         `Key id "${id}" is invalid: use only letters, digits, _ . and -.`,
       )
   }
   if (!(current in keys))
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "BAD_CIPHER_CONFIG",
       `current is "${current}" but keys has no such id. Add it to keys or set current to one of: ${Object.keys(keys).join(", ")}.`,
     )
@@ -96,7 +96,7 @@ export function createCipher(config: CipherConfig): Cipher {
     const k = keys[id]
     if (k === undefined)
       return Promise.reject(
-        new SignetDbError(
+        new DobbyKitDbError(
           "UNKNOWN_KEY",
           `The value was encrypted with key "${id}", which is not in keys. Add the old key to keys to keep reading it.`,
         ),
@@ -126,7 +126,7 @@ export function createCipher(config: CipherConfig): Cipher {
 
   const decrypt = async (value: string) => {
     if (!isCiphertext(value))
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "NOT_CIPHERTEXT",
         "The value is not a Dobby Kit ciphertext (enc:v1:...). It was stored without encryption or is corrupted.",
       )

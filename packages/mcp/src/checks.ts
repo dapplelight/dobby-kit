@@ -432,7 +432,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
     const css = stripCssComments(text(p))
     if (!/@import\s+["']@dobbykit\/tokens\//.test(css)) continue
     ran.push("tailwind-source")
-    const seen = /@source\s+["'][^"']*(?:@dobbykit\/ui|signet-ui)/.test(css) // legacy-name
+    const seen = /@source\s+["'][^"']*(?:@dobbykit\/ui|dobbykit-ui)/.test(css) // legacy-name
     if (!seen)
       findings.push({
         level: "error",

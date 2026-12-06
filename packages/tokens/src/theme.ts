@@ -452,7 +452,7 @@ export function toCss(theme: Theme, { importBase = true } = {}): string {
 
 // ------------------------------------------------------------------ W3C Design Tokens
 
-const EXT = "in.dapplelight.signet"
+const EXT = "in.dapplelight.dobbykit"
 type DtcgColor = { colorSpace: "srgb"; components: number[]; alpha?: number; hex: string }
 type DtcgToken = { $type: string; $value: unknown; $description?: string }
 export type DesignTokens = Record<string, unknown>
@@ -583,7 +583,7 @@ export function toFigmaVariables(theme: Theme) {
       action: "CREATE",
       id: `var:${n.slice(2)}`,
       name: n.slice(2).replace("-", "/"),
-      variableCollectionId: "collection:signet",
+      variableCollectionId: "collection:dobbykit",
       resolvedType: "COLOR",
       codeSyntax: { WEB: `var(${n})` },
     })),
@@ -591,7 +591,7 @@ export function toFigmaVariables(theme: Theme) {
       action: "CREATE",
       id: `var:${n.slice(2)}`,
       name: n.slice(2).replace("-", "/"),
-      variableCollectionId: "collection:signet",
+      variableCollectionId: "collection:dobbykit",
       resolvedType: "FLOAT",
       codeSyntax: { WEB: `var(${n})` },
     })),
@@ -600,7 +600,7 @@ export function toFigmaVariables(theme: Theme) {
     variableCollections: [
       {
         action: "CREATE",
-        id: "collection:signet",
+        id: "collection:dobbykit",
         name: `Dobby Kit (${theme.base}, ${theme.brand})`,
         initialModeId: `mode:${modes[0] ?? "light"}`,
       },
@@ -611,13 +611,13 @@ export function toFigmaVariables(theme: Theme) {
             action: "UPDATE",
             id: `mode:${m}`,
             name: m === "light" ? "Light" : "Dark",
-            variableCollectionId: "collection:signet",
+            variableCollectionId: "collection:dobbykit",
           }
         : {
             action: "CREATE",
             id: `mode:${m}`,
             name: m === "light" ? "Light" : "Dark",
-            variableCollectionId: "collection:signet",
+            variableCollectionId: "collection:dobbykit",
           },
     ),
     variables,

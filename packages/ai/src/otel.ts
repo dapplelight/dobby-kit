@@ -25,7 +25,7 @@ export type OtelApiLike = {
 export type OtelUsageConfig = {
   /** Extra span attributes per report. Keep PII out: nothing here is scrubbed. */
   attributes?: (report: UsageReport) => Attrs
-  /** Also set the budget key (often a user id) as `signet.key`. Default: false. */
+  /** Also set the budget key (often a user id) as `dobbykit.key`. Default: false. */
   includeKey?: boolean
 }
 
@@ -46,10 +46,10 @@ function attrsOf(r: UsageReport, cfg: OtelUsageConfig): Attrs {
     "gen_ai.request.model": r.model,
     ...(r.usage ? { "gen_ai.usage.input_tokens": r.usage.inputTokens } : {}),
     ...(r.usage ? { "gen_ai.usage.output_tokens": r.usage.outputTokens } : {}),
-    "signet.cost_usd": r.costUsd,
-    "signet.cache_hit": r.cacheHit === true,
-    ...(r.savedUsd !== undefined ? { "signet.saved_usd": r.savedUsd } : {}),
-    ...(cfg.includeKey && r.key !== undefined ? { "signet.key": r.key } : {}),
+    "dobbykit.cost_usd": r.costUsd,
+    "dobbykit.cache_hit": r.cacheHit === true,
+    ...(r.savedUsd !== undefined ? { "dobbykit.saved_usd": r.savedUsd } : {}),
+    ...(cfg.includeKey && r.key !== undefined ? { "dobbykit.key": r.key } : {}),
     ...cfg.attributes?.(r),
   }
 }
@@ -57,7 +57,7 @@ function attrsOf(r: UsageReport, cfg: OtelUsageConfig): Attrs {
 /**
  * An `onUsage` that sets `gen_ai.system`, `gen_ai.request.model`,
  * `gen_ai.usage.input_tokens` and `output_tokens` (left out when the provider
- * reports no usage), `signet.cost_usd`, `signet.cache_hit` and `signet.saved_usd`
+ * reports no usage), `dobbykit.cost_usd`, `dobbykit.cache_hit` and `dobbykit.saved_usd`
  * on the active span. Never the budget key, unless `includeKey`. No active
  * span: nothing happens.
  */

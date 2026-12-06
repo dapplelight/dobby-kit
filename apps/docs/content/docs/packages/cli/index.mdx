@@ -31,7 +31,7 @@ bun ../dobby-kit/packages/cli/src/index.ts add dialog
 Then import from your copy:
 
 ```ts
-import { Dialog } from "@/components/signet/components/ui/dialog"
+import { Dialog } from "@/components/dobbykit/components/ui/dialog"
 ```
 
 Elsewhere in these docs `path/to/dobby-kit` stands for your clone, so `bun path/to/dobby-kit/packages/cli/src/index.ts add dialog` is the same command. Below, a command name such as `add` or `upgrade` is what follows that path.
@@ -64,8 +64,8 @@ dobby-kit add dialog                        # after installing it; not available
 | `--force` | `add` | Overwrite files you have edited. |
 | `--dry-run` | `upgrade` | Report what would change; write nothing. |
 | `--no-install` | `add` | Print the install command instead of running it. |
-| `--dir <path>` | `add` | Where copies go. Default `src/components/signet`; saved in `signet.json`. |
-| `--alias <prefix>` | `add` | Import prefix for that dir. Default `@/components/signet`. `""` keeps relative imports. |
+| `--dir <path>` | `add` | Where copies go. Default `src/components/dobbykit`; saved in `dobbykit.json`. |
+| `--alias <prefix>` | `add` | Import prefix for that dir. Default `@/components/dobbykit`. `""` keeps relative imports. |
 | `--cwd <path>` | all | App root. Default: current directory. |
 | `--registry <file>` | all | Use this `registry.json` instead of the bundled one. |
 | `--json` | all | Print the result as JSON. |
@@ -113,7 +113,7 @@ Where the same lines changed on both sides, the file keeps git conflict markers:
 
 ### Codemods
 
-`upgrade` also migrates your own code when an installed package needs it, once per app (recorded in `signet.json`). `--dry-run` prints the diffs.
+`upgrade` also migrates your own code when an installed package needs it, once per app (recorded in `dobbykit.json`). `--dry-run` prints the diffs.
 
 - kit-ai 0.4: `generateObject` becomes `generateText({ output: Output.object({ schema }) })`, `result.object` becomes `result.output`.
 - kit-db: each `setPlan(` call is listed.
@@ -121,18 +121,18 @@ Where the same lines changed on both sides, the file keeps git conflict markers:
 
 ## Configuration
 
-`signet.json` at the app root; `add` creates it on first use.
+`dobbykit.json` at the app root; `add` creates it on first use.
 
-```json title="signet.json"
+```json title="dobbykit.json"
 {
-  "dir": "src/components/signet",
-  "alias": "@/components/signet",
+  "dir": "src/components/dobbykit",
+  "alias": "@/components/dobbykit",
   "items": { "dialog": { "version": "0.2.2", "hash": "…" } },
   "files": { "components/ui/dialog.tsx": "…" }
 }
 ```
 
-`.signet/base/` holds the copies exactly as written; upgrades merge against them. Commit both `signet.json` and `.signet/`.
+`.dobbykit/base/` holds the copies exactly as written; upgrades merge against them. Commit both `dobbykit.json` and `.dobbykit/`.
 
 ## Conformance
 
@@ -160,7 +160,7 @@ The verify loop for code an agent wrote. Run it from the app root. It runs five 
 
 `conventions` reads your source for three rules. `env-module-scope`: server code reads `process.env` at import time. `error-handler`: a Hono app has no Dobby Kit `errorHandler`, so errors are not the Dobby Kit envelope (a warning). `raw-colour`: a hex or `rgb()` colour, or a stock Tailwind colour such as `bg-red-500`, where a theme token belongs. A `--name: #hex` line is a token definition and is allowed.
 
-`pages` opens each page at 390 and 1280 px wide, saves a screenshot to `.signet/check/` and runs axe. Every axe violation is an error whose rule is `axe/<id>` and whose fix is axe's help text. It uses the app's own `@playwright/test` and `axe-core`, so add both as dev dependencies and run `bunx playwright install chromium` once. Start the app's dev server first.
+`pages` opens each page at 390 and 1280 px wide, saves a screenshot to `.dobbykit/check/` and runs axe. Every axe violation is an error whose rule is `axe/<id>` and whose fix is axe's help text. It uses the app's own `@playwright/test` and `axe-core`, so add both as dev dependencies and run `bunx playwright install chromium` once. Start the app's dev server first.
 
 | Flag | What it does |
 | --- | --- |

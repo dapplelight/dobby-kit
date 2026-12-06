@@ -16,8 +16,8 @@
 
 import { type Column, desc, eq, getTableName, is, sql, Table } from "drizzle-orm"
 import { z } from "zod"
-import { columnsOf, isEncrypted, type SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import { columnsOf, type DobbyKitDb, isEncrypted } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { type Actor, audited, type Ops, scoped } from "./scoped.js"
 import { toZod } from "./zod.js"
 
@@ -29,7 +29,7 @@ export type AgentTool = {
   readonly input: z.ZodType<Record<string, unknown>>
   /** The same input as JSON Schema. */
   readonly inputSchema: Record<string, unknown>
-  /** Validates the input, then runs. Throws SignetDbError("BAD_INPUT") on bad input. */
+  /** Validates the input, then runs. Throws DobbyKitDbError("BAD_INPUT") on bad input. */
   run(input: unknown): Promise<unknown>
   /** Same as `run`; the name kit-server's MCP registration calls. */
   handler(input: unknown): Promise<unknown>
@@ -69,13 +69,13 @@ function parse<S extends z.ZodType>(schema: S, input: unknown, tool: string): z.
   const r = schema.safeParse(input ?? {})
   if (r.success) return r.data
   const issues = r.error.issues.map((i) => `${i.path.join(".") || "(input)"}: ${i.message}`)
-  throw new SignetDbError(
+  throw new DobbyKitDbError(
     "BAD_INPUT",
     `Invalid input for ${tool}: ${issues.join("; ")}. Fix these fields and retry.`,
   )
 }
 
-export function agentTools<TOrm>(db: SignetDb<TOrm>, options: AgentToolsOptions): AgentTool[] {
+export function agentTools<TOrm>(db: DobbyKitDb<TOrm>, options: AgentToolsOptions): AgentTool[] {
   const { userId, allowWrites = false, maxRows = 100, includeEncrypted = false } = options
   const actor = options.actor ?? { type: "agent", id: "agent" }
   const list = (
@@ -109,7 +109,7 @@ export function agentTools<TOrm>(db: SignetDb<TOrm>, options: AgentToolsOptions)
     const name = getTableName(table)
     const cols = columnsOf(table)
     if (!cols.userId) {
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "NO_OWNER_COLUMN",
         `agentTools: table ${name} has no userId column, so it cannot be scoped to a user. Leave it out of tables.`,
       )
@@ -226,7 +226,7 @@ export function agentTools<TOrm>(db: SignetDb<TOrm>, options: AgentToolsOptions)
 }
 
 const notFound = (table: string, pk: string, id: unknown) =>
-  new SignetDbError(
+  new DobbyKitDbError(
     "NOT_FOUND",
     `No ${table} row with ${pk} "${String(id)}" for this user. Use ${table}_list or ${table}_search to find it.`,
   )

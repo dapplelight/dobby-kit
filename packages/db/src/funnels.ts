@@ -27,8 +27,8 @@
  */
 
 import { and, eq, isNull, lt, or, sql, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 
 export type FunnelQuestion = {
   /** Letters, digits, "_" or "-"; at most 24. */
@@ -234,7 +234,7 @@ type Cols = Record<string, any>
 
 const FUNNEL_KEY = /^[A-Za-z0-9_-]{1,32}$/
 const STEP_ID = /^[A-Za-z0-9_-]{1,24}$/
-const bad = (m: string) => new SignetDbError("BAD_VALUE", m)
+const bad = (m: string) => new DobbyKitDbError("BAD_VALUE", m)
 
 /** The steps after the questions, in order. */
 export const FUNNEL_TAIL_STEPS = ["plans", "checkout", "purchased", "redeemed"] as const
@@ -318,7 +318,7 @@ export function periodEnd(from: Date, interval: "month" | "year" | "once"): Date
   return d
 }
 
-export function createFunnels(db: SignetDb<unknown>, options: FunnelsOptions) {
+export function createFunnels(db: DobbyKitDb<unknown>, options: FunnelsOptions) {
   const S = options.tables.funnelSessions
   const U = options.tables.discountUses
   const E = options.tables.customerEvents
@@ -480,7 +480,7 @@ export function createFunnels(db: SignetDb<unknown>, options: FunnelsOptions) {
 
   function funnel(key: string): FunnelDefinition {
     const f = defs.get(key)
-    if (!f) throw new SignetDbError("NOT_FOUND", `No funnel "${key}".`)
+    if (!f) throw new DobbyKitDbError("NOT_FOUND", `No funnel "${key}".`)
     return f
   }
 
@@ -490,7 +490,7 @@ export function createFunnels(db: SignetDb<unknown>, options: FunnelsOptions) {
       platform: "web",
     })
     if (!offering)
-      throw new SignetDbError("NOT_FOUND", `Placement "${f.placement}" has no offering.`)
+      throw new DobbyKitDbError("NOT_FOUND", `Placement "${f.placement}" has no offering.`)
     return {
       offering,
       products: offering.products.filter((p) => p.store === "web" && p.price),

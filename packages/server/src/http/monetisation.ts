@@ -152,7 +152,7 @@ const STATUS: Record<string, ApiErrorStatus> = {
 }
 const onError = (e: Error) => {
   const code = (e as { code?: unknown }).code
-  if (e.name === "SignetDbError" && typeof code === "string" && STATUS[code])
+  if (e.name === "DobbyKitDbError" && typeof code === "string" && STATUS[code])
     throw new ApiException(
       STATUS[code] as ApiErrorStatus,
       e.message,

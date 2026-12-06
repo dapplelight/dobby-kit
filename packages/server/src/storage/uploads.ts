@@ -159,7 +159,7 @@ type Meta = { size: number; type: string; userId: string; sha256?: string }
 type Pending = { key: string; at: number; uploadId?: string }
 
 const MIN_PART = 5 * 1024 * 1024
-const PENDING = "signet-upload:pending"
+const PENDING = "dobbykit-upload:pending"
 
 export function createUploads(options: UploadsOptions) {
   const { store, kv, maxBytes, allowedTypes, urlTtlSeconds = 900, abandonAfterHours = 24 } = options
@@ -184,9 +184,9 @@ export function createUploads(options: UploadsOptions) {
   const writeJson = async (key: string, value: unknown) => {
     await kv?.set(key, JSON.stringify(value))
   }
-  const metaKey = (key: string) => `signet-upload:meta:${key}`
-  const refKey = (hash: string) => `signet-upload:ref:${hash}`
-  const usageKey = (userId: string) => `signet-upload:usage:${userId}`
+  const metaKey = (key: string) => `dobbykit-upload:meta:${key}`
+  const refKey = (hash: string) => `dobbykit-upload:ref:${hash}`
+  const usageKey = (userId: string) => `dobbykit-upload:usage:${userId}`
   const contentKey = (hash: string) => `sha256/${hash}`
   const bump = async (key: string, by: number) => {
     const next = Math.max(0, (await readJson<number>(key, 0)) + by)
@@ -537,7 +537,7 @@ const emptyInput = {
  */
 export function abandonedUploadsJob(
   uploads: Pick<Uploads, "cleanupAbandoned">,
-  name = "signet-uploads-cleanup",
+  name = "dobbykit-uploads-cleanup",
 ): Job {
   return defineJob({
     name,

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import { z } from "zod"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import { bulkInsert } from "../src/import"
 import { audited, scoped } from "../src/scoped"
 import { backends, type Instance } from "./harness"
@@ -86,6 +86,6 @@ describe.each(backends)("bulkInsert on $name", (backend) => {
     const err = await bulkInsert(scoped(db, { userId: "u" }), S.tags, [], { key: "nope" }).catch(
       (e: unknown) => e,
     )
-    expect(isSignetDbError(err, "UNKNOWN_KEY")).toBe(true)
+    expect(isDobbyKitDbError(err, "UNKNOWN_KEY")).toBe(true)
   })
 })

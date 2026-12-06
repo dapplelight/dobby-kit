@@ -21,8 +21,8 @@
  */
 
 import { and, eq, gt, inArray, isNull, or, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { type Actor, audited } from "./scoped.js"
 
 export type FlagValue = string | number | boolean
@@ -66,13 +66,13 @@ export function defineFlags<const F extends Flags>(flags: F): F {
     const t = typeof def.default
     const values = [...(def.rules ?? []).map((r) => r.value), def.rollout?.value]
     if (values.some((v) => v !== undefined && typeof v !== t))
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_VALUE",
         `Flag "${key}": every value must be a ${t}, like its default.`,
       )
     const p = def.rollout?.percent
     if (p !== undefined && !(p >= 0 && p <= 100))
-      throw new SignetDbError("BAD_VALUE", `Flag "${key}": rollout.percent is 0 to 100.`)
+      throw new DobbyKitDbError("BAD_VALUE", `Flag "${key}": rollout.percent is 0 to 100.`)
   }
   return flags
 }
@@ -141,7 +141,7 @@ export type StoredFlagOverride = {
 }
 
 export function createFlags<F extends Flags>(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   flags: F,
   options: FlagsOptions,
 ) {
@@ -153,7 +153,7 @@ export function createFlags<F extends Flags>(
   const def = (key: string): FlagDef => {
     const d = flags[key]
     if (!d)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_VALUE",
         `Unknown flag "${key}". Flags: ${Object.keys(flags).join(", ") || "none"}.`,
       )
@@ -215,8 +215,9 @@ export function createFlags<F extends Flags>(
     ): Promise<StoredFlagOverride> {
       const d = def(key)
       if (typeof value !== typeof d.default)
-        throw new SignetDbError("BAD_VALUE", `Flag "${key}" takes a ${typeof d.default}.`)
-      if (!opts.subject) throw new SignetDbError("BAD_VALUE", 'A subject id (or "*") is required.')
+        throw new DobbyKitDbError("BAD_VALUE", `Flag "${key}" takes a ${typeof d.default}.`)
+      if (!opts.subject)
+        throw new DobbyKitDbError("BAD_VALUE", 'A subject id (or "*") is required.')
       const id = `${key}|${opts.subject}`
       const w = audited(db, { actor: opts.actor })
       const values = { value: { v: value }, expiresAt: opts.expiresAt ?? null }

@@ -4,7 +4,7 @@
  */
 
 import { and, desc, eq, getTableName, type Table } from "drizzle-orm"
-import { columnsOf, type SignetDb } from "./db.js"
+import { columnsOf, type DobbyKitDb } from "./db.js"
 
 // biome-ignore lint/suspicious/noExplicitAny: structural call into a Drizzle db of any dialect
 type AnyOrm = any
@@ -17,12 +17,12 @@ export function primaryKeyOf(table: Table): string | undefined {
 }
 
 /** @internal Whether writes to `table` are snapshotted. */
-export const isTracked = (db: SignetDb<unknown>, table: Table): boolean =>
+export const isTracked = (db: DobbyKitDb<unknown>, table: Table): boolean =>
   !!db.versions?.track.includes(table)
 
 /** @internal The latest version number of one record, 0 when it has none. */
 export async function latestVersion(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   tableName: string,
   rowId: string,
 ): Promise<number> {
@@ -38,7 +38,7 @@ export async function latestVersion(
 
 /** @internal Write the next version of each row (as stored) when `table` is tracked. */
 export async function snapshot(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   table: Table,
   action: string,
   rows: Rec[],

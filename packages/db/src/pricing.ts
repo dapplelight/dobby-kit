@@ -25,8 +25,8 @@
  */
 
 import { and, eq, inArray, isNotNull, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import {
   type Experiment,
   type ExperimentStatus,
@@ -253,7 +253,7 @@ export function pricingReadout(
   }
 }
 
-export function createPricing(db: SignetDb<unknown>, options: PricingOptions) {
+export function createPricing(db: DobbyKitDb<unknown>, options: PricingOptions) {
   const { experimentExposures: X, customerEvents: E, customerIdentities: I } = options.tables
   const xc = X as unknown as Cols
   const ec = E as unknown as Cols
@@ -262,7 +262,7 @@ export function createPricing(db: SignetDb<unknown>, options: PricingOptions) {
 
   const must = async (key: string): Promise<Experiment> => {
     const e = await options.experiments.get(key)
-    if (!e) throw new SignetDbError("NOT_FOUND", `No experiment "${key}".`)
+    if (!e) throw new DobbyKitDbError("NOT_FOUND", `No experiment "${key}".`)
     return e
   }
   const linked = async (key: string): Promise<Placement[]> =>
@@ -344,10 +344,10 @@ export function createPricing(db: SignetDb<unknown>, options: PricingOptions) {
   ): Promise<{ experiment: Experiment; placements: Placement[] }> {
     const e = await must(key)
     const v = e.variants.find((x) => x.key === variant)
-    if (!v) throw new SignetDbError("BAD_VALUE", `"${variant}" is not a variant of "${key}".`)
+    if (!v) throw new DobbyKitDbError("BAD_VALUE", `"${variant}" is not a variant of "${key}".`)
     const places = await linked(key)
     if (!places.length)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_VALUE",
         `No placement runs "${key}"; roll it out with experiments.rollout instead.`,
       )

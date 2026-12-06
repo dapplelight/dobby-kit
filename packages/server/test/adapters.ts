@@ -133,7 +133,7 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
 
 // --- fsBlobStore ---
 {
-  const dir = mkdtempSync(join(tmpdir(), "signet-blob-"))
+  const dir = mkdtempSync(join(tmpdir(), "dobbykit-blob-"))
   try {
     const fs = fsBlobStore(dir)
     await fs.put("a/b.txt", "hello")

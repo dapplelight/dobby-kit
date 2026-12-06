@@ -1,4 +1,4 @@
-import type { SignetDb } from "@dobbykit/db"
+import type { DobbyKitDb } from "@dobbykit/db"
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core"
 import type * as schema from "./schema.ts"
 
@@ -7,4 +7,4 @@ import type * as schema from "./schema.ts"
  * import the API's types (src/lib/api.ts) without pulling in Bun's.
  */
 export type Orm = BaseSQLiteDatabase<"sync", unknown, typeof schema>
-export type Db = SignetDb<Orm>
+export type Db = DobbyKitDb<Orm>

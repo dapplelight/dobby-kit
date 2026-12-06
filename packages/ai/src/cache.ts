@@ -81,7 +81,10 @@ export function memoryCache(maxEntries = 500): Cache {
  * keep a key past the TTL asked for (Workers KV's minimum is 60s, so a shorter
  * TTL is stored for 60s and still expires on time). An unreadable entry is a miss.
  */
-export function kvCache(store: KeyValueLike | KvNamespaceLike, prefix = "signet-ai-cache"): Cache {
+export function kvCache(
+  store: KeyValueLike | KvNamespaceLike,
+  prefix = "dobbykit-ai-cache",
+): Cache {
   const kv: KeyValueLike =
     "put" in store
       ? {

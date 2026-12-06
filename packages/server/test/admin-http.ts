@@ -12,9 +12,9 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
   c ? (pass++, console.log("  PASS", n)) : (fail++, console.log("  FAIL", n, d))
 }
 
-/** Stands in for kit-db's AdminError: a SignetDbError with an HTTP status. */
+/** Stands in for kit-db's AdminError: a DobbyKitDbError with an HTTP status. */
 class FakeAdminError extends Error {
-  readonly name = "SignetDbError"
+  readonly name = "DobbyKitDbError"
   constructor(
     readonly status: 400 | 403,
     readonly code: string,

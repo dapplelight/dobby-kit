@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { eq } from "drizzle-orm"
 import { createCipher, generateKey, isCiphertext } from "../src/cipher"
-import type { SignetDb } from "../src/db"
+import type { DobbyKitDb } from "../src/db"
 import { describeSchema } from "../src/describe"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import { idTime, newId } from "../src/id"
 import { checkMigrationSql } from "../src/migrations/check"
 import { addMoney, compareMoney, formatMoney, moneyOf, subtractMoney, sumMoney } from "../src/money"
@@ -41,7 +41,7 @@ describe("money", () => {
       addMoney(inr(1), { amount: 1, currency: "USD" })
       throw new Error("no throw")
     } catch (e) {
-      expect(isSignetDbError(e, "CURRENCY_MISMATCH")).toBe(true)
+      expect(isDobbyKitDbError(e, "CURRENCY_MISMATCH")).toBe(true)
     }
   })
   test("formats exactly, per currency exponent", () => {
@@ -154,7 +154,7 @@ describe("checkMigrationSql", () => {
       "ALTER TABLE `__new_notes` RENAME TO `notes`;",
     ].join("--> statement-breakpoint\n")
     expect(kinds(rebuild)).toEqual([])
-    expect(kinds("-- signet-allow: drop-table\nDROP TABLE old_stuff;")).toEqual([])
+    expect(kinds("-- dobbykit-allow: drop-table\nDROP TABLE old_stuff;")).toEqual([])
   })
   test("reports the line of each statement", () => {
     const issues = checkMigrationSql("CREATE TABLE a (id text);\n\nDROP TABLE b;\n", "0001.sql")
@@ -182,7 +182,7 @@ describe("defineQuery", () => {
     const tagsOf = (userId: string) =>
       defineQuery({
         key: ["tags", userId] as const,
-        run: (d: SignetDb) => scoped(d, { userId }).select(S.tags, eq(S.tags.label, "home")),
+        run: (d: DobbyKitDb) => scoped(d, { userId }).select(S.tags, eq(S.tags.label, "home")),
       })
     await scoped(db, { userId: "u" }).insert(S.tags, { label: "home" })
     const q = tagsOf("u")

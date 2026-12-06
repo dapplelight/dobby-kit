@@ -433,7 +433,7 @@ app.route("/admin", adminRoutes(admin, { db, ctx: (c) => ({ actor: { type: "user
 ```
 
 - `tenant()` resolves, first match wins: custom domain, subdomain of
-  `rootDomain`, a route `param`, the `x-org` header, the `signet_org` cookie
+  `rootDomain`, a route `param`, the `x-org` header, the `dobbykit_org` cookie
   that `POST /api/orgs/switch` sets. It names the org; it grants nothing.
 - Guards: 401 signed out, 404 when the caller is not a member (an outsider
   learns nothing about the org), 403 for a member without the role or
@@ -631,7 +631,7 @@ once because redeeming claims its session for one account; `GET
 /sessions/:id` stops issuing them after that.
 
 The session id sits in the gateway's return URL, so it is not a secret.
-`POST /:key/checkout` sets an HttpOnly, SameSite=Lax cookie (`signet_funnel`,
+`POST /:key/checkout` sets an HttpOnly, SameSite=Lax cookie (`dobbykit_funnel`,
 an HMAC of the session id under `secret`, scoped to the mount path), and
 `GET /sessions/:id` issues a redemption link only to the browser that holds
 it. Anyone else gets the status; a buyer who finishes on another device gets
@@ -680,7 +680,7 @@ app.get("/realtime", (c) => connectRoom(c.env.REALTIME, c.req.raw, { authenticat
 - **Tenancy.** A connection's org comes from `authenticate`, never from
   the client, and channels live under it: org A's `record:docs:1` and org
   B's are different channels, and no message names an org. `sessionAuth`
-  takes the org from `?org=` or the `signet_org` cookie and refuses a user
+  takes the org from `?org=` or the `dobbykit_org` cookie and refuses a user
   who is not a member. `hub.disconnect(orgId, userId)` closes a removed
   member's sockets; a session's `exp` closes them when it passes.
 - **Origins.** Browsers send cookies on cross-site WebSocket handshakes, so

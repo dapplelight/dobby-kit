@@ -22,7 +22,7 @@ export type SessionTokens = {
 
 export type CreateSessionOptions = {
   storage: StorageAdapter
-  /** Storage key. Default "signet-session". */
+  /** Storage key. Default "dobbykit-session". */
   key?: string
   /**
    * Trade the stored tokens for new ones, or null when the server refuses
@@ -46,7 +46,7 @@ export type Session = {
 }
 
 export function createSession(opts: CreateSessionOptions): Session {
-  const key = opts.key ?? "signet-session"
+  const key = opts.key ?? "dobbykit-session"
   const skew = opts.skewMs ?? 30_000
   const listeners = new Set<(t: SessionTokens | null) => void>()
   let loaded: Promise<SessionTokens | null> | undefined

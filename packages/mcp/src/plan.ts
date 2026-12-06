@@ -4,7 +4,7 @@
  * no LLM call, so the same description always gives the same plan.
  */
 
-import type { SignetIndex } from "./types.js"
+import type { DobbyKitIndex } from "./types.js"
 
 export type PlanTarget = "web" | "api" | "full"
 
@@ -57,7 +57,7 @@ const rank = <T>(items: { item: T; name: string; score: number }[], limit: numbe
 
 const slug = (s: string) => s.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
-export function planPage(index: SignetIndex, description: string, target: PlanTarget): PagePlan {
+export function planPage(index: DobbyKitIndex, description: string, target: PlanTarget): PagePlan {
   const words = stems(description)
   const wantWeb = target !== "api"
   const wantApi = target !== "web"

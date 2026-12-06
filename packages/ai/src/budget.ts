@@ -96,7 +96,7 @@ export type BudgetKv = {
  */
 export function kvBudgetStore(
   kv: BudgetKv | KeyValueLike,
-  prefix = "signet-ai-budget",
+  prefix = "dobbykit-ai-budget",
 ): BudgetStore {
   const bucket = (key: string, windowSeconds: number, now: number) =>
     `${prefix}:${key}:${Math.floor(now / (windowSeconds * 1000))}`

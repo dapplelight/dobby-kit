@@ -16,8 +16,8 @@
  */
 
 import { and, asc, eq, getTableColumns, inArray, lt, sql, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 
 export type OutboxMessage<P = unknown> = { id: string; topic: string; payload: P }
 
@@ -41,9 +41,9 @@ type AnyOrm = any
 // biome-ignore lint/suspicious/noExplicitAny: outbox columns are known by name
 type Cols = Record<string, any>
 
-function table(db: SignetDb<unknown>): Table {
+function table(db: DobbyKitDb<unknown>): Table {
   if (!db.outbox) {
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "NO_OUTBOX_TABLE",
       "No outbox table. Define outbox() in the schema, migrate it, and pass createDb(..., { outbox }).",
     )
@@ -53,7 +53,7 @@ function table(db: SignetDb<unknown>): Table {
 
 /** A statement that inserts one outbox row; run it inside `db.batch` or a transaction. */
 export function enqueue<TOrm>(
-  db: SignetDb<TOrm>,
+  db: DobbyKitDb<TOrm>,
   topic: string,
   payload: unknown,
 ): (tx: TOrm) => unknown {
@@ -70,7 +70,7 @@ const defaultBackoff = (attempt: number) => Math.min(2 ** attempt * 1000, 3_600_
  * send and mark resends after the lease: delivery is at least once.
  */
 export async function drainOutbox(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   queue: OutboxQueue,
   options: DrainOptions = {},
 ): Promise<{ sent: number; failed: number; dead: number }> {
@@ -119,7 +119,7 @@ export async function drainOutbox(
 }
 
 /** Delete sent rows older than `olderThanMs` (default 7 days). Returns how many. */
-export async function pruneOutbox(db: SignetDb<unknown>, olderThanMs = 7 * 86_400_000) {
+export async function pruneOutbox(db: DobbyKitDb<unknown>, olderThanMs = 7 * 86_400_000) {
   const t = table(db)
   const c = getTableColumns(t) as Cols
   const rows = await (db.orm as AnyOrm)

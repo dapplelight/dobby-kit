@@ -20,8 +20,8 @@
  */
 
 import { and, desc, eq, isNull, lt, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import type { Actor } from "./scoped.js"
 import { deleteUser, exportUser, type UserTable } from "./user-data.js"
 
@@ -70,13 +70,13 @@ type AnyOrm = any
 // biome-ignore lint/suspicious/noExplicitAny: privacy columns are known by name
 type Cols = Record<string, any>
 
-const bad = (msg: string) => new SignetDbError("BAD_INPUT", msg)
+const bad = (msg: string) => new DobbyKitDbError("BAD_INPUT", msg)
 const need = (v: string, what: string) => {
   if (typeof v !== "string" || !v) throw bad(`${what} is required.`)
   return v
 }
 
-export function createPrivacy(db: SignetDb<unknown>, options: PrivacyOptions) {
+export function createPrivacy(db: DobbyKitDb<unknown>, options: PrivacyOptions) {
   const o = db.orm as AnyOrm
   const T = options.tables
   const C = T.consents as unknown as Cols
@@ -158,7 +158,7 @@ export function createPrivacy(db: SignetDb<unknown>, options: PrivacyOptions) {
 
   async function pending(id: string): Promise<DataRequest> {
     const [row] = await o.select().from(T.dataRequests).where(eq(D.id, id))
-    if (!row) throw new SignetDbError("NOT_FOUND", `No data request ${id}.`)
+    if (!row) throw new DobbyKitDbError("NOT_FOUND", `No data request ${id}.`)
     const r = toRequest(row)
     if (r.status !== "pending") throw bad(`Data request ${id} is already ${r.status}.`)
     return r

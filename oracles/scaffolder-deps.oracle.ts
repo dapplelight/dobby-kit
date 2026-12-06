@@ -3,13 +3,13 @@
  * `@dobbykit/*` dependency range emitted for any template or part combination must satisfy the
  * current workspace version of that package (no stale major/minor pins like `@dobbykit/ui: ^0.7.0`
  * when `@dobbykit/ui` is `0.12.2`), and generated scripts must use `dobby-kit-*` command names
- * rather than legacy `signet-*` names.
+ * rather than legacy `dobbykit-*` names.
  * Owns: packages/create-dobby-kit/src/compose.ts#compose, packages/create-dobby-kit/src/index.ts
  *
  * ```ts
  * compose(dir, { parts: ["payments", "ai"], api: true, web: true }, bases)
  * // → every @dobbykit/* dep range satisfies the current workspace package version
- * // → pkg.scripts["db:check"] uses "dobby-kit-db-check", never "signet-db-check"
+ * // → pkg.scripts["db:check"] uses "dobby-kit-db-check", never "dobbykit-db-check"
  * ```
  *
  * When packages bump minor versions in `0.x` (e.g. `@dobbykit/ui` 0.7 -> 0.12, `@dobbykit/server`
@@ -19,7 +19,7 @@
  * Laws. `current workspace ranges and clean scripts`: for every subset of scaffolder parts and
  * target shape (`web`, `api`, `full`), every `@dobbykit/*` dependency range in `index.ts`,
  * `desktop.ts`, `mobile.ts`, and `compose()` output satisfies the live version in
- * `packages/<name>/package.json`, and no generated script invokes a `signet-*` command.
+ * `packages/<name>/package.json`, and no generated script invokes a `dobbykit-*` command.
  *
  * Authority: Tickets #3073 and #3125 ("New apps ask for the current server, database and UI
  * packages").
@@ -116,7 +116,7 @@ oracleProperty({
   owns: ["packages/create-dobby-kit/src/compose.ts#compose"],
   law: {
     statement:
-      "Every @dobbykit/* dependency range emitted by create-dobby-kit satisfies the current workspace version of that package, and no generated script calls a legacy signet-* command.",
+      "Every @dobbykit/* dependency range emitted by create-dobby-kit satisfies the current workspace version of that package, and no generated script calls a legacy dobbykit-* command.",
     authority:
       "Tickets #3073 and #3125: new apps must ask for the current server, database, and UI packages.",
     limits: "Checks compose() output and base dependency ranges from src/index.ts.",
@@ -175,7 +175,7 @@ oracleProperty({
         }
       }
       const legacyScripts = Object.entries(pkg.scripts ?? {})
-        .filter(([, cmd]) => /signet-/.test(cmd))
+        .filter(([, cmd]) => /dobbykit-/.test(cmd))
         .map(([k, cmd]) => `${k}: ${cmd}`)
       observe("scaffold", { stale, legacyScripts })
     } finally {
@@ -195,7 +195,7 @@ oracleProperty({
     if (actual.stale.length > 0 || actual.legacyScripts.length > 0) {
       return violation(
         "scaffold",
-        "stale @dobbykit/* range or legacy signet-* script",
+        "stale @dobbykit/* range or legacy dobbykit-* script",
         "current workspace ranges and clean scripts",
         {
           actual,

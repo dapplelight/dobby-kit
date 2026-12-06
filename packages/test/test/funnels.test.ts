@@ -125,7 +125,7 @@ async function world() {
         method: init.method ?? (init.body ? "POST" : "GET"),
         headers: {
           "content-type": "application/json",
-          "x-signet-anonymous-id": "v_e2e",
+          "x-dobbykit-anonymous-id": "v_e2e",
           ...(init.user ? { "x-user": init.user } : {}),
           ...(jar && !init.other ? { cookie: jar } : {}),
         },

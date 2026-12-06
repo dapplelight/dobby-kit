@@ -63,9 +63,9 @@ export type WorkflowRoutesOptions<E> = {
   canStart?: (c: Context, workflow: string) => boolean | Promise<boolean>
 }
 
-// By shape: kit-db's SignetDbError, so this module does not import it.
+// By shape: kit-db's DobbyKitDbError, so this module does not import it.
 const dbError = (e: unknown, code: string) =>
-  e instanceof Error && e.name === "SignetDbError" && (e as { code?: unknown }).code === code
+  e instanceof Error && e.name === "DobbyKitDbError" && (e as { code?: unknown }).code === code
 
 const body = async (c: Context): Promise<Record<string, unknown>> => {
   const text = await c.req.text()

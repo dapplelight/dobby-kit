@@ -9,7 +9,7 @@ test("sign-up makes a personal org; another org's data is 404", async () => {
     const res = await post("/api/auth/verify", { phone, code: codes.get(phone) })
     // Two cookies: the session, and the org the user lands in.
     const cookies = res.headers.getSetCookie().map((c) => c.split(";")[0])
-    expect(cookies.some((c) => c?.startsWith("signet_org="))).toBe(true)
+    expect(cookies.some((c) => c?.startsWith("dobbykit_org="))).toBe(true)
     return cookies.join("; ")
   }
   const a = await signInWithOrg("+919000000010")
