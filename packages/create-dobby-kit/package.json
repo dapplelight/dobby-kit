@@ -1,6 +1,6 @@
 {
   "name": "create-dobby-kit",
-  "version": "0.9.8",
+  "version": "0.9.10",
   "license": "MIT",
   "description": "Scaffold a Vite + React + Tailwind app wired to Dobby Kit.",
   "keywords": [
@@ -10,7 +10,7 @@
     "react",
     "hono"
   ],
-  "homepage": "https://signet.dapplelight.in/",
+  "homepage": "https://github.com/dapplelight/dobby-kit",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dapplelight/dobby-kit.git",

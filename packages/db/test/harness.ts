@@ -6,7 +6,7 @@
  * - D1: drizzle's real D1 driver over a small D1Database stand-in on
  *   bun:sqlite (prepare/bind/all/run/raw/batch). Always.
  * - Postgres via PGlite (Postgres compiled to WASM, in process): always.
- * - A real Postgres server: only when SIGNET_TEST_PG_URL is set.
+ * - A real Postgres server: only when DOBBY_KIT_TEST_PG_URL is set.
  */
 import { Database } from "bun:sqlite"
 import { PGlite } from "@electric-sql/pglite"
@@ -206,10 +206,10 @@ export const backends: Backend[] = [
   },
 ]
 
-const PG_URL = process.env.SIGNET_TEST_PG_URL
+const PG_URL = process.env.DOBBY_KIT_TEST_PG_URL ?? process.env.SIGNET_TEST_PG_URL
 if (PG_URL) {
   backends.push({
-    name: "postgres (SIGNET_TEST_PG_URL)",
+    name: "postgres (DOBBY_KIT_TEST_PG_URL)",
     async make(options) {
       const S = pgSchema() as unknown as Schema
       // One fresh schema per instance, as PGlite gives one fresh database:
@@ -237,6 +237,6 @@ if (PG_URL) {
   })
 } else {
   console.log(
-    "kit-db: SIGNET_TEST_PG_URL not set; real Postgres server tests skipped (PGlite still runs)",
+    "kit-db: DOBBY_KIT_TEST_PG_URL not set; real Postgres server tests skipped (PGlite still runs)",
   )
 }

@@ -23,7 +23,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { $ } from "bun"
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
-const TMP = "/tmp/signet-verify-publish"
+const TMP = "/tmp/dobby-kit-verify-publish"
 // The @dobbykit/* packages. create-dobby-kit (unscoped, a CLI) has
 // its own scaffold tests and is not installed here.
 const PKGS = ["config", "lib", "tokens", "db", "payments", "server", "ai", "ui", "spec", "mcp"]

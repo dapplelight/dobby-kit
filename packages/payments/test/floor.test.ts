@@ -1,6 +1,6 @@
 // Ledger floors: a post that would take an account below its floor writes
 // nothing, also when many posts race. Runs on the memory store, SQLite, PGlite,
-// and a real Postgres server when SIGNET_TEST_PG_URL is set (CI's db-postgres
+// and a real Postgres server when DOBBY_KIT_TEST_PG_URL is set (CI's db-postgres
 // job), which is the only one where statements truly run concurrently.
 import { Database } from "bun:sqlite"
 import { afterAll, describe, expect, test } from "bun:test"
@@ -43,7 +43,7 @@ const pglite: Make = async () => {
   )
 }
 
-const PG_URL = process.env.SIGNET_TEST_PG_URL
+const PG_URL = process.env.DOBBY_KIT_TEST_PG_URL ?? process.env.SIGNET_TEST_PG_URL
 let schemaN = 0
 const realPg: Make = async () => {
   // A fresh schema per store, so runs never see each other's rows.

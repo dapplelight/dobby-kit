@@ -58,7 +58,7 @@ import {
   type What,
 } from "./picker.js"
 
-const THEMES = ["dobby", "editorial", "cinematic", "finance"] as const
+const THEMES = ["dobby"] as const
 type Theme = (typeof THEMES)[number]
 // --template is the old name for --platform, kept working; its `full` is now `--starter full`.
 const TEMPLATES = [...PLATFORMS, "full"] as const
@@ -96,7 +96,7 @@ const UI_PEERS: Record<string, string> = {
   "react-day-picker": ">=10.0.0",
   "react-dom": ">=19.0.0",
   "tailwind-merge": ">=3.0.0",
-  "@dobbykit/tokens": "^0.3.0 || ^0.4.0",
+  "@dobbykit/tokens": "^0.4.5",
 }
 const sortDeps = (o: Record<string, string>) =>
   Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)))
@@ -185,7 +185,7 @@ const TEMPLATE_DIRS: Record<Platform, string> = {
 // The api template: a Hono Worker with Dobby Kit's request id, error envelope,
 // validation and exact Durable Object rate limiting already wired.
 const API_DEPS = {
-  "@dobbykit/server": "^0.6.1",
+  "@dobbykit/server": "^0.7.10",
   hono: "^4.13.8",
   zod: "^4.6.7",
 }
@@ -261,10 +261,10 @@ const DEPS = {
   // Real ranges, not workspace:* — the packages are published, so a scaffolded
   // app installs from npm and works anywhere. Inside this monorepo bun still
   // links the local copies, because the range matches the workspace version.
-  "@dobbykit/lib": "^0.4.0",
-  "@dobbykit/tokens": "^0.4.0",
+  "@dobbykit/lib": "^0.4.13",
+  "@dobbykit/tokens": "^0.4.5",
   // LabelsProvider (src/components/kit-labels.tsx) since 0.3.2.
-  "@dobbykit/ui": "^0.5.0 || ^0.6.0 || ^0.7.0",
+  "@dobbykit/ui": "^0.12.2",
   "@tanstack/react-query": "^5.108.0",
   "@tanstack/react-router": "^1.170.39",
   "class-variance-authority": "^0.7.1",
@@ -316,7 +316,7 @@ const BASE: BaseDeps = {
     devDeps: DEV_DEPS,
   },
   api: {
-    deps: { ...API_DEPS, "@dobbykit/db": "^0.2.0", "drizzle-orm": "^0.45.4" },
+    deps: { ...API_DEPS, "@dobbykit/db": "^0.3.4", "drizzle-orm": "^0.45.4" },
     devDeps: { ...API_DEV_DEPS, "drizzle-kit": "^0.31.11" },
   },
 }
@@ -332,8 +332,8 @@ const CLI_PKG = {
     test: "bun test",
   },
   dependencies: {
-    "@dobbykit/lib": "^0.4.0",
-    "@dobbykit/tokens": "^0.4.0",
+    "@dobbykit/lib": "^0.4.13",
+    "@dobbykit/tokens": "^0.4.5",
   },
   devDependencies: API_DEV_DEPS,
 }
@@ -487,9 +487,9 @@ Options:
   -h, --help
 
 Examples:
-  bun create-dobby-kit my-app --theme cinematic
+  bun create-dobby-kit my-app --theme dobby
   bun create-dobby-kit my-api --platform api --target bun
-  bun create-dobby-kit my-app --starter full --theme finance
+  bun create-dobby-kit my-app --starter full --theme dobby
   bun create-dobby-kit my-app --with payments,notifications
   bun create-dobby-kit my-app --without admin,privacy
   bun create-dobby-kit my-api --api --with orgs
@@ -931,7 +931,7 @@ async function main() {
     Object.assign(pkg, {
       scripts: EXT_SCRIPTS,
       // ^0.4.1: chromeStorage().watch, so the pages see the service worker sign in.
-      dependencies: { ...omit(DEPS, EXT_OMIT), "@dobbykit/lib": "^0.4.1" },
+      dependencies: { ...omit(DEPS, EXT_OMIT), "@dobbykit/lib": "^0.4.13" },
       devDependencies: omit(DEV_DEPS, EXT_DEV_OMIT),
     })
   const final =

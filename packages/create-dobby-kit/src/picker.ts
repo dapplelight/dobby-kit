@@ -205,7 +205,4 @@ export function nameError(typed: string | undefined, cwd: string): string | unde
 /** The theme rows' explanations; a theme missing here shows its name alone. */
 export const THEME_LABELS: Record<string, string> = {
   dobby: "Dobby — warm off-white, green primary action",
-  editorial: "Editorial — warm paper, ink text, green",
-  cinematic: "Cinematic — cool neutrals, violet accent",
-  finance: "Finance — editorial plus money colours",
 }

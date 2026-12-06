@@ -10,7 +10,7 @@ import { QA_ITEMS } from "../../apps/showcase/src/qa-items"
 
 const ROOT = resolve(import.meta.dir, "../..")
 const USAGE = "Usage: bun run scripts/qa/sheets.ts <run-dir>"
-const THEMES = ["dobby", "editorial", "cinematic", "finance"]
+const DEFAULT_THEMES = ["dobby"]
 const MODES = ["light", "dark"]
 const VIEWPORTS = [
   { name: "mobile", width: 390, scaledTo: 390 },
@@ -79,9 +79,11 @@ function tile(
   return `<div class="tile" style="width:${vp.scaledTo}px"><div class="label">${esc(parts.join(" · "))}</div>${inner}</div>`
 }
 
-function sheetHtml(dir: string, shots: Entry[], item: string) {
+export function sheetHtml(dir: string, shots: Entry[], item: string, themes?: string[]) {
   const kind = QA_ITEMS.find((i) => i.id === item)?.kind
-  const tiles = THEMES.flatMap((t) =>
+  const rows = themes ?? [...new Set(shots.map((e) => e.theme))]
+  const resolvedThemes = rows.length ? rows : DEFAULT_THEMES
+  const tiles = resolvedThemes.flatMap((t) =>
     MODES.flatMap((m) => VIEWPORTS.map((vp) => tile(dir, shots, item, t, m, vp))),
   )
   return `<!doctype html><html><head><meta charset="utf-8"><style>${SHEET_STYLE}</style></head><body><h1>${esc(item)}${kind ? ` · ${kind}` : ""}</h1><div class="grid">${tiles.join("")}</div></body></html>`
@@ -147,6 +149,7 @@ export async function writeSheets(dir: string, label = dir) {
   if (!existsSync(manifest)) throw new Error(`Sheets failed: no manifest.json in ${label}`)
   const shots: Entry[] = JSON.parse(readFileSync(manifest, "utf8")).shots
   const items = [...new Set(shots.map((e) => e.item))]
+  const themes = [...new Set(shots.map((e) => e.theme))]
   const sheetDir = join(dir, "sheets")
   mkdirSync(sheetDir, { recursive: true })
   // report first: it needs no browser, so a launch failure still leaves it behind
@@ -161,7 +164,7 @@ export async function writeSheets(dir: string, label = dir) {
     const page = await browser.newPage({ viewport: { width: 1080, height: 800 } })
     for (const item of items) {
       const html = join(sheetDir, `${item}.html`)
-      await Bun.write(html, sheetHtml(dir, shots, item))
+      await Bun.write(html, sheetHtml(dir, shots, item, themes))
       await page.goto(pathToFileURL(html).href)
       await page.screenshot({ path: join(sheetDir, `${item}.png`), fullPage: true })
       unlinkSync(html)

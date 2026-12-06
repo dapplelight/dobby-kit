@@ -13,9 +13,6 @@ Docs: https://signet.dapplelight.in/
 | File | Look |
 |---|---|
 | `dobby.css` | the default: warm off-white (near-black in dark), green primary action |
-| `editorial.css` | warm paper, ink text, green accent |
-| `cinematic.css` | cool neutrals, violet accent |
-| `finance.css` | editorial plus money and spend-category slots |
 
 Each has light and dark (the `.dark` class). Every text pair meets WCAG AA,
 and a test checks it.
@@ -64,14 +61,14 @@ From one brand colour:
 ```ts
 import { buildTheme, toCss, toDesignTokens, toFigmaVariables } from "@dobbykit/tokens/theme"
 
-const theme = buildTheme({ brand: "#e11d48", base: "cinematic" }) // mode: "light" | "dark" | "both"
+const theme = buildTheme({ brand: "#e11d48", base: "dobby" }) // mode: "light" | "dark" | "both"
 toCss(theme)            // a theme file: imports the base, overrides its colours in light and dark
 theme.adjustments       // tokens moved to reach WCAG 4.5:1 (text) or 3:1 (focus, charts)
 toDesignTokens(theme)   // W3C Design Tokens JSON; fromDesignTokens(json) reads it back
 toFigmaVariables(theme) // body for Figma's POST /v1/files/:key/variables
 ```
 
-Or run `bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base cinematic > src/brand.css`
+Or run `bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base dobby > src/brand.css`
 (the CLI is not on npm yet, so `path/to/dobby-kit` is your clone of the repo),
 and import that file in place of the base theme. Every text token is checked against every
 surface it sits on, so a pale brand comes back darker in light mode, with the

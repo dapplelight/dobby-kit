@@ -305,7 +305,21 @@ export function createExtractor(config: ExtractConfig) {
       const estimate = args.budget?.maxCostUsd ?? 0
       const room = await budgetStore(async (): Promise<Reservation> => {
         if (ledger.reserve) return ledger.reserve(estimate, now(), budgetKey)
-        const verdict = await ledger.canSpend(estimate, now(), budgetKey)
+        // Older @dobbykit/db ledgers returned a plain boolean from canSpend; handle both shapes.
+        const verdict = (await ledger.canSpend(estimate, now(), budgetKey)) as
+          | { ok: true }
+          | { ok: false; limit: "global" | "key"; retryAfterSeconds: number }
+          | boolean
+        if (typeof verdict === "boolean") {
+          return verdict
+            ? {
+                ok: true,
+                settle: async (usd) => {
+                  if (usd > 0) await ledger.record(usd, now(), budgetKey)
+                },
+              }
+            : { ok: false, limit: budgetKey ? "key" : "global", retryAfterSeconds: 60 }
+        }
         return verdict.ok
           ? {
               ok: true,

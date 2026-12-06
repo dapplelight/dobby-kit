@@ -27,13 +27,13 @@ const FIXTURES: [string, string, string, string[]][] = [
   [
     "an invoice dashboard with a visitors chart, a login screen and a checkout",
     "full",
-    "finance",
+    "dobby",
     ["add-india", "add-subscription-charts", "add-auth", "payments"],
   ],
   [
     "a movie gallery with an onboarding checklist and an error state",
     "web",
-    "cinematic",
+    "dobby",
     ["add-growth", "add-error-envelope"],
   ],
   [
@@ -123,7 +123,7 @@ for (const [sentence, template, theme, pages] of FIXTURES) {
 
 // An explicit template wins over the picked one; api never gets a theme.
 ok("--template full wins", describeApp("a team inbox", { template: "full" }).template === "full")
-ok("--theme wins", describeApp("an invoice list", { theme: "cinematic" }).theme === "cinematic")
+ok("--theme wins", describeApp("an invoice list", { theme: "dobby" }).theme === "dobby")
 ok(
   "dashboard with a backend API stays full",
   describeApp("a dashboard with a backend API", {}).template === "full",

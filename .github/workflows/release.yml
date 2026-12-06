@@ -1,7 +1,7 @@
 # Publishes every package whose version is not on npm yet, via npm Trusted
 # Publishing: no npm token, no login, no 2FA prompt. Each package must list
 # this repo + this workflow as a trusted publisher on npmjs.com (Settings ->
-# Trusted Publisher -> GitHub Actions: dapplelight/signet, release.yml).
+# Trusted Publisher -> GitHub Actions: dapplelight/dobby-kit, release.yml).
 #
 # Release: merge a PR with a .changes/ fragment. post-merge bumps the packages
 # it names (scripts/bump.ts) and starts this workflow, so every such merge
@@ -48,11 +48,11 @@ jobs:
       # end-to-end tests (full installs + wrangler dev) stay local.
       - run: bun run lint
       # The release commit can land before post-merge folds .changes/ and
-      # regenerates API.md. Do both here (not committed) so the signet-mcp
+      # regenerates API.md. Do both here (not committed) so the dobby-kit-mcp
       # index built below ships current docs.
       - run: bun run changes && bun run gen:api
       # Packages import each other through their published `exports`, which
-      # point at dist/ — ai's tests load @dapplelight/signet-lib/api from there.
+      # point at dist/ — ai's tests load @dobbykit/lib/api from there.
       # Locally dist/ lingers from earlier builds; a fresh checkout has none.
       - run: bun run build:all
       - name: test + typecheck

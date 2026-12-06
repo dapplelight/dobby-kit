@@ -10,6 +10,7 @@ GlobalRegistrator.register()
 
 const { act, cleanup, fireEvent, render, screen } = await import("@testing-library/react")
 const { default: userEvent } = await import("@testing-library/user-event")
+const { createDrawerController } = await import("@ui-sdk/react/drawer")
 const D = await import("../src/components/ui/drawer")
 const C = await import("../src/components/ui/combobox")
 
@@ -68,10 +69,13 @@ const openSheet = async () => {
 
 await t("Drawer: open state, name, description and focus trap", async () => {
   render(<Sheet />)
+  same("trigger starts collapsed", trigger().getAttribute("aria-expanded"), "false")
+  same("trigger announces dialog popup", trigger().getAttribute("aria-haspopup"), "dialog")
   await openSheet()
   const dialog = popup() as HTMLElement
   same("a dialog", dialog.getAttribute("role"), "dialog")
   same("trigger expanded", trigger().getAttribute("aria-expanded"), "true")
+  same("trigger controls the open dialog", trigger().getAttribute("aria-controls"), dialog.id)
   same(
     "named",
     document.getElementById(dialog.getAttribute("aria-labelledby") ?? "")?.textContent,
@@ -196,11 +200,306 @@ await t("Drawer: a nested drawer marks its parent and Escape closes one", async 
   const parent = document.querySelector("[data-slot=drawer-popup]") as HTMLElement
   ok("parent marked", parent.hasAttribute("data-nested-drawer-open"))
   ok("UI SDK's own mark too", parent.hasAttribute("data-nested-open"))
+  const child = document.querySelectorAll("[data-slot=drawer-popup]")[1] as HTMLElement
+  ok("child marked nested", child.hasAttribute("data-nested"))
   await press("{Escape}")
   same("one left", document.querySelectorAll("[data-slot=drawer-popup]").length, 1)
   ok("parent unmarked", !parent.hasAttribute("data-nested-drawer-open"))
   ok("focus back on its trigger", document.activeElement === more)
 })
+
+await t("Drawer: focus trap holds with no tabbable stops or hidden stops", async () => {
+  render(
+    <>
+      <D.Drawer defaultOpen>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent>
+          <D.DrawerTitle>Empty</D.DrawerTitle>
+          <D.DrawerDescription>No controls</D.DrawerDescription>
+          <button type="button" hidden>
+            hidden control
+          </button>
+        </D.DrawerContent>
+      </D.Drawer>
+      <button type="button">outside</button>
+    </>,
+  )
+  await tick()
+  const dialog = popup() as HTMLElement
+  for (let i = 0; i < 3; i++) {
+    await u.tab()
+    await tick()
+    ok(`empty Tab ${i + 1} stays inside`, dialog.contains(document.activeElement))
+  }
+  for (let i = 0; i < 3; i++) {
+    await u.tab({ shift: true })
+    await tick()
+    ok(`empty Shift+Tab ${i + 1} stays inside`, dialog.contains(document.activeElement))
+  }
+  cleanup()
+
+  render(
+    <>
+      <D.Drawer defaultOpen>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent>
+          <D.DrawerTitle>Hidden tail</D.DrawerTitle>
+          <button type="button">first</button>
+          <button type="button" hidden>
+            hidden last
+          </button>
+        </D.DrawerContent>
+      </D.Drawer>
+      <button type="button">outside</button>
+    </>,
+  )
+  await tick()
+  const dialog2 = popup() as HTMLElement
+  for (let i = 0; i < 3; i++) {
+    await u.tab()
+    await tick()
+    ok(`hidden-tail Tab ${i + 1} stays inside`, dialog2.contains(document.activeElement))
+  }
+})
+
+await t("Drawer: custom render preserves trigger a11y and nested parent state", async () => {
+  render(
+    <D.Drawer>
+      <D.DrawerTrigger render={<button type="button" data-custom-trigger="" />}>
+        Open custom
+      </D.DrawerTrigger>
+      <D.DrawerContent render={<section data-custom-popup="" />}>
+        <D.DrawerTitle>Parent</D.DrawerTitle>
+        <D.Drawer>
+          <D.DrawerTrigger>Open child</D.DrawerTrigger>
+          <D.DrawerContent>
+            <D.DrawerTitle>Child</D.DrawerTitle>
+          </D.DrawerContent>
+        </D.Drawer>
+      </D.DrawerContent>
+    </D.Drawer>,
+  )
+  const customTrigger = trigger()
+  ok("custom trigger kept data attribute", customTrigger.hasAttribute("data-custom-trigger"))
+  same("custom trigger starts collapsed", customTrigger.getAttribute("aria-expanded"), "false")
+  same("custom trigger announces dialog", customTrigger.getAttribute("aria-haspopup"), "dialog")
+
+  await openSheet()
+  const parent = popup() as HTMLElement
+  same("custom trigger expanded", customTrigger.getAttribute("aria-expanded"), "true")
+  same("custom trigger controls dialog", customTrigger.getAttribute("aria-controls"), parent.id)
+  same("custom popup tag", parent.tagName, "SECTION")
+  ok("custom popup kept data attribute", parent.hasAttribute("data-custom-popup"))
+
+  const childTrigger = screen.getByText("Open child")
+  childTrigger.focus()
+  await press("{Enter}")
+  ok("custom parent marked nested open", parent.hasAttribute("data-nested-drawer-open"))
+  await press("{Escape}")
+  ok("custom parent unmarked on child close", !parent.hasAttribute("data-nested-drawer-open"))
+  await press("{Escape}")
+  same("custom trigger collapsed after close", customTrigger.getAttribute("aria-expanded"), "false")
+})
+
+await t(
+  "Drawer: focus trap reaches iframe and CSS-shown hidden controls, skips display:none/visibility:hidden",
+  async () => {
+    render(
+      <>
+        <D.Drawer defaultOpen>
+          <D.DrawerTrigger>Open</D.DrawerTrigger>
+          <D.DrawerContent>
+            <D.DrawerTitle>Embed</D.DrawerTitle>
+            <iframe title="Embedded view" />
+          </D.DrawerContent>
+        </D.Drawer>
+        <button type="button">outside</button>
+      </>,
+    )
+    await tick()
+    const dialog = popup() as HTMLElement
+    const frame = dialog.querySelector("iframe") as HTMLElement
+    await u.tab()
+    await tick()
+    ok("Tab enters iframe instead of locking on popup", document.activeElement === frame)
+    await u.tab()
+    await tick()
+    ok("Tab from sole iframe stays inside dialog", dialog.contains(document.activeElement))
+    cleanup()
+
+    render(
+      <>
+        <D.Drawer defaultOpen>
+          <D.DrawerTrigger>Open</D.DrawerTrigger>
+          <D.DrawerContent>
+            <D.DrawerTitle>Visibility</D.DrawerTitle>
+            <button type="button">first</button>
+            <div hidden style={{ display: "block" }}>
+              <button type="button">shown-hidden</button>
+            </div>
+            <div style={{ display: "none" }}>
+              <button type="button">display-none</button>
+            </div>
+            <div style={{ visibility: "hidden" }}>
+              <button type="button">vis-hidden</button>
+            </div>
+          </D.DrawerContent>
+        </D.Drawer>
+        <button type="button">outside</button>
+      </>,
+    )
+    await tick()
+    const dialog2 = popup() as HTMLElement
+    const first = screen.getByText("first")
+    const shownHidden = screen.getByText("shown-hidden")
+    first.focus()
+    await u.tab()
+    await tick()
+    ok(
+      "Tab reaches button inside [hidden] wrapper with display:block",
+      document.activeElement === shownHidden,
+    )
+    await u.tab()
+    await tick()
+    ok(
+      "Tab skips display:none/visibility:hidden and wraps to first",
+      document.activeElement === first,
+    )
+    ok("focus remains inside dialog", dialog2.contains(document.activeElement))
+  },
+)
+
+await t("Drawer: custom render id stays synced with trigger aria-controls", async () => {
+  render(
+    <D.Drawer defaultOpen>
+      <D.DrawerTrigger>Open settings</D.DrawerTrigger>
+      <D.DrawerContent render={<section id="settings-drawer" />}>
+        <D.DrawerTitle>Settings</D.DrawerTitle>
+      </D.DrawerContent>
+    </D.Drawer>,
+  )
+  // Check immediately on initial commit (before any async microtask) as well as after tick.
+  same("immediate popup id", popup()?.id, "settings-drawer")
+  same(
+    "immediate trigger aria-controls",
+    trigger().getAttribute("aria-controls"),
+    "settings-drawer",
+  )
+  await tick()
+  same("settled popup id", popup()?.id, "settings-drawer")
+  same("settled trigger aria-controls", trigger().getAttribute("aria-controls"), "settings-drawer")
+})
+
+await t(
+  "Drawer: uncontrolled closed drawer syncs custom render id on open and clears on close",
+  async () => {
+    render(
+      <D.Drawer>
+        <D.DrawerTrigger>Open uncontrolled</D.DrawerTrigger>
+        <D.DrawerContent render={<section id="uncontrolled-settings" />}>
+          <D.DrawerTitle>Settings</D.DrawerTitle>
+        </D.DrawerContent>
+      </D.Drawer>,
+    )
+    const btn = trigger()
+    same("starts collapsed", btn.getAttribute("aria-expanded"), "false")
+    await openSheet()
+    same("uncontrolled open popup id", popup()?.id, "uncontrolled-settings")
+    same(
+      "uncontrolled open trigger aria-controls",
+      btn.getAttribute("aria-controls"),
+      "uncontrolled-settings",
+    )
+    await press("{Escape}")
+    same("collapsed after Escape", btn.getAttribute("aria-expanded"), "false")
+    ok("popup unmounted after close", popup() === null)
+  },
+)
+
+await t(
+  "Drawer: popup ref stays stable across re-renders and invokes React 19 ref cleanup",
+  async () => {
+    let attaches = 0
+    let cleanups = 0
+    const callerRef = (el: HTMLElement | null) => {
+      if (el) attaches++
+      return () => {
+        cleanups++
+      }
+    }
+    const { rerender } = render(
+      <D.Drawer open>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent ref={callerRef} data-count="1">
+          <D.DrawerTitle>Stable ref</D.DrawerTitle>
+        </D.DrawerContent>
+      </D.Drawer>,
+    )
+    await tick()
+    same("attached once on mount", attaches, 1)
+    same("not cleaned up while open", cleanups, 0)
+
+    rerender(
+      <D.Drawer open>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent ref={callerRef} data-count="2">
+          <D.DrawerTitle>Stable ref</D.DrawerTitle>
+        </D.DrawerContent>
+      </D.Drawer>,
+    )
+    await tick()
+    same("still attached only once after re-render", attaches, 1)
+    same("cleanup not triggered on unrelated re-render", cleanups, 0)
+
+    rerender(
+      <D.Drawer open={false}>
+        <D.DrawerTrigger>Open</D.DrawerTrigger>
+        <D.DrawerContent ref={callerRef} data-count="2">
+          <D.DrawerTitle>Stable ref</D.DrawerTitle>
+        </D.DrawerContent>
+      </D.Drawer>,
+    )
+    await tick()
+    same("React 19 ref cleanup invoked on close", cleanups, 1)
+  },
+)
+
+await t(
+  "Drawer: controller-linked trigger inside an open drawer uses target drawer aria-controls",
+  async () => {
+    const targetController = createDrawerController()
+    render(
+      <>
+        <D.Drawer defaultOpen>
+          <D.DrawerTrigger>Open outer</D.DrawerTrigger>
+          <D.DrawerContent render={<section id="outer-drawer" />}>
+            <D.DrawerTitle>Outer</D.DrawerTitle>
+            <D.DrawerTrigger controller={targetController}>Open target</D.DrawerTrigger>
+          </D.DrawerContent>
+        </D.Drawer>
+        <D.Drawer controller={targetController}>
+          <D.DrawerContent render={<section id="target-drawer" />}>
+            <D.DrawerTitle>Target</D.DrawerTitle>
+          </D.DrawerContent>
+        </D.Drawer>
+      </>,
+    )
+    await tick()
+    const targetTrigger = screen.getByRole("button", { name: "Open target" })
+    ok(
+      "closed controller trigger does not borrow outer drawer id",
+      targetTrigger.getAttribute("aria-controls") !== "outer-drawer",
+    )
+    await u.click(targetTrigger)
+    await tick()
+    same(
+      "open controller trigger controls target drawer id",
+      targetTrigger.getAttribute("aria-controls"),
+      "target-drawer",
+    )
+    same("open controller trigger expanded", targetTrigger.getAttribute("aria-expanded"), "true")
+  },
+)
 
 // ---- Combobox ----
 

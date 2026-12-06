@@ -17,9 +17,7 @@ test("no theme and an unknown theme exit 2 with what to type", () => {
   expect(none.stderr.toString()).toContain("Usage: bun run specimen <theme>")
   const bad = run("neon")
   expect(bad.exitCode).toBe(2)
-  expect(bad.stderr.toString()).toContain(
-    'Unknown theme "neon". Themes: cinematic, dobby, editorial, finance',
-  )
+  expect(bad.stderr.toString()).toContain('Unknown theme "neon". Themes: dobby')
 })
 
 test("the page shows each shot, each failure, the clips and what is not shown", () => {

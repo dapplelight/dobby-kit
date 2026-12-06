@@ -36,10 +36,10 @@ const CASES: Record<string, string> = {
   "mobile-node-orgs-workflows": "--starter mobile --target node --with orgs,workflows --mcp",
   "api-node-orgs-workflows-ai": "--api --target node --with orgs,workflows,ai --mcp",
   "both-deno-orgs-inbox-growth": "--target deno --with orgs,notifications,growth --mcp",
-  "both-bun-billing-pwa-dashboard": "--with payments,paywalls,pwa,dashboard --theme finance --mcp",
+  "both-bun-billing-pwa-dashboard": "--with payments,paywalls,pwa,dashboard --theme dobby --mcp",
   "both-node-full-plus":
     "--starter full --without privacy --with dashboard,pwa,mobile --target node --mcp",
-  "ui-dashboard-pwa-orgs": "--ui --with dashboard,pwa,orgs --theme cinematic",
+  "ui-dashboard-pwa-orgs": "--ui --with dashboard,pwa,orgs --theme dobby",
   "platform-api-vercel-mcp": "--platform api --target vercel --mcp",
 }
 

@@ -12,7 +12,7 @@ npx create-dobby-kit@latest my-app --describe "a team inbox with settings and pr
 - `PLAN.md`: the pages, each with its components, server modules and recipe; the data models; the recipes to apply; the build order; and the check to run after each page.
 - `AGENTS.md`: tells a coding agent to follow `PLAN.md` one page at a time and not to move on until the check passes.
 
-It makes no LLM call. The template (`web`, `api` or `full`) and theme come from keywords in the sentence, each page comes from the `plan_page` tool of [kit-mcp](/docs/packages/mcp), and the same sentence always gives the same files. A sign-in or API word picks `full` (or `api` if no page matches); a finance or media word picks that theme, else `dobby`. `--template` and `--theme` always win, and `--describe` with `cli`, `extension` or `desktop` is an error. If nothing matches, the app is still scaffolded and `PLAN.md` lists words to try.
+It makes no LLM call. The template (`web`, `api` or `full`) comes from keywords in the sentence, each page comes from the `plan_page` tool of [kit-mcp](/docs/packages/mcp), and the same sentence always gives the same files. A sign-in or API word picks `full` (or `api` if no page matches); theme defaults to `dobby`. `--template` and `--theme` always win, and `--describe` with `cli`, `extension` or `desktop` is an error. If nothing matches, the app is still scaffolded and `PLAN.md` lists words to try.
 
 The same function without the CLI: [plan](/docs/packages/mcp/plan).
 

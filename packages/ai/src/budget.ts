@@ -62,8 +62,12 @@ export function memoryBudgetStore(): BudgetStore {
   return {
     spent,
     // Synchronous, so the check and the add cannot interleave with another call.
+    // Enforce zero/negative caps strictly; 1e-12 relative tolerance prevents IEEE-754
+    // drift (e.g. 0.4 + 0.74 === 1.1400000000000001 > 1.14) on positive caps.
     reserve(key, usd, capUsd, windowSeconds, now) {
-      if (spent(key, windowSeconds, now) + usd > capUsd) return false
+      if (capUsd <= 0) return false
+      const eps = Math.max(1, Math.abs(capUsd)) * 1e-12
+      if (spent(key, windowSeconds, now) + usd > capUsd + eps) return false
       record(key, usd, now)
       return true
     },
@@ -182,8 +186,12 @@ export function createBudgetLedger(
     key?: string,
   ): Promise<SpendVerdict> => {
     // A full window refuses even with no estimate (`>=`), else a call without
-    // `maxCostUsd` would slip through at exactly the cap.
-    const over = (spent: number, cap: number) => spent >= cap || spent + estimateUsd > cap
+    // `maxCostUsd` would slip through at exactly the cap. Enforce zero caps strictly.
+    const over = (spent: number, cap: number) => {
+      if (cap <= 0) return true
+      const eps = Math.max(1, Math.abs(cap)) * 1e-12
+      return spent >= cap - eps || spent + estimateUsd > cap + eps
+    }
     if (over(await store.spent(GLOBAL, windowSeconds, now), windowUsd))
       return refuse("global", GLOBAL, now)
     if (key === undefined || options.perKeyUsd === undefined) return { ok: true }

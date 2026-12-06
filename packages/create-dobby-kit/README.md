@@ -16,8 +16,7 @@ the same manager. Open `http://localhost:5173`. A composed app needs
 [Bun](https://bun.sh) 1.3+ installed: `run dev` is a Bun script, whichever
 package manager installs the app.
 
-`--theme` takes `dobby` (the default), `editorial`, `cinematic` or `finance`
-(editorial plus the spend-category and money tokens).
+`--theme` takes `dobby` (the default shipped theme).
 
 `--pm bun|npm|pnpm|yarn|deno` sets the commands printed after scaffolding, in
 the CI workflow (setup, frozen install, `<pm> run` or `deno task`) and in the
@@ -164,7 +163,7 @@ npm install
 npm run dev
 ```
 
-Add `--theme finance` (or `cinematic`) to pick a theme.
+Add `--theme dobby` to pick a theme explicitly.
 
 One package, two halves: `src/` (the web template's Vite app) and `api/` (Hono
 on Bun), with `api/server.ts` serving the API under `/api` and the built app
@@ -389,8 +388,8 @@ parallel, and a step over files identical to an earlier app's runs once.
 `bun run test/scaffold-parts.ts api payments` runs one.
 
 `test/scaffold-full.ts` scaffolds the full starter outside the monorepo with
-`--theme finance`, installs packs of every Dobby Kit package it uses, then lints,
-typechecks, runs the app's tests, builds, checks the finance tokens reached the
+`--theme dobby`, installs packs of every Dobby Kit package it uses, then lints,
+typechecks, runs the app's tests, builds, checks the dobby tokens reached the
 CSS, and runs the app's Playwright smoke test headless. A `--no-mcp --pm pnpm`
 app is then installed with pnpm, typechecked, tested and built, and `--pm npm`
 is checked to rewrite CI.
@@ -403,7 +402,7 @@ dot-directories.
 builds and lints it, checks the build emitted a `login-*.js` route chunk and
 that `.github/workflows/ci.yml` exists and only calls scripts that exist, then asserts
 the chosen theme reached the production CSS bundle (`.text-sm{font-size:1rem}`
-and `.rounded-lg{border-radius:.1875rem}` for cinematic, not editorial's
+and `.rounded-lg{border-radius:.625rem}` for dobby,
 `0.8125rem` / `.75rem`). Both bugs above were caught by that test on its first
 run.
 
