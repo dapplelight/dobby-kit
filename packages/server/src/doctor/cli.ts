@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * signet-doctor [dir] — check a Worker's Durable Object rate-limit setup.
+ * dobby-kit-doctor [dir] — check a Worker's Durable Object rate-limit setup.
  *
- *   npx signet-doctor            # the current directory
- *   npx signet-doctor apps/api
+ *   npx --package @dobbykit/server dobby-kit-doctor            # the current directory
+ *   npx --package @dobbykit/server dobby-kit-doctor apps/api
  *
  * Exits 1 when anything would fail at deploy or at runtime.
  */

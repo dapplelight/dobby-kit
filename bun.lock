@@ -210,6 +210,7 @@
       "version": "0.1.13",
       "bin": {
         "kit-mcp": "./dist/bin.js",
+        "dobby-kit-mcp": "./dist/bin.js",
         "signet-mcp": "./dist/bin.js",
       },
       "dependencies": {
@@ -241,6 +242,7 @@
       "name": "@dobbykit/server",
       "version": "0.7.10",
       "bin": {
+        "dobby-kit-doctor": "./dist/doctor/cli.js",
         "signet-doctor": "./dist/doctor/cli.js",
       },
       "devDependencies": {

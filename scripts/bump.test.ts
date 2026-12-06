@@ -14,7 +14,7 @@ const ok = (name: string, c: boolean) => {
   console.log(c ? "  PASS" : "  FAIL", name)
 }
 
-const tmp = mkdtempSync(join(tmpdir(), "signet-bump-"))
+const tmp = mkdtempSync(join(tmpdir(), "dobby-kit-bump-"))
 const pkg = (dir: string, name: string, version: string, priv = false) => {
   mkdirSync(join(tmp, "packages", dir), { recursive: true })
   writeFileSync(

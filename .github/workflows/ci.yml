@@ -61,7 +61,7 @@ jobs:
 
   # kit-db's suites against a real Postgres server, on top of the in-process
   # backends the check job already runs. The harness adds this backend only
-  # when SIGNET_TEST_PG_URL is set.
+  # when DOBBY_KIT_TEST_PG_URL is set.
   db-postgres:
     runs-on: ubuntu-latest
     services:
@@ -73,7 +73,7 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      SIGNET_TEST_PG_URL: postgres://postgres:postgres@localhost:5432/postgres
+      DOBBY_KIT_TEST_PG_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -102,7 +102,7 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: signet-test-screenshots
+          name: dobby-kit-test-screenshots
           path: |
             packages/test/test/e2e/__screenshots__
             packages/test/test-results

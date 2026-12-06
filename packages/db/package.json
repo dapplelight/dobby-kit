@@ -12,7 +12,7 @@
     "encryption",
     "audit"
   ],
-  "homepage": "https://signet.dapplelight.in/",
+  "homepage": "https://github.com/dapplelight/dobby-kit",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dapplelight/dobby-kit.git",

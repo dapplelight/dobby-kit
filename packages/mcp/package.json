@@ -10,7 +10,7 @@
     "ai-agents",
     "claude"
   ],
-  "homepage": "https://signet.dapplelight.in/",
+  "homepage": "https://github.com/dapplelight/dobby-kit",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dapplelight/dobby-kit.git",
@@ -37,6 +37,7 @@
   },
   "bin": {
     "kit-mcp": "./dist/bin.js",
+    "dobby-kit-mcp": "./dist/bin.js",
     "signet-mcp": "./dist/bin.js"
   },
   "scripts": {

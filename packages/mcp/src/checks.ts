@@ -1,7 +1,7 @@
 /**
  * check_theme and check_app: pure functions over file contents. The theme
  * checks are CONTRACT.md plus `tokens/test/contrast.ts` (vendored into
- * `generated/`), the Durable Object checks are `signet-doctor`'s own `diagnose`.
+ * `generated/`), the Durable Object checks are `dobby-kit-doctor`'s own `diagnose`.
  */
 
 import { block, PAIRS, ratio, resolve, toHexColour } from "./generated/contrast.js"
@@ -337,7 +337,7 @@ export function checkApp(files: Record<string, string>): CheckResult {
     }
   }
 
-  // 3. signet-doctor: the Durable Object rate limiter's binding, migration and export.
+  // 3. dobby-kit-doctor: the Durable Object rate limiter's binding, migration and export.
   if (wranglerText !== null || /durableObjectStore\s*\(/.test(allCode)) {
     ran.push("rate-limit-do")
     const dir = wranglerPath?.includes("/")

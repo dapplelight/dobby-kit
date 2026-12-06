@@ -14,7 +14,7 @@ The core never imports a driver. Thin entry points connect it to one:
 | `@dobbykit/db/d1` | `createDb(env.DB)`, Cloudflare D1 |
 | `@dobbykit/db/sqlite` | `createDb("app.db")`, bun:sqlite |
 | `@dobbykit/db/postgres` | `createDb(url \| postgres())`, postgres-js (optional peer) |
-| `@dobbykit/db/migrations` | `checkMigrationSql`; the `signet-db-check` CLI |
+| `@dobbykit/db/migrations` | `checkMigrationSql`; the `dobby-kit-db-check` CLI |
 | `@dobbykit/db/zod` | `toZod(table, { mode })` (zod is an optional peer) |
 | `@dobbykit/db/agent` | `agentTools(db, { tables, userId })`, tools for AI agents (needs zod) |
 | `@dobbykit/db/entitlements` | `definePlans`, `createEntitlements`, billing events, usage limits, `entitlementTools` |
@@ -180,8 +180,8 @@ are separate statements; on D1 they are not one transaction.
 ## Migration safety check
 
 ```sh
-signet-db-check drizzle/                      # exit 1 on findings
-signet-db-check $(git diff --name-only --diff-filter=A origin/main -- 'drizzle/*.sql')  # new files only, in CI
+dobby-kit-db-check drizzle/                      # exit 1 on findings
+dobby-kit-db-check $(git diff --name-only --diff-filter=A origin/main -- 'drizzle/*.sql')  # new files only, in CI
 ```
 
 Flags `DROP TABLE`, `DROP COLUMN`, renames, and `NOT NULL` added without a
@@ -1574,5 +1574,5 @@ that says how to fix it. `isSignetDbError(e, "CROSS_USER_WRITE")` narrows.
 
 ```sh
 bun run test       # bun:sqlite, D1 (stand-in), Postgres (PGlite) always
-SIGNET_TEST_PG_URL=postgres://… bun run test   # also a real Postgres server
+DOBBY_KIT_TEST_PG_URL=postgres://… bun run test   # also a real Postgres server
 ```

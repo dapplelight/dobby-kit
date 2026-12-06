@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * `signet-db-check [paths...]`: check SQL migration files or directories
+ * `dobby-kit-db-check [paths...]`: check SQL migration files or directories
  * (default: ./drizzle and ./migrations). Exits 1 if anything is flagged.
  *
  * In CI, check only migrations the change adds, since old ones already ran:
- *   signet-db-check $(git diff --name-only --diff-filter=A origin/main -- 'drizzle/*.sql')
+ *   dobby-kit-db-check $(git diff --name-only --diff-filter=A origin/main -- 'drizzle/*.sql')
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
@@ -22,7 +22,7 @@ const walk = (p: string) => {
 }
 for (const r of roots) {
   if (!existsSync(r)) {
-    console.error(`signet-db-check: ${r} does not exist`)
+    console.error(`dobby-kit-db-check: ${r} does not exist`)
     process.exit(2)
   }
   walk(r)
@@ -36,4 +36,4 @@ if (issues.length) {
   )
   process.exit(1)
 }
-console.log(`signet-db-check: ${files.length} file(s), nothing risky`)
+console.log(`dobby-kit-db-check: ${files.length} file(s), nothing risky`)
