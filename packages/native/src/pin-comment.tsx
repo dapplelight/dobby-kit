@@ -73,7 +73,7 @@ export interface PinCommentProps {
   onResolve?: (pinId: string, resolved: boolean) => void
   /** Width over height of the image. Default 16 / 10. */
   aspectRatio?: number
-  /** Kit theme. Default "editorial". */
+  /** Kit theme. Default "dobby". */
   kitTheme?: ThemeName
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
@@ -154,7 +154,7 @@ export function PinComment({
   onPostComment,
   onResolve,
   aspectRatio = 16 / 10,
-  kitTheme = "editorial",
+  kitTheme = "dobby",
   scheme,
   style,
   hideHint,

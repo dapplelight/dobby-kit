@@ -29,7 +29,7 @@ export function SheetFrame({
   open,
   onOpenChange,
   children,
-  theme = "editorial",
+  theme = "dobby",
   scheme,
   style,
   backdropStyle,

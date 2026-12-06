@@ -45,7 +45,7 @@ export interface DiffViewProps {
   onFileToggle?: (path: string, open: boolean) => void
   /** Shows a copy button on each file header; called with the file's path. */
   onCopyPath?: (path: string) => void | Promise<void>
-  /** Default "editorial". */
+  /** Default "dobby". */
   theme?: ThemeName
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
@@ -139,7 +139,7 @@ export function DiffView({
   defaultCollapsed,
   onFileToggle,
   onCopyPath,
-  theme = "editorial",
+  theme = "dobby",
   scheme,
   style,
   fileStyle,

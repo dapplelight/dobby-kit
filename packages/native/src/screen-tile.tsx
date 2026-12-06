@@ -48,7 +48,7 @@ export interface ScreenTileProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Kit theme. Default "editorial". */
+  /** Kit theme. Default "dobby". */
   kitTheme?: ThemeName
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
@@ -123,7 +123,7 @@ export function ScreenTile({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  kitTheme = "editorial",
+  kitTheme = "dobby",
   scheme,
   style,
   cardStyle,

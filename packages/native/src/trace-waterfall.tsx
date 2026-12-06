@@ -53,7 +53,7 @@ export interface TraceWaterfallProps {
   now?: number
   /** Parents that start collapsed. */
   defaultCollapsed?: readonly string[]
-  /** Default "editorial". */
+  /** Default "dobby". */
   theme?: ThemeName
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
@@ -195,7 +195,7 @@ export function TraceWaterfall({
   selectedId,
   now,
   defaultCollapsed,
-  theme = "editorial",
+  theme = "dobby",
   scheme,
   style,
   headerStyle,

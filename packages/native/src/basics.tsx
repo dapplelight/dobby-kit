@@ -44,13 +44,13 @@ import {
 } from "./ui-sdk"
 
 export interface ThemeProps {
-  /** Default "editorial". */
+  /** Default "dobby". */
   theme?: ThemeName
   /** Defaults to the OS scheme. */
   scheme?: Mode
 }
 
-function useTheme({ theme = "editorial", scheme }: ThemeProps) {
+function useTheme({ theme = "dobby", scheme }: ThemeProps) {
   const os = useColorScheme()
   return nativeTheme(theme, scheme ?? os)
 }

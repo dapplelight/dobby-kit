@@ -35,7 +35,7 @@ export interface CompareSliderProps {
   onValueChange?: (value: number) => void
   /** Width over height of the frame. Default 16 / 10. */
   aspectRatio?: number
-  /** Kit theme. Default "editorial". */
+  /** Kit theme. Default "dobby". */
   kitTheme?: ThemeName
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
@@ -81,7 +81,7 @@ export function CompareSlider({
   defaultValue = 50,
   onValueChange,
   aspectRatio = 16 / 10,
-  kitTheme = "editorial",
+  kitTheme = "dobby",
   scheme,
   style,
   labels,

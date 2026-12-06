@@ -48,7 +48,7 @@ export interface LogViewProps {
   onCopy?: (text: string) => void
   /** The body's height. Default 320. */
   height?: number
-  /** Default "editorial". */
+  /** Default "dobby". */
   theme?: ThemeName
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
@@ -162,7 +162,7 @@ export function LogView({
   follow = true,
   onCopy,
   height = 320,
-  theme = "editorial",
+  theme = "dobby",
   scheme,
   style,
   headerStyle,

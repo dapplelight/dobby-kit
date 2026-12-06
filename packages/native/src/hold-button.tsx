@@ -44,7 +44,7 @@ export interface HoldButtonProps {
   fillStyle?: StyleProp<ViewStyle>
   /** Text in your language: the screen reader hint, and the holding and done labels. */
   labels?: { hint?: string; holding?: React.ReactNode; done?: React.ReactNode }
-  /** Default "editorial". */
+  /** Default "dobby". */
   theme?: ThemeName
   /** Defaults to the OS scheme. */
   scheme?: "light" | "dark"
@@ -83,7 +83,7 @@ export function HoldButton({
   holdingLabel = "Keep holding…",
   doneLabel = "Done",
   disabled,
-  theme = "editorial",
+  theme = "dobby",
   scheme,
   style,
   renderLabel,
