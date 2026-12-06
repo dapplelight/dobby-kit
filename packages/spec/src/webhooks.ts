@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 /** The outbox topic of webhook deliveries, as in `@dobbykit/db/webhooks`. */
-export const WEBHOOK_TOPIC = "signet.webhook"
+export const WEBHOOK_TOPIC = "dobbykit.webhook"
 
 /**
  * The JSON a receiver gets in the POST body. Verify the signature over the raw

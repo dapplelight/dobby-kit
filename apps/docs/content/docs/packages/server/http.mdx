@@ -135,7 +135,7 @@ const Filter = z.object({ tag: queryList(z.string()).default([]) })
 | `varyBy` | `string` | none | User or org id; part of the key. Leave out only if the body is the same for everyone. |
 | `key` | `string` | method and URL | |
 | `defer` | `Defer` | `waitUntil` on Workers | |
-| `prefix` | `string` | `"signet-rc"` | |
+| `prefix` | `string` | `"dobbykit-rc"` | |
 
 ### `http/sanitize`
 
@@ -166,7 +166,7 @@ const Filter = z.object({ tag: queryList(z.string()).default([]) })
 
 | Export | What it does |
 | --- | --- |
-| `tenant(options)` | Resolve the org per request: custom domain, subdomain of `rootDomain`, route `param`, `x-org` header, `signet_org` cookie. Names the org; grants nothing. |
+| `tenant(options)` | Resolve the org per request: custom domain, subdomain of `rootDomain`, route `param`, `x-org` header, `dobbykit_org` cookie. Names the org; grants nothing. |
 | `currentTenant(c)` | The resolved org. 404 if none. |
 | `currentMembership(c)` | Role and permissions (set by a guard). |
 | `orgGuards({ orgs, userId })` | `requireMember()`, `requireRole(...roles)`, `requirePermission(...perms)`. |
@@ -183,7 +183,7 @@ Guards answer 401 signed out, 404 for a non-member (outsiders learn nothing), 40
 | `rootDomain` | `string` | none | e.g. `"app.example"`. |
 | `param` | `string` | none | Route param holding the slug or id. |
 | `header` | `string \| false` | `"x-org"` | |
-| `cookie` | `string \| false` | `"signet_org"` | |
+| `cookie` | `string \| false` | `"dobbykit_org"` | |
 | `host` | `(c) => string` | URL hostname | Behind a proxy, read `X-Forwarded-Host` yourself. |
 | `required` | `boolean` | `false` | 404 when no org resolves. |
 
@@ -194,7 +194,7 @@ Guards answer 401 signed out, 404 for a non-member (outsiders learn nothing), 40
 | `email` | `(c) => string \| undefined` | none | Verified email, checked against an invite's address. |
 | `users` | `(ids) => Promise<Record<id, { name?, email?, image? }>>` | ids only | Names for the member list. |
 | `onInvite` | `(c, { invitation, token, org }) => Promise<void>` | none | Send the invite. Without it the token is only in the response. |
-| `cookie` | `string` | `"signet_org"` | Must match `tenant({ cookie })`. |
+| `cookie` | `string` | `"dobbykit_org"` | Must match `tenant({ cookie })`. |
 | `cookieOptions` | `{ secure?, sameSite?, domain? }` | `secure: true` | |
 
 Routes: `GET /`, `POST /`, `POST /switch`, `GET|PATCH /current`, `GET /current/members`, `PATCH|DELETE /current/members/:userId`, `GET|POST /current/invites`, `DELETE /current/invites/:id`, `GET /invites/:token`, `POST /invites/:token/accept`. A `domain` in the settings body is 400.

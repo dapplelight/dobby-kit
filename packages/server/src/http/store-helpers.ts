@@ -19,7 +19,7 @@ const STATUS: Record<string, ApiErrorStatus> = {
 /** `app.onError`: kit-db errors (by shape) become the envelope; anything else goes on. */
 export const storeError = (e: Error) => {
   const code = (e as { code?: unknown }).code
-  if (e.name === "SignetDbError" && typeof code === "string" && STATUS[code])
+  if (e.name === "DobbyKitDbError" && typeof code === "string" && STATUS[code])
     throw new ApiException(
       STATUS[code] as ApiErrorStatus,
       e.message,

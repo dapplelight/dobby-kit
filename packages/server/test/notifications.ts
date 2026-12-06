@@ -980,7 +980,7 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
     "DLT: notify to +91 without ids recorded failed DLT_REQUIRED",
     d5?.status === "failed" && d5.reason === "DLT_REQUIRED",
   )
-  ok("payload with code removed after the send", !(await kv.get(`signet-notify:pl:${d5?.id}`)))
+  ok("payload with code removed after the send", !(await kv.get(`dobbykit-notify:pl:${d5?.id}`)))
 }
 {
   // jobs integration: retries via the job's backoff, idempotent
@@ -1021,7 +1021,7 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
     "job exhausted: delivery failed with the error code",
     last?.status === "failed" && last.reason === "FLAKY",
   )
-  ok("job exhausted: payload deleted", !(await kv.get(`signet-notify:pl:${last?.id}`)))
+  ok("job exhausted: payload deleted", !(await kv.get(`dobbykit-notify:pl:${last?.id}`)))
 }
 {
   // jobs integration: the queue refuses the first hand-off, a repeat with the same key sends it

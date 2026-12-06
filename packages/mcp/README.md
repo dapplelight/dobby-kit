@@ -67,7 +67,7 @@ All read-only.
 | Tool | What it returns |
 |---|---|
 | `search_docs(query, limit?)` | Doc sections, exports, components and recipes that match, each with a ref to follow |
-| `read_doc(name, section?)` | A doc, whole or one section; the same text as the `signet://docs/<name>` resource |
+| `read_doc(name, section?)` | A doc, whole or one section; the same text as the `dobbykit://docs/<name>` resource |
 | `list_exports(package?)` | Every import path, its summary and its symbol names |
 | `get_export(path, symbol)` | The symbol's declaration signature, its JSDoc, its source file, and every other path that exports it |
 | `list_components()` | Each `@dobbykit/ui` component, its import path and exports |
@@ -88,34 +88,34 @@ stdio bin, which runs on your machine as you. A hosted HTTP server offers
 
 ## Resources and prompts
 
-Every doc is a resource at `signet://docs/<name>`: `signet` (the root README),
+Every doc is a resource at `dobbykit://docs/<name>`: `signet` (the root README),
 `api`, `conventions`, `migration`, `changelog`, `contributing`, `publishing`,
 `repo-guide`, `contract`, `analytics`, and one per package README (`tokens`,
 `ui`, `lib`, `server`, `ai`, `config`, `create-dobby-kit`, `mcp`, ...).
 
-Prompts: `build-signet-app` (idea, template), `review-against-signet`
-(target), `add-signet-feature` (feature, app).
+Prompts: `build-dobbykit-app` (idea, template), `review-against-signet`
+(target), `add-dobbykit-feature` (feature, app).
 
 ## Host it over HTTP
 
 On any fetch host (Workers, Bun, Deno):
 
 ```ts
-import { signetMcpFetch } from "@dobbykit/mcp"
+import { dobbyKitMcpFetch } from "@dobbykit/mcp"
 
-export default { fetch: signetMcpFetch() }
+export default { fetch: dobbyKitMcpFetch() }
 ```
 
 Or as a route on a Hono app, with Dobby Kit's own MCP kit:
 
 ```ts
-import { signetMcpOptions } from "@dobbykit/mcp"
+import { dobbyKitMcpOptions } from "@dobbykit/mcp"
 import { mountMcp } from "@dobbykit/server/mcp/hono"
 
-mountMcp(app, "/mcp", signetMcpOptions())
+mountMcp(app, "/mcp", dobbyKitMcpOptions())
 ```
 
-Both serve 2026-07-28 and 2025-era clients. `signetMcpOptions({ tools,
+Both serve 2026-07-28 and 2025-era clients. `dobbyKitMcpOptions({ tools,
 resources, prompts })` adds your own beside Dobby Kit's.
 
 ### Your database, as tools
@@ -128,7 +128,7 @@ Pass a kit-db instance and the tables an agent may reach (each needs a
 import { agentTools } from "@dobbykit/db/agent"
 
 mountMcp(app, "/mcp", {
-  ...signetMcpOptions({ db: { db, agentTools, tables: [orders, notes] } }),
+  ...dobbyKitMcpOptions({ db: { db, agentTools, tables: [orders, notes] } }),
   middleware: [requireToken({ verifier, resourceMetadataUrl })],
 })
 ```
@@ -142,12 +142,12 @@ checked unless you set `scopes: { read: ["db:read"], write: ["db:write"] }`:
 `read` gates the read-only tools, `write` the insert and update tools, so
 without it any caller with a verified `sub` can run every db tool. Once you set
 `scopes`, name each group explicitly: `read` always, and `write` when
-`allowWrites` is true. `signetMcpOptions` throws if one is missing or empty,
+`allowWrites` is true. `dobbyKitMcpOptions` throws if one is missing or empty,
 so a half-configured gate cannot leave the writes open. A table without a
-`userId` column throws when `signetMcpOptions` is called. `agentTools` is
+`userId` column throws when `dobbyKitMcpOptions` is called. `agentTools` is
 passed in because kit-db is not a dependency of this package. Because the
 list depends on the caller, use `mountMcp` or `resolveMcpServer`, not
-`signetMcpFetch`.
+`dobbyKitMcpFetch`.
 
 ## How it is built
 

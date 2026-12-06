@@ -26,8 +26,8 @@
  */
 
 import { and, desc, eq, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import type { AssignmentReason, Experiments } from "./experiments.js"
 import { matchesRule } from "./flags.js"
 import { type Actor, audited } from "./scoped.js"
@@ -173,7 +173,7 @@ type AnyOrm = any
 type Cols = Record<string, any>
 
 const KEY = /^[a-z0-9][a-z0-9._-]{0,63}$/i
-const bad = (message: string) => new SignetDbError("BAD_VALUE", message)
+const bad = (message: string) => new DobbyKitDbError("BAD_VALUE", message)
 const isStr = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200
 const optStr = (v: unknown, name: string, max = 500) => {
   if (v === undefined) return
@@ -226,7 +226,7 @@ function checkOffers(offers: unknown, at: string): ProductOffer[] {
   })
 }
 
-export function createOfferings(db: SignetDb<unknown>, options: OfferingsOptions) {
+export function createOfferings(db: DobbyKitDb<unknown>, options: OfferingsOptions) {
   const { offerings: O, placements: PL } = options.tables
   const oc = O as unknown as Cols
   const pc = PL as unknown as Cols
@@ -343,7 +343,10 @@ export function createOfferings(db: SignetDb<unknown>, options: OfferingsOptions
         throw err
       }
     }
-    throw new SignetDbError("CONFLICT", `Could not publish "${k}": too many concurrent publishes.`)
+    throw new DobbyKitDbError(
+      "CONFLICT",
+      `Could not publish "${k}": too many concurrent publishes.`,
+    )
   }
 
   async function versions(k: string): Promise<Offering[]> {
@@ -413,7 +416,7 @@ export function createOfferings(db: SignetDb<unknown>, options: OfferingsOptions
    */
   async function checkExperiment(k: string) {
     if (!options.experiments)
-      throw new SignetDbError("BAD_CONFIG", "Pass `experiments` to run pricing experiments.")
+      throw new DobbyKitDbError("BAD_CONFIG", "Pass `experiments` to run pricing experiments.")
     const e = await options.experiments.get(k)
     if (!e) throw bad(`No experiment "${k}".`)
     if (e.status === "rolled_out") throw bad(`Experiment "${k}" is already rolled out.`)

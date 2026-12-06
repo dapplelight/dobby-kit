@@ -35,8 +35,8 @@
 
 import { and, asc, desc, eq, getTableName, isNull, lt, type SQL, type Table } from "drizzle-orm"
 import { decryptRows } from "./crypt.js"
-import { columnsOf, encryptedKeys, type SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import { columnsOf, type DobbyKitDb, encryptedKeys } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { newId } from "./id.js"
 import { hasPermission, OrgError } from "./orgs.js"
 import { isTracked, primaryKeyOf, snapshot } from "./versions.js"
@@ -261,7 +261,7 @@ export function diffRows(table: Table, before: Rec | null, after: Rec | null): F
 
 // ------------------------------------------------------------------- engine
 
-export function createCollab(db: SignetDb<unknown>, options: CollabOptions) {
+export function createCollab(db: DobbyKitDb<unknown>, options: CollabOptions) {
   const o = db.orm as AnyOrm
   const C = options.tables.comments as unknown as Cols
   const commentsTable = options.tables.comments
@@ -273,7 +273,7 @@ export function createCollab(db: SignetDb<unknown>, options: CollabOptions) {
     const cols = columnsOf(table)
     const pk = primaryKeyOf(table)
     if (!cols.orgId || !pk)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_CONFIG",
         `createCollab: records.${name} needs an orgId column and a primary key.`,
       )
@@ -416,7 +416,7 @@ export function createCollab(db: SignetDb<unknown>, options: CollabOptions) {
 
   const V = () => {
     if (!db.versions)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_CONFIG",
         "Version history needs createDb(..., { versions: { table: recordVersions, track: [...] } }).",
       )
@@ -446,7 +446,7 @@ export function createCollab(db: SignetDb<unknown>, options: CollabOptions) {
     action: "restore" | "undo",
   ) => {
     if (!isTracked(db, rec.table))
-      throw new SignetDbError("BAD_CONFIG", `${rec.name} is not in versions.track.`)
+      throw new DobbyKitDbError("BAD_CONFIG", `${rec.name} is not in versions.track.`)
     const cols = columnsOf(rec.table)
     const values: Rec = {}
     for (const [k, col] of Object.entries(cols)) {

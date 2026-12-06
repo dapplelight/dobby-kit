@@ -11,7 +11,7 @@ import type { Finding } from "./check-conventions.js"
 import { type AxeViolation, axeScript, QA_VIEWPORTS } from "./qa.js"
 
 const READY_MS = 15_000
-export const SHOTS_DIR = ".signet/check"
+export const SHOTS_DIR = ".dobbykit/check"
 
 type Page = {
   goto(url: string, o: object): Promise<unknown>

@@ -30,14 +30,14 @@ export type ApplyTheme = (page: Page, theme: string, mode: Mode) => Promise<void
 
 /**
  * The default switch, matching the showcase and the scaffold: reload with
- * `?theme=<name>` (each theme is its own stylesheet), with `signet-theme` in
+ * `?theme=<name>` (each theme is its own stylesheet), with `dobbykit-theme` in
  * localStorage set to the mode (what ThemeProvider reads), then make sure the
  * `.dark` class matches.
  */
 export const applyTheme: ApplyTheme = async (page, theme, mode) => {
   await page.evaluate((m) => {
     try {
-      localStorage.setItem("signet-theme", m)
+      localStorage.setItem("dobbykit-theme", m)
     } catch {}
   }, mode)
   const url = new URL(page.url())
@@ -121,7 +121,7 @@ export async function signInAs(
 
 /**
  * Load test data through the app's seed endpoint: demo mode's
- * `/__signet/seed` by default (see `@dobbykit/test/demo`). Returns
+ * `/__dobbykit/seed` by default (see `@dobbykit/test/demo`). Returns
  * the endpoint's JSON. Throws on a non-2xx answer.
  */
 export async function seed<T = unknown>(
@@ -129,7 +129,7 @@ export async function seed<T = unknown>(
   data: unknown,
   options: { path?: string } = {},
 ): Promise<T> {
-  const res = await page.request.post(options.path ?? "/__signet/seed", { data })
+  const res = await page.request.post(options.path ?? "/__dobbykit/seed", { data })
   if (!res.ok()) throw new Error(`seed: ${res.status()} ${await res.text()}`)
   return (await res.json()) as T
 }

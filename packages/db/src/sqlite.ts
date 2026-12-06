@@ -7,12 +7,12 @@
 
 import { Database } from "bun:sqlite"
 import { type BunSQLiteDatabase, drizzle } from "drizzle-orm/bun-sqlite"
-import { type DbConfig, fromDrizzle, type SignetDb } from "./db.js"
+import { type DbConfig, type DobbyKitDb, fromDrizzle } from "./db.js"
 
 export function createDb<TSchema extends Record<string, unknown> = Record<string, never>>(
   file: string | Database = ":memory:",
   config: DbConfig & { schema?: TSchema } = {},
-): SignetDb<BunSQLiteDatabase<TSchema>> {
+): DobbyKitDb<BunSQLiteDatabase<TSchema>> {
   const { schema, ...rest } = config
   const client = typeof file === "string" ? new Database(file) : file
   return fromDrizzle(drizzle(client, { schema }), {

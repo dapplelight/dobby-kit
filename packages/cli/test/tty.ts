@@ -8,8 +8,8 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-const CLI = process.env.SIGNET_CLI ?? new URL("../src/index.ts", import.meta.url).pathname
-const DIR = mkdtempSync(join(tmpdir(), "signet-cli-tty-"))
+const CLI = process.env.DOBBYKIT_CLI ?? new URL("../src/index.ts", import.meta.url).pathname
+const DIR = mkdtempSync(join(tmpdir(), "dobbykit-cli-tty-"))
 
 let pass = 0,
   fail = 0

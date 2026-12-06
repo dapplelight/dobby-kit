@@ -24,7 +24,7 @@ await ai.extract({ schema, input, instructions, cache: false }) // skip the cach
 | Export | What it does |
 | --- | --- |
 | `memoryCache(maxEntries?)` | In-process cache. Default 500 entries, oldest evicted |
-| `kvCache(store, prefix?)` | Shared cache over Workers KV or a `KeyValueLike`. Default prefix `signet-ai-cache` |
+| `kvCache(store, prefix?)` | Shared cache over Workers KV or a `KeyValueLike`. Default prefix `dobbykit-ai-cache` |
 | `cacheKey(schemaFingerprint, instructions, input, model?)` | SHA-256 hex key |
 | `fingerprintSchema(schema)` | Stable string for a Zod schema shape |
 | `Cache` | Type: `get(key)` and `set(key, entry, ttlSeconds)`. Bring your own store |

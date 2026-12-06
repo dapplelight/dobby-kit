@@ -166,8 +166,7 @@
     }
   },
   "bin": {
-    "dobby-kit-db-check": "./dist/migrations/cli.js",
-    "signet-db-check": "./dist/migrations/cli.js"
+    "dobby-kit-db-check": "./dist/migrations/cli.js"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",

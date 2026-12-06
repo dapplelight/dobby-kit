@@ -50,7 +50,7 @@ The db needs the outbox table: `createDb(sqlite, { outbox: outboxTable })`. Gene
 | Export | What it does |
 | --- | --- |
 | `createWebhooks(db, options)` | The webhook store. Methods below. |
-| `WEBHOOK_TOPIC` | The outbox topic of deliveries: `"signet.webhook"`. |
+| `WEBHOOK_TOPIC` | The outbox topic of deliveries: `"dobbykit.webhook"`. |
 | `assertWebhookUrl(url, allowPrivate?)` | Throws `BAD_VALUE` unless the URL is https on a public host. |
 | `isPrivateAddress(ip)` | Whether an IP must never receive a webhook. Unparseable counts as private. |
 | `defaultResolveHost()` | The `node:dns/promises` resolver, or null where there is no DNS. |

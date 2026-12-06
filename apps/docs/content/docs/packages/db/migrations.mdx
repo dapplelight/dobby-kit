@@ -5,13 +5,13 @@ description: "Scan SQL migrations for changes that lose data or break running co
 
 ## Usage
 ```bash
-npx signet-db-check                      # ./drizzle and ./migrations
-npx signet-db-check drizzle/0007_add_status.sql
+npx dobby-kit-db-check                      # ./drizzle and ./migrations
+npx dobby-kit-db-check drizzle/0007_add_status.sql
 ```
 
 In CI, check only the migrations a change adds:
 ```bash
-signet-db-check $(git diff --name-only --diff-filter=A origin/main -- 'drizzle/*.sql')
+dobby-kit-db-check $(git diff --name-only --diff-filter=A origin/main -- 'drizzle/*.sql')
 ```
 
 From code:
@@ -30,7 +30,7 @@ if (issues.length) console.error(formatIssues(issues))
 | `formatIssues(issues)` | One readable entry per issue: `file:line  kind  message`. |
 | `MigrationIssue` | `{ kind, file, line, statement, message }`. |
 | `MigrationIssueKind` | The kinds below. |
-| `signet-db-check [paths...]` | CLI. Exits 1 if anything is flagged, 2 if a path is missing. |
+| `dobby-kit-db-check [paths...]` | CLI. Exits 1 if anything is flagged, 2 if a path is missing. |
 
 | Kind | Flags |
 | --- | --- |
@@ -45,6 +45,6 @@ Works on drizzle-kit output (`--> statement-breakpoint`) and plain `;`-separated
 ### Accept a deliberate change
 Put the marker inside the statement. Use `all` to accept every kind.
 ```sql
--- signet-allow: drop-column
+-- dobbykit-allow: drop-column
 ALTER TABLE `invoices` DROP COLUMN `legacy_ref`;
 ```

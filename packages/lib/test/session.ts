@@ -99,7 +99,7 @@ ok("empty session: token() is null", (await session.token()) === null)
 await session.set({ accessToken: "stale", refreshToken: "rt1" })
 ok(
   "set persists to storage",
-  JSON.parse((await storage.get("signet-session")) ?? "{}").accessToken === "stale",
+  JSON.parse((await storage.get("dobbykit-session")) ?? "{}").accessToken === "stale",
 )
 ok(
   "a new session over the same storage loads it",
@@ -124,7 +124,7 @@ await session.set({ accessToken: "stale", refreshToken: "revoked" })
 await api.get("/d").catch(() => {})
 ok(
   "refused refresh clears the session",
-  (await session.get()) === null && (await storage.get("signet-session")) === null,
+  (await session.get()) === null && (await storage.get("dobbykit-session")) === null,
 )
 unsubscribe()
 await session.set({ accessToken: "x" })
@@ -194,7 +194,7 @@ ok("clear", (await session.token()) === null)
   const popup = createSession({ storage: st })
   await worker.set({ accessToken: "a1", refreshToken: "r1" })
   await popup.get()
-  await st.set("signet-session", JSON.stringify({ accessToken: "a2", refreshToken: "r2" }))
+  await st.set("dobbykit-session", JSON.stringify({ accessToken: "a2", refreshToken: "r2" }))
   ok("refresh picks up tokens another context stored", (await worker.refresh()) === "a2")
   ok("no refresh call when storage already moved on", calls2 === 0)
   ok("shared session survives", (await worker.get())?.refreshToken === "r2")
@@ -211,7 +211,7 @@ ok("clear", (await session.token()) === null)
     ),
   })
   await worker.set({ accessToken: "a1", refreshToken: "r1" })
-  await st.set("signet-session", JSON.stringify({ accessToken: "a2", refreshToken: "r2" }))
+  await st.set("dobbykit-session", JSON.stringify({ accessToken: "a2", refreshToken: "r2" }))
   ok("first refresh picks up a2", (await worker.refresh()) === "a2" && seen.length === 0)
   ok(
     "second refresh calls opts.refresh with r2",

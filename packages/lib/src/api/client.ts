@@ -362,7 +362,7 @@ export type RpcClientOptions = ApiClientOptions & {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-const TIMEOUT = Symbol.for("signet.timeoutMs")
+const TIMEOUT = Symbol.for("dobbykit.timeoutMs")
 type TimedInit = RequestInit & { [TIMEOUT]?: number }
 
 /**

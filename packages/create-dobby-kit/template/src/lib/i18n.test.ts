@@ -11,6 +11,6 @@ test("pseudo accents letters and pads ~35%", () => {
 })
 
 test("Dobby Kit's own labels are in en.json, with {{value}} for the ones that take one", () => {
-  expect(i18n.t("signet.close")).toBe("Close")
-  expect(i18n.t("signet.deleteView", { value: "Q3" })).toBe("Delete view Q3")
+  expect(i18n.t("dobbykit.close")).toBe("Close")
+  expect(i18n.t("dobbykit.deleteView", { value: "Q3" })).toBe("Delete view Q3")
 })

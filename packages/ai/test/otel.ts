@@ -54,18 +54,18 @@ const run = async (hook: (r: UsageReport) => void, r: UsageReport) => {
   )
   ok(
     "sets cost and cache_hit false",
-    attrs["signet.cost_usd"] === 0.0005 && attrs["signet.cache_hit"] === false,
+    attrs["dobbykit.cost_usd"] === 0.0005 && attrs["dobbykit.cache_hit"] === false,
   )
-  ok("no saved_usd on a miss", !("signet.saved_usd" in attrs))
+  ok("no saved_usd on a miss", !("dobbykit.saved_usd" in attrs))
   ok(
     "never the key by default",
-    !Object.values(attrs).includes("user_1") && !("signet.key" in attrs),
+    !Object.values(attrs).includes("user_1") && !("dobbykit.key" in attrs),
   )
 }
 {
   const { attrs, load } = fakeOtel()
   await run(otelUsage({ includeKey: true }, load), base)
-  ok("includeKey adds the key", attrs["signet.key"] === "user_1")
+  ok("includeKey adds the key", attrs["dobbykit.key"] === "user_1")
 }
 {
   const { attrs, load } = fakeOtel()
@@ -78,9 +78,9 @@ const run = async (hook: (r: UsageReport) => void, r: UsageReport) => {
   })
   ok(
     "cache hit: cache_hit, saved_usd, cost 0",
-    attrs["signet.cache_hit"] === true &&
-      attrs["signet.saved_usd"] === 0.02 &&
-      attrs["signet.cost_usd"] === 0,
+    attrs["dobbykit.cache_hit"] === true &&
+      attrs["dobbykit.saved_usd"] === 0.02 &&
+      attrs["dobbykit.cost_usd"] === 0,
   )
   ok(
     "missing usage leaves tokens out",
@@ -90,7 +90,7 @@ const run = async (hook: (r: UsageReport) => void, r: UsageReport) => {
 {
   const { attrs, load } = fakeOtel()
   await run(otelUsage({}, load), { ...base, costUsd: 0 })
-  ok("unpriced: cost_usd 0", attrs["signet.cost_usd"] === 0)
+  ok("unpriced: cost_usd 0", attrs["dobbykit.cost_usd"] === 0)
 }
 {
   const { attrs, load } = fakeOtel()

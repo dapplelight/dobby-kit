@@ -398,7 +398,6 @@
     "dist"
   ],
   "bin": {
-    "dobby-kit-doctor": "./dist/doctor/cli.js",
-    "signet-doctor": "./dist/doctor/cli.js"
+    "dobby-kit-doctor": "./dist/doctor/cli.js"
   }
 }

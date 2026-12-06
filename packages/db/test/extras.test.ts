@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import { eq } from "drizzle-orm"
 import { createCipher, generateKey, isCiphertext } from "../src/cipher"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import { pruneIdempotency, withIdempotency } from "../src/idempotency"
 import { drainOutbox, enqueue, type OutboxMessage, pruneOutbox } from "../src/outbox"
 import { scoped } from "../src/scoped"
@@ -171,7 +171,7 @@ describe.each(backends)("$name", (backend) => {
     )
     await Bun.sleep(20)
     const dup = await withIdempotency(db, "k", "s", async () => "again").catch((e) => e)
-    expect(isSignetDbError(dup, "IDEMPOTENCY_IN_FLIGHT")).toBe(true)
+    expect(isDobbyKitDbError(dup, "IDEMPOTENCY_IN_FLIGHT")).toBe(true)
     release()
     expect(await slow).toBe("done")
 

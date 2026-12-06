@@ -135,7 +135,7 @@ export function fakeGateway(
     now?: () => number
   } = {},
 ): FakeGateway {
-  const secret = options.webhookSecret ?? "whsec_signet_test_fake_secret"
+  const secret = options.webhookSecret ?? "whsec_dobbykit_test_fake_secret"
   const now = options.now ?? Date.now
   const sec = () => Math.floor(now() / 1000)
   const state: FakeGatewayState = {

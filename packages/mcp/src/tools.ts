@@ -34,7 +34,7 @@ import {
 import { planPage } from "./plan.js"
 
 /** A deliberate failure: its code and message reach the client (see `mapError`). */
-export class SignetMcpError extends Error {
+export class DobbyKitMcpError extends Error {
   constructor(
     readonly code: string,
     message: string,
@@ -42,19 +42,19 @@ export class SignetMcpError extends Error {
     super(message)
   }
 }
-/** kit-db's SignetDbError, by shape: its messages already say how to fix the call. */
+/** kit-db's DobbyKitDbError, by shape: its messages already say how to fix the call. */
 const isDbError = (err: unknown): err is Error & { code: string } =>
   err instanceof Error &&
-  err.name === "SignetDbError" &&
+  err.name === "DobbyKitDbError" &&
   typeof (err as { code?: unknown }).code === "string"
 
 export const mapError = (err: unknown): ToolErrorInfo | undefined =>
-  err instanceof SignetMcpError || isDbError(err)
+  err instanceof DobbyKitMcpError || isDbError(err)
     ? { code: err.code, message: err.message }
     : undefined
 
 const notFound = (what: string, name: string, options: string[]) =>
-  new SignetMcpError("NOT_FOUND", `No ${what} "${name}". Available: ${options.join(", ")}`)
+  new DobbyKitMcpError("NOT_FOUND", `No ${what} "${name}". Available: ${options.join(", ")}`)
 
 const READ = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const
 
@@ -95,7 +95,7 @@ async function readApp(root: string): Promise<Record<string, string>> {
   const { join, relative, resolve } = await import("node:path")
   const base = resolve(root)
   if (!(await stat(base).catch(() => null))?.isDirectory())
-    throw new SignetMcpError("NOT_FOUND", `${base} is not a directory.`)
+    throw new DobbyKitMcpError("NOT_FOUND", `${base} is not a directory.`)
   const files: Record<string, string> = {}
   const walk = async (dir: string): Promise<void> => {
     for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -112,7 +112,7 @@ async function readApp(root: string): Promise<Record<string, string>> {
   return files
 }
 
-export function signetTools(options: ToolOptions = {}): McpTool[] {
+export function dobbyKitTools(options: ToolOptions = {}): McpTool[] {
   return [
     defineTool({
       name: "search_docs",
@@ -132,7 +132,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
     defineTool({
       name: "read_doc",
       description:
-        "Read a Dobby Kit doc (a package README, API, CONVENTIONS, CONTRACT, MIGRATION, CHANGELOG...) whole or one section. The same text as the signet://docs/<name> resource, for clients without resource support.",
+        "Read a Dobby Kit doc (a package README, API, CONVENTIONS, CONTRACT, MIGRATION, CHANGELOG...) whole or one section. The same text as the dobbykit://docs/<name> resource, for clients without resource support.",
       annotations: { title: "Read a doc", ...READ },
       input: z.object({
         name: z.string().describe(`One of: ${DOC_NAMES().join(", ")}`),
@@ -147,7 +147,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
         if (!heading) return d.text
         const text = section(d, heading)
         if (text === null)
-          throw new SignetMcpError("NOT_FOUND", `"${name}" has no section "${heading}".`)
+          throw new DobbyKitMcpError("NOT_FOUND", `"${name}" has no section "${heading}".`)
         return text
       },
     }),
@@ -198,13 +198,13 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
           .filter((e) => e.symbols.some((s) => s.name === symbol))
           .map((e) => e.path)
         if (!entry)
-          throw new SignetMcpError(
+          throw new DobbyKitMcpError(
             "NOT_FOUND",
             `No import path "${path}".${elsewhere.length ? ` "${symbol}" is exported from: ${elsewhere.join(", ")}` : " list_exports shows them all."}`,
           )
         const info = entry.symbols.find((s) => s.name === symbol)
         if (!info)
-          throw new SignetMcpError(
+          throw new DobbyKitMcpError(
             "NOT_FOUND",
             `"${path}" does not export "${symbol}".${elsewhere.length ? ` Try: ${elsewhere.join(", ")}` : ` It exports: ${entry.symbols.map((s) => s.name).join(", ")}`}`,
           )
@@ -497,7 +497,7 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
         const path = (input as { path?: string }).path // in the schema only when fs is on
         if (input.files) return checkApp(input.files)
         if (options.fs && path) return checkApp(await readApp(path))
-        throw new SignetMcpError("BAD_REQUEST", `Pass files${options.fs ? " or path" : ""}.`)
+        throw new DobbyKitMcpError("BAD_REQUEST", `Pass files${options.fs ? " or path" : ""}.`)
       },
     }),
 
@@ -556,18 +556,18 @@ export function signetTools(options: ToolOptions = {}): McpTool[] {
   ]
 }
 
-export function signetResources(): McpResource[] {
+export function dobbyKitResources(): McpResource[] {
   return [
     defineResource({
       name: "docs",
       title: "Dobby Kit docs",
       description:
         "Every Dobby Kit doc: package READMEs, API, CONVENTIONS, CONTRACT, MIGRATION, CHANGELOG.",
-      template: "signet://docs/{name}",
+      template: "dobbykit://docs/{name}",
       mimeType: "text/markdown",
       list: () =>
         INDEX.docs.map((d) => ({
-          uri: `signet://docs/${d.name}`,
+          uri: `dobbykit://docs/${d.name}`,
           name: d.name,
           title: d.title,
           description: d.path,
@@ -578,10 +578,10 @@ export function signetResources(): McpResource[] {
   ]
 }
 
-export function signetPrompts(): McpPrompt[] {
+export function dobbyKitPrompts(): McpPrompt[] {
   return [
     definePrompt({
-      name: "build-signet-app",
+      name: "build-dobbykit-app",
       title: "Build a Dobby Kit app",
       description: "Plan and build a new app on Dobby Kit, end to end.",
       args: z.object({
@@ -613,14 +613,14 @@ export function signetPrompts(): McpPrompt[] {
           "",
           "1. Run check_app on it and report every finding, ranked, with its fix.",
           "2. Run check_theme on any theme CSS it defines.",
-          "3. Read signet://docs/conventions (or read_doc conventions) and flag code that rebuilds what Dobby Kit ships: a hand-rolled fetch wrapper, error envelope, rate limiter, env loader, toast, form error mapping. Name the Dobby Kit export that replaces it (search_docs, get_export).",
+          "3. Read dobbykit://docs/conventions (or read_doc conventions) and flag code that rebuilds what Dobby Kit ships: a hand-rolled fetch wrapper, error envelope, rate limiter, env loader, toast, form error mapping. Name the Dobby Kit export that replaces it (search_docs, get_export).",
           "4. Check imports against list_exports: every path must exist exactly as written.",
           "5. If it pins older Dobby Kit versions, run migration from its version to see what it is missing.",
           "Report findings only; do not change code unless asked.",
         ].join("\n"),
     }),
     definePrompt({
-      name: "add-signet-feature",
+      name: "add-dobbykit-feature",
       title: "Add a Dobby Kit feature",
       description:
         "Add one feature (auth, rate limit, CSRF, push, AI extraction, analytics, MCP tools...) to an existing app the Dobby Kit way.",
@@ -643,4 +643,4 @@ export function signetPrompts(): McpPrompt[] {
 
 export const INSTRUCTIONS = `Dobby Kit is a TypeScript kit for web apps and their APIs: token-driven React components, CSS-variable themes, a Hono/Workers server kit, a client lib and structured AI calls. These tools answer from the Dobby Kit repo itself, indexed when this server was built.
 
-Start with search_docs when unsure. Before writing an import, confirm it with get_export. New app: scaffold_app (or scaffold_files without a shell). A feature: recipe. UI: list_components, get_component, compose_component for a need described in words. A whole page from words: plan_page. Themes: list_themes, get_theme, check_theme, build_theme (from a brand colour). Before finishing: check_app. Upgrading: migration. Docs are resources at signet://docs/<name> and through read_doc.`
+Start with search_docs when unsure. Before writing an import, confirm it with get_export. New app: scaffold_app (or scaffold_files without a shell). A feature: recipe. UI: list_components, get_component, compose_component for a need described in words. A whole page from words: plan_page. Themes: list_themes, get_theme, check_theme, build_theme (from a brand colour). Before finishing: check_app. Upgrading: migration. Docs are resources at dobbykit://docs/<name> and through read_doc.`

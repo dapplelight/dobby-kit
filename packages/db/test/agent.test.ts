@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm"
 import { agentTools } from "../src/agent"
 import { createCipher, generateKey } from "../src/cipher"
 import { describeSchema } from "../src/describe"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import { scoped } from "../src/scoped"
 import { backends, type Instance } from "./harness"
 
@@ -48,7 +48,7 @@ describe.each(backends)("$name", (backend) => {
     const rows = (await list.run({})) as Record<string, unknown>[]
     expect(rows).toHaveLength(3)
     expect(rows.every((r) => !("secret" in r) && !("userId" in r))).toBe(true)
-    expect(isSignetDbError(await err(list.run({ limit: 50 })), "BAD_INPUT")).toBe(true)
+    expect(isDobbyKitDbError(await err(list.run({ limit: 50 })), "BAD_INPUT")).toBe(true)
 
     const all = (await tool(tools, "notes_search").run({
       column: "title",
@@ -71,7 +71,7 @@ describe.each(backends)("$name", (backend) => {
       await tool(tools, "notes_search").run({ column: "title", value: "%", mode: "contains" }),
     ).toEqual([])
     expect(
-      isSignetDbError(
+      isDobbyKitDbError(
         await err(tool(tools, "notes_search").run({ column: "secret", value: "pan" })),
         "BAD_INPUT",
       ),
@@ -117,7 +117,7 @@ describe.each(backends)("$name", (backend) => {
 
     // userId cannot be smuggled in: the input schema is strict.
     expect(
-      isSignetDbError(
+      isDobbyKitDbError(
         await err(insert.run({ values: { title: "x", price: 1, userId: "user-b" } })),
         "BAD_INPUT",
       ),
@@ -141,7 +141,7 @@ describe.each(backends)("$name", (backend) => {
 
     const [theirs] = await db.orm.select().from(S.notes).where(eq(S.notes.userId, "user-b"))
     expect(
-      isSignetDbError(await err(update.run({ id: theirs.id, set: { title: "x" } })), "NOT_FOUND"),
+      isDobbyKitDbError(await err(update.run({ id: theirs.id, set: { title: "x" } })), "NOT_FOUND"),
     ).toBe(true)
 
     const log = await db.orm.select().from(S.audit)

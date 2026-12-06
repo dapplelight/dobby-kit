@@ -78,7 +78,7 @@ The migration adds tables only; past spend is not backfilled. The ledger starts 
 | `topSpenders({ scope?, days, limit? })` | Biggest spenders of `user` (default) or `org`, by subject hash |
 | `prune(at?)` | Delete rows older than `retentionDays`; returns how many. `record` also runs it once per UTC day. |
 
-Each row is `{ day, units, calls, cacheSavedUnits }` (`model` or `subject` in place of `day` for the other two). `days` is a whole number from 1 to `retentionDays`; anything else throws a `BAD_VALUE` `SignetDbError`. Without `aiSpendLedger`, these methods throw and `record` only counts.
+Each row is `{ day, units, calls, cacheSavedUnits }` (`model` or `subject` in place of `day` for the other two). `days` is a whole number from 1 to `retentionDays`; anything else throws a `BAD_VALUE` `DobbyKitDbError`. Without `aiSpendLedger`, these methods throw and `record` only counts.
 
 ## Examples
 

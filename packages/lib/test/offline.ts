@@ -30,7 +30,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
   await box.flush(async () => {})
   ok(
     "next flush sends it; the key is removed when empty",
-    (await storage.get("signet-outbox")) === null,
+    (await storage.get("dobbykit-outbox")) === null,
   )
 }
 {
@@ -68,7 +68,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 }
 {
   const storage = memoryStorage()
-  await storage.set("signet-outbox", "not json")
+  await storage.set("dobbykit-outbox", "not json")
   ok("corrupt storage reads as empty", (await createOutbox({ storage }).count()) === 0)
   const box = createOutbox<number>({ storage, key: "other" })
   await box.add(1)

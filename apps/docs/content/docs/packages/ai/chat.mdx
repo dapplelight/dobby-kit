@@ -33,13 +33,13 @@ app.post("/api/chat", async (c) => {
 })
 ```
 
-Needs `ai` 7 or later. The client half is `useSignetChat` in React.
+Needs `ai` 7 or later. The client half is `useDobbyKitChat` in React.
 
 ## API
 | Export | What it does |
 | --- | --- |
 | `runTools(options)` | Multi-step tool calling with a step cap. Resolves to `RunToolsResult` |
-| `streamChat(options)` | Streams a reply and returns the `Response` for `useSignetChat` |
+| `streamChat(options)` | Streams a reply and returns the `Response` for `useDobbyKitChat` |
 | `RunToolsOptions`, `StreamChatOptions` | Types |
 | `RunToolsResult` | `{ text, steps, capped, toolCalls, usage, costUsd }` |
 | `ChatMessage`, `ChatMetadata` | Types: UI message with `metadata.usage` |

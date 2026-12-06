@@ -22,7 +22,7 @@ Two cases: you are **writing app code** that uses the package, or you are
   leave the secret-column defaults on and add `hidden` for anything else
   private.
 - New migration? Run `dobby-kit-db-check` on the new SQL files before committing.
-- Errors are `SignetDbError`; branch on `e.code`, and the message says how to
+- Errors are `DobbyKitDbError`; branch on `e.code`, and the message says how to
   fix it.
 
 ## Acting on a user's data

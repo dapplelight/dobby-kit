@@ -86,7 +86,7 @@ export type ThemeProviderProps = {
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "signet-theme",
+  storageKey = "dobbykit-theme",
   syncThemeColor = true,
   themeColor,
 }: ThemeProviderProps) {
@@ -163,6 +163,6 @@ export function useTheme(): ThemeContextValue {
  *
  *   <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
  */
-export function themeInitScript(storageKey = "signet-theme"): string {
+export function themeInitScript(storageKey = "dobbykit-theme"): string {
   return `(function(){try{var t=localStorage.getItem(${JSON.stringify(storageKey)});var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light"}catch(e){}})()`
 }

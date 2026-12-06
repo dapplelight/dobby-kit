@@ -14,7 +14,7 @@ export function Dev({ theme, setTheme }: { theme: string; setTheme: (t: string) 
 }
 ```
 
-A small panel in the corner. It reads demo mode's `/__signet/dev` (or the `state` prop). Styled with the theme's CSS variables, so it needs no Tailwind scanning.
+A small panel in the corner. It reads demo mode's `/__dobbykit/dev` (or the `state` prop). Styled with the theme's CSS variables, so it needs no Tailwind scanning.
 
 ## API
 
@@ -29,7 +29,7 @@ A small panel in the corner. It reads demo mode's `/__signet/dev` (or the `state
 | Option | Type | Default | |
 | --- | --- | --- | --- |
 | `state` | `DevState` | none | Shown as is. Without it, the panel fetches `src` when opened. |
-| `src` | `string` | `"/__signet/dev"` | Demo mode's state route. |
+| `src` | `string` | `"/__dobbykit/dev"` | Demo mode's state route. |
 | `themes` | `readonly string[]` | none | Themes to offer. Hidden without `onThemeChange`. |
 | `theme` | `string` | none | The current theme. |
 | `onThemeChange` | `(theme: string) => void` | none | Switch the app's theme; each theme is its own stylesheet, so the app does it. |

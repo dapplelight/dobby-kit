@@ -18,7 +18,7 @@
 
 import { and, eq, getTableColumns, lt, lte, type Table } from "drizzle-orm"
 import { isCiphertext } from "./cipher.js"
-import type { SignetDb } from "./db.js"
+import type { DobbyKitDb } from "./db.js"
 
 // biome-ignore lint/suspicious/noExplicitAny: structural call into a Drizzle db of any dialect
 type AnyOrm = any
@@ -30,7 +30,7 @@ export type DbCache<E> = {
   set(key: string, entry: E, ttlSeconds: number): Promise<void>
 }
 
-export function dbCache<E = unknown>(db: SignetDb<unknown>, table: Table): DbCache<E> {
+export function dbCache<E = unknown>(db: DobbyKitDb<unknown>, table: Table): DbCache<E> {
   const c = getTableColumns(table) as Cols
   const o = db.orm as AnyOrm
   return {
@@ -63,7 +63,7 @@ export function dbCache<E = unknown>(db: SignetDb<unknown>, table: Table): DbCac
 }
 
 /** Delete expired cache rows. Run it from a cron. Returns how many. */
-export async function pruneAiCache(db: SignetDb<unknown>, table: Table): Promise<number> {
+export async function pruneAiCache(db: DobbyKitDb<unknown>, table: Table): Promise<number> {
   const c = getTableColumns(table) as Cols
   const rows = await (db.orm as AnyOrm)
     .delete(table)

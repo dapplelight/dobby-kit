@@ -376,7 +376,7 @@ type Del = { id: string; owner: string; endpointId: string; eventId: string }
 const eps: Ep[] = []
 const dels: Del[] = [{ id: "d1", owner: "u1", endpointId: "e0", eventId: "evt_1" }]
 const dbErr = (code: string, message: string) =>
-  Object.assign(new Error(message), { name: "SignetDbError", code })
+  Object.assign(new Error(message), { name: "DobbyKitDbError", code })
 const seenQuery: unknown[] = []
 const store: WebhookStore<Ep, Del> = {
   async list(owner) {

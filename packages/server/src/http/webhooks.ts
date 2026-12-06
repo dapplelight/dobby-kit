@@ -74,18 +74,18 @@ export const WebhookDeliveryQuery = z.object({
 
 const missing = (what: string) => new ApiException(404, `No such ${what}`, "NOT_FOUND")
 
-// By shape: kit-db's SignetDbError, without depending on kit-db.
+// By shape: kit-db's DobbyKitDbError, without depending on kit-db.
 async function mapped<T>(p: Promise<T>): Promise<T> {
   try {
     return await p
   } catch (e) {
     const err = e as { name?: string; code?: string; message?: string }
-    if (err?.name === "SignetDbError" && err.code === "BAD_VALUE")
+    if (err?.name === "DobbyKitDbError" && err.code === "BAD_VALUE")
       throw new ApiException(400, "Validation failed", "VALIDATION_FAILED", {
         formErrors: [],
         fieldErrors: { url: [err.message ?? "Invalid url"] },
       })
-    if (err?.name === "SignetDbError" && err.code === "CONFLICT")
+    if (err?.name === "DobbyKitDbError" && err.code === "CONFLICT")
       throw new ApiException(409, err.message ?? "Conflict", "CONFLICT")
     throw e
   }

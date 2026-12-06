@@ -264,7 +264,7 @@ for (const base of BASES) {
   // Recognized retired bases migrate to dobby while preserving brand, colors, and density.
   for (const retired of ["editorial", "cinematic", "finance"] as const) {
     const legacy = fromDesignTokens({
-      $extensions: { "in.dapplelight.signet": { brand: "#c2410c", base: retired } },
+      $extensions: { "in.dapplelight.dobbykit": { brand: "#c2410c", base: retired } },
       light: { primary: { $type: "color", $value: "#112233" } },
       dark: { primary: { $type: "color", $value: "#445566" } },
       density: { button: { $type: "number", $value: DENSITY.compact, $description: "compact" } },
@@ -281,7 +281,7 @@ for (const base of BASES) {
   }
   let unknownThrew = false
   try {
-    fromDesignTokens({ $extensions: { "in.dapplelight.signet": { base: "bogus" } } })
+    fromDesignTokens({ $extensions: { "in.dapplelight.dobbykit": { base: "bogus" } } })
   } catch {
     unknownThrew = true
   }

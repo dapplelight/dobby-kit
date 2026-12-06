@@ -30,8 +30,8 @@ import {
   type Table,
 } from "drizzle-orm"
 import { decryptRows, encryptValues } from "./crypt.js"
-import { columnsOf, type SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import { columnsOf, type DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { primaryKeyOf, snapshot } from "./versions.js"
 
 type Row<T extends Table> = InferSelectModel<T>
@@ -83,7 +83,7 @@ export type Ops<S extends Scope = true> = {
 /** Who made a change. Agent writes are recorded as `{ type: "agent", id }`. */
 export type Actor = { type: "user" | "agent" | "system"; id: string }
 
-type State = { db: SignetDb<unknown>; userId?: string; orgId?: string; actor?: Actor }
+type State = { db: DobbyKitDb<unknown>; userId?: string; orgId?: string; actor?: Actor }
 const states = new WeakMap<object, State>()
 
 // biome-ignore lint/suspicious/noExplicitAny: structural call into a Drizzle db of any dialect
@@ -92,29 +92,29 @@ type Rec = Record<string, unknown>
 
 /** Operations on `db` restricted to one user's rows, one org's rows, or one user's rows in one org. */
 export function scoped<TOrm>(
-  db: SignetDb<TOrm>,
+  db: DobbyKitDb<TOrm>,
   scope: { userId: string; orgId?: undefined },
 ): Ops<true>
 export function scoped<TOrm>(
-  db: SignetDb<TOrm>,
+  db: DobbyKitDb<TOrm>,
   scope: { orgId: string; userId?: undefined },
 ): Ops<"org">
 export function scoped<TOrm>(
-  db: SignetDb<TOrm>,
+  db: DobbyKitDb<TOrm>,
   scope: { userId: string; orgId: string },
 ): Ops<"member">
 export function scoped<TOrm>(
-  db: SignetDb<TOrm>,
+  db: DobbyKitDb<TOrm>,
   { userId, orgId }: { userId?: string; orgId?: string },
 ): Ops<Scope> {
   if (orgId !== undefined && !orgId)
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "NO_ORG_ID",
       "scoped() got an empty orgId. Pass the request's org id from the tenant middleware.",
     )
   if (orgId === undefined || userId !== undefined) {
     if (!userId)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "NO_USER_ID",
         "scoped() got an empty userId. Pass the signed-in user's id from the session.",
       )
@@ -128,21 +128,21 @@ export function scoped<TOrm>(
  * `{ type: "user", id: userId }` of the scope.
  */
 export function audited<S extends Scope>(target: Ops<S>, options?: { actor?: Actor }): Ops<S>
-export function audited<TOrm>(target: SignetDb<TOrm>, options: { actor: Actor }): Ops<false>
+export function audited<TOrm>(target: DobbyKitDb<TOrm>, options: { actor: Actor }): Ops<false>
 export function audited(
-  target: Ops<Scope> | SignetDb<unknown>,
+  target: Ops<Scope> | DobbyKitDb<unknown>,
   options: { actor?: Actor } = {},
 ): Ops<Scope> {
-  const base = states.get(target) ?? { db: target as SignetDb<unknown> }
+  const base = states.get(target) ?? { db: target as DobbyKitDb<unknown> }
   if (!base.db.audit)
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "NO_AUDIT_TABLE",
       "audited() needs an audit table. Define auditLog() in the schema and pass createDb(..., { audit }).",
     )
   const actor =
     options.actor ?? (base.userId ? { type: "user" as const, id: base.userId } : undefined)
   if (!actor?.id)
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "NO_ACTOR",
       'audited(db) is unscoped, so it cannot default the actor. Pass { actor: { type: "system", id: "<job name>" } }.',
     )
@@ -150,7 +150,7 @@ export function audited(
 }
 
 /** @internal The db a scope or `audited` wrapper was made on. */
-export const dbOfOps = (ops: Ops<Scope>): SignetDb<unknown> | undefined => states.get(ops)?.db
+export const dbOfOps = (ops: Ops<Scope>): DobbyKitDb<unknown> | undefined => states.get(ops)?.db
 
 function make(state: State): Ops<Scope> {
   const { db, userId, orgId, actor } = state
@@ -161,7 +161,7 @@ function make(state: State): Ops<Scope> {
     const conds: SQL[] = []
     if (orgId !== undefined) {
       if (!cols.orgId && !(userId !== undefined && cols.userId))
-        throw new SignetDbError(
+        throw new DobbyKitDbError(
           "NOT_TENANT_TABLE",
           `An org scope cannot filter ${getTableName(table)}: it has no orgId column. Add one, or read it through an unscoped db on purpose.`,
         )
@@ -201,7 +201,7 @@ function make(state: State): Ops<Scope> {
       table,
       action,
       rows,
-      actor ?? { type: userId ? "user" : "system", id: userId ?? "signet-db" }, // legacy-name: stored in versions rows
+      actor ?? { type: userId ? "user" : "system", id: userId ?? "dobbykit-db" }, // legacy-name: stored in versions rows
     )
 
   const update = async (
@@ -212,20 +212,20 @@ function make(state: State): Ops<Scope> {
     action: string,
   ) => {
     if (userId !== undefined && "userId" in set) {
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "CROSS_USER_WRITE",
         "A scoped update cannot change userId. Remove userId from the values; moving rows between users needs an unscoped audited(db).",
       )
     }
     if (orgId !== undefined && "orgId" in set) {
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "CROSS_ORG_WRITE",
         "An org-scoped update cannot change orgId. Remove orgId from the values; moving rows between orgs needs an unscoped audited(db).",
       )
     }
     const cond = where(table, extra, options)
     if (userId === undefined && orgId === undefined && !extra) {
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "UNSCOPED_WRITE",
         "An unscoped update or delete needs a where clause, or it would touch every row. Pass one, or use scoped(db, { userId }).",
       )
@@ -268,13 +268,13 @@ function make(state: State): Ops<Scope> {
       const prepared = await Promise.all(
         list.map((v) => {
           if (owned && v.userId !== undefined && v.userId !== userId) {
-            throw new SignetDbError(
+            throw new DobbyKitDbError(
               "CROSS_USER_WRITE",
               "A scoped insert got a userId that is not the scope's. Leave userId out; scoped() sets it.",
             )
           }
           if (tenant && v.orgId !== undefined && v.orgId !== orgId) {
-            throw new SignetDbError(
+            throw new DobbyKitDbError(
               "CROSS_ORG_WRITE",
               "An org-scoped insert got an orgId that is not the scope's. Leave orgId out; scoped() sets it.",
             )
@@ -300,7 +300,7 @@ function make(state: State): Ops<Scope> {
         return update(table, { deletedAt: new Date() }, extra, options, "delete")
       }
       if (userId === undefined && orgId === undefined && !extra) {
-        throw new SignetDbError(
+        throw new DobbyKitDbError(
           "UNSCOPED_WRITE",
           "An unscoped update or delete needs a where clause, or it would touch every row. Pass one, or use scoped(db, { userId }).",
         )

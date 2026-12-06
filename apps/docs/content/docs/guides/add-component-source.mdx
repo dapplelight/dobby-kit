@@ -15,24 +15,24 @@ npm i @dobbykit/tokens clsx tailwind-merge
 ```bash
 bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
 ```
-It copies `dialog` and what it imports into `src/components/signet/`. The CLI is not on npm yet: `path/to/dobby-kit` is your clone, see [Run from source](/docs/packages/cli#run-from-source-today).
+It copies `dialog` and what it imports into `src/components/dobbykit/`. The CLI is not on npm yet: `path/to/dobby-kit` is your clone, see [Run from source](/docs/packages/cli#run-from-source-today).
 </Step>
 <Step>
 ### Import your copy
 ```tsx title="src/web/confirm.tsx"
-import { Dialog } from "@/components/signet/components/ui/dialog"
+import { Dialog } from "@/components/dobbykit/components/ui/dialog"
 ```
 </Step>
 <Step>
 ### Check the config
-```json title="signet.json"
+```json title="dobbykit.json"
 {
-  "dir": "src/components/signet",
-  "alias": "@/components/signet",
+  "dir": "src/components/dobbykit",
+  "alias": "@/components/dobbykit",
   "items": { "dialog": { "version": "0.2.2", "hash": "…" } }
 }
 ```
-Commit `signet.json` and `.signet/`: upgrades merge against them.
+Commit `dobbykit.json` and `.dobbykit/`: upgrades merge against them.
 </Step>
 <Step>
 ### Upgrade later

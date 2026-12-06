@@ -10,7 +10,7 @@ import type { Usage } from "./types.js"
 
 export type { ChatMessage } from "./chat.js"
 
-export type UseSignetChatOptions = Omit<UseChatOptions<ChatMessage>, "transport"> & {
+export type UseDobbyKitChatOptions = Omit<UseChatOptions<ChatMessage>, "transport"> & {
   /** The route that returns `streamChat(...)`. Default "/api/chat". */
   api?: string
   /**
@@ -35,14 +35,14 @@ export function sumUsage(messages: ChatMessage[]): Usage {
  * `useChat` from `@ai-sdk/react` pointed at a `streamChat` route, plus `usage`
  * for the conversation so far. Everything `useChat` returns is passed through.
  *
- *   const { messages, sendMessage, status, stop, usage } = useSignetChat()
+ *   const { messages, sendMessage, status, stop, usage } = useDobbyKitChat()
  *   sendMessage({ text: "Where is my order?" })
  */
-export function useSignetChat({
+export function useDobbyKitChat({
   api = "/api/chat",
   headers,
   ...options
-}: UseSignetChatOptions = {}) {
+}: UseDobbyKitChatOptions = {}) {
   const chat = useChat<ChatMessage>({
     ...options,
     transport: new DefaultChatTransport({ api, headers }),

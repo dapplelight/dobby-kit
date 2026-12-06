@@ -22,12 +22,12 @@ import { dirname, join, relative, resolve } from "node:path"
 import type {
   ComponentInfo,
   CvaInfo,
+  DobbyKitIndex,
   Doc,
   ExportPath,
   PackageInfo,
   Recipe,
   ScaffoldTemplate,
-  SignetIndex,
   SymbolInfo,
   TemplateFile,
   ThemeInfo,
@@ -1476,7 +1476,7 @@ const recipes: Recipe[] = RECIPES.map(({ refs, ...r }) => ({
   ...r,
   steps: refs.map(([doc, heading, shallow]) => ({
     title: heading || (docs.find((d) => d.name === doc)?.title ?? doc),
-    source: `signet://docs/${doc}`,
+    source: `dobbykit://docs/${doc}`,
     markdown: section(doc, heading, shallow),
   })),
 }))
@@ -1564,7 +1564,7 @@ const starters = Object.fromEntries(
   ]),
 )
 if (!starters.full || !starters.blank) throw new Error("create-dobby-kit lost its STARTERS")
-const scaffold: SignetIndex["scaffold"] = {
+const scaffold: DobbyKitIndex["scaffold"] = {
   themes: themeNames,
   starters,
   web: {
@@ -1583,7 +1583,7 @@ const scaffold: SignetIndex["scaffold"] = {
 
 // ---------------------------------------------------------------- write
 
-const index: SignetIndex = {
+const index: DobbyKitIndex = {
   packages,
   docs,
   exports: exportsIndex,
@@ -1599,7 +1599,7 @@ const banner =
 const outputs: [string, string][] = [
   [
     "index.ts",
-    `${banner}import type { SignetIndex } from "../types.js"\n\nexport const INDEX: SignetIndex = ${JSON.stringify(index, null, 1)}\n`,
+    `${banner}import type { DobbyKitIndex } from "../types.js"\n\nexport const INDEX: DobbyKitIndex = ${JSON.stringify(index, null, 1)}\n`,
   ],
   ["doctor-check.ts", `${banner}${read("packages/server/src/doctor/check.ts")}`],
   // The copies sit side by side, so contrast.ts's import of theme.ts is repointed.

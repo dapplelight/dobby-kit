@@ -32,7 +32,7 @@ import {
  * symbol registry, not imported from ../http/validate.js: that file loads
  * hono at runtime, and this module must load without hono (the stdio MCP bin).
  */
-const VALIDATES = Symbol.for("signet.http.validates")
+const VALIDATES = Symbol.for("dobbykit.http.validates")
 
 type ObjectSchema = z.ZodType<Record<string, unknown>>
 
@@ -217,7 +217,7 @@ export type AsToolOptions = Partial<
   >
 >
 
-const TOOL = Symbol.for("signet.mcp.asTool")
+const TOOL = Symbol.for("dobbykit.mcp.asTool")
 
 /**
  * Per-route say over `appTools`, as a no-op middleware before the handler:

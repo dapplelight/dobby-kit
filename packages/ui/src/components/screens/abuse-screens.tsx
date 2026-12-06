@@ -21,7 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 export type CaptchaProvider = "turnstile" | "hcaptcha" | "test"
 
 /** The token kit-server's test-mode verifier accepts. */
-export const CAPTCHA_TEST_PASS = "signet-captcha-test-pass"
+export const CAPTCHA_TEST_PASS = "dobbykit-captcha-test-pass"
 
 export const CAPTCHA_SCRIPTS = {
   turnstile: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",

@@ -9,7 +9,7 @@
  * const openTodos = (userId: string) =>
  *   defineQuery({
  *     key: ["todos", "open", userId],
- *     run: (db: SignetDb) => scoped(db, { userId }).select(todos, eq(todos.done, false)),
+ *     run: (db: DobbyKitDb) => scoped(db, { userId }).select(todos, eq(todos.done, false)),
  *   })
  * const rows = await openTodos("u1").run(db)
  * ```

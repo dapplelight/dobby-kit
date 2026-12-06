@@ -8,8 +8,8 @@
  */
 
 import { serveStdio } from "@modelcontextprotocol/server/stdio"
-import { createSignetMcpServer } from "./index.js"
+import { createDobbyKitMcpServer } from "./index.js"
 
-serveStdio(() => createSignetMcpServer({ fs: true }), {
+serveStdio(() => createDobbyKitMcpServer({ fs: true }), {
   onerror: (err) => process.stderr.write(`kit-mcp: ${err.message}\n`),
 })

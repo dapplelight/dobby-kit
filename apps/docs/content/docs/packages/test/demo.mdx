@@ -23,14 +23,14 @@ export async function setup(env: Record<string, string | undefined>) {
 }
 ```
 
-Nothing is read at import time: `isDemo` takes your env object. `SIGNET_DEMO=1` (or `true`) turns it on.
+Nothing is read at import time: `isDemo` takes your env object. `DOBBYKIT_DEMO=1` (or `true`) turns it on.
 
 ## API
 
 | Export | What it does |
 | --- | --- |
 | `createDemo(options?)` | Build the fakes, clock and seed data; returns a `Demo`. |
-| `isDemo(env)` | `true` when `SIGNET_DEMO` is `"1"` or `"true"`. |
+| `isDemo(env)` | `true` when `DOBBYKIT_DEMO` is `"1"` or `"true"`. |
 | `DemoOptions<D>` | Type: options for `createDemo`. |
 | `Demo<D>` | Type: what `createDemo` returns. |
 | `DevState` | Type: what the dev overlay shows. |
@@ -69,10 +69,10 @@ Nothing is read at import time: `isDemo` takes your env object. `SIGNET_DEMO=1` 
 
 | Route | What it does |
 | --- | --- |
-| `GET /__signet/dev` | User, plan, entitlements, flags and the last 20 outbox messages, as JSON. |
-| `POST /__signet/seed` | Replace the data with the request body. |
-| `POST /__signet/reset` | Restore the seed and start everything over. |
-| `POST /__signet/pay` | `{ gateway, checkoutId, status? }`: finish a fake checkout through its signed webhook. |
+| `GET /__dobbykit/dev` | User, plan, entitlements, flags and the last 20 outbox messages, as JSON. |
+| `POST /__dobbykit/seed` | Replace the data with the request body. |
+| `POST /__dobbykit/reset` | Restore the seed and start everything over. |
+| `POST /__dobbykit/pay` | `{ gateway, checkoutId, status? }`: finish a fake checkout through its signed webhook. |
 
 ## Examples
 

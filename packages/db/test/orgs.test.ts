@@ -11,7 +11,7 @@ import { sqliteTable, text } from "drizzle-orm/sqlite-core"
 import { type AdminContext, AdminError, defineAdmin } from "../src/admin"
 import * as pgc from "../src/columns/pg"
 import * as sqc from "../src/columns/sqlite"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import { canGrant, createOrgs, hasPermission, type OrgError, slugify } from "../src/orgs"
 import { scoped } from "../src/scoped"
 import { backends, ddl, type Instance } from "./harness"
@@ -76,16 +76,16 @@ describe.each(backends)("$name", (backend) => {
     expect((await B.select(projects))[0]?.name).toBe("Borealis")
 
     const cross = await fails(A.insert(projects, { name: "x", orgId: b.id } as never))
-    expect(isSignetDbError(cross, "CROSS_ORG_WRITE")).toBe(true)
+    expect(isDobbyKitDbError(cross, "CROSS_ORG_WRITE")).toBe(true)
     const move = await fails(
       A.update(projects, { orgId: b.id } as never, eq(projects.id, pa?.id as string)),
     )
-    expect(isSignetDbError(move, "CROSS_ORG_WRITE")).toBe(true)
+    expect(isDobbyKitDbError(move, "CROSS_ORG_WRITE")).toBe(true)
     // A table it cannot filter is refused, not read whole.
-    expect(isSignetDbError(await fails(A.select(S.users)), "NOT_TENANT_TABLE")).toBe(true)
-    expect(isSignetDbError(await fails(A.insert(S.users, { name: "x" })), "NOT_TENANT_TABLE")).toBe(
-      true,
-    )
+    expect(isDobbyKitDbError(await fails(A.select(S.users)), "NOT_TENANT_TABLE")).toBe(true)
+    expect(
+      isDobbyKitDbError(await fails(A.insert(S.users, { name: "x" })), "NOT_TENANT_TABLE"),
+    ).toBe(true)
     // A member scope may read its own user-owned rows; another user's stay hidden.
     await scoped(db, { userId: "u2" }).insert(S.tags, { label: "theirs" })
     const me = scoped(db, { userId: "u1", orgId: a.id })
@@ -93,7 +93,7 @@ describe.each(backends)("$name", (backend) => {
     expect((await me.select(S.tags)).map((r) => r.label)).toEqual(["mine"])
     expect(me.orgId).toBe(a.id)
     expect(
-      isSignetDbError(
+      isDobbyKitDbError(
         await fails(Promise.resolve().then(() => scoped(db, { orgId: "" }))),
         "NO_ORG_ID",
       ),

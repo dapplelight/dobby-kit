@@ -47,9 +47,9 @@ import {
 import { z } from "zod"
 import { jsonSchema } from "./agent.js"
 import { decryptRows } from "./crypt.js"
-import { columnsOf, isEncrypted, type SignetDb } from "./db.js"
+import { columnsOf, type DobbyKitDb, isEncrypted } from "./db.js"
 import { type ColumnInfo, describeSchema } from "./describe.js"
-import { SignetDbError } from "./errors.js"
+import { DobbyKitDbError } from "./errors.js"
 import { type Actor, audited, type Ops, scoped } from "./scoped.js"
 import { MANAGED_KEYS, toZod } from "./zod.js"
 
@@ -91,7 +91,7 @@ export type AdminAction<C> = {
    * the audit log. `row` has only visible columns; the return value is sent
    * as-is, so leave out anything private.
    */
-  run(args: { row: Rec; input: Rec; ctx: C; db: SignetDb<unknown>; ops: Ops<false> }): unknown
+  run(args: { row: Rec; input: Rec; ctx: C; db: DobbyKitDb<unknown>; ops: Ops<false> }): unknown
 }
 
 export type AdminTableConfig<C, K extends string = string> = {
@@ -202,7 +202,7 @@ export type AdminResponse = { status: 200 | 201; body: unknown }
  * `getResponse()` makes it read as an HTTPException by shape, so
  * kit-server's MCP tools keep its code and message instead of masking it.
  */
-export class AdminError extends SignetDbError {
+export class AdminError extends DobbyKitDbError {
   readonly status: 400 | 403 | 404 | 405
   readonly details?: { formErrors: string[]; fieldErrors: Record<string, string[]> }
   constructor(
@@ -281,7 +281,7 @@ function model<C>(table: Table, config: AdminTableConfig<C>): Model<C> {
   const name = getTableName(table)
   const cols = columnsOf(table)
   const keys = Object.keys(cols)
-  const fail = (m: string) => new SignetDbError("BAD_CONFIG", `defineAdmin: ${name}: ${m}`)
+  const fail = (m: string) => new DobbyKitDbError("BAD_CONFIG", `defineAdmin: ${name}: ${m}`)
   const known = (list: string[] | undefined, what: string) => {
     for (const k of list ?? []) if (!has(cols, k)) throw fail(`${what} names unknown column ${k}.`)
     return list
@@ -458,7 +458,7 @@ function build<C extends AdminContext>(
   }
   for (const name of Object.keys(configs)) {
     if (!models.has(name) && configs[name] !== false)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_CONFIG",
         `defineAdmin: tables names ${name}, which is not in the schema.`,
       )
@@ -515,7 +515,7 @@ function build<C extends AdminContext>(
   }
 
   const read = async (
-    db: SignetDb<unknown>,
+    db: DobbyKitDb<unknown>,
     m: Model<C>,
     where: SQL | undefined,
     extra: { orderBy?: SQL[]; limit?: number } = {},
@@ -548,7 +548,7 @@ function build<C extends AdminContext>(
   const byId = (m: Model<C>, id: unknown) => eq(m.cols[m.id as string] as Column, idValue(m, id))
 
   const one = async (
-    db: SignetDb<unknown>,
+    db: DobbyKitDb<unknown>,
     ctx: C,
     m: Model<C>,
     id: unknown,
@@ -561,7 +561,7 @@ function build<C extends AdminContext>(
     return row
   }
 
-  const writer = (db: SignetDb<unknown>, ctx: C): Ops<false> =>
+  const writer = (db: DobbyKitDb<unknown>, ctx: C): Ops<false> =>
     ctx.orgId
       ? // Same calls, plus org_id on every where and insert; the type stays Ops<false> for actions.
         (audited(scoped(db, { orgId: ctx.orgId }), { actor: ctx.actor }) as unknown as Ops<false>)
@@ -650,7 +650,7 @@ function build<C extends AdminContext>(
   })
 
   async function list(
-    db: SignetDb<unknown>,
+    db: DobbyKitDb<unknown>,
     ctx: C,
     table: string,
     query: ListQuery = {},
@@ -720,7 +720,7 @@ function build<C extends AdminContext>(
   }
 
   async function get(
-    db: SignetDb<unknown>,
+    db: DobbyKitDb<unknown>,
     ctx: C,
     table: string,
     id: unknown,
@@ -739,7 +739,7 @@ function build<C extends AdminContext>(
     if (v !== undefined) throw new Held(v)
   }
 
-  async function create(db: SignetDb<unknown>, ctx: C, table: string, body: unknown, g?: Gate) {
+  async function create(db: DobbyKitDb<unknown>, ctx: C, table: string, body: unknown, g?: Gate) {
     const m = find(table, ctx)
     await gate(ctx, m, "create")
     // A tenant caller's rows always land in its own org, whatever the body says.
@@ -754,7 +754,7 @@ function build<C extends AdminContext>(
   }
 
   async function update(
-    db: SignetDb<unknown>,
+    db: DobbyKitDb<unknown>,
     ctx: C,
     table: string,
     id: unknown,
@@ -775,7 +775,7 @@ function build<C extends AdminContext>(
     return strip(m, row as Rec)
   }
 
-  async function remove(db: SignetDb<unknown>, ctx: C, table: string, id: unknown, g?: Gate) {
+  async function remove(db: DobbyKitDb<unknown>, ctx: C, table: string, id: unknown, g?: Gate) {
     const m = find(table, ctx)
     await gate(ctx, m, "delete")
     const row = strip(m, await one(db, ctx, m, id))
@@ -786,7 +786,7 @@ function build<C extends AdminContext>(
     return { id: row[m.id as string] ?? id, soft }
   }
 
-  async function bulkDelete(db: SignetDb<unknown>, ctx: C, table: string, ids: unknown) {
+  async function bulkDelete(db: DobbyKitDb<unknown>, ctx: C, table: string, ids: unknown) {
     const m = find(table, ctx)
     await gate(ctx, m, "delete")
     const list = validate(
@@ -814,7 +814,7 @@ function build<C extends AdminContext>(
   }
 
   async function action(
-    db: SignetDb<unknown>,
+    db: DobbyKitDb<unknown>,
     ctx: C,
     table: string,
     id: unknown,
@@ -869,7 +869,11 @@ function build<C extends AdminContext>(
    * Throws `AdminError` for a deliberate failure; kit-server's
    * `adminRoutes` turns it into the error envelope.
    */
-  async function handle(db: SignetDb<unknown>, ctx: C, req: AdminRequest): Promise<AdminResponse> {
+  async function handle(
+    db: DobbyKitDb<unknown>,
+    ctx: C,
+    req: AdminRequest,
+  ): Promise<AdminResponse> {
     const method = req.method.toUpperCase()
     const q = req.query ?? {}
     const flag = (v: string | undefined) => v === "true" || v === "1"
@@ -934,15 +938,15 @@ function build<C extends AdminContext>(
     meta,
     list,
     get,
-    create: (db: SignetDb<unknown>, ctx: C, table: string, body: unknown) =>
+    create: (db: DobbyKitDb<unknown>, ctx: C, table: string, body: unknown) =>
       create(db, ctx, table, body),
-    update: (db: SignetDb<unknown>, ctx: C, table: string, id: unknown, body: unknown) =>
+    update: (db: DobbyKitDb<unknown>, ctx: C, table: string, id: unknown, body: unknown) =>
       update(db, ctx, table, id, body),
-    delete: (db: SignetDb<unknown>, ctx: C, table: string, id: unknown) =>
+    delete: (db: DobbyKitDb<unknown>, ctx: C, table: string, id: unknown) =>
       remove(db, ctx, table, id),
     bulkDelete,
     action: (
-      db: SignetDb<unknown>,
+      db: DobbyKitDb<unknown>,
       ctx: C,
       table: string,
       id: unknown,
@@ -1003,7 +1007,7 @@ export type Approve = (
 ) => Promise<unknown>
 
 export type AdminToolsOptions<C> = {
-  db: SignetDb<unknown>
+  db: DobbyKitDb<unknown>
   /** The caller, as for `handle`. */
   ctx: C
   /**

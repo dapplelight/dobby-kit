@@ -17,7 +17,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 const PKG = new URL("..", import.meta.url).pathname
 const ROOT = join(PKG, "../..")
 const CLI = join(PKG, "src/index.ts")
-const TMP = mkdtempSync(join(tmpdir(), "signet-cli-check-"))
+const TMP = mkdtempSync(join(tmpdir(), "dobbykit-cli-check-"))
 
 type Finding = {
   file: string | null
@@ -309,7 +309,7 @@ export const config = {
       ok(
         "screenshots at both viewports, relative to the app",
         pr.report.screenshots.join() ===
-          ".signet/check/dashboard__mobile.png,.signet/check/dashboard__desktop.png" &&
+          ".dobbykit/check/dashboard__mobile.png,.dobbykit/check/dashboard__desktop.png" &&
           pr.report.screenshots.every((s) => existsSync(join(pw, s))),
         pr.out,
       )
@@ -325,7 +325,7 @@ export const config = {
       ok(
         "human output lists the screenshots under pages",
         ph.out.includes("    fail  pages") &&
-          ph.out.includes("      .signet/check/dashboard__mobile.png") &&
+          ph.out.includes("      .dobbykit/check/dashboard__mobile.png") &&
           ph.out.includes("      /dashboard  axe/image-alt"),
         ph.out,
       )

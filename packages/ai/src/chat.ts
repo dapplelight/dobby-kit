@@ -115,7 +115,7 @@ export type ChatMetadata = { usage?: Usage }
 export type ChatMessage = UIMessage<ChatMetadata>
 
 export type StreamChatOptions = CommonOptions & {
-  /** The `messages` array `useChat` (or `useSignetChat`) POSTs. */
+  /** The `messages` array `useChat` (or `useDobbyKitChat`) POSTs. */
   messages: UIMessage[]
 }
 
@@ -139,7 +139,7 @@ function untrusted(messages: UIMessage[]): UIMessage[] {
 /**
  * Server half of a streaming chat: takes the UI messages from the client,
  * streams the reply (tools and step cap included) and returns the `Response`
- * that `useSignetChat` from `@dobbykit/ai/react` reads.
+ * that `useDobbyKitChat` from `@dobbykit/ai/react` reads.
  *
  * Token usage goes to `onUsage` when the stream ends, and to the client as
  * message metadata (`message.metadata.usage`).

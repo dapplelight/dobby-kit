@@ -841,7 +841,7 @@ ok(
     "kvCache entry expires even if the store keeps it",
     (await kc.get("short")) === undefined && store.size === 2,
   )
-  store.set("signet-ai-cache:bad", "{not json")
+  store.set("dobbykit-ai-cache:bad", "{not json")
   ok("kvCache unreadable entry is a miss", (await kc.get("bad")) === undefined)
 }
 
@@ -949,6 +949,10 @@ ok(
   // the leader's exhausted budget key must not fail a follower with its own room
   const keyed = createBudgetLedger(10, 3600, { perKeyUsd: 0.5 })
   await keyed.record(0.5, Date.now(), "broke")
+  let leaderInReserve!: () => void
+  const waitForLeader = new Promise<void>((r) => {
+    leaderInReserve = r
+  })
   const kex = createExtractor({
     providers: [counting],
     cache: memoryCache(),
@@ -956,15 +960,16 @@ ok(
     ledger: {
       ...keyed,
       reserve: async (...a: Parameters<typeof keyed.reserve>) => {
+        if (a[2] === "broke") leaderInReserve()
         await new Promise((r) => setTimeout(r, 20))
         return keyed.reserve(...a)
       },
     },
   })
-  const [lead, follow] = await Promise.allSettled([
-    kex.extract({ ...base, budget: { key: "broke" } }),
-    kex.extract({ ...base, budget: { key: "fine" } }),
-  ])
+  const leadP = kex.extract({ ...base, budget: { key: "broke" } })
+  await waitForLeader
+  const followP = kex.extract({ ...base, budget: { key: "fine" } })
+  const [lead, follow] = await Promise.allSettled([leadP, followP])
   ok(
     "leader with an exhausted key fails alone; follower with its own room succeeds",
     lead.status === "rejected" &&

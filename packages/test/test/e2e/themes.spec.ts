@@ -32,7 +32,7 @@ const server = createServer((req, res) => {
     res.setHeader("content-type", "text/css")
     return res.end(readFileSync(join(THEMES_DIR, url.pathname.slice(8)), "utf8"))
   }
-  if (url.pathname === "/__signet/seed") {
+  if (url.pathname === "/__dobbykit/seed") {
     let body = ""
     req.on("data", (c) => (body += c))
     req.on("end", () => {
@@ -92,7 +92,7 @@ test("signInAs sets the session cookie; seed posts to the app", async ({ page })
     Buffer.from(String(cookie?.value).split(".")[0], "base64url").toString(),
   )
   expect(payload.sub).toBe("user_1")
-  expect(await seed(page, { invoices: [1, 2] }, { path: `${origin}/__signet/seed` })).toEqual({
+  expect(await seed(page, { invoices: [1, 2] }, { path: `${origin}/__dobbykit/seed` })).toEqual({
     ok: true,
   })
   expect(seeded).toEqual({ invoices: [1, 2] })

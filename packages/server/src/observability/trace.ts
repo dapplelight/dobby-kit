@@ -61,7 +61,7 @@ export type TraceConfig = {
 export type TraceIds = { traceId: string | undefined; spanId: string | undefined }
 
 const DEFAULT_TRACER = "@dobbykit/server"
-const KEY = "signetTrace"
+const KEY = "dobbyKitTrace"
 const TRACEPARENT = /^(?!ff)[0-9a-f]{2}-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/
 const ZERO_TRACE = "0".repeat(32)
 const ZERO_SPAN = "0".repeat(16)

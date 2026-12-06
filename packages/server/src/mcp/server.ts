@@ -120,7 +120,7 @@ export type CallToolResult = {
   isError?: boolean
 }
 
-const RAW = Symbol.for("signet.mcp.rawResult")
+const RAW = Symbol.for("dobbykit.mcp.rawResult")
 
 /**
  * Return this from a handler to send an exact `CallToolResult`. Anything else a

@@ -13,8 +13,8 @@ export function KitLabels({ children }: { children: React.ReactNode }) {
         Object.entries(defaultLabels).map(([key, en]) => [
           key,
           typeof en === "function"
-            ? (value: string) => t(`signet.${key}`, { value })
-            : t(`signet.${key}`),
+            ? (value: string) => t(`dobbykit.${key}`, { value })
+            : t(`dobbykit.${key}`),
         ]),
       ) as unknown as Labels,
     [t],

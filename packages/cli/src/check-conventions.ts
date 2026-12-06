@@ -19,7 +19,15 @@ export type Finding = {
 }
 
 const SOURCE = /\.(?:ts|tsx|js|jsx|mjs|css)$/
-const SKIP_DIR = new Set(["node_modules", "dist", "build", ".git", ".signet", ".next", "coverage"])
+const SKIP_DIR = new Set([
+  "node_modules",
+  "dist",
+  "build",
+  ".git",
+  ".dobbykit",
+  ".next",
+  "coverage",
+])
 const isTest = (p: string) => /(?:^|\/)(?:test|tests|__tests__)\/|\.(?:test|spec)\.[jt]sx?$/.test(p)
 const lineOf = (text: string, index: number) => text.slice(0, index).split("\n").length
 

@@ -66,7 +66,7 @@ const paywall = z
 
 /** kit-db refuses a product, plan or placement that does not check out: a 400. */
 const invalid = (e: unknown): never => {
-  if (e instanceof Error && e.name === "SignetDbError")
+  if (e instanceof Error && e.name === "DobbyKitDbError")
     throw new ApiException(400, e.message, "VALIDATION_FAILED")
   throw e
 }

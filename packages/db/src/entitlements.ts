@@ -25,8 +25,8 @@
  */
 
 import { and, desc, eq, gt, inArray, isNull, lt, or, sql, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { newId } from "./id.js"
 import { withIdempotency } from "./idempotency.js"
 import { type Actor, audited } from "./scoped.js"
@@ -404,14 +404,14 @@ export const periodOf = (period: Period, at: Date): string =>
 const isInt = (n: unknown): n is number => Number.isSafeInteger(n)
 
 export function createEntitlements<P extends Plans>(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   options: EntitlementsOptions<P>,
 ) {
   const { plans, tables, billing } = options
   const fallback = options.default
   const now = options.now ?? (() => new Date())
   if (!plans[fallback])
-    throw new SignetDbError("BAD_VALUE", `default plan "${fallback}" is not in plans.`)
+    throw new DobbyKitDbError("BAD_VALUE", `default plan "${fallback}" is not in plans.`)
   const o = db.orm as AnyOrm
   const T = tables
   const P = T.subjectPlans
@@ -423,7 +423,7 @@ export function createEntitlements<P extends Plans>(
 
   const checkPlan = (plan: string): PlanKey<P> => {
     if (!plans[plan])
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_VALUE",
         `Unknown plan "${plan}". Plans: ${Object.keys(plans).join(", ")}.`,
       )
@@ -431,13 +431,13 @@ export function createEntitlements<P extends Plans>(
   }
   const checkKey = (set: Set<string>, kind: string, key: string) => {
     if (!set.has(key))
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_VALUE",
         `Unknown ${kind} "${key}". Declared: ${[...set].join(", ") || "none"}.`,
       )
   }
   const subjectId = (subject: string) => {
-    if (!subject) throw new SignetDbError("BAD_VALUE", "A subject id is required.")
+    if (!subject) throw new DobbyKitDbError("BAD_VALUE", "A subject id is required.")
     return subject
   }
 
@@ -579,7 +579,7 @@ export function createEntitlements<P extends Plans>(
   ): Promise<Usage<LimitOf<P>> & { ok: boolean }> {
     checkKey(allLimits, "limit", key)
     if (!isInt(n) || n <= 0)
-      throw new SignetDbError("BAD_VALUE", "consume needs a positive integer amount.")
+      throw new DobbyKitDbError("BAD_VALUE", "consume needs a positive integer amount.")
     const limit = (await get(subject)).limits[key]
     const period = periodOf(options.periods?.[key] ?? "month", now())
     const mine = and(eq(uc.subject, subject), eq(uc.key, key), eq(uc.period, period))
@@ -658,7 +658,7 @@ export function createEntitlements<P extends Plans>(
     checkPlan(plan)
     const at = now()
     if (!(expiresAt instanceof Date) || !(expiresAt.getTime() > at.getTime()))
-      throw new SignetDbError("BAD_VALUE", "expiresAt is a date in the future.")
+      throw new DobbyKitDbError("BAD_VALUE", "expiresAt is a date in the future.")
     const grant = id ?? newId(at.getTime())
     const r = await upsertSource(
       subject,
@@ -668,7 +668,7 @@ export function createEntitlements<P extends Plans>(
       at,
       actor,
     )
-    if (r !== "applied") throw new SignetDbError("CONFLICT", `Promotional grant ${grant} exists.`)
+    if (r !== "applied") throw new DobbyKitDbError("CONFLICT", `Promotional grant ${grant} exists.`)
     return { id: grant, plan, expiresAt }
   }
 
@@ -823,7 +823,7 @@ export function createEntitlements<P extends Plans>(
 
   const needBilling = (what: string) => {
     if (!billing)
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_VALUE",
         `${what} needs createEntitlements(db, { billing: { plans } }).`,
       )
@@ -848,7 +848,7 @@ export function createEntitlements<P extends Plans>(
     const subscriptionId = event.subscriptionId
     if (!subscriptionId) return { applied: false, reason: "not_subscription" }
     return settle(
-      withIdempotency(db, `${event.gateway}:${event.id}`, "signet-entitlements", () =>
+      withIdempotency(db, `${event.gateway}:${event.id}`, "dobbykit-entitlements", () =>
         applySource({ ...event, subscriptionId }, opts, state),
       ),
     )
@@ -924,7 +924,7 @@ export function createEntitlements<P extends Plans>(
     ) {
       checkKey(allLimits, "limit", key)
       if (value !== null && (!isInt(value) || value < 0))
-        throw new SignetDbError("BAD_VALUE", "A limit is a non-negative integer, or null.")
+        throw new DobbyKitDbError("BAD_VALUE", "A limit is a non-negative integer, or null.")
       return addOverride(subject, "limit", key, value, o)
     },
     /** Delete one override by id. Returns whether it existed. */

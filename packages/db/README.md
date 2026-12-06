@@ -186,7 +186,7 @@ dobby-kit-db-check $(git diff --name-only --diff-filter=A origin/main -- 'drizzl
 
 Flags `DROP TABLE`, `DROP COLUMN`, renames, and `NOT NULL` added without a
 `DEFAULT` (including `SET NOT NULL`). drizzle-kit's SQLite table rebuilds are
-not flagged. Accept a finding with `-- signet-allow: drop-column` (or `all`)
+not flagged. Accept a finding with `-- dobbykit-allow: drop-column` (or `all`)
 in the statement. `checkMigrationSql(sql, file)` is the same check as a function.
 
 ## Migrations after an update
@@ -492,7 +492,7 @@ type it: `dbCache<CacheEntry>(db, table)`.
 const openOrders = (userId: string) =>
   defineQuery({
     key: ["orders", "open", userId],
-    run: (db: SignetDb) => scoped(db, { userId }).select(orders, isNull(orders.shippedAt)),
+    run: (db: DobbyKitDb) => scoped(db, { userId }).select(orders, isNull(orders.shippedAt)),
   })
 
 await openOrders(userId).run(db)
@@ -1215,7 +1215,7 @@ const mine = scoped(db, { userId, orgId: org.id })    // both
   `invite.accept`, `invite.revoke`. Each entry has the actor (`by`, else the
   system), and before/after snapshots carrying `orgId`. Invite tokens and
   hashes are never logged. Without an audit table nothing is written.
-- Failures are `OrgError` (a `SignetDbError` with an HTTP `status`).
+- Failures are `OrgError` (a `DobbyKitDbError` with an HTTP `status`).
 
 ## Growth: waitlist, invites, referrals, onboarding, changelog, feedback
 
@@ -1566,9 +1566,9 @@ app.post("/customers/import", async (c) => {
 
 ## Errors
 
-Everything thrown is a `SignetDbError` with a stable `code` (`NO_CIPHER`,
+Everything thrown is a `DobbyKitDbError` with a stable `code` (`NO_CIPHER`,
 `CROSS_USER_WRITE`, `UNSCOPED_WRITE`, `CURRENCY_MISMATCH`, …) and a message
-that says how to fix it. `isSignetDbError(e, "CROSS_USER_WRITE")` narrows.
+that says how to fix it. `isDobbyKitDbError(e, "CROSS_USER_WRITE")` narrows.
 
 ## Test
 

@@ -100,7 +100,7 @@ function newId(): string {
  * `Approvals` over SQL with a conditional update.
  */
 export function kvApprovals(kv: KeyValue, opts: KvApprovalsOptions = {}): Approvals {
-  const prefix = opts.prefix ?? "signet-approval"
+  const prefix = opts.prefix ?? "dobbykit-approval"
   const ttlMs = (opts.ttlSeconds ?? 86_400) * 1000
   const keepSeconds = opts.keepSeconds ?? 7 * 86_400
   const rec = (id: string) => `${prefix}:a:${id}`

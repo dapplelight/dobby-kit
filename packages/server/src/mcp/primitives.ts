@@ -42,7 +42,7 @@ export type ResourceContext = Omit<ToolContext, "tool"> & { resource: string }
 /** What a prompt's `render` knows besides its arguments. */
 export type PromptContext = Omit<ToolContext, "tool"> & { prompt: string }
 
-const RAW = Symbol.for("signet.mcp.rawResult")
+const RAW = Symbol.for("dobbykit.mcp.rawResult")
 
 /** Return this from `read` to send an exact `ReadResourceResult`. */
 export function resourceResult(result: ReadResourceResult): ReadResourceResult {

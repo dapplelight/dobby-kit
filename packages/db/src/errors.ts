@@ -1,9 +1,9 @@
 /**
- * Every error kit-db throws is a `SignetDbError` with a stable `code` to
+ * Every error kit-db throws is a `DobbyKitDbError` with a stable `code` to
  * branch on and a message that says what was wrong and how to fix it.
  */
 
-export type SignetDbErrorCode =
+export type DobbyKitDbErrorCode =
   | "NO_CIPHER"
   | "BAD_CIPHER_CONFIG"
   | "NOT_CIPHERTEXT"
@@ -37,16 +37,16 @@ export type SignetDbErrorCode =
   | "NONDETERMINISTIC"
   | "CONFLICT"
 
-export class SignetDbError extends Error {
-  readonly code: SignetDbErrorCode
-  constructor(code: SignetDbErrorCode, message: string) {
+export class DobbyKitDbError extends Error {
+  readonly code: DobbyKitDbErrorCode
+  constructor(code: DobbyKitDbErrorCode, message: string) {
     super(message)
-    this.name = "SignetDbError"
+    this.name = "DobbyKitDbError"
     this.code = code
   }
 }
 
-/** Whether `e` is a SignetDbError, optionally with a given code. */
-export function isSignetDbError(e: unknown, code?: SignetDbErrorCode): e is SignetDbError {
-  return e instanceof SignetDbError && (code === undefined || e.code === code)
+/** Whether `e` is a DobbyKitDbError, optionally with a given code. */
+export function isDobbyKitDbError(e: unknown, code?: DobbyKitDbErrorCode): e is DobbyKitDbError {
+  return e instanceof DobbyKitDbError && (code === undefined || e.code === code)
 }

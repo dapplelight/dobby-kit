@@ -51,8 +51,8 @@ export function continueSession(
 
 /** Header names `headers()` sets and kit-server's `analyticsContext` reads. */
 export const ANALYTICS_HEADERS = {
-  anonymousId: "x-signet-anonymous-id",
-  sessionId: "x-signet-session-id",
+  anonymousId: "x-dobbykit-anonymous-id",
+  sessionId: "x-dobbykit-session-id",
 } as const
 
 export type Transport = (events: AnalyticsEvent[]) => void | Promise<void>
@@ -66,7 +66,7 @@ export type AnalyticsConfig = {
   flushIntervalMs?: number
   /** Honour navigator.doNotTrack and a stored opt-out. Default true. */
   respectDoNotTrack?: boolean
-  /** localStorage key holding "1" (opted out) or "0" (opted in). Default "signet-analytics-optout". */
+  /** localStorage key holding "1" (opted out) or "0" (opted in). Default "dobbykit-analytics-optout". */
   optOutKey?: string
   /**
    * Track nothing until `optIn()` is called (consent first, as DPDP and GDPR
@@ -80,7 +80,7 @@ export type AnalyticsConfig = {
    * but names, emails and phone numbers never leave the browser unless listed.
    */
   traitKeys?: readonly string[]
-  /** localStorage key prefix for the anonymous and session ids. Default "signet-analytics". */
+  /** localStorage key prefix for the anonymous and session ids. Default "dobbykit-analytics". */
   storageKey?: string
 }
 
@@ -136,10 +136,10 @@ export function beaconTransport(url: string): Transport {
 export function createAnalytics(config: AnalyticsConfig = {}) {
   const batchSize = config.batchSize ?? 10
   const flushIntervalMs = config.flushIntervalMs ?? 5000
-  const optOutKey = config.optOutKey ?? "signet-analytics-optout"
+  const optOutKey = config.optOutKey ?? "dobbykit-analytics-optout"
   const timeoutMs = config.sessionTimeoutMs ?? 30 * 60_000
-  const idKey = `${config.storageKey ?? "signet-analytics"}-id`
-  const sessionKey = `${config.storageKey ?? "signet-analytics"}-session`
+  const idKey = `${config.storageKey ?? "dobbykit-analytics"}-id`
+  const sessionKey = `${config.storageKey ?? "dobbykit-analytics"}-session`
   const traitKeys = new Set(config.traitKeys ?? [])
   let queue: AnalyticsEvent[] = []
   let timer: ReturnType<typeof setTimeout> | null = null

@@ -32,9 +32,9 @@
  */
 
 import { and, eq, getTableColumns, gte, inArray, like, lt, sql, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
+import type { DobbyKitDb } from "./db.js"
 import { periodOf } from "./entitlements.js"
-import { SignetDbError } from "./errors.js"
+import { DobbyKitDbError } from "./errors.js"
 
 // biome-ignore lint/suspicious/noExplicitAny: structural call into a Drizzle db of any dialect
 type AnyOrm = any
@@ -146,7 +146,7 @@ const sha256Hex = async (s: string): Promise<string> => {
 const counterOf = (scope: SpendScope, id: string) =>
   scope === "global" ? "global" : `${scope}:${id}`
 
-export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
+export function createAiSpend(db: DobbyKitDb<unknown>, options: AiSpendOptions) {
   const o = db.orm as AnyOrm
   const U = options.tables.usageCounters
   const C = options.tables.aiSpendCaps
@@ -423,7 +423,7 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
   /** The first UTC day of the last `days` days, today included. */
   const since = (q: { days: number }, at: Date) => {
     if (!Number.isSafeInteger(q.days) || q.days < 1 || q.days > retentionDays)
-      throw new SignetDbError("BAD_VALUE", `days is a whole number from 1 to ${retentionDays}.`)
+      throw new DobbyKitDbError("BAD_VALUE", `days is a whole number from 1 to ${retentionDays}.`)
     return periodOf("day", new Date(at.getTime() - (q.days - 1) * DAY_MS))
   }
   const ledgerTable = (): Table => {
@@ -440,9 +440,9 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
     const T = ledgerTable()
     const from = since(q, at)
     if (q.scope !== undefined && !SCOPES.has(q.scope))
-      throw new SignetDbError("BAD_VALUE", "scope is user, org or global.")
+      throw new DobbyKitDbError("BAD_VALUE", "scope is user, org or global.")
     if (q.subject !== undefined && (q.scope === undefined || q.scope === "global"))
-      throw new SignetDbError("BAD_VALUE", "subject needs a scope of user or org.")
+      throw new DobbyKitDbError("BAD_VALUE", "subject needs a scope of user or org.")
     const rows: Cols[] = await o
       .select({
         day: lc.day,
@@ -500,7 +500,7 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
     const from = since(q, at)
     const scope = q.scope ?? "user"
     if (scope !== "user" && scope !== "org")
-      throw new SignetDbError("BAD_VALUE", "scope is user or org.")
+      throw new DobbyKitDbError("BAD_VALUE", "scope is user or org.")
     const rows: Cols[] = await o
       .select({
         subject: lc.subject,
@@ -521,7 +521,7 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
 
   /** Spend and caps for one user, one org, or global (`id` "*"), this day and month. */
   async function usage(scope: SpendScope, id = "*", at = now()): Promise<SubjectUsage> {
-    if (!SCOPES.has(scope)) throw new SignetDbError("BAD_VALUE", "scope is user, org or global.")
+    if (!SCOPES.has(scope)) throw new DobbyKitDbError("BAD_VALUE", "scope is user, org or global.")
     const key = scope === "global" ? "*" : id
     const list: Array<[SpendScope, string]> = [[scope, key]]
     const [caps, used] = await Promise.all([capsFor(list), usedFor(list, at)])
@@ -547,7 +547,7 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
     at = now(),
   ): Promise<Array<{ subject: string; used: number; cap: number | null }>> {
     if (scope !== "user" && scope !== "org")
-      throw new SignetDbError("BAD_VALUE", "top takes user or org.")
+      throw new DobbyKitDbError("BAD_VALUE", "top takes user or org.")
     const rows: Cols[] = await o
       .select()
       .from(U)
@@ -572,13 +572,13 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
   }
 
   const validate = (scope: string, subject: string, period: string) => {
-    if (!SCOPES.has(scope)) throw new SignetDbError("BAD_VALUE", "scope is user, org or global.")
+    if (!SCOPES.has(scope)) throw new DobbyKitDbError("BAD_VALUE", "scope is user, org or global.")
     if (period !== "day" && period !== "month")
-      throw new SignetDbError("BAD_VALUE", "period is day or month.")
+      throw new DobbyKitDbError("BAD_VALUE", "period is day or month.")
     if (scope === "global" && subject !== "*")
-      throw new SignetDbError("BAD_VALUE", 'A global cap has subject "*".')
+      throw new DobbyKitDbError("BAD_VALUE", 'A global cap has subject "*".')
     if (!subject || subject.length > 200)
-      throw new SignetDbError("BAD_VALUE", 'subject is a user or org id, or "*" for every one.')
+      throw new DobbyKitDbError("BAD_VALUE", 'subject is a user or org id, or "*" for every one.')
     return `${scope}:${subject}:${period}`
   }
 
@@ -598,7 +598,7 @@ export function createAiSpend(db: SignetDb<unknown>, options: AiSpendOptions) {
     const subject = input.subject ?? "*"
     const id = validate(input.scope, subject, input.period)
     if (input.units !== null && !(Number.isSafeInteger(input.units) && input.units >= 0))
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_VALUE",
         "units is a whole number of cost units, 0 or more, or null.",
       )

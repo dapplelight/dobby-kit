@@ -190,12 +190,12 @@ test("dashboard", async ({ page }) => {
 - `signInAs` sets the session cookie directly: a kit-server stateless
   session minted with your cookie name and secret, or any `token` you mint
   (stored sessions, Better Auth) with `cookieName`.
-- `seed` posts to demo mode's `/__signet/seed` (or `path`).
+- `seed` posts to demo mode's `/__dobbykit/seed` (or `path`).
 - `expectAcrossThemes(page, name)` screenshots the page in every shipped theme
   (`dobby`), light and dark, and compares each with its baseline
   `<name>-<theme>-<mode>.png` (Playwright's `toHaveScreenshot`). All eight are
   checked before the test fails. The default switch reloads with `?theme=` and
-  sets `signet-theme` in localStorage plus the `.dark` class; pass `apply` if
+  sets `dobbykit-theme` in localStorage plus the `.dark` class; pass `apply` if
   your app switches differently, and `themes` / `modes` to narrow it.
 
 Baselines differ by OS and browser build: write them (`--update-snapshots`)
@@ -215,7 +215,7 @@ export const Dev = ({ theme, setTheme }: { theme: string; setTheme: (t: string) 
 
 A small panel in the corner: the current user, plan and entitlements, flags,
 a theme and light/dark switcher, and the fake providers' outbox. It reads
-demo mode's `/__signet/dev` (or the `state` prop). Styled with the theme's
+demo mode's `/__dobbykit/dev` (or the `state` prop). Styled with the theme's
 CSS variables, so it needs no Tailwind scanning.
 
 Keeping it out of production:
@@ -256,9 +256,9 @@ const notifyStore = demo?.notifyStore ?? kvNotifyStore(kv)
 // In your router: (await demo?.handle(request)) ?? next()
 ```
 
-`SIGNET_DEMO=1` turns it on. `handle` answers `GET /__signet/dev` (overlay
-state), `POST /__signet/seed`, `POST /__signet/reset` (seed, outbox, notify
-store, gateways, payments store and clock all start over) and `POST /__signet/pay`
+`DOBBYKIT_DEMO=1` turns it on. `handle` answers `GET /__dobbykit/dev` (overlay
+state), `POST /__dobbykit/seed`, `POST /__dobbykit/reset` (seed, outbox, notify
+store, gateways, payments store and clock all start over) and `POST /__dobbykit/pay`
 (`{ gateway, checkoutId, status? }`: finish a fake checkout through its
 signed webhook). Pass `ai` replies to get `demo.model`, and `onSeed` to load
 the data into your own store. It refuses `appEnv: "production"` unless

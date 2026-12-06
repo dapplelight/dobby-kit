@@ -72,7 +72,7 @@ const mode = QA_MODES.find((m) => m === requestedMode) ?? "light"
 // Same order as applyTheme in packages/test/src/playwright.ts: store the mode first so
 // ThemeProvider and ThemeToggle read it back instead of flipping it.
 try {
-  localStorage.setItem("signet-theme", mode)
+  localStorage.setItem("dobbykit-theme", mode)
 } catch {}
 document.documentElement.classList.toggle("dark", mode === "dark")
 document.documentElement.style.colorScheme = mode

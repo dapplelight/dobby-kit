@@ -21,7 +21,7 @@ For an agent changing this package. To use the server, read the README.
 ## Adding later
 
 - A new package (for example a database package) is picked up by the
-  generator with no change: its README becomes `signet://docs/<dir>`, its exports
+  generator with no change: its README becomes `dobbykit://docs/<dir>`, its exports
   are indexed. Add a recipe for it in `RECIPES`.
-- Tools a package ships for agents go in `signetTools()` in `src/tools.ts`,
-  or an app passes its own through `signetMcpOptions({ tools })`.
+- Tools a package ships for agents go in `dobbyKitTools()` in `src/tools.ts`,
+  or an app passes its own through `dobbyKitMcpOptions({ tools })`.

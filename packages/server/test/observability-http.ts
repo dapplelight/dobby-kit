@@ -15,7 +15,7 @@ const ok = (n: string, c: boolean, d: unknown = "") => {
 }
 
 class FakeDbError extends Error {
-  readonly name = "SignetDbError"
+  readonly name = "DobbyKitDbError"
   constructor(
     readonly code: string,
     message: string,
@@ -179,7 +179,7 @@ console.log("store errors")
   const r = await get("/obs/cost/series?scope=org&subject=o1")
   const b = await r.json()
   ok(
-    "SignetDbError BAD_VALUE is 400 VALIDATION_FAILED",
+    "DobbyKitDbError BAD_VALUE is 400 VALIDATION_FAILED",
     r.status === 400 && b.code === "VALIDATION_FAILED" && b.error === "No such org.",
     b,
   )
