@@ -20,6 +20,7 @@ const PKGS = [
   "db",
   "payments",
   "ui",
+  "native",
   "server",
   "ai",
   "spec",

@@ -1,35 +1,33 @@
-// The one place kit code reaches the UI SDK React Native renderer. It is vendored
-// unchanged (vendor/ui-sdk/SOURCE.md). When the renderer ships on npm, point these
-// at "@ui-sdk/react-native/<name>" and delete the vendor folder.
+// The one place kit code reaches the UI SDK React Native renderer.
+// Backed by the temporary @dobbykit/ui-sdk-react-native fork package until
+// upstream ships @ui-sdk/react-native on npm.
 
-export { toNativeProps } from "./native-props"
-export { Button } from "./vendor/ui-sdk/button"
+export { Button } from "@dobbykit/ui-sdk-react-native/button"
 export {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "./vendor/ui-sdk/field"
+} from "@dobbykit/ui-sdk-react-native/field"
 export {
   Listbox,
   ListboxItem,
   ListboxItemIndicator,
-} from "./vendor/ui-sdk/listbox"
-// These use the popup driver from the matching fork core (see ../vendor/README.md).
+} from "@dobbykit/ui-sdk-react-native/listbox"
 export {
   Menu,
   MenuContent,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-} from "./vendor/ui-sdk/menu"
+} from "@dobbykit/ui-sdk-react-native/menu"
 export {
   Meter,
   MeterIndicator,
   MeterLabel,
   MeterTrack,
   MeterValue,
-} from "./vendor/ui-sdk/meter"
+} from "@dobbykit/ui-sdk-react-native/meter"
 export {
   Popover,
   PopoverClose,
@@ -37,15 +35,16 @@ export {
   PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
-} from "./vendor/ui-sdk/popover"
-export { PopupHost, type PopupHostProps } from "./vendor/ui-sdk/popups/popup-host"
+} from "@dobbykit/ui-sdk-react-native/popover"
+export { PopupHost, type PopupHostProps } from "@dobbykit/ui-sdk-react-native/popup-host"
 export {
   Progress,
   ProgressIndicator,
   ProgressLabel,
   ProgressTrack,
   ProgressValue,
-} from "./vendor/ui-sdk/progress"
-export { Separator } from "./vendor/ui-sdk/separator"
-export { Switch, SwitchThumb } from "./vendor/ui-sdk/switch"
-export { Tabs, TabsList, TabsPanel, TabsTab } from "./vendor/ui-sdk/tabs"
+} from "@dobbykit/ui-sdk-react-native/progress"
+export { Separator } from "@dobbykit/ui-sdk-react-native/separator"
+export { Switch, SwitchThumb } from "@dobbykit/ui-sdk-react-native/switch"
+export { Tabs, TabsList, TabsPanel, TabsTab } from "@dobbykit/ui-sdk-react-native/tabs"
+export { toNativeProps } from "./native-props"

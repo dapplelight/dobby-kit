@@ -35,6 +35,7 @@ const PKGS = [
   "server",
   "ai",
   "ui",
+  "native",
   "spec",
   "mcp",
   "test",
