@@ -9,7 +9,7 @@ export const COMPARE_STEP = 1
 export const COMPARE_BIG_STEP = 10
 
 /** `n` held between 0 and 100. */
-export const clampSplit = (n: number) => Math.min(100, Math.max(0, n))
+export const clampSplit = (n: number) => (Number.isNaN(n) ? 50 : Math.min(100, Math.max(0, n)))
 
 /** Where a key sends the split from `pos`, or null if the key does nothing. */
 export function splitForKey(key: string, shift: boolean, pos: number): number | null {

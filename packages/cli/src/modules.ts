@@ -234,12 +234,13 @@ export function wire(root: string, w: Wire): WireResult {
   return res
 }
 
-export type PackageManager = "bun" | "pnpm" | "npm"
+export type PackageManager = "bun" | "pnpm" | "yarn" | "npm"
 
 /** From the app's lockfile; bun when there is none. */
 export function packageManager(root: string): PackageManager {
   if (["bun.lock", "bun.lockb"].some((f) => existsSync(join(root, f)))) return "bun"
   if (existsSync(join(root, "pnpm-lock.yaml"))) return "pnpm"
+  if (existsSync(join(root, "yarn.lock"))) return "yarn"
   if (existsSync(join(root, "package-lock.json"))) return "npm"
   return "bun"
 }

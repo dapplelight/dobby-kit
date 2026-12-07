@@ -7,6 +7,7 @@
  * because a 3-way merge on upgrade needs the original, not just its hash.
  */
 
+import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -39,7 +40,14 @@ const write = (p: string, s: string) => {
 
 export function loadConfig(root: string): Config {
   const raw = read(join(root, CONFIG))
-  const c = (raw ? JSON.parse(raw) : {}) as Partial<Config>
+  let c: Partial<Config> = {}
+  if (raw) {
+    try {
+      c = JSON.parse(raw) as Partial<Config>
+    } catch (e) {
+      throw new DobbyKitCliError(`Invalid ${CONFIG}: ${(e as Error).message}`)
+    }
+  }
   return {
     dir: c.dir ?? DEFAULTS.dir,
     alias: c.alias ?? DEFAULTS.alias,
@@ -67,8 +75,10 @@ export function transform(reg: Registry, path: string, alias: string): string {
 /** names plus their dependencies, dependencies first. */
 export function resolve(reg: Registry, names: string[]): string[] {
   const out: string[] = []
+  const visiting = new Set<string>()
   const visit = (n: string) => {
     if (out.includes(n)) return
+    if (visiting.has(n)) throw new DobbyKitCliError(`Circular dependency involving "${n}".`)
     const item = reg.items[n]
     if (!item) {
       const near = Object.keys(reg.items).filter((k) => k.includes(n) || n.includes(k))
@@ -76,7 +86,9 @@ export function resolve(reg: Registry, names: string[]): string[] {
         `No item "${n}".${near.length ? ` Did you mean: ${near.join(", ")}?` : ""} Run dobby-kit list.`,
       )
     }
+    visiting.add(n)
     for (const d of item.deps) visit(d)
+    visiting.delete(n)
     out.push(n)
   }
   for (const n of names) visit(n)
@@ -131,7 +143,12 @@ export function add(
   names: string[],
   opts: { force?: boolean; config?: Partial<Pick<Config, "dir" | "alias">> } = {},
 ): AddResult {
-  const c = { ...loadConfig(root), ...opts.config }
+  const base = loadConfig(root)
+  const c: Config = {
+    ...base,
+    ...(opts.config?.dir !== undefined && { dir: opts.config.dir }),
+    ...(opts.config?.alias !== undefined && { alias: opts.config.alias }),
+  }
   const p = paths(root, c, reg)
   const items = resolve(reg, names)
   const res: AddResult = { items, written: [], unchanged: [], refused: [], missingPeers: {} }
@@ -145,7 +162,8 @@ export function add(
     else res.refused.push(path)
   }
   if (res.refused.length && !opts.force) return res
-  for (const path of [...plan, ...res.refused]) {
+  const forced = res.refused.splice(0)
+  for (const path of [...plan, ...forced]) {
     commit(root, c, reg, path, transform(reg, path, c.alias))
     res.written.push(path)
   }
@@ -175,6 +193,11 @@ export type UpgradeResult = {
   git: boolean
 }
 
+function hasGit(): boolean {
+  const r = spawnSync("git", ["--version"], { stdio: "ignore" })
+  return !r.error && r.status === 0
+}
+
 /** git merge-file on three strings: [result, conflict count], or undefined without git. */
 export function merge3(
   ours: string,
@@ -182,7 +205,7 @@ export function merge3(
   theirs: string,
   labels: [string, string, string],
 ): [string, number] | undefined {
-  if (!Bun.which("git")) return undefined
+  if (!hasGit()) return undefined
   const dir = mkdtempSync(join(tmpdir(), "dobbykit-merge-"))
   try {
     const [o, b, t] = ["ours", "base", "theirs"].map((n) => join(dir, n)) as [
@@ -193,19 +216,14 @@ export function merge3(
     writeFileSync(o, ours)
     writeFileSync(b, base)
     writeFileSync(t, theirs)
-    const r = Bun.spawnSync([
-      "git",
-      "merge-file",
-      "-p",
-      ...labels.flatMap((l) => ["-L", l]),
-      o,
-      b,
-      t,
-    ])
+    const r = spawnSync("git", ["merge-file", "-p", ...labels.flatMap((l) => ["-L", l]), o, b, t], {
+      encoding: "utf8",
+    })
+    const code = r.status ?? 255
     // Exit code is the number of conflicts; git reports errors as negative (>127 here).
-    if (r.exitCode > 127)
-      throw new DobbyKitCliError(`git merge-file failed: ${r.stderr.toString()}`)
-    return [r.stdout.toString(), r.exitCode]
+    if (r.error || code > 127)
+      throw new DobbyKitCliError(`git merge-file failed: ${r.stderr ?? r.error?.message ?? ""}`)
+    return [r.stdout ?? "", code]
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -237,7 +255,7 @@ export function upgrade(
     added: items.filter((n) => !c.items[n]),
     skipped,
     missingPeers: {},
-    git: !!Bun.which("git"),
+    git: hasGit(),
   }
   const writes: [string, string | null][] = []
   for (const path of new Set(items.flatMap((n) => reg.items[n]?.files ?? []))) {

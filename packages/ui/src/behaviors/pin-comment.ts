@@ -6,7 +6,7 @@
 export type PinPoint = { x: number; y: number }
 
 /** `n` held between 0 and 1. */
-export const clampUnit = (n: number) => Math.min(1, Math.max(0, n))
+export const clampUnit = (n: number) => (Number.isNaN(n) ? 0 : Math.min(1, Math.max(0, n)))
 
 /** A press's spot as 0 to 1 fractions of `rect`, clamped to the box. */
 export function pointToFraction(
