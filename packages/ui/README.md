@@ -506,7 +506,7 @@ Error-correction levels (`level`, default `"medium"`) and UTF-8 byte limits (ISO
 | `"quartile"` | `"Q"` | ~25% | 1,663 |
 | `"high"` | `"H"` | ~30% | 1,273 |
 
-Payloads exceeding the limit for the selected level render a destructive `Alert` (and `encodeQr` throws `QrCapacityError`). All default copy (`qrCodeLabel`, `qrDownloadSvg`, `qrEmptyTitle`, `qrEmptyDescription`, `qrErrorTitle`, `qrErrorDetail`) lives in `LabelsProvider` and can be overridden per instance via props.
+Payloads exceeding the limit for the selected level render a destructive `Alert` (and `encodeQr` throws `QrCapacityError`). Non-ASCII UTF-8 payloads emit a 12-bit UTF-8 ECI header (ECI 26), reducing the Version 40 limit by 1 byte per level. All default copy (`qrCodeLabel`, `qrDownloadSvg`, `qrEmptyTitle`, `qrEmptyDescription`, `qrErrorTitle`, `qrErrorDetail`) lives in `LabelsProvider` and can be overridden per instance via props.
 
 ## Customising
 

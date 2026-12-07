@@ -42,6 +42,12 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
       - run: bun install --frozen-lockfile
 
       # The checks CLAUDE.md requires, before anything leaves. The scaffolder's
@@ -55,11 +61,10 @@ jobs:
       # point at dist/ — ai's tests load @dobbykit/lib/api from there.
       # Locally dist/ lingers from earlier builds; a fresh checkout has none.
       - run: bun run build:all
-      - name: test + typecheck
+      - name: test + typecheck (parallel)
         run: |
-          for p in config tokens lib ui native server ai db payments spec test mcp cli; do
-            (cd packages/$p && bun run test && bun run typecheck)
-          done
+          printf '%s\n' config tokens lib ui native server ai db payments spec test mcp cli \
+            | xargs -P 4 -I {} bash -lc 'set -euo pipefail; echo "=== {} ==="; (cd packages/{} && bun run test && bun run typecheck)'
 
       # Skips versions already on npm, runs verify-publish, publishes in
       # dependency order, then checks the tarballs are fetchable.

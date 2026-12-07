@@ -1,183 +1,261 @@
-import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock"
-import { ArrowRightIcon, StarIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  BotIcon,
+  CreditCardIcon,
+  DatabaseIcon,
+  GitBranchIcon,
+  KeyRoundIcon,
+  PaletteIcon,
+  SmartphoneIcon,
+  SparklesIcon,
+  TerminalIcon,
+  TrendingUpIcon,
+} from "lucide-react"
 import Link from "next/link"
+import { AiBudgetsSection } from "@/components/ai-budgets-section"
+import { EcosystemRail } from "@/components/brand-logos"
+import { CliUpgradeSection } from "@/components/cli-upgrade-section"
+import { CrossPlatformShowcase } from "@/components/cross-platform-showcase"
+import { HeroActions, HeroSection } from "@/components/hero-section"
 import { Commands } from "@/components/home"
-import { Showcase } from "@/components/showcase"
-import { gitConfig } from "@/lib/shared"
+import { PaymentsFlowSection } from "@/components/payments-flow"
+import { ScrollProgress } from "@/components/scroll-progress"
+import { SiteFooter } from "@/components/site-footer"
+import { StackExplorer } from "@/components/stack-explorer"
+import { ThemeStudio } from "@/components/theme-studio"
 
-const GITHUB = `https://github.com/${gitConfig.user}/${gitConfig.repo}`
-
-const PACKAGES = [
+const OVERVIEW = [
   {
-    name: "Auth",
-    fact: "Sign-in, OAuth, CSRF, validation and rate limits on Hono and Workers.",
-    href: "/docs/guides/add-auth",
-  },
-  {
-    name: "Payments",
-    fact: "12 providers, Razorpay, PhonePe and the app stores included, posting to one ledger.",
-    href: "/docs/guides/payments",
-  },
-  {
-    name: "Paywalls",
-    fact: "Offerings you publish without an app release, and a paywall per placement.",
-    href: "/docs/guides/add-monetisation",
-  },
-  {
-    name: "AI spend caps",
-    fact: "Every model call capped per user, org and day.",
-    href: "/docs/guides/add-abuse-protection",
-  },
-  {
-    name: "Workflows",
-    fact: "Crash-safe runs that sleep, wait for events and pause for approval.",
-    href: "/docs/guides/add-workflows",
-  },
-  {
-    name: "Components",
-    fact: "React on Tailwind v4 with a token contract. A theme is one CSS file.",
+    name: "UI & Mobile",
+    pkg: "@dobbykit/ui",
+    icon: SmartphoneIcon,
+    fact: "Components and smooth motion primitives on Vercel's ui-sdk for Web, React Native, and Desktop.",
     href: "/docs/components",
   },
   {
-    name: "Growth",
-    fact: "Waitlist, invites, referrals and onboarding in your own database.",
-    href: "/docs/guides/add-growth",
+    name: "Themes & Tokens",
+    pkg: "@dobbykit/tokens",
+    icon: PaletteIcon,
+    fact: "Swap one CSS file or derive an accessible light & dark palette from your brand color.",
+    href: "/docs/guides/add-theme",
   },
   {
-    name: "MCP server",
-    fact: "Your coding agent reads Dobby Kit's docs and builds with the real thing.",
-    href: "/docs/guides/build-a-whole-app-with-an-agent",
+    name: "Auth & Sessions",
+    pkg: "@dobbykit/server",
+    icon: KeyRoundIcon,
+    fact: "Magic links, OAuth, passkeys, API keys, CSRF, and rate limits on Hono for Workers, Vercel, or Node.",
+    href: "/docs/guides/add-auth",
+  },
+  {
+    name: "Payments & Ledger",
+    pkg: "@dobbykit/payments",
+    icon: CreditCardIcon,
+    fact: "12 gateways including Stripe, Razorpay, Paddle, UPI, and app stores posting to one balanced ledger.",
+    href: "/docs/guides/payments",
+  },
+  {
+    name: "Paywalls & Growth",
+    pkg: "@dobbykit/ui/screens",
+    icon: TrendingUpIcon,
+    fact: "Remote offerings, waitlists, referrals, feature flags, and onboarding without an app release.",
+    href: "/docs/guides/add-monetisation",
+  },
+  {
+    name: "Database & Encryption",
+    pkg: "@dobbykit/db",
+    icon: DatabaseIcon,
+    fact: "User-scoped Drizzle queries on D1, SQLite, or Postgres with field encryption and safe agentTools.",
+    href: "/docs/guides/add-db",
+  },
+  {
+    name: "AI & Spend Caps",
+    pkg: "@dobbykit/ai",
+    icon: BotIcon,
+    fact: "Streaming chat, grounded citations, semantic caching, failover, and daily spend budgets.",
+    href: "/docs/guides/add-ai-chat",
+  },
+  {
+    name: "Crash-Safe Workflows",
+    pkg: "@dobbykit/db/workflows",
+    icon: GitBranchIcon,
+    fact: "Multi-step runs that sleep, retry with backoff, wait for events, and pause for teammate approvals.",
+    href: "/docs/guides/add-workflows",
+  },
+  {
+    name: "CLI & 3-Way Upgrades",
+    pkg: "@dobbykit/cli",
+    icon: TerminalIcon,
+    fact: "Copy source code directly into your repo, customize freely, and merge upstream fixes cleanly.",
+    href: "/docs/guides/add-component-source",
+  },
+  {
+    name: "MCP by Default",
+    pkg: "@dobbykit/mcp",
+    icon: SparklesIcon,
+    fact: "Expose validated Hono routes as OAuth 2.1 MCP tools and let coding agents build with real specs.",
+    href: "/docs/guides/mcp-by-default",
   },
 ]
 
-const CODE = `const app = new Hono()
-  .get("/api/notes", zValidator("query", Search), list)
-  .post("/api/notes", zValidator("json", Note), save)
-
-mountMcp(app, "/mcp", {
-  name: "notes",
-  version: "1.0.0",
-  tools: appTools(app),
-})`
-
-const h2 = "text-2xl font-semibold tracking-[-0.025em] text-balance md:text-3xl"
-
-function GitHubMark() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4" fill="currentColor">
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-    </svg>
-  )
-}
-
-function Actions() {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Link
-        href="/docs"
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-dobby px-4 text-sm font-medium text-white transition-colors hover:bg-dobby-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
-      >
-        Read the docs
-        <ArrowRightIcon className="size-4" />
-      </Link>
-      <a
-        href={GITHUB}
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-fd-border px-4 text-sm font-medium transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
-      >
-        <GitHubMark />
-        Star on GitHub
-        <StarIcon className="size-3.5 text-fd-muted-foreground" />
-      </a>
-    </div>
-  )
-}
-
 export default function HomePage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pb-24 md:px-6">
-      <section className="flex flex-col items-start gap-6 pt-16 pb-14 md:pt-24 md:pb-16">
-        <Link
-          href="/docs/packages"
-          className="inline-flex items-center gap-2 rounded-full border border-fd-border bg-fd-card px-3 py-1 text-xs text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
-        >
-          <span className="size-1.5 rounded-full bg-dobby" aria-hidden="true" />
-          <span className="font-mono font-medium text-fd-foreground">v1.0</span>
-          <span>14 packages live on npm</span>
-          <ArrowRightIcon className="size-3" />
-        </Link>
-        <h1 className="max-w-4xl text-[clamp(2.5rem,6.2vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
-          Write the business logic. Dobby Kit ships the rest.
-        </h1>
-        <p className="max-w-2xl text-lg text-pretty text-fd-muted-foreground md:text-xl">
-          Auth, payments, paywalls, workflows, components and an MCP server, as packages you install
-          and update.
-        </p>
-        <div className="mt-2 flex w-full flex-col items-start gap-4">
-          <Commands />
-          <Actions />
-        </div>
-      </section>
+    <>
+      <ScrollProgress />
 
-      <section aria-label="Live components">
-        <Showcase />
-        <p className="mt-6 text-sm text-fd-muted-foreground">
-          Every tile is a live <code className="text-fd-foreground">@dobbykit/ui</code> component.{" "}
-          <Link
-            href="/docs/components"
-            className="text-fd-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
+      {/* Band 1: Sunlit alabaster Hero */}
+      <HeroSection />
+
+      {/* Band 2: Slim compatibility & gateway strip */}
+      <EcosystemRail />
+
+      <main>
+        {/* Band 3: Warm sand full-bleed band — Centered Interactive Theme & Motion Studio */}
+        <div className="bg-[#f1efe7] py-20 md:py-24 dark:bg-[#131518]">
+          <section
+            aria-label="Interactive playground"
+            className="mx-auto w-full max-w-6xl space-y-8 px-5 md:px-6"
           >
-            Browse all components
-          </Link>
-        </p>
-      </section>
-
-      <section className="mt-20 border-t border-fd-border pt-16 md:mt-24">
-        <h2 className={h2}>What ships in the box</h2>
-        <ul className="mt-8 grid md:grid-cols-2 md:gap-x-12">
-          {PACKAGES.map((p) => (
-            <li key={p.name} className="border-t border-fd-border">
+            <div className="mx-auto flex max-w-2xl flex-col items-center space-y-3 text-center">
+              <p className="text-xs font-semibold tracking-wider text-dobby uppercase dark:text-[#3fe08a]">
+                @dobbykit/tokens + @dobbykit/ui
+              </p>
+              <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance md:text-[2.65rem] md:leading-[1.1]">
+                Make it feel like your app.
+              </h2>
+              <p className="text-base leading-relaxed text-pretty text-fd-muted-foreground">
+                Pick a brand color or spacing density to re-theme every component live, and try the
+                built-in motion controls.
+              </p>
+            </div>
+            <ThemeStudio />
+            <div className="flex justify-center pt-1">
               <Link
-                href={p.href}
-                className="group grid grid-cols-[9rem_1fr_auto] items-baseline gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring max-sm:grid-cols-[1fr_auto] max-sm:gap-y-1"
+                href="/docs/components"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-fd-foreground hover:text-dobby dark:hover:text-[#3fe08a]"
               >
-                <span className="text-base font-semibold tracking-[-0.01em]">{p.name}</span>
-                <span className="text-sm text-pretty text-fd-muted-foreground max-sm:col-span-2 max-sm:row-start-2">
-                  {p.fact}
-                </span>
-                <ArrowRightIcon className="size-4 self-center text-fd-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-fd-foreground max-sm:col-start-2 max-sm:row-start-1" />
+                Browse all components
+                <ArrowRightIcon className="size-4" />
               </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-20 grid gap-8 border-t border-fd-border pt-16 md:mt-24 md:grid-cols-[2fr_3fr] md:gap-12">
-        <div className="flex flex-col items-start gap-4">
-          <h2 className={h2}>One call turns your routes into MCP tools.</h2>
-          <p className="max-w-sm text-pretty text-fd-muted-foreground">
-            Validated Hono routes become tools a coding agent can call, with the same checks.
-          </p>
-          <Link
-            href="/docs/guides/mcp-by-default"
-            className="text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
-          >
-            MCP by default
-          </Link>
+            </div>
+          </section>
         </div>
-        <div className="min-w-0 [&_figure]:my-0">
-          <DynamicCodeBlock
-            lang="ts"
-            code={CODE}
-            codeblock={{ title: "server/app.ts" }}
-            options={{ themes: { light: "min-light", dark: "vesper" } }}
-          />
-        </div>
-      </section>
 
-      <section className="mt-20 flex flex-col items-start gap-6 border-t border-fd-border pt-16 md:mt-24">
-        <h2 className={h2}>Build your first app.</h2>
-        <Actions />
-      </section>
-    </main>
+        {/* Band 4: Clean alabaster — Cross-Platform Web + React Native synced ui-sdk showcase */}
+        <div className="py-20 md:py-24">
+          <div className="mx-auto w-full max-w-6xl px-5 md:px-6">
+            <CrossPlatformShowcase />
+          </div>
+        </div>
+
+        {/* Band 5: Cheerful sunlit botanical mint band — Centered 12-Gateway Payments Flow */}
+        <div className="border-y border-dobby/10 bg-[#edf5f0] py-20 md:py-24 dark:border-fd-border dark:bg-[#101a14]">
+          <div className="mx-auto w-full max-w-6xl px-5 md:px-6">
+            <PaymentsFlowSection />
+          </div>
+        </div>
+
+        {/* Band 6: Clean alabaster — 4-Tab Full-Stack Explorer */}
+        <div className="py-20 md:py-24">
+          <div className="mx-auto w-full max-w-6xl px-5 md:px-6">
+            <StackExplorer />
+          </div>
+        </div>
+
+        {/* Band 7: Clean alabaster with subtle top rule — Asymmetric AI Budgets split */}
+        <div className="border-t border-fd-border/80 py-20 md:py-24">
+          <div className="mx-auto w-full max-w-6xl px-5 md:px-6">
+            <AiBudgetsSection />
+          </div>
+        </div>
+
+        {/* Band 8: Warm sand full-bleed band — Centered CLI add + 3-way upgrade stepper */}
+        <div className="border-y border-fd-border bg-[#f1efe7] py-20 md:py-24 dark:bg-[#131518]">
+          <div className="mx-auto w-full max-w-6xl px-5 md:px-6">
+            <CliUpgradeSection />
+          </div>
+        </div>
+
+        {/* Band 9: Clean alabaster — Scannable 10-Package Directory */}
+        <div className="py-20 md:py-24">
+          <section className="mx-auto w-full max-w-6xl space-y-10 px-5 md:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold tracking-wider text-dobby uppercase dark:text-[#3fe08a]">
+                  14 modular packages
+                </p>
+                <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance md:text-4xl">
+                  Everything that comes in the box
+                </h2>
+                <p className="text-base text-fd-muted-foreground">
+                  Every package shares the same error format, token contract, and test fakes.
+                </p>
+              </div>
+              <Link
+                href="/docs/packages"
+                className="inline-flex items-center gap-1 text-sm font-medium text-fd-foreground hover:text-dobby dark:hover:text-[#3fe08a]"
+              >
+                All packages
+                <ArrowRightIcon className="size-4" />
+              </Link>
+            </div>
+
+            <ul className="grid md:grid-cols-2 md:gap-x-12">
+              {OVERVIEW.map((item) => {
+                const Icon = item.icon
+                return (
+                  <li key={item.name} className="border-t border-fd-border">
+                    <Link
+                      href={item.href}
+                      className="group flex items-start gap-4 py-5 transition-colors"
+                    >
+                      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-fd-secondary text-dobby transition-colors group-hover:bg-dobby group-hover:text-white dark:text-[#3fe08a] dark:group-hover:bg-[#3fe08a] dark:group-hover:text-black">
+                        <Icon className="size-4" />
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-base font-semibold text-fd-foreground">{item.name}</p>
+                          <code className="rounded-md bg-fd-secondary/90 px-1.5 py-0.5 text-[11px] font-medium text-fd-muted-foreground">
+                            {item.pkg}
+                          </code>
+                        </div>
+                        <p className="text-sm leading-relaxed text-pretty text-fd-muted-foreground">
+                          {item.fact}
+                        </p>
+                      </div>
+                      <ArrowRightIcon className="mt-2 size-4 shrink-0 text-fd-muted-foreground transition-transform duration-150 group-hover:translate-x-1 group-hover:text-fd-foreground" />
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        </div>
+
+        {/* Band 10: Centered sunlit Closing CTA */}
+        <div className="mx-auto w-full max-w-6xl px-5 pb-20 md:px-6 md:pb-24">
+          <section className="relative overflow-hidden rounded-3xl border border-fd-border bg-fd-card px-6 py-14 text-center shadow-[0_20px_54px_-26px_rgba(24,23,21,0.12)] md:px-12 md:py-20 dark:shadow-none">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_85%_10%,rgba(13,123,67,0.1),transparent_70%),radial-gradient(45%_75%_at_15%_95%,rgba(245,197,99,0.15),transparent_70%)] dark:bg-[radial-gradient(50%_80%_at_85%_10%,rgba(63,224,138,0.08),transparent_70%)]"
+            />
+            <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-6">
+              <div className="space-y-3">
+                <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance md:text-[2.75rem] md:leading-[1.08]">
+                  Ready to build something?
+                </h2>
+                <p className="text-base leading-relaxed text-pretty text-fd-muted-foreground md:text-lg">
+                  Start a fresh Web, mobile, desktop, or API project in one command — or add
+                  individual packages to an existing app.
+                </p>
+              </div>
+              <Commands scope="closing" />
+              <HeroActions centered />
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <SiteFooter />
+    </>
   )
 }

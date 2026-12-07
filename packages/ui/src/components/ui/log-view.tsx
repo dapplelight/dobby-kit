@@ -6,6 +6,7 @@
 // all. Optional dim timestamp and a level bar per line. Long lines wrap inside
 // the view, never scroll the page. "/" focuses search, Esc clears it.
 // Recipe: SearchInput (UI SDK input) + useShortcut (UI SDK shortcuts) + useCopy
+import { LegendList, type LegendListRef } from "@legendapp/list/react"
 import { ArrowDown, Check, Copy, X } from "lucide-react"
 import * as React from "react"
 
@@ -47,6 +48,10 @@ interface LogViewProps extends Omit<React.ComponentProps<"div">, "children"> {
   lines: readonly LogEntry[]
   /** Stay at the bottom as lines arrive, until the reader scrolls up. Default true. */
   follow?: boolean
+  /** Force LegendList virtualization on/off. Defaults to automatic above `virtualizeThreshold`. */
+  virtualized?: boolean
+  /** Line count at which LegendList virtualization activates automatically. Default 200. */
+  virtualizeThreshold?: number
   /** Classes per part, merged over the defaults. The body's height is `classNames.body`. */
   classNames?: Partial<Record<LogViewPart, string>>
 }
@@ -72,11 +77,20 @@ function Highlighted({ text, re }: { text: string; re: RegExp | null }) {
   )
 }
 
-function LogView({ lines, follow = true, classNames = {}, className, ...props }: LogViewProps) {
+function LogView({
+  lines,
+  follow = true,
+  virtualized,
+  virtualizeThreshold = 200,
+  classNames = {},
+  className,
+  ...props
+}: LogViewProps) {
   const l = useLabels()
   const reduced = usePrefersReducedMotion()
   const { copy, copied } = useCopy()
   const body = React.useRef<HTMLDivElement>(null)
+  const listRef = React.useRef<LegendListRef | null>(null)
   const search = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
   const [view] = React.useState(() => logView({ id, follow }))
@@ -89,6 +103,7 @@ function LogView({ lines, follow = true, classNames = {}, className, ...props }:
   const setQuery = view.api.setQuery
 
   const rows = React.useMemo(() => lines.map(toLine), [lines])
+  const useVirtual = virtualized ?? rows.length >= virtualizeThreshold
   const re = React.useMemo(() => queryRegex(query), [query])
   const matches = React.useMemo(() => countMatches(rows, re), [rows, re])
 
@@ -97,18 +112,39 @@ function LogView({ lines, follow = true, classNames = {}, className, ...props }:
     if (el) view.api.measure(el.scrollHeight, el.scrollTop, el.clientHeight)
   }, [view])
 
+  const attachList = React.useCallback(
+    (list: LegendListRef | null) => {
+      listRef.current = list
+      if (!list) return
+      const s = list.getState()
+      const sync = () => view.api.measure(s.contentLength, s.scroll, s.scrollLength)
+      const stops = [s.listen("isAtEnd", sync), s.listen("totalSize", sync)]
+      sync()
+      return () => {
+        for (const stop of stops) stop()
+        listRef.current = null
+      }
+    },
+    [view],
+  )
+
   const following = isFollowing({ atBottom, follow })
   // New lines: stick to the bottom while following, then re-measure (a paused
   // view that just grew taller is no longer at the bottom).
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when lines arrive, which `rows` tracks
   React.useLayoutEffect(() => {
+    if (useVirtual) return
     const el = body.current
     if (!el) return
     if (following) el.scrollTop = el.scrollHeight
     measure()
-  }, [rows, following, measure])
+  }, [rows, following, measure, useVirtual])
 
   const jump = () => {
+    if (useVirtual) {
+      listRef.current?.scrollToEnd({ animated: !reduced })
+      return
+    }
     const el = body.current
     el?.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" })
   }
@@ -247,6 +283,64 @@ function LogView({ lines, follow = true, classNames = {}, className, ...props }:
             <p className="px-4 py-6 text-center font-sans text-caption text-text-muted">
               {l.logEmpty}
             </p>
+          ) : useVirtual ? (
+            <LegendList
+              ref={attachList}
+              data={rows}
+              keyExtractor={(_, i) => String(i)}
+              estimatedItemSize={20}
+              estimatedListSize={{ width: 640, height: 320 }}
+              showImmediately
+              recycleItems
+              maintainScrollAtEnd={following}
+              maintainScrollAtEndThreshold={0.1}
+              extraData={re}
+              style={{ height: "100%" }}
+              renderItem={({ item: r, index: i }) => (
+                <div
+                  data-slot="log-view-line"
+                  data-level={r.level}
+                  className={cn(
+                    "flex gap-3 px-3 hover:bg-bg-elevated sm:px-4",
+                    r.level && BAR[r.level],
+                    classNames.line,
+                  )}
+                >
+                  <span
+                    data-slot="log-view-number"
+                    aria-hidden
+                    style={{ minWidth: `${gutter}ch` }}
+                    className={cn(
+                      "shrink-0 select-none text-right tabular-nums text-text-hint",
+                      classNames.number,
+                    )}
+                  >
+                    {i + 1}
+                  </span>
+                  {r.time && (
+                    <span
+                      data-slot="log-view-time"
+                      className={cn(
+                        "hidden shrink-0 tabular-nums text-text-muted sm:inline",
+                        classNames.time,
+                      )}
+                    >
+                      {r.time}
+                    </span>
+                  )}
+                  <span
+                    data-slot="log-view-text"
+                    className={cn(
+                      "min-w-0 flex-1 whitespace-pre-wrap text-text-primary [overflow-wrap:anywhere]",
+                      r.level === "error" && "text-accent-red",
+                      classNames.text,
+                    )}
+                  >
+                    <Highlighted text={r.text} re={re} />
+                  </span>
+                </div>
+              )}
+            />
           ) : (
             rows.map((r, i) => (
               <div

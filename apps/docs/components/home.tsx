@@ -1,8 +1,9 @@
 "use client"
 import { CheckIcon, CopyIcon, XIcon } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 import { useId, useState } from "react"
 
-const RUNNERS = ["bunx", "npx", "pnpm"] as const
+const RUNNERS = ["npx", "bunx", "pnpm"] as const
 type Runner = (typeof RUNNERS)[number]
 
 const COMMANDS = [
@@ -14,18 +15,19 @@ const COMMANDS = [
         : `${r} create-dobby-kit@latest my-app`,
   },
   {
-    label: "MCP server",
+    label: "Add UI",
     command: (r: Runner) =>
-      r === "bunx"
-        ? "claude mcp add dobby-kit -- bunx @dobbykit/mcp"
-        : r === "npx"
-          ? "claude mcp add dobby-kit -- npx -y @dobbykit/mcp"
-          : "claude mcp add dobby-kit -- pnpm --silent --package=@dobbykit/mcp dlx dobby-kit-mcp",
+      r === "pnpm"
+        ? "pnpm dlx @dobbykit/cli add button card dialog"
+        : `${r} @dobbykit/cli add button card dialog`,
+  },
+  {
+    label: "MCP",
+    command: (r: Runner) => (r === "pnpm" ? "pnpm dlx @dobbykit/mcp" : `${r} @dobbykit/mcp`),
   },
 ] as const
 
-/** Copies `text` and shows a check for two seconds. */
-function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, label }: { text: string; label?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
   return (
     <button
@@ -43,52 +45,67 @@ function CopyButton({ text }: { text: string }) {
         state === "copied"
           ? "Copied"
           : state === "failed"
-            ? "Copy failed, select the command"
-            : "Copy command"
+            ? "Copy failed"
+            : (label ?? "Copy command")
       }
-      title={state === "failed" ? "Copy failed, select the command" : undefined}
-      className="grid size-8 shrink-0 place-items-center rounded-md text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
+      className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-secondary hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
     >
       {state === "copied" ? (
-        <CheckIcon className="size-4" />
+        <CheckIcon className="size-3.5 text-dobby dark:text-[#3fe08a]" />
       ) : state === "failed" ? (
-        <XIcon className="size-4" />
+        <XIcon className="size-3.5" />
       ) : (
-        <CopyIcon className="size-4" />
+        <CopyIcon className="size-3.5" />
       )}
+      {label ? <span>{state === "copied" ? "Copied" : label}</span> : null}
     </button>
   )
 }
 
-/** The two commands a visitor runs first: the scaffolder, then the MCP server. */
-export function Commands() {
+export function Commands({ scope = "hero" }: { scope?: string }) {
   const [tab, setTab] = useState(0)
-  const [runner, setRunner] = useState<Runner>("bunx")
+  const [runner, setRunner] = useState<Runner>("npx")
   const id = useId()
   const current = COMMANDS[tab] ?? COMMANDS[0]
   const text = current.command(runner)
+
   return (
-    <div className="w-full max-w-xl overflow-hidden rounded-xl border border-fd-border bg-fd-card">
-      <div className="flex items-center justify-between gap-2 border-b border-fd-border px-2">
-        <div role="tablist" aria-label="Get started" className="flex gap-1">
-          {COMMANDS.map((c, i) => (
-            <button
-              key={c.label}
-              type="button"
-              role="tab"
-              id={`${id}-tab-${i}`}
-              aria-selected={tab === i}
-              aria-controls={`${id}-panel`}
-              onClick={() => setTab(i)}
-              className="-mb-px border-b-2 border-transparent px-2.5 py-2.5 text-sm text-fd-muted-foreground transition-colors hover:text-fd-foreground aria-selected:border-fd-foreground aria-selected:text-fd-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fd-ring"
-            >
-              {c.label}
-            </button>
-          ))}
+    <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-fd-border bg-fd-card text-left shadow-[0_8px_28px_-14px_rgba(24,23,21,0.08)] dark:shadow-none">
+      <div className="flex items-center justify-between gap-2 border-b border-fd-border px-2.5 py-2">
+        <div role="tablist" aria-label="Install commands" className="flex items-center gap-1">
+          {COMMANDS.map((c, i) => {
+            const active = tab === i
+            return (
+              <button
+                key={c.label}
+                type="button"
+                role="tab"
+                id={`${id}-tab-${i}`}
+                aria-selected={active}
+                aria-controls={`${id}-panel`}
+                onClick={() => setTab(i)}
+                className={`relative rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                  active
+                    ? "text-fd-foreground"
+                    : "text-fd-muted-foreground hover:text-fd-foreground"
+                }`}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId={`cmd-tab-${scope}`}
+                    transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                    className="absolute inset-0 rounded-lg bg-fd-secondary"
+                  />
+                ) : null}
+                <span className="relative z-10">{c.label}</span>
+              </button>
+            )
+          })}
         </div>
+
         <fieldset
           aria-label="Package runner"
-          className="flex items-center gap-0.5 rounded-md border border-fd-border p-0.5"
+          className="flex items-center gap-0.5 rounded-lg border border-fd-border p-0.5"
         >
           {RUNNERS.map((r) => (
             <button
@@ -96,9 +113,9 @@ export function Commands() {
               type="button"
               aria-pressed={runner === r}
               onClick={() => setRunner(r)}
-              className={`rounded px-1.5 py-0.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-fd-ring ${
+              className={`rounded-md px-2 py-0.5 font-mono text-[11px] transition-colors ${
                 runner === r
-                  ? "bg-fd-secondary text-fd-foreground"
+                  ? "bg-fd-secondary font-medium text-fd-foreground"
                   : "text-fd-muted-foreground hover:text-fd-foreground"
               }`}
             >
@@ -107,17 +124,29 @@ export function Commands() {
           ))}
         </fieldset>
       </div>
+
       <div
         role="tabpanel"
         id={`${id}-panel`}
         aria-labelledby={`${id}-tab-${tab}`}
-        className="flex items-center gap-3 py-2 pr-2 pl-4"
+        className="flex items-center gap-2 py-2.5 pr-2.5 pl-4"
       >
-        <code className="min-w-0 flex-1 py-1.5 text-sm break-all sm:overflow-x-auto sm:break-normal sm:whitespace-nowrap">
-          <span className="text-fd-muted-foreground select-none">$ </span>
-          {text}
-        </code>
-        <CopyButton text={text} />
+        <div className="min-w-0 flex-1 overflow-x-auto py-0.5">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.code
+              key={text}
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -3 }}
+              transition={{ duration: 0.14 }}
+              className="block text-[13.5px] whitespace-nowrap text-fd-foreground"
+            >
+              <span className="text-fd-muted-foreground select-none">$ </span>
+              {text}
+            </motion.code>
+          </AnimatePresence>
+        </div>
+        <CopyButton text={text} label="Copy" />
       </div>
     </div>
   )

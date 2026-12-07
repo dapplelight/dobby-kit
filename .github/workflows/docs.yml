@@ -1,6 +1,6 @@
 # Builds the docs site (apps/docs, Fumadocs + Next static export) on every PR
 # that touches it, so broken docs fail CI. On main it also deploys to the
-# Cloudflare Pages project signet-docs (signet.dapplelight.in).
+# Cloudflare Pages project dobbykit-docs (dobbykit.dapplelight.in).
 #
 # Needs two repo secrets: CLOUDFLARE_API_TOKEN (an API token with
 # "Cloudflare Pages: Edit") and CLOUDFLARE_ACCOUNT_ID. PR builds use neither.
@@ -43,7 +43,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/docs/out --project-name signet-docs --branch main
+          command: pages deploy apps/docs/out --project-name dobbykit-docs --branch main
 
   # A red PR gets one comment with the failed job's log tail (failure-comment.yml).
   failure-comment:

@@ -1,19 +1,42 @@
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist_Mono, Hanken_Grotesk } from "next/font/google"
 import { Provider } from "@/components/provider"
 import { appName } from "@/lib/shared"
 import "./global.css"
 
-export const metadata: Metadata = { title: { default: appName, template: `%s | ${appName}` } }
+export const metadata: Metadata = {
+  metadataBase: new URL("https://dobbykit.dapplelight.in"),
+  title: {
+    default: `${appName} — Write the business logic. Dobby Kit ships the rest.`,
+    template: `%s | ${appName}`,
+  },
+  description:
+    "Open-source full-stack TypeScript kit from Dobby: UI built on Vercel ui-sdk, Hono auth, 12-gateway payments, encrypted Drizzle DB, AI spend caps, workflows, and MCP by default.",
+  openGraph: {
+    type: "website",
+    siteName: appName,
+    url: "https://dobbykit.dapplelight.in",
+    title: "Dobby Kit — Write the business logic. Dobby Kit ships the rest.",
+    description:
+      "Full-stack TypeScript for Web, React Native, Desktop, and Workers — UI on Vercel ui-sdk, Hono auth, 12-gateway payments, encrypted DB, AI budgets, and MCP.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@trydobby",
+    creator: "@trydobby",
+    title: "Dobby Kit — Write the business logic. Dobby Kit ships the rest.",
+    description:
+      "Open-source full-stack TypeScript kit from Dobby: Vercel ui-sdk, Hono auth, 12-gateway payments, encrypted Drizzle DB, AI spend caps, and MCP.",
+  },
+}
 
-/** Geist, as on shadcn/ui and Vercel's docs. */
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
+const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-sans-ui" })
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
 
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <body className="flex flex-col min-h-screen antialiased">
+      <body className="flex min-h-screen flex-col antialiased">
         <Provider>{children}</Provider>
       </body>
     </html>

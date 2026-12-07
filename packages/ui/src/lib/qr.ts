@@ -14,7 +14,11 @@ export type QrErrorCorrectionLevel = QrErrorCorrectionCode | QrErrorCorrectionNa
 /** Standard 4-module quiet zone required by ISO/IEC 18004. */
 export const QR_QUIET_ZONE = 4
 
-/** Maximum UTF-8 byte payload per error-correction level (Version 40, byte mode). */
+/**
+ * Maximum byte-mode payload per error-correction level (Version 40, ASCII / ISO-8859-1).
+ * Non-ASCII UTF-8 payloads emit a 12-bit UTF-8 ECI header (ECI 26), reducing
+ * Version 40 capacity by 1 byte per level (2952 / 2330 / 1662 / 1272).
+ */
 export const QR_CAPACITY_BYTES: Readonly<Record<QrErrorCorrectionCode, number>> = {
   L: 2953,
   M: 2331,
@@ -182,10 +186,36 @@ function reedSolomonRemainder(data: Uint8Array, divisor: Uint8Array): Uint8Array
   return result
 }
 
+const ECI_MODE_INDICATOR = 0b0111
+const BYTE_MODE_INDICATOR = 0b0100
+const UTF8_ECI_ASSIGNMENT = 26
+const UTF8_ECI_HEADER_BITS = 12
+
+function needsUtf8Eci(bytes: Uint8Array): boolean {
+  for (const byte of bytes) {
+    if (byte >= 0x80) return true
+  }
+  return false
+}
+
+function getSegmentHeaderBits(version: number, useUtf8Eci: boolean): number {
+  return (useUtf8Eci ? UTF8_ECI_HEADER_BITS : 0) + 4 + (version < 10 ? 8 : 16)
+}
+
+function getMaxByteCapacity(
+  version: number,
+  level: QrErrorCorrectionCode,
+  useUtf8Eci: boolean,
+): number {
+  const capacityBits = getNumDataCodewords(version, level) * 8
+  return Math.floor((capacityBits - getSegmentHeaderBits(version, useUtf8Eci)) / 8)
+}
+
 function buildDataCodewords(
   bytes: Uint8Array,
   version: number,
   level: QrErrorCorrectionCode,
+  useUtf8Eci: boolean,
 ): Uint8Array {
   const dataCapacity = getNumDataCodewords(version, level)
   const capacityBits = dataCapacity * 8
@@ -196,8 +226,14 @@ function buildDataCodewords(
     }
   }
 
+  if (useUtf8Eci) {
+    // ECI mode indicator (0111) + UTF-8 assignment number (26 = 00011010)
+    pushBits(ECI_MODE_INDICATOR, 4)
+    pushBits(UTF8_ECI_ASSIGNMENT, 8)
+  }
+
   // Byte mode indicator (0100) + character count indicator (8 bits for v1–9, 16 bits for v10–40)
-  pushBits(0b0100, 4)
+  pushBits(BYTE_MODE_INDICATOR, 4)
   pushBits(bytes.length, version < 10 ? 8 : 16)
   for (const b of bytes) {
     pushBits(b, 8)
@@ -559,14 +595,15 @@ function computePenaltyScore(size: number, modules: Uint8Array): number {
 export function encodeQr(value: string, level: QrErrorCorrectionLevel = "medium"): QrMatrix {
   const ecc = normalizeErrorCorrectionLevel(level)
   const bytes = new TextEncoder().encode(value)
-  const maxBytes = QR_CAPACITY_BYTES[ecc]
+  const useUtf8Eci = needsUtf8Eci(bytes)
+  const maxBytes = getMaxByteCapacity(40, ecc, useUtf8Eci)
   if (bytes.length > maxBytes) {
     throw new QrCapacityError(bytes.length, maxBytes, ecc)
   }
 
   let version = 1
   for (; version <= 40; version++) {
-    const headerBits = 4 + (version < 10 ? 8 : 16)
+    const headerBits = getSegmentHeaderBits(version, useUtf8Eci)
     const dataBits = bytes.length * 8
     const capacityBits = getNumDataCodewords(version, ecc) * 8
     if (headerBits + dataBits <= capacityBits) {
@@ -582,7 +619,7 @@ export function encodeQr(value: string, level: QrErrorCorrectionLevel = "medium"
   const isFunction = new Uint8Array(size * size)
 
   drawFunctionPatterns(version, size, modules, isFunction)
-  const dataCodewords = buildDataCodewords(bytes, version, ecc)
+  const dataCodewords = buildDataCodewords(bytes, version, ecc, useUtf8Eci)
   const allCodewords = addEccAndInterleave(dataCodewords, version, ecc)
   drawCodewords(size, modules, isFunction, allCodewords)
 

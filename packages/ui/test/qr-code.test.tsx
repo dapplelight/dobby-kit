@@ -127,6 +127,7 @@ interface ScannedQr {
   level: "L" | "M" | "Q" | "H"
   mask: number
   quietZone: number
+  eci: number | null
 }
 
 /**
@@ -372,7 +373,22 @@ function scanQrSvg(svg: string): ScannedQr {
     return v
   }
 
-  const mode = readBits(4)
+  let eci: number | null = null
+  let mode = readBits(4)
+  if (mode === 0b0111) {
+    const first = readBits(8)
+    if ((first & 0x80) === 0) {
+      eci = first
+    } else if ((first & 0xc0) === 0x80) {
+      eci = ((first & 0x3f) << 8) | readBits(8)
+    } else if ((first & 0xe0) === 0xc0) {
+      eci = ((first & 0x1f) << 16) | readBits(16)
+    } else {
+      throw new Error(`Invalid ECI assignment prefix: ${first}`)
+    }
+    mode = readBits(4)
+  }
+
   if (mode !== 0b0100) throw new Error(`Expected byte mode (4), got ${mode}`)
   const len = readBits(version < 10 ? 8 : 16)
   const payloadBytes = new Uint8Array(len)
@@ -380,12 +396,23 @@ function scanQrSvg(svg: string): ScannedQr {
     payloadBytes[i] = readBits(8)
   }
 
+  let text: string
+  if (eci === 26) {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(payloadBytes)
+  } else if (eci === null || eci === 3) {
+    // ISO/IEC 18004 default byte-mode encoding is ISO/IEC 8859-1.
+    text = Array.from(payloadBytes, (b) => String.fromCharCode(b)).join("")
+  } else {
+    throw new Error(`Unsupported ECI assignment: ${eci}`)
+  }
+
   return {
-    text: new TextDecoder().decode(payloadBytes),
+    text,
     version,
     level,
     mask,
     quietZone,
+    eci,
   }
 }
 
@@ -439,10 +466,61 @@ describe("QrCode encoder and standalone SVG scanner", () => {
     }
   })
 
-  test("round-trip property test across arbitrary UTF-8 payloads and levels", () => {
+  test("emits UTF-8 ECI segment for non-ASCII payloads and omits it for pure ASCII", () => {
+    const ascii = "https://example.com/cafe"
+    const asciiScanned = scanQrSvg(renderQrSvg(encodeQr(ascii, "medium")))
+    expect(asciiScanned.text).toBe(ascii)
+    expect(asciiScanned.eci).toBeNull()
+
+    for (const payload of ["café", "naïve résumé — 日本語 🚀", "€12.50 / café"]) {
+      for (const level of ["L", "M", "Q", "H"] as const) {
+        const scanned = scanQrSvg(renderQrSvg(encodeQr(payload, level)))
+        expect(scanned.text).toBe(payload)
+        expect(scanned.eci).toBe(26)
+        expect(scanned.level).toBe(level)
+      }
+    }
+  })
+
+  test("accounts for 12-bit UTF-8 ECI header in version selection boundaries", () => {
+    // Version 1-L has 19 data codewords (152 bits):
+    // - ASCII: 4 + 8 + 17*8 = 148 bits -> fits in V1
+    // - Non-ASCII UTF-8: 12 + 4 + 8 + 16*8 = 152 bits -> fits in V1; 17 bytes -> V2
+    expect(encodeQr("a".repeat(17), "L").version).toBe(1)
+
+    const utf8AtV1Limit = `${"a".repeat(14)}é` // 16 UTF-8 bytes
+    const v1Matrix = encodeQr(utf8AtV1Limit, "L")
+    expect(v1Matrix.version).toBe(1)
+    expect(scanQrSvg(renderQrSvg(v1Matrix)).text).toBe(utf8AtV1Limit)
+
+    const utf8OverV1Limit = `${"a".repeat(15)}é` // 17 UTF-8 bytes
+    const v2Matrix = encodeQr(utf8OverV1Limit, "L")
+    expect(v2Matrix.version).toBe(2)
+    expect(scanQrSvg(renderQrSvg(v2Matrix)).text).toBe(utf8OverV1Limit)
+
+    // Version 9-L has 232 data codewords (1856 bits):
+    // - ASCII: 230 bytes fits in V9
+    // - Non-ASCII UTF-8: 229 bytes fits in V9; 230 bytes bumps to V10
+    expect(encodeQr("a".repeat(230), "L").version).toBe(9)
+
+    const utf8AtV9Limit = `${"a".repeat(227)}é` // 229 UTF-8 bytes
+    const v9Matrix = encodeQr(utf8AtV9Limit, "L")
+    expect(v9Matrix.version).toBe(9)
+    expect(scanQrSvg(renderQrSvg(v9Matrix)).text).toBe(utf8AtV9Limit)
+
+    const utf8OverV9Limit = `${"a".repeat(228)}é` // 230 UTF-8 bytes
+    const v10Matrix = encodeQr(utf8OverV9Limit, "L")
+    expect(v10Matrix.version).toBe(10)
+    expect(scanQrSvg(renderQrSvg(v10Matrix)).text).toBe(utf8OverV9Limit)
+  })
+
+  test("round-trip property test across arbitrary ASCII and Unicode UTF-8 payloads and levels", () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 160 }),
+        fc.oneof(
+          fc.string({ minLength: 1, maxLength: 160 }),
+          fc.string({ unit: "grapheme", minLength: 1, maxLength: 80 }),
+        ),
         fc.constantFrom("low", "medium", "quartile", "high"),
         (payload, level) => {
           const matrix = encodeQr(payload, level)
@@ -456,7 +534,7 @@ describe("QrCode encoder and standalone SVG scanner", () => {
     )
   })
 
-  test("throws QrCapacityError with exact limits when payload exceeds capacity", () => {
+  test("throws QrCapacityError with exact limits for both ASCII and UTF-8 ECI payloads", () => {
     for (const [level, maxBytes] of Object.entries(QR_CAPACITY_BYTES) as Array<
       ["L" | "M" | "Q" | "H", number]
     >) {
@@ -475,6 +553,24 @@ describe("QrCode encoder and standalone SVG scanner", () => {
       expect(capErr.byteLength).toBe(maxBytes + 1)
       expect(capErr.maxBytes).toBe(maxBytes)
       expect(capErr.level).toBe(level)
+
+      // Non-ASCII UTF-8 payloads emit a 12-bit ECI header, reducing Version 40 capacity by 1 byte
+      const utf8MaxBytes = maxBytes - 1
+      const utf8AtLimit = `é${"a".repeat(utf8MaxBytes - 2)}` // utf8MaxBytes UTF-8 bytes
+      expect(() => encodeQr(utf8AtLimit, level)).not.toThrow()
+
+      const utf8OverLimit = `é${"a".repeat(utf8MaxBytes - 1)}` // utf8MaxBytes + 1 UTF-8 bytes
+      let utf8Caught: unknown
+      try {
+        encodeQr(utf8OverLimit, level)
+      } catch (err) {
+        utf8Caught = err
+      }
+      expect(utf8Caught).toBeInstanceOf(QrCapacityError)
+      const utf8CapErr = utf8Caught as InstanceType<typeof QrCapacityError>
+      expect(utf8CapErr.byteLength).toBe(utf8MaxBytes + 1)
+      expect(utf8CapErr.maxBytes).toBe(utf8MaxBytes)
+      expect(utf8CapErr.level).toBe(level)
     }
   })
 })

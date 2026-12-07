@@ -5,6 +5,6 @@ export const dynamic = "force-static"
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: "https://signet.dapplelight.in/sitemap.xml",
+    sitemap: "https://dobbykit.dapplelight.in/sitemap.xml",
   }
 }

@@ -1,11 +1,13 @@
 // LogView for React Native: draws the same `logView` definition the web LogView
-// draws (ui behaviors/log-view). FlatList renders the rows, onScroll feeds
-// api.measure(), and a new line scrolls to the end while the view is following.
+// draws (ui behaviors/log-view). LegendList renders the rows with item recycling,
+// onScroll feeds api.measure(), and maintainScrollAtEnd sticks to new lines while
+// following.
 // Search marks every match with a count. Colours, radii and sizes come from
 // kit-tokens/native, text is monospace. Reduced motion (AccessibilityInfo) stops
 // the live dot's pulse and the jump button's fade and scroll animation.
 // Copy-all needs a clipboard, which React Native does not ship: pass `onCopy`
 // (for example `Clipboard.setString` from expo-clipboard) to show the button.
+
 import { nativeTheme, type ThemeName } from "@dobbykit/tokens/native"
 import {
   countMatches,
@@ -19,11 +21,11 @@ import {
   splitMatches,
   toLine,
 } from "@dobbykit/ui/behaviors/log-view"
+import { LegendList, type LegendListRef } from "@legendapp/list/react-native"
 import * as React from "react"
 import {
   AccessibilityInfo,
   Animated,
-  FlatList,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   Platform,
@@ -189,7 +191,7 @@ export function LogView({
   const { width } = useWindowDimensions()
   const showTime = width >= 640
 
-  const list = React.useRef<FlatList<LogLine>>(null)
+  const list = React.useRef<LegendListRef>(null)
   const rows = React.useMemo(() => lines.map(toLine), [lines])
   const re = React.useMemo(() => queryRegex(query), [query])
   const matches = React.useMemo(() => countMatches(rows, re), [rows, re])
@@ -341,18 +343,23 @@ export function LogView({
       </View>
 
       <View style={[{ height }, bodyStyle]}>
-        <FlatList
+        <LegendList
           ref={list}
           data={rows as LogLine[]}
           extraData={query}
           keyExtractor={(_, i) => String(i)}
+          estimatedItemSize={22}
+          estimatedListSize={{ width: Math.max(width, 320), height }}
+          showImmediately
+          recycleItems
+          maintainScrollAtEnd={following}
+          maintainScrollAtEndThreshold={0.1}
           accessibilityRole="list"
           accessibilityLabel={l.list}
           onScroll={onScroll}
           scrollEventThrottle={32}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
-          onContentSizeChange={() => following && list.current?.scrollToEnd({ animated: false })}
           contentContainerStyle={{ paddingVertical: 8, flexGrow: 1 }}
           ListEmptyComponent={
             <Text

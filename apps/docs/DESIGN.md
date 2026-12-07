@@ -73,7 +73,7 @@ components:
 
 # Design System: Dobby Kit docs
 
-Dobby Kit is the name; packages are `@dobbykit/*` (scaffolder `create-dobby-kit`), the command is `dobby-kit` and the repo is `dapplelight/dobby-kit`. The domain stays `signet.dapplelight.in`.
+Dobby Kit is the name; packages are `@dobbykit/*` (scaffolder `create-dobby-kit`), the command is `dobby-kit`, the repo is `dapplelight/dobby-kit`, and the docs domain is `dobbykit.dapplelight.in`.
 
 ## Overview
 
