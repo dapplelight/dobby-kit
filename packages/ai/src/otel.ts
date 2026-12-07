@@ -110,8 +110,12 @@ const toUnits = (usd: number): number =>
  */
 export function spendUsage(cfg: SpendUsageConfig): OnUsage {
   return (report) => {
-    void Promise.resolve(cfg.spend.record(cfg.subject(report), toUnits(report.costUsd))).catch(
-      () => {},
-    )
+    try {
+      void Promise.resolve(cfg.spend.record(cfg.subject(report), toUnits(report.costUsd))).catch(
+        () => {},
+      )
+    } catch {
+      // deliberately ignored: a broken recorder must not fail a completed AI call
+    }
   }
 }

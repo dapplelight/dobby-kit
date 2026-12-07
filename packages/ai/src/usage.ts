@@ -49,24 +49,28 @@ export type UsageSink = {
  */
 export function analyticsUsage(sink: UsageSink, name = "ai.usage"): OnUsage {
   return (r) => {
-    void Promise.resolve(
-      sink.write([
-        {
-          name,
-          props: {
-            operation: r.operation,
-            provider: r.provider,
-            model: r.model,
-            inputTokens: r.usage?.inputTokens,
-            outputTokens: r.usage?.outputTokens,
-            costUsd: r.costUsd,
-            cacheHit: r.cacheHit ? 1 : undefined,
-            savedUsd: r.savedUsd,
-            durationMs: r.durationMs,
-            key: r.key,
+    try {
+      void Promise.resolve(
+        sink.write([
+          {
+            name,
+            props: {
+              operation: r.operation,
+              provider: r.provider,
+              model: r.model,
+              inputTokens: r.usage?.inputTokens,
+              outputTokens: r.usage?.outputTokens,
+              costUsd: r.costUsd,
+              cacheHit: r.cacheHit ? 1 : undefined,
+              savedUsd: r.savedUsd,
+              durationMs: r.durationMs,
+              key: r.key,
+            },
           },
-        },
-      ]),
-    ).catch(() => {})
+        ]),
+      ).catch(() => {})
+    } catch {
+      // deliberately ignored: a broken sink must not fail a completed AI call
+    }
   }
 }
