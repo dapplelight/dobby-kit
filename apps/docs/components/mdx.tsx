@@ -7,12 +7,14 @@ import type { MDXComponents } from "mdx/types"
 import { AgentPrompt } from "./agent-prompt"
 import { Demo } from "./demo"
 import { Preview } from "./preview"
+import { TokenSpecimen } from "./token-specimen"
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     Preview,
     Demo,
+    TokenSpecimen,
     Tabs,
     Step,
     Steps,

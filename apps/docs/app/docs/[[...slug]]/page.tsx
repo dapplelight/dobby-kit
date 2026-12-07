@@ -1,14 +1,39 @@
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page"
 import { createRelativeLink } from "fumadocs-ui/mdx"
-import { MessageSquare, SquarePen } from "lucide-react"
+import { FileText, MessageSquare, SquarePen } from "lucide-react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { MaturityBadge } from "@/components/maturity-badge"
 import { getMDXComponents } from "@/components/mdx"
+import { PackageHeader } from "@/components/package-header"
 import { PageActions } from "@/components/page-actions"
 import { SidebarButton } from "@/components/sidebar-button"
 import { getPageImageUrl, gitConfig } from "@/lib/shared"
 import { source } from "@/lib/source"
+
+function readPackageMeta(slug?: string[]) {
+  if (slug?.[0] !== "packages" || !slug[1]) return null
+  const pkgDir = slug[1]
+  const pkgJsonPath = join(process.cwd(), "../../packages", pkgDir, "package.json")
+  if (!existsSync(pkgJsonPath)) return null
+  try {
+    const pkg = JSON.parse(readFileSync(pkgJsonPath, "utf8")) as {
+      name?: string
+      version?: string
+    }
+    if (!pkg.name || !pkg.version) return null
+    return {
+      name: pkg.name,
+      version: pkg.version,
+      npmUrl: `https://www.npmjs.com/package/${pkg.name}`,
+      sourceUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}/tree/${gitConfig.branch}/packages/${pkgDir}`,
+    }
+  } catch {
+    return null
+  }
+}
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params
@@ -16,6 +41,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   if (!page) notFound()
 
   const MDX = page.data.body
+  const pkgMeta = readPackageMeta(params.slug)
   const markdownUrl = `/llms.mdx${page.url}.md`
   const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`
   const sourcePath = `apps/docs/content/docs/${encodeURI(page.path)}`
@@ -47,6 +73,15 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
               <MessageSquare className="size-3.5" />
               Give feedback
             </a>
+            <a
+              href="/llms.txt"
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1.5 hover:text-fd-foreground"
+            >
+              <FileText className="size-3.5" />
+              llms.txt
+            </a>
           </div>
         ),
       }}
@@ -59,6 +94,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         <PageActions markdownUrl={markdownUrl} githubUrl={githubUrl} />
       </div>
       <DocsDescription className="mb-6 text-[1rem]">{page.data.description}</DocsDescription>
+      {pkgMeta && <PackageHeader {...pkgMeta} />}
       {page.data.maturity && <MaturityBadge level={page.data.maturity} />}
       <DocsBody>
         <MDX
