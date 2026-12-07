@@ -1,0 +1,27 @@
+# Post-publish live npm smoke oracle: exercises create-dobby-kit@latest and
+# @dobbykit/cli@latest directly from registry.npmjs.org across starters and
+# platforms. Run manually after a release, or nightly to catch registry drift.
+name: live-npm-smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: npm dist-tag or version to smoke-test
+        default: latest
+        required: false
+  schedule:
+    - cron: "0 4 * * *"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Run live npm smoke oracle
+        env:
+          ORACLE_NPM_TAG: ${{ inputs.tag || 'latest' }}
+        run: bun run test:oracles:live
