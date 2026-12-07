@@ -1,13 +1,12 @@
 {
   "name": "@dobbykit/native",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
   "description": "Dobby Kit for React Native: kit parts drawn from shared behaviour definitions with RN primitives and native tokens.",
   "homepage": "https://github.com/dapplelight/dobby-kit",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dapplelight/dobby-kit.git",
+    "url": "git+https://github.com/dapplelight/dobby-kit.git",
     "directory": "packages/native"
   },
   "publishConfig": {
@@ -19,22 +18,31 @@
     "dist",
     "README.md"
   ],
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./primitives": "./src/ui-sdk.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./primitives": {
+      "types": "./dist/ui-sdk.d.ts",
+      "import": "./dist/ui-sdk.js"
+    }
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepublishOnly": "bun run build",
     "typecheck": "tsc --noEmit",
     "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts && bun run test/screen-tile.ts && bun run test/compare-slider.ts && bun run test/pin-comment.ts && bun run test/pin-comment-render.tsx && bun run test/custom-parts.tsx && bun run test/basics-2.tsx && bun run test/popups.tsx"
   },
   "dependencies": {
-    "@dobbykit/tokens": "workspace:*",
-    "@dobbykit/ui": "workspace:*",
-    "@ui-sdk/core": "file:vendor/ui-sdk-core-48d03005.tgz"
+    "@dobbykit/ui-sdk-core": "0.1.0-beta.19.dobby.b34349d2",
+    "@dobbykit/ui-sdk-react-native": "0.1.0-beta.19.dobby.b34349d2"
   },
   "peerDependencies": {
+    "@dobbykit/tokens": ">=0.4.0",
+    "@dobbykit/ui": ">=0.14.0",
     "react": ">=19.0.0",
     "react-native": ">=0.86"
   },

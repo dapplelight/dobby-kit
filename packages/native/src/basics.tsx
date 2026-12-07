@@ -131,7 +131,7 @@ export function Switch({ label, ...rest }: SwitchProps) {
     <SdkSwitch
       {...props}
       aria-label={label}
-      style={(s) => ({
+      style={(s: { checked: boolean; disabled: boolean }) => ({
         width: 46,
         height: 28,
         borderRadius: 14,
@@ -142,7 +142,7 @@ export function Switch({ label, ...rest }: SwitchProps) {
       })}
     >
       <SwitchThumb
-        style={(s) => ({
+        style={(s: { checked: boolean; disabled: boolean }) => ({
           width: 24,
           height: 24,
           borderRadius: 12,
@@ -186,7 +186,7 @@ export function Tabs({ items, theme, scheme, ...props }: TabsProps) {
           <TabsTab
             key={i.value}
             value={i.value}
-            style={(s) => ({
+            style={(s: { selected: boolean }) => ({
               flex: 1,
               height: 34,
               borderRadius: t.radius.md,

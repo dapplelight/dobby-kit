@@ -31,6 +31,7 @@ const ORDER = [
   "db",
   "payments",
   "ui",
+  "native",
   "server",
   "ai",
   "spec",

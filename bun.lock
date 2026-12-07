@@ -95,7 +95,7 @@
     },
     "packages/ai": {
       "name": "@dobbykit/ai",
-      "version": "0.6.10",
+      "version": "0.6.11",
       "devDependencies": {
         "@ai-sdk/react": "^4.0.180",
         "@dobbykit/lib": "^0.4.0",
@@ -144,7 +144,7 @@
     },
     "packages/create-dobby-kit": {
       "name": "create-dobby-kit",
-      "version": "0.9.11",
+      "version": "0.9.13",
       "bin": {
         "create-dobby-kit": "./src/index.ts",
       },
@@ -159,10 +159,9 @@
     },
     "packages/db": {
       "name": "@dobbykit/db",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "bin": {
         "dobby-kit-db-check": "./dist/migrations/cli.js",
-        "signet-db-check": "./dist/migrations/cli.js",
       },
       "devDependencies": {
         "@dobbykit/lib": "^0.4.0",
@@ -187,7 +186,7 @@
     },
     "packages/lib": {
       "name": "@dobbykit/lib",
-      "version": "0.4.14",
+      "version": "0.4.15",
       "devDependencies": {
         "@tanstack/react-form": "^1.33.5",
         "@tanstack/react-query": "^5.108.0",
@@ -208,11 +207,10 @@
     },
     "packages/mcp": {
       "name": "@dobbykit/mcp",
-      "version": "0.1.15",
+      "version": "0.1.17",
       "bin": {
         "kit-mcp": "./dist/bin.js",
         "dobby-kit-mcp": "./dist/bin.js",
-        "signet-mcp": "./dist/bin.js",
       },
       "dependencies": {
         "@dobbykit/server": "^0.7.0",
@@ -233,9 +231,8 @@
       "name": "@dobbykit/native",
       "version": "0.0.0",
       "dependencies": {
-        "@dobbykit/tokens": "workspace:*",
-        "@dobbykit/ui": "workspace:*",
-        "@ui-sdk/core": "file:vendor/ui-sdk-core-48d03005.tgz",
+        "@dobbykit/ui-sdk-core": "0.1.0-beta.19.dobby.b34349d2",
+        "@dobbykit/ui-sdk-react-native": "0.1.0-beta.19.dobby.b34349d2",
       },
       "devDependencies": {
         "@types/react": "^19.3.0",
@@ -243,6 +240,8 @@
         "react-native": "0.88.1",
       },
       "peerDependencies": {
+        "@dobbykit/tokens": ">=0.4.0",
+        "@dobbykit/ui": ">=0.14.0",
         "react": ">=19.0.0",
         "react-native": ">=0.86",
       },
@@ -259,10 +258,9 @@
     },
     "packages/server": {
       "name": "@dobbykit/server",
-      "version": "0.7.12",
+      "version": "0.7.13",
       "bin": {
         "dobby-kit-doctor": "./dist/doctor/cli.js",
-        "signet-doctor": "./dist/doctor/cli.js",
       },
       "devDependencies": {
         "@modelcontextprotocol/client": "^2.4.0",
@@ -324,7 +322,7 @@
       "peerDependencies": {
         "@dobbykit/payments": "^0.1.0",
         "@dobbykit/server": "^0.5.0 || ^0.6.0 || ^0.7.0",
-        "@dobbykit/ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0",
+        "@dobbykit/ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.11.0 || ^0.12.0",
         "@playwright/test": ">=1.50.0",
         "ai": ">=7.0.0",
         "react": ">=19.0.0",
@@ -351,7 +349,7 @@
     },
     "packages/ui": {
       "name": "@dobbykit/ui",
-      "version": "0.12.3",
+      "version": "0.14.0",
       "dependencies": {
         "@ui-sdk/core": "0.1.0-beta.2",
         "@ui-sdk/react": "0.1.0-beta.2",
@@ -541,6 +539,10 @@
     "@dobbykit/tokens": ["@dobbykit/tokens@workspace:packages/tokens"],
 
     "@dobbykit/ui": ["@dobbykit/ui@workspace:packages/ui"],
+
+    "@dobbykit/ui-sdk-core": ["@dobbykit/ui-sdk-core@0.1.0-beta.19.dobby.b34349d2", "", {}, "sha512-FAkkzIqViYoaQSFn30cTUli5t8SAhyxNoRJmELzXN38qdEXAMQy+EgJ+WBtcAEzokwN1LoX9qDzJ0bLbNnBR5Q=="],
+
+    "@dobbykit/ui-sdk-react-native": ["@dobbykit/ui-sdk-react-native@0.1.0-beta.19.dobby.b34349d2", "", { "peerDependencies": { "@dobbykit/ui-sdk-core": "0.1.0-beta.19.dobby.b34349d2", "@types/react": ">=19.2.10", "react": ">=19.2", "react-native": ">=0.86" }, "optionalPeers": ["@types/react"] }, "sha512-liqCBinhSzrDptcT4DDlhw/ntD8M4kmpZez11Bolf0iOcyWbq+8jYqlUhY2I0UdkLzDx3a12GRBtk1vhpht/zQ=="],
 
     "@electric-sql/pglite": ["@electric-sql/pglite@0.5.16", "", {}, "sha512-Nj8KcIsJL748W408U2N8q4+9IlONdpRIU8MJypIAAINMJ5nqKyqpX7Mgg/5XKkXiAib3AoZGR6hnJFlrlLBrcg=="],
 
@@ -1060,7 +1062,9 @@
 
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
 
-    "@ui-sdk/core": ["@ui-sdk/core@vendor/ui-sdk-core-48d03005.tgz", {}, "sha512-Dws6JJnxCfnkyUAnvlmyJFHViH14d++0+0L0GgLZWv6UUW8ve9ePLV6ipkCMj//2/BkQmbyByURPfj9eMVTcjw=="],
+    "@ui-sdk/core": ["@ui-sdk/core@0.1.0-beta.2", "", {}, "sha512-y89M4OKL2Oy1IvFS8FEozn/44BJD9FoRjfecWA4XwFhkSuQADcEcI+eoLdfRK1hkrJZhKkHvhJf4Jtfp1y7aJw=="],
+
+    "@ui-sdk/react": ["@ui-sdk/react@0.1.0-beta.2", "", { "peerDependencies": { "@types/react": ">=19.2.10", "@ui-sdk/core": "^0.1.0-beta.2", "react": ">=19", "react-dom": ">=19" }, "optionalPeers": ["@types/react"] }, "sha512-OVOECM3PYGEF69/iOSZ1U0zxv6O6aTWmZuCt88R6c2Ql2ZQxAy+DjFK8o8hyVkRNlYE5nEm357UMOI6bchn70w=="],
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 
@@ -2081,10 +2085,6 @@
     "@babel/types/@babel/helper-validator-identifier": ["@babel/helper-validator-identifier@7.29.17", "", {}, "sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q=="],
 
     "@base-ui/utils/reselect": ["reselect@5.3.0", "", {}, "sha512-XGoLeRAVzUTcJ1qkxPQhDJyIZ5d6zzZD9nT7AEZOaaU9UbWclhycElmhO+VD5bFeLuzhPBaOV2oXC8uG35ZSpg=="],
-
-    "@dobbykit/ui/@ui-sdk/core": ["@ui-sdk/core@0.1.0-beta.2", "", {}, "sha512-y89M4OKL2Oy1IvFS8FEozn/44BJD9FoRjfecWA4XwFhkSuQADcEcI+eoLdfRK1hkrJZhKkHvhJf4Jtfp1y7aJw=="],
-
-    "@dobbykit/ui/@ui-sdk/react": ["@ui-sdk/react@0.1.0-beta.2", "", { "peerDependencies": { "@types/react": ">=19.2.10", "@ui-sdk/core": "^0.1.0-beta.2", "react": ">=19", "react-dom": ">=19" }, "optionalPeers": ["@types/react"] }, "sha512-OVOECM3PYGEF69/iOSZ1U0zxv6O6aTWmZuCt88R6c2Ql2ZQxAy+DjFK8o8hyVkRNlYE5nEm357UMOI6bchn70w=="],
 
     "@img/sharp-wasm32/@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
