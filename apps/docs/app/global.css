@@ -135,3 +135,21 @@ figure.shiki > div:first-child > figcaption {
 figure.shiki > div:first-child svg {
   color: var(--color-fd-muted-foreground);
 }
+
+/* Crisp sidebar active pill & TOC active link (monochrome per DESIGN.md). */
+#nd-sidebar a[data-active="true"] {
+  background: var(--color-fd-secondary);
+  color: var(--color-fd-foreground);
+  font-weight: 500;
+  border-radius: 0.5rem;
+}
+
+#nd-toc a[data-active="true"] {
+  color: var(--color-fd-foreground);
+  font-weight: 500;
+}
+
+/* Hairline vertical rail on Getting Started / Installation steppers. */
+.fd-steps {
+  border-inline-start-color: var(--color-fd-border);
+}

@@ -11,10 +11,10 @@ export function PageActions({
   githubUrl: string
 }) {
   return (
-    <div className="flex shrink-0 items-stretch self-start overflow-hidden rounded-md border bg-fd-secondary">
+    <div className="flex shrink-0 items-stretch self-start overflow-hidden rounded-lg border border-fd-border bg-fd-card">
       <MarkdownCopyButton
         markdownUrl={markdownUrl}
-        className="h-8 rounded-none px-3 text-[13px] hover:bg-fd-accent"
+        className="h-8 rounded-none px-3 text-[13px] font-medium hover:bg-fd-secondary"
       >
         Copy page
       </MarkdownCopyButton>
@@ -23,7 +23,7 @@ export function PageActions({
         markdownUrl={markdownUrl}
         githubUrl={githubUrl}
         aria-label="Open page in…"
-        className={() => "h-8 rounded-none px-2 hover:bg-fd-accent"}
+        className={() => "h-8 rounded-none px-2 hover:bg-fd-secondary"}
       >
         <span className="sr-only">Open page in…</span>
       </ViewOptionsPopover>

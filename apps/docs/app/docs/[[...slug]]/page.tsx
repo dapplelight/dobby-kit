@@ -24,14 +24,9 @@ function readPackageMeta(slug?: string[]) {
       version?: string
     }
     if (!pkg.name || !pkg.version) return null
-    const installCommand =
-      pkg.name === "create-dobby-kit"
-        ? "bunx create-dobby-kit@latest my-app"
-        : `bun add ${pkg.name}`
     return {
       name: pkg.name,
       version: pkg.version,
-      installCommand,
       npmUrl: `https://www.npmjs.com/package/${pkg.name}`,
       sourceUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}/tree/${gitConfig.branch}/packages/${pkgDir}`,
     }
