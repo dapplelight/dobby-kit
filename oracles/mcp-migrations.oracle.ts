@@ -4,8 +4,8 @@
  *   packages/mcp/src/content.ts#packageKey
  *
  * Laws:
- * 1. `packageKey normalizes current and legacy names`: `@dobbykit/x`, `kit-x`, `signet-x`, and
- *    bare `x` all normalize to `x`, and `create-signet-app` normalizes to `create-dobby-kit`.
+ * 1. `packageKey normalizes current and legacy names`: `@dobbykit/x`, `kit-x`, `signet-x` (legacy-name), and
+ *    bare `x` all normalize to `x`, and `create-signet-app` (legacy-name) normalizes to `create-dobby-kit`.
  * 2. `migration returns 1.0.0 release notes for every public package`: querying
  *    `migration("0.1.0", "1.0.0", pkg)` returns the `1.0.0` entry with breaking notes for every
  *    package, and an empty range (`migration("1.0.0", "1.0.0", pkg)`) returns zero entries.
@@ -35,7 +35,7 @@ const PKG_KEYS = [
 
 type KeyHistory = {
   pkg: (typeof PKG_KEYS)[number]
-  prefix: "@dobbykit/" | "kit-" | "signet-" | ""
+  prefix: "@dobbykit/" | "kit-" | "signet-" | "" // legacy-name
 }
 
 oracleProperty<KeyHistory, KeyHistory, { expected: string }>({
@@ -43,7 +43,7 @@ oracleProperty<KeyHistory, KeyHistory, { expected: string }>({
   owns: ["packages/mcp/src/content.ts#packageKey"],
   law: {
     statement:
-      "packageKey strips @dobbykit/, kit-, and legacy signet- prefixes to the canonical short package key.",
+      "packageKey strips @dobbykit/, kit-, and legacy signet- prefixes to the canonical short package key.", // legacy-name
     authority: "packages/mcp/src/content.ts#packageKey",
     limits: "Tests all 13 scoped packages across all prefix styles.",
   },
@@ -53,7 +53,7 @@ oracleProperty<KeyHistory, KeyHistory, { expected: string }>({
       prefix: fc.constantFrom(
         "@dobbykit/" as const,
         "kit-" as const,
-        "signet-" as const,
+        "signet-" as const, // legacy-name
         "" as const,
       ),
     }),
@@ -68,9 +68,9 @@ oracleProperty<KeyHistory, KeyHistory, { expected: string }>({
         build: () => ({ pkg: "server", prefix: "@dobbykit/" }),
       },
       {
-        name: "legacy signet-db",
+        name: "legacy signet-db", // legacy-name
         enters: ["legacy"],
-        build: () => ({ pkg: "db", prefix: "signet-" }),
+        build: () => ({ pkg: "db", prefix: "signet-" }), // legacy-name
       },
       { name: "bare ui", enters: ["bare"], build: () => ({ pkg: "ui", prefix: "" }) },
     ],

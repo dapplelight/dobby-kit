@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "typecheck": "bun run --filter '*' typecheck",
-    "test:oracles": "vitest run --config vitest.oracle.config.ts",
+    "test:oracles": "bun run --cwd packages/mcp gen && vitest run --config vitest.oracle.config.ts",
     "gen:api": "bun run scripts/gen-api.ts",
     "changes": "bun run scripts/changes.ts",
     "build:all": "bun run --cwd packages/tokens build && bun run --cwd packages/lib build && bun run --cwd packages/ui build && bun run --cwd packages/native build && bun run --cwd packages/server build && bun run --cwd packages/spec build && bun run --cwd packages/ai build && bun run --cwd packages/db build && bun run --cwd packages/payments build && bun run --cwd packages/test build && bun run --cwd packages/mcp build && bun run --cwd packages/cli build",

@@ -166,8 +166,11 @@ export function isPrivateAddress(ip: string): boolean {
   const left = head ? head.split(":") : []
   const right = tail ? tail.split(":") : []
   if (!lower.includes("::") && left.length !== 8) return true
+  if (lower.includes("::") && left.length + right.length >= 8) return true
+  const rawExplicit = [...left, ...right]
+  if (rawExplicit.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return true
   const groups = [...left, ...Array(8 - left.length - right.length).fill("0"), ...right].map((g) =>
-    Number.parseInt(g || "0", 16),
+    Number.parseInt(g, 16),
   )
   if (groups.length !== 8 || groups.some((g) => Number.isNaN(g) || g > 0xffff)) return true
   const first = groups[0] as number

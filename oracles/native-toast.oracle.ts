@@ -94,7 +94,7 @@ oracleProperty<ToastHistory, ToastHistory, { ok: true }>({
     try {
       for (const a of h.actions) {
         if (a.kind === "show") {
-          const id = toast.show({ title: a.title, duration: 0 })
+          const id = toast.show(a.title, { duration: Number.POSITIVE_INFINITY })
           modelIds.push(id)
           expectedNotifications++
         } else if (a.kind === "dismiss-unknown") {
@@ -113,7 +113,7 @@ oracleProperty<ToastHistory, ToastHistory, { ok: true }>({
       }
       unsub()
       const beforeAfterUnsub = notifications
-      const extraId = toast.show({ title: "After unsub", duration: 0 })
+      const extraId = toast.show("After unsub", { duration: Number.POSITIVE_INFINITY })
       toast.dismiss(extraId)
       if (notifications !== beforeAfterUnsub) {
         issue = "subscriber notified after unsubscribe"
