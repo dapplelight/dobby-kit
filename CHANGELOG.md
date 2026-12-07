@@ -5,6 +5,15 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### all packages: Dobby Kit 1.0.0 (kit-config 1.0.0, kit-tokens 1.0.0, kit-lib 1.0.0, kit-db 1.0.0, kit-payments 1.0.0, kit-ui 1.0.0, kit-native 1.0.0, kit-server 1.0.0, kit-ai 1.0.0, kit-spec 1.0.0, kit-mcp 1.0.0, kit-test 1.0.0, kit-cli 1.0.0, create-dobby-kit 1.0.0)
+
+First stable `1.0.0` release across all 14 public `@dobbykit/*` packages and `create-dobby-kit`:
+
+- **Breaking:** Unified `dobbykit` naming across symbols, HTTP headers, SQL tables, CLI config, and MCP URIs, removed legacy page `blocks/*`, and trimmed built-in themes to `dobby.css`.
+- Public `@dobbykit/native` React Native primitives & kit components backed by `@dobbykit/ui-sdk-core` and `@dobbykit/ui-sdk-react-native`, plus public `@dobbykit/cli` and `@dobbykit/test`.
+- Real Razorpay and Stripe subscription checkout, live env validation, and webhook inbox retries in `@dobbykit/payments` and `create-dobby-kit`.
+- All internal `@dobbykit/*` peer dependencies, dependencies, and `create-dobby-kit` templates updated to `^1.0.0`.
+
 ### cli, create-dobby-kit, ui: deep TanStack Oracles and setup bug fixes
 
 - **@dobbykit/cli**: replaced `Bun.which`/`Bun.spawnSync` in `merge3`/`upgrade` with `node:child_process` `spawnSync` so `npx dobby-kit upgrade` works under Node.js; added `yarn.lock` detection in `packageManager()`; added dependency-cycle detection in `resolve()`; cleared `res.refused` when `add(..., { force: true })` overwrites files; wrapped malformed `dobbykit.json` parse errors in `DobbyKitCliError`; ignored `undefined` keys in `add(..., { config })`.
