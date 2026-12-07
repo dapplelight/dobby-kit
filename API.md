@@ -268,9 +268,9 @@ Dobby Kit design tokens. One theme file per design system; all themes satisfy CO
 
 Dobby Kit component kit — token-driven React primitives.
 
-`import { X } from "@dobbykit/ui/components/<name>"` — 68 components:
+`import { X } from "@dobbykit/ui/components/<name>"` — 69 components:
 
-`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `compare-slider` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `diff-view` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `log-view` · `logo-stack` · `markdown` · `metric-headline` · `pagination` · `pierre-diff` · `pill-group` · `pin-comment` · `popover` · `privacy-mask` · `progress` · `radio-group` · `rich-text-editor` · `schema-form` · `screen-tile` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
+`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `compare-slider` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `diff-view` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `log-view` · `logo-stack` · `markdown` · `metric-headline` · `pagination` · `pierre-diff` · `pill-group` · `pin-comment` · `popover` · `privacy-mask` · `progress` · `qr-code` · `radio-group` · `rich-text-editor` · `schema-form` · `screen-tile` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
 
 Barrel import also works: `import { Button, Card } from "@dobbykit/ui"`.
 
