@@ -240,16 +240,22 @@ export function applyBlocks(text: string, on: ReadonlySet<string>): string {
           .split("|")
           .some((n) => on.has(n))
       : c.split("|").some((n) => on.has(n))
-  const open: boolean[] = []
+  const open: { cond: string; keep: boolean }[] = []
   const out: string[] = []
   for (const line of text.split("\n")) {
     const block = BLOCK.exec(line)
     if (block && known(block[1] as string)) {
-      if (block[2] === "begin") open.push(holds(block[1] as string))
-      else if (open.pop() === undefined) throw new Error(`Unmatched marker: ${line.trim()}`)
+      const cond = block[1] as string
+      if (block[2] === "begin") open.push({ cond, keep: holds(cond) })
+      else {
+        const top = open.pop()
+        if (top === undefined) throw new Error(`Unmatched marker: ${line.trim()}`)
+        if (top.cond !== cond)
+          throw new Error(`Mismatched marker: opened ${top.cond}:begin, closed ${cond}:end`)
+      }
       continue
     }
-    if (!open.every(Boolean)) continue
+    if (!open.every((o) => o.keep)) continue
     const tag = TAG.exec(line)
     const cond = tag && (tag[1] ?? tag[2] ?? tag[3] ?? tag[4])
     if (!tag || !cond || !known(cond) || !line.slice(0, tag.index).trim()) out.push(line)

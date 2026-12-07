@@ -934,12 +934,18 @@ async function main() {
       dependencies: { ...omit(DEPS, EXT_OMIT), "@dobbykit/lib": "^0.4.13" },
       devDependencies: omit(DEV_DEPS, EXT_DEV_OMIT),
     })
+  const pkgName =
+    appName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, "-")
+      .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "") || "app"
   const final =
     template === "cli"
-      ? JSON.parse(JSON.stringify(CLI_PKG).replaceAll("__APP_NAME__", appName))
+      ? JSON.parse(JSON.stringify(CLI_PKG).replaceAll("__APP_NAME__", pkgName))
       : pkg
   const out = {
-    name: mobile ? `${appName}-server` : appName,
+    name: mobile ? `${pkgName}-server` : pkgName,
     private: true,
     version: "0.1.0",
     type: "module",
@@ -959,7 +965,7 @@ async function main() {
   if (mobile)
     await writeFile(
       join(dest, "mobile/package.json"),
-      `${JSON.stringify({ name: `${appName}-mobile`, private: true, version: "0.1.0", ...MOBILE_PKG }, null, 2)}\n`,
+      `${JSON.stringify({ name: `${pkgName}-mobile`, private: true, version: "0.1.0", ...MOBILE_PKG }, null, 2)}\n`,
     )
 
   const { install, run } = PM[pm]

@@ -13,7 +13,8 @@ export type ScreenDevice = "phone" | "tablet" | "desktop"
 export type ScreenTheme = "light" | "dark"
 
 /** `z` held between the zoom limits. */
-export const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z))
+export const clampZoom = (z: number) =>
+  Number.isNaN(z) ? 1 : Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z))
 
 /** 1.25 reads "125". */
 export const zoomPercent = (zoom: number) => Math.round(zoom * 100)
