@@ -5,6 +5,22 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### db, server, ai, cli, mcp, lib, ui, test (minor): BREAKING — rename remaining Signet APIs, wire names, tables, and prefixes to DobbyKit
+
+- **db:** renamed `SignetDb`, `SignetDbError`, `SignetDbErrorCode`, and `isSignetDbError` to `DobbyKitDb`, `DobbyKitDbError`, `DobbyKitDbErrorCode`, and `isDobbyKitDbError`; renamed `signet_*` SQL tables and `signet-*` prefixes to `dobbykit_*` / `dobbykit-*`; dropped the legacy `signet-db-check` bin alias (use `dobby-kit-db-check`).
+- **server:** renamed `x-signet-*` / `X-Signet-*` headers, `Signet-Webhooks`, `signet-*` KV/job/session/upload prefixes, `SignetMcpOptions`/`createSignetMcpServer`/`signetMcpFetch`/`signetTools`/`signetResources`/`signetPrompts`, and `signetTrace` to `dobbykit` / `DobbyKit` equivalents; dropped the legacy `signet-doctor` bin alias (use `dobby-kit-doctor`).
+- **ai:** renamed `useSignetChat` / `UseSignetChatOptions` to `useDobbyKitChat` / `UseDobbyKitChatOptions`, `signet-ai-*` store prefixes to `dobbykit-ai-*`, and `signet.*` OpenTelemetry attributes to `dobbykit.*`; fixed a race condition in `packages/ai/test/extract.ts`.
+- **cli:** renamed `signet.json` to `dobbykit.json`, `.signet/` to `.dobbykit/`, default component directory `src/components/signet` to `src/components/dobbykit`, and `SignetCliError` to `DobbyKitCliError`.
+- **mcp:** renamed `signet://` resource URIs to `dobbykit://`, `SignetIndex` to `DobbyKitIndex`, and dropped the legacy `signet-mcp` bin alias (use `dobby-kit-mcp` or `kit-mcp`).
+- **lib:** renamed default storage/cookie/session/analytics/offline keys from `signet-*` / `signet:*` to `dobbykit-*` / `dobbykit:*`.
+- **ui:** renamed `SignetMention` to `DobbyKitMention` and default localStorage keys (`signet-theme`, `signet-privacy-mask`, `signet:local-storage`) to `dobbykit-*` / `dobbykit:*`; noted removed page block exports (`./blocks/analytics-dashboard`, `./blocks/list-detail`, `./blocks/settings`, `./blocks/auth-page`, `./blocks/onboarding`, `./blocks/pricing`, `./blocks/checkout-summary`, `./blocks/empty-page`, `./blocks/error-page`).
+- **test:** renamed `/__signet/*` dev routes to `/__dobbykit/*`, `SIGNET_DEMO` to `DOBBYKIT_DEMO`, and `data-signet-dev-overlay` to `data-dobbykit-dev-overlay`.
+
+### ui (minor): BREAKING — rename SignetMention and signet-* storage keys to DobbyKit
+
+- Renamed `SignetMention` to `DobbyKitMention` and default localStorage keys (`signet-theme`, `signet-privacy-mask`, `signet:local-storage`) to `dobbykit-*` / `dobbykit:*`.
+- Removed page block exports (`./blocks/analytics-dashboard`, `./blocks/list-detail`, `./blocks/settings`, `./blocks/auth-page`, `./blocks/onboarding`, `./blocks/pricing`, `./blocks/checkout-summary`, `./blocks/empty-page`, `./blocks/error-page`); compose from `@dobbykit/ui/screens/*` and primitives instead.
+
 ### ui (minor), cli, mcp, create-dobby-kit: remove page blocks before v1.0
 
 - **Breaking (`@dobbykit/ui`)**: Removed the 9 page-level block exports: `./blocks/analytics-dashboard`, `./blocks/auth-page`, `./blocks/checkout-summary`, `./blocks/empty-page`, `./blocks/error-page`, `./blocks/list-detail`, `./blocks/onboarding`, `./blocks/pricing`, and `./blocks/settings`. All 63 components and 19 `screens/*` remain unchanged.

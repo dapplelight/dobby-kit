@@ -22,7 +22,7 @@ Provider-agnostic structured LLM calls with budget caps, caching and failover.
 | `@dobbykit/ai/jev` | JEV_DEFAULT_MODEL, JEV_DEFAULT_MIN_CONFIDENCE, JEV_DEFAULT_TIMEOUT_MS, JEV_DEFAULT_BASE_URL, createJev, JevJson, … | Jev (TypeSafe System One): a classifier that returns a typed decision, never text |
 | `@dobbykit/ai/otel` | otelUsage, onUsageAll, spendUsage, OtelApiLike, OtelUsageConfig, SpendSubject, … | Usage hooks for `onUsage`: put a call's tokens and cost on the active OpenTelemetry span, record spend per user or org, or run several hooks |
 | `@dobbykit/ai/providers/ai-sdk` | modelIdOf, toUsage, aiSdkProvider, workersAiProvider, AiSdkProviderOptions | Vercel AI SDK adapter |
-| `@dobbykit/ai/react` | sumUsage, useSignetChat, UseSignetChatOptions | Client half of `streamChat` |
+| `@dobbykit/ai/react` | sumUsage, useDobbyKitChat, UseDobbyKitChatOptions | Client half of `streamChat` |
 
 ## @dobbykit/config
 
@@ -97,7 +97,7 @@ MCP server that gives AI agents all of Dobby Kit: docs, exports, components, the
 
 | Import | Exports | What |
 |---|---|---|
-| `@dobbykit/mcp` | VERSION, signetMcpOptions, signetMcpOptions, signetMcpOptions, createSignetMcpServer, signetMcpFetch, … | An MCP server that gives agents everything Dobby Kit has: docs, exports, components, themes, scaffolding, convention checks, recipes and migration not |
+| `@dobbykit/mcp` | VERSION, dobbyKitMcpOptions, dobbyKitMcpOptions, dobbyKitMcpOptions, createDobbyKitMcpServer, dobbyKitMcpFetch, … | An MCP server that gives agents everything Dobby Kit has: docs, exports, components, themes, scaffolding, convention checks, recipes and migration not |
 | `@dobbykit/mcp/generated` | — |  |
 | `@dobbykit/mcp/plan` | planPage, PlanTarget, PagePlan | `plan_page`: a page described in words to a file plan |
 
