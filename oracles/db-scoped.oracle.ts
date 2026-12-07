@@ -20,15 +20,16 @@
  * lets a caller override `orgId`/`userId` in insert/update payloads.
  *
  * Laws. `multi-tenant isolation under interleaved operations`: for every sequence of interleaved
- * inserts, selects, updates (by id, cross-org, or unscoped within org), soft deletes, and hard
- * deletes across `orgA`/`orgB`/`orgC`, every operation's result and final per-org database state
- * match an independent reference model, no org ever reads or mutates another org's rows, and
- * encrypted fields stay ciphertext at rest. `member scope dual-key isolation`: `scoped(db, { orgId,
- * userId })` enforces both `orgId` and `userId` predicates simultaneously so neither same-user in
- * another org nor another user in the same org can access a row. `scope guards deny-by-default and
- * audited trail`: invalid scopes, non-tenant tables, cross-tenant writes, unscoped writes without
- * `where`, and missing audit config/actor fail closed with their documented error codes, and
- * `audited()` writes ciphertext-only audit entries.
+ * inserts, selects (including paginated `limit`/`offset` slices), updates (by id, cross-org, or
+ * unscoped within org), soft deletes, and hard deletes across `orgA`/`orgB`/`orgC`, every
+ * operation's result and final per-org database state match an independent reference model, no org
+ * ever reads or mutates another org's rows, and encrypted fields stay ciphertext at rest. `member
+ * scope dual-key isolation`: `scoped(db, { orgId, userId })` enforces both `orgId` and `userId`
+ * predicates simultaneously so neither same-user in another org nor another user in the same org
+ * can access a row. `scope guards deny-by-default and audited trail`: invalid scopes, non-tenant
+ * tables, cross-tenant writes, unscoped writes without `where`, and missing audit config/actor fail
+ * closed with their documented error codes, and `audited()` writes ciphertext-only audit entries
+ * recording exact `rowId` targets and before/after snapshots.
  *
  * Authority: `packages/db/src/scoped.ts` JSDoc and implementation.
  *
@@ -47,7 +48,7 @@ import { createCipher, generateKey, isCiphertext } from "../packages/db/src/ciph
 import * as pgc from "../packages/db/src/columns/pg.ts"
 import { type DobbyKitDb, fromDrizzle } from "../packages/db/src/db.ts"
 import { DobbyKitDbError } from "../packages/db/src/errors.ts"
-import { audited, scoped } from "../packages/db/src/scoped.ts"
+import { audited, type SelectOptions, scoped } from "../packages/db/src/scoped.ts"
 
 const orgItems = pgTable("org_items", {
   id: pgc.id(),
@@ -172,6 +173,7 @@ type OrgId = (typeof ORGS)[number]
 type TenantOp =
   | "insert"
   | "select"
+  | "select-paginated"
   | "select-with-deleted"
   | "update-own"
   | "update-cross-org"
@@ -188,6 +190,8 @@ type TenantStep = {
   slot: number
   titleIdx: number
   hasSecret: boolean
+  limit: number | undefined
+  offset: number | undefined
 }
 
 type TenantHistory = { steps: TenantStep[] }
@@ -208,7 +212,7 @@ type TenantSnap = {
 }
 
 function sortViews(rows: ItemView[]): ItemView[] {
-  return [...rows].sort((a, b) => a.id.localeCompare(b.id))
+  return [...rows].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 }
 
 function pickOtherOrg(org: OrgId, candidate: OrgId): OrgId {
@@ -235,7 +239,7 @@ function modelTenant(h: TenantHistory): TenantSnap {
 
     switch (s.op) {
       case "insert": {
-        const id = `item-${seq++}`
+        const id = `item-${String(seq++).padStart(2, "0")}`
         const row: ItemView = { id, orgId: s.org, title, secret, deleted: false }
         rows.set(id, row)
         orgIdsByOrg[s.org].push(id)
@@ -245,6 +249,14 @@ function modelTenant(h: TenantHistory): TenantSnap {
       case "select": {
         const matched = sortViews([...rows.values()].filter((r) => r.orgId === s.org && !r.deleted))
         stepResults.push(matched.map((r) => `${r.id}:${r.title}:${r.secret ?? "null"}`))
+        break
+      }
+      case "select-paginated": {
+        const matched = sortViews([...rows.values()].filter((r) => r.orgId === s.org && !r.deleted))
+        const start = s.offset ?? 0
+        const sliced =
+          s.limit !== undefined ? matched.slice(start, start + s.limit) : matched.slice(start)
+        stepResults.push(sliced.map((r) => `${r.id}:${r.title}:${r.secret ?? "null"}`))
         break
       }
       case "select-with-deleted": {
@@ -328,7 +340,7 @@ oracleProperty({
   owns: ["packages/db/src/scoped.ts#scoped"],
   law: {
     statement:
-      "Interleaved CRUD operations across multiple org scopes never leak, overwrite, or delete another org's rows, soft-delete hides rows unless withDeleted is set, and encrypted fields stay ciphertext at rest.",
+      "Interleaved CRUD operations across multiple org scopes never leak, overwrite, or delete another org's rows, paginated select with limit/offset matches the reference slice, soft-delete hides rows unless withDeleted is set, and encrypted fields stay ciphertext at rest.",
     authority: "packages/db/src/scoped.ts JSDoc.",
     limits: "Executes against in-process PGlite across 3 tenants (orgA, orgB, orgC).",
   },
@@ -339,6 +351,7 @@ oracleProperty({
           op: fc.constantFrom<TenantOp>(
             "insert",
             "select",
+            "select-paginated",
             "select-with-deleted",
             "update-own",
             "update-cross-org",
@@ -353,6 +366,8 @@ oracleProperty({
           slot: fc.integer({ min: 0, max: 5 }),
           titleIdx: fc.integer({ min: 0, max: 9 }),
           hasSecret: fc.boolean(),
+          limit: fc.option(fc.integer({ min: 0, max: 3 }), { nil: undefined }),
+          offset: fc.option(fc.integer({ min: 0, max: 3 }), { nil: undefined }),
         }),
         { minLength: 1, maxLength: 12 },
       ),
@@ -360,6 +375,7 @@ oracleProperty({
     states: [
       "insert",
       "select",
+      "select-paginated",
       "select-with-deleted",
       "update-own",
       "update-cross-org",
@@ -386,8 +402,26 @@ oracleProperty({
         ],
         build: (): TenantHistory => ({
           steps: [
-            { op: "insert", org: "orgA", otherOrg: "orgB", slot: 0, titleIdx: 1, hasSecret: true },
-            { op: "insert", org: "orgB", otherOrg: "orgA", slot: 0, titleIdx: 2, hasSecret: false },
+            {
+              op: "insert",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 1,
+              hasSecret: true,
+              limit: undefined,
+              offset: undefined,
+            },
+            {
+              op: "insert",
+              org: "orgB",
+              otherOrg: "orgA",
+              slot: 0,
+              titleIdx: 2,
+              hasSecret: false,
+              limit: undefined,
+              offset: undefined,
+            },
             {
               op: "update-cross-org",
               org: "orgB",
@@ -395,6 +429,8 @@ oracleProperty({
               slot: 0,
               titleIdx: 9,
               hasSecret: false,
+              limit: undefined,
+              offset: undefined,
             },
             {
               op: "soft-delete-cross-org",
@@ -403,6 +439,8 @@ oracleProperty({
               slot: 0,
               titleIdx: 0,
               hasSecret: false,
+              limit: undefined,
+              offset: undefined,
             },
             {
               op: "hard-delete-cross-org",
@@ -411,6 +449,8 @@ oracleProperty({
               slot: 0,
               titleIdx: 0,
               hasSecret: false,
+              limit: undefined,
+              offset: undefined,
             },
             {
               op: "update-all",
@@ -419,6 +459,8 @@ oracleProperty({
               slot: 0,
               titleIdx: 7,
               hasSecret: false,
+              limit: undefined,
+              offset: undefined,
             },
             {
               op: "update-own",
@@ -427,8 +469,19 @@ oracleProperty({
               slot: 0,
               titleIdx: 3,
               hasSecret: false,
+              limit: undefined,
+              offset: undefined,
             },
-            { op: "select", org: "orgA", otherOrg: "orgB", slot: 0, titleIdx: 0, hasSecret: false },
+            {
+              op: "select",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 0,
+              hasSecret: false,
+              limit: undefined,
+              offset: undefined,
+            },
           ],
         }),
       },
@@ -437,8 +490,26 @@ oracleProperty({
         enters: ["insert", "soft-delete-own", "select-with-deleted", "hard-delete-own"],
         build: (): TenantHistory => ({
           steps: [
-            { op: "insert", org: "orgA", otherOrg: "orgB", slot: 0, titleIdx: 1, hasSecret: true },
-            { op: "insert", org: "orgC", otherOrg: "orgA", slot: 0, titleIdx: 2, hasSecret: true },
+            {
+              op: "insert",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 1,
+              hasSecret: true,
+              limit: undefined,
+              offset: undefined,
+            },
+            {
+              op: "insert",
+              org: "orgC",
+              otherOrg: "orgA",
+              slot: 0,
+              titleIdx: 2,
+              hasSecret: true,
+              limit: undefined,
+              offset: undefined,
+            },
             {
               op: "soft-delete-own",
               org: "orgA",
@@ -446,6 +517,8 @@ oracleProperty({
               slot: 0,
               titleIdx: 0,
               hasSecret: false,
+              limit: undefined,
+              offset: undefined,
             },
             {
               op: "select-with-deleted",
@@ -454,6 +527,8 @@ oracleProperty({
               slot: 0,
               titleIdx: 0,
               hasSecret: false,
+              limit: undefined,
+              offset: undefined,
             },
             {
               op: "hard-delete-own",
@@ -462,6 +537,116 @@ oracleProperty({
               slot: 0,
               titleIdx: 0,
               hasSecret: false,
+              limit: undefined,
+              offset: undefined,
+            },
+          ],
+        }),
+      },
+      {
+        name: "paginated select with limit and offset",
+        enters: ["insert", "select", "select-paginated"],
+        build: (): TenantHistory => ({
+          steps: [
+            {
+              op: "insert",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 1,
+              hasSecret: false,
+              limit: undefined,
+              offset: undefined,
+            },
+            {
+              op: "insert",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 2,
+              hasSecret: false,
+              limit: undefined,
+              offset: undefined,
+            },
+            {
+              op: "insert",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 3,
+              hasSecret: false,
+              limit: undefined,
+              offset: undefined,
+            },
+            {
+              op: "insert",
+              org: "orgB",
+              otherOrg: "orgA",
+              slot: 0,
+              titleIdx: 9,
+              hasSecret: false,
+              limit: undefined,
+              offset: undefined,
+            },
+            {
+              op: "select",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 0,
+              hasSecret: false,
+              limit: undefined,
+              offset: undefined,
+            },
+            {
+              op: "select-paginated",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 0,
+              hasSecret: false,
+              limit: 1,
+              offset: 1,
+            },
+            {
+              op: "select-paginated",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 0,
+              hasSecret: false,
+              limit: 0,
+              offset: undefined,
+            },
+            {
+              op: "select-paginated",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 0,
+              hasSecret: false,
+              limit: 2,
+              offset: undefined,
+            },
+            {
+              op: "select-paginated",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 0,
+              hasSecret: false,
+              limit: undefined,
+              offset: 1,
+            },
+            {
+              op: "select-paginated",
+              org: "orgA",
+              otherOrg: "orgB",
+              slot: 0,
+              titleIdx: 0,
+              hasSecret: false,
+              limit: undefined,
+              offset: 0,
             },
           ],
         }),
@@ -497,7 +682,7 @@ oracleProperty({
 
         switch (s.op) {
           case "insert": {
-            const id = `item-${seq++}`
+            const id = `item-${String(seq++).padStart(2, "0")}`
             const res = await ops.insert(orgItems, { id, title, secret })
             orgIdsByOrg[s.org].push(id)
             if (secret !== null) insertedPlainSecrets.set(id, secret)
@@ -506,8 +691,16 @@ oracleProperty({
           }
           case "select": {
             const res = await ops.select(orgItems)
-            const sorted = [...res].sort((a, b) => a.id.localeCompare(b.id))
+            const sorted = [...res].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
             stepResults.push(sorted.map((r) => `${r.id}:${r.title}:${r.secret ?? "null"}`))
+            break
+          }
+          case "select-paginated": {
+            const opts: SelectOptions = { orderBy: orgItems.id }
+            if (s.limit !== undefined) opts.limit = s.limit
+            if (s.offset !== undefined) opts.offset = s.offset
+            const res = await ops.select(orgItems, undefined, opts)
+            stepResults.push(res.map((r) => `${r.id}:${r.title}:${r.secret ?? "null"}`))
             break
           }
           case "select-with-deleted": {
@@ -651,7 +844,26 @@ oracleProperty({
             ...o,
             value: {
               ...val,
-              stepResults: val.stepResults.map((r, i) => (i === 2 ? ["item-0:t-9"] : r)),
+              stepResults: val.stepResults.map((r, i) => (i === 2 ? ["item-00:t-9"] : r)),
+            },
+          }
+        }),
+    },
+    {
+      name: "ignoring select limit and offset is detected",
+      law: "multi-tenant isolation",
+      history: { constructed: "paginated select with limit and offset" },
+      corrupt: (t) =>
+        t.map((o) => {
+          if (o.checkpoint !== "tenant") return o
+          const val = o.value as TenantSnap
+          return {
+            ...o,
+            value: {
+              ...val,
+              stepResults: val.stepResults.map((r, i) =>
+                i === 5 ? ["item-00:t-1:null", "item-01:t-2:null", "item-02:t-3:null"] : r,
+              ),
             },
           }
         }),
@@ -906,6 +1118,7 @@ type GuardObs = {
   errorCode: string | null
   sideEffectFree: boolean
   auditOk: boolean
+  auditRowIds: (string | null)[] | null
 }
 
 const EXPECTED_ERROR: Record<GuardCase, string | null> = {
@@ -938,7 +1151,7 @@ oracleProperty({
   owns: ["packages/db/src/scoped.ts#scoped", "packages/db/src/scoped.ts#audited"],
   law: {
     statement:
-      "Invalid scopes, non-tenant tables under org/member scopes, cross-org/cross-user write forgery, unscoped writes without where, and misconfigured audited() wrappers fail closed with their documented DobbyKitDbError codes and zero side effects; audited() logs insert/update/delete with ciphertext-only snapshots.",
+      "Invalid scopes, non-tenant tables under org/member scopes, cross-org/cross-user write forgery, unscoped writes without where, and misconfigured audited() wrappers fail closed with their documented DobbyKitDbError codes and zero side effects; audited() logs insert/update/delete with exact rowId targets and ciphertext-only snapshots.",
     authority: "packages/db/src/scoped.ts JSDoc and error definitions.",
     limits: "Executes against in-process PGlite.",
   },
@@ -991,6 +1204,10 @@ oracleProperty({
     errorCode: EXPECTED_ERROR[h.caseKind],
     sideEffectFree: true,
     auditOk: true,
+    auditRowIds:
+      h.caseKind === "audited-trail-ciphertext"
+        ? [`a-${h.secretIdx}`, `a-${h.secretIdx}`, `a-${h.secretIdx}`, `a-${h.secretIdx}`]
+        : null,
   }),
   reached: (h) => [h.caseKind],
   driver: async (h, observe) => {
@@ -999,6 +1216,7 @@ oracleProperty({
       let errorCode: string | null = null
       let sideEffectFree = true
       let auditOk = true
+      let auditRowIds: (string | null)[] | null = null
 
       switch (h.caseKind) {
         case "empty-org-id":
@@ -1082,24 +1300,45 @@ oracleProperty({
           break
         }
         case "audited-trail-ciphertext": {
+          const targetId = `a-${h.secretIdx}`
           const plain = `TOP-SECRET-${h.secretIdx}`
           const ops = audited(scoped(db, { orgId: h.org, userId: "u-audit" }))
-          await ops.insert(orgItems, { id: "a1", title: "v1", secret: plain })
-          await ops.update(orgItems, { title: "v2" }, eq(orgItems.id, "a1"))
-          await ops.delete(orgItems, eq(orgItems.id, "a1"))
+          await ops.insert(orgItems, { id: targetId, title: "v1", secret: plain })
+          await ops.update(orgItems, { title: "v2" }, eq(orgItems.id, targetId))
+          await ops.delete(orgItems, eq(orgItems.id, targetId))
+          await ops.delete(orgItems, eq(orgItems.id, targetId), {
+            hard: true,
+            withDeleted: true,
+          })
           const logs = await db.orm.select().from(auditTable).orderBy(auditTable.id)
           const actions = logs.map((l) => l.action)
           const actorsOk = logs.every((l) => l.actorType === "user" && l.actorId === "u-audit")
+          const tablesOk = logs.every((l) => l.tableName === "org_items")
+          const rowIdsOk = logs.every((l) => typeof l.rowId === "string" && l.rowId === targetId)
           const noPlaintext = !JSON.stringify(logs).includes(plain)
+          const [ins, upd, softDel, hardDel] = logs
+          const snapshotsOk =
+            ins?.before === null &&
+            (ins?.after as Record<string, unknown> | null)?.title === "v1" &&
+            (upd?.before as Record<string, unknown> | null)?.title === "v1" &&
+            (upd?.after as Record<string, unknown> | null)?.title === "v2" &&
+            (softDel?.before as Record<string, unknown> | null)?.title === "v2" &&
+            (softDel?.after as Record<string, unknown> | null)?.deletedAt != null &&
+            (hardDel?.before as Record<string, unknown> | null)?.title === "v2" &&
+            hardDel?.after === null
+          auditRowIds = logs.map((l) => l.rowId)
           auditOk =
-            JSON.stringify(actions) === JSON.stringify(["insert", "update", "delete"]) &&
+            JSON.stringify(actions) === JSON.stringify(["insert", "update", "delete", "delete"]) &&
             actorsOk &&
+            tablesOk &&
+            rowIdsOk &&
+            snapshotsOk &&
             noPlaintext
           break
         }
       }
 
-      return { errorCode, sideEffectFree, auditOk }
+      return { errorCode, sideEffectFree, auditOk, auditRowIds }
     })
 
     observe("guard", obs)
@@ -1126,6 +1365,17 @@ oracleProperty({
         t.map((o) =>
           o.checkpoint === "guard"
             ? { ...o, value: { ...(o.value as GuardObs), errorCode: null } }
+            : o,
+        ),
+    },
+    {
+      name: "audit log missing rowId target is detected",
+      law: "scope guards and audited trail",
+      history: { constructed: "guard: audited-trail-ciphertext" },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "guard"
+            ? { ...o, value: { ...(o.value as GuardObs), auditRowIds: [null, null, null, null] } }
             : o,
         ),
     },
