@@ -126,7 +126,8 @@ export function assertWebhookUrl(url: string, allowPrivate = false): void {
     return
   }
   if (u.protocol !== "https:") throw new DobbyKitDbError("BAD_VALUE", "Webhook url must be https.")
-  if (PRIVATE_HOST.test(u.hostname) || u.username || u.password)
+  const host = u.hostname.replace(/\.+$/, "")
+  if (PRIVATE_HOST.test(host) || u.username || u.password)
     throw new DobbyKitDbError("BAD_VALUE", "Webhook url must be a public host without credentials.")
 }
 
@@ -159,7 +160,9 @@ export function isPrivateAddress(ip: string): boolean {
   if (!addr.includes(":")) return true
   const lower = addr.toLowerCase()
   if (lower.includes(".")) return true // ::ffff:1.2.3.4 and other embedded IPv4 forms
-  const [head = "", tail = ""] = lower.split("::")
+  const parts = lower.split("::")
+  if (parts.length > 2) return true // invalid IPv6 with multiple :: compressions
+  const [head = "", tail = ""] = parts
   const left = head ? head.split(":") : []
   const right = tail ? tail.split(":") : []
   if (!lower.includes("::") && left.length !== 8) return true
