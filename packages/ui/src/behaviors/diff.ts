@@ -361,6 +361,45 @@ export interface DiffViewApi {
 
 type Part = ComponentSlotDefinition<DiffViewState, DiffViewApi, never>
 
+export type FlatDiffItem<T = unknown> =
+  | { kind: "file-header"; key: string; file: DiffFile; open: boolean }
+  | { kind: "hunk"; key: string; file: DiffFile; header: string }
+  | { kind: "line"; key: string; file: DiffFile; line: DiffLine; notes: DiffNote<T>[] }
+
+/** Splits a multi-file `git diff` string into one raw patch string per file. */
+export function splitUnifiedDiffByFile(diff: string): string[] {
+  const trimmed = diff.trim()
+  if (!trimmed) return []
+  const chunks = trimmed.split(/(?=^diff --git )/m).filter((c) => c.trim().length > 0)
+  return chunks.length > 0 ? chunks : [trimmed]
+}
+
+/** Flattens visible files, hunks, lines, and annotations into a single list for virtualizers. */
+export function flattenDiffItems<T>(
+  files: readonly DiffFile[],
+  collapsed: readonly string[],
+  annotations: readonly DiffNote<T>[],
+): FlatDiffItem<T>[] {
+  const out: FlatDiffItem<T>[] = []
+  for (const file of files) {
+    const open = !collapsed.includes(file.path)
+    out.push({ kind: "file-header", key: `h:${file.path}`, file, open })
+    if (!open) continue
+    const fileNotes = annotations.filter((a) => a.file === file.path)
+    file.hunks.forEach((hunk, hi) => {
+      out.push({ kind: "hunk", key: `k:${file.path}:${hi}`, file, header: hunk.header })
+      hunk.lines.forEach((line, li) => {
+        const notes = [
+          ...(line.kind !== "add" ? notesAt(fileNotes, "old", line.oldLine) : []),
+          ...(line.kind !== "del" ? notesAt(fileNotes, "new", line.newLine) : []),
+        ]
+        out.push({ kind: "line", key: `l:${file.path}:${hi}:${li}`, file, line, notes })
+      })
+    })
+  }
+  return out
+}
+
 export const diffView = defineComponent<DiffViewOptions, DiffViewState, DiffViewApi>({
   name: "diff-view",
   options: { defaultCollapsed: "list", onFileToggle: "callback" },

@@ -7,6 +7,7 @@
 // `toNativeProps` mapper. Reduced motion (AccessibilityInfo) turns off the
 // chevron's turn. It does not scroll by itself: put it in a ScrollView.
 // Copy-path needs a clipboard React Native does not ship: pass `onCopyPath`.
+
 import { nativeTheme, type ThemeName } from "@dobbykit/tokens/native"
 import {
   type DiffAnnotationTone,
@@ -18,6 +19,7 @@ import {
   parseDiff,
   splitPath,
 } from "@dobbykit/ui/behaviors/diff"
+import { LegendList } from "@legendapp/list/react-native"
 import * as React from "react"
 import {
   AccessibilityInfo,
@@ -62,6 +64,41 @@ export interface DiffViewProps {
   renderFileHeader?: (file: DiffFile, state: DiffFileState) => React.ReactNode
   /** Labels, in your language. */
   labels?: Partial<typeof LABELS>
+  /** Virtualize rows with LegendList for large diffs. Enabled automatically when `height` is set. */
+  virtualized?: boolean
+  /** Fixed viewport height when `virtualized` is enabled. */
+  height?: number
+}
+
+export type FlatDiffItem =
+  | { kind: "file-header"; key: string; file: DiffFile; open: boolean }
+  | { kind: "hunk"; key: string; file: DiffFile; header: string }
+  | { kind: "line"; key: string; file: DiffFile; line: DiffLine; notes: DiffAnnotation[] }
+
+/** Flattens visible files, hunks, lines, and annotations into a single list for LegendList. */
+export function flattenDiffItems(
+  files: readonly DiffFile[],
+  collapsed: readonly string[],
+  annotations: readonly DiffAnnotation[],
+): FlatDiffItem[] {
+  const out: FlatDiffItem[] = []
+  for (const file of files) {
+    const open = !collapsed.includes(file.path)
+    out.push({ kind: "file-header", key: `h:${file.path}`, file, open })
+    if (!open) continue
+    const fileNotes = annotations.filter((a) => a.file === file.path)
+    file.hunks.forEach((hunk, hi) => {
+      out.push({ kind: "hunk", key: `k:${file.path}:${hi}`, file, header: hunk.header })
+      hunk.lines.forEach((line, li) => {
+        const notes = [
+          ...(line.kind !== "add" ? notesAt(fileNotes, "old", line.oldLine) : []),
+          ...(line.kind !== "del" ? notesAt(fileNotes, "new", line.newLine) : []),
+        ]
+        out.push({ kind: "line", key: `l:${file.path}:${hi}:${li}`, file, line, notes })
+      })
+    })
+  }
+  return out
 }
 
 export interface DiffLineState {
@@ -148,6 +185,8 @@ export function DiffView({
   renderLine,
   renderFileHeader,
   labels,
+  virtualized,
+  height,
 }: DiffViewProps) {
   const l = { ...LABELS, ...labels }
   const id = React.useId()
@@ -263,6 +302,155 @@ export function DiffView({
       </View>
     </View>
   )
+
+  const useVirtual = virtualized ?? height !== undefined
+  const flatItems = React.useMemo(
+    () => (useVirtual ? flattenDiffItems(files, collapsed, annotations) : []),
+    [useVirtual, files, collapsed, annotations],
+  )
+
+  if (useVirtual) {
+    return (
+      <View style={[{ gap: 12, height: height ?? 480 }, style]}>
+        <Text style={{ fontSize: 12, color: c.textMuted }}>
+          {l.summary(files.length, adds, dels)}
+        </Text>
+        <LegendList
+          data={flatItems}
+          keyExtractor={(item) => item.key}
+          estimatedItemSize={24}
+          estimatedListSize={{ width: 390, height: height ?? 480 }}
+          showImmediately
+          recycleItems
+          extraData={copiedPath}
+          style={{ flex: 1 }}
+          renderItem={({ item }) => {
+            if (item.kind === "file-header") {
+              const { file, open } = item
+              const { dir, name } = splitPath(file.path)
+              if (renderFileHeader) {
+                return (
+                  <>{renderFileHeader(file, { open, toggle: () => view.api.toggle(file.path) })}</>
+                )
+              }
+              return (
+                <View
+                  style={[
+                    {
+                      flexDirection: "row",
+                      alignItems: "center",
+                      borderWidth: 1,
+                      borderColor: c.borderDefault,
+                      borderRadius: t.radius.lg,
+                      backgroundColor: c.bgElevated,
+                      paddingHorizontal: 12,
+                      paddingVertical: 10,
+                      marginTop: 8,
+                    },
+                    headerStyle,
+                  ]}
+                >
+                  <Pressable
+                    onPress={() => view.api.toggle(file.path)}
+                    {...toNativeProps(view.part("trigger", { path: file.path }).attrs)}
+                    style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}
+                  >
+                    <Chevron open={open} reduced={reduced} color={c.textMuted} />
+                    <Text numberOfLines={1} style={[mono, { flex: 1, color: c.textPrimary }]}>
+                      {dir ? <Text style={{ color: c.textMuted }}>{dir}</Text> : null}
+                      {name}
+                    </Text>
+                    <Text style={{ fontSize: 12, color: c.accentGreen }}>+{file.additions}</Text>
+                    <Text style={{ fontSize: 12, color: c.accentRed }}>-{file.deletions}</Text>
+                  </Pressable>
+                </View>
+              )
+            }
+            if (item.kind === "hunk") {
+              return (
+                <View
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 4,
+                    backgroundColor: alpha(c.accentBlue, 0.08),
+                  }}
+                >
+                  <Text numberOfLines={1} style={{ ...mono, fontSize: 12, color: c.textMuted }}>
+                    {item.header}
+                  </Text>
+                </View>
+              )
+            }
+            const { file, line, notes } = item
+            const gw = gutterWidth(file)
+            const strip = line.kind !== "context"
+            return (
+              <View>
+                {renderLine ? (
+                  renderLine(line, {
+                    kind: line.kind,
+                    side: line.kind === "del" ? "old" : "new",
+                    file,
+                  })
+                ) : (
+                  <View
+                    accessible
+                    accessibilityLabel={`${line.kind === "add" ? `${l.added} ` : line.kind === "del" ? `${l.removed} ` : ""}${line.content}`}
+                    style={[{ flexDirection: "row", backgroundColor: rowBg(line.kind) }, lineStyle]}
+                  >
+                    {[line.oldLine, line.newLine].map((n, gi) => (
+                      <Text
+                        key={gi}
+                        numberOfLines={1}
+                        style={{
+                          ...mono,
+                          width: gw,
+                          flexShrink: 0,
+                          paddingHorizontal: 8,
+                          textAlign: "right",
+                          fontVariant: ["tabular-nums"],
+                          color: strip ? kindColor[line.kind] : c.textHint,
+                          backgroundColor: gutterBg(line.kind),
+                          borderLeftWidth: gi === 0 && strip ? 3 : 0,
+                          borderLeftColor: kindColor[line.kind],
+                        }}
+                      >
+                        {n}
+                      </Text>
+                    ))}
+                    <Text
+                      style={{
+                        ...mono,
+                        width: 20,
+                        flexShrink: 0,
+                        textAlign: "center",
+                        color: line.kind === "add" ? c.accentGreen : c.accentRed,
+                      }}
+                    >
+                      {line.kind === "add" ? "+" : line.kind === "del" ? "−" : ""}
+                    </Text>
+                    <Text
+                      style={{
+                        ...mono,
+                        flex: 1,
+                        minWidth: 0,
+                        paddingRight: 12,
+                        color: c.textPrimary,
+                      }}
+                    >
+                      {line.content}
+                      {line.noNewline ? `  ${l.noNewline}` : ""}
+                    </Text>
+                  </View>
+                )}
+                {notes.map((a, k) => note(a, `${item.key}-n${k}`))}
+              </View>
+            )
+          }}
+        />
+      </View>
+    )
+  }
 
   return (
     <View style={[{ gap: 12 }, style]}>
