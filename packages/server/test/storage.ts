@@ -40,8 +40,11 @@ function stubStore(sign: boolean) {
   return { store, files }
 }
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13])
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70])
+const PNG = new Uint8Array([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42,
+  0x60, 0x82,
+])
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xd9])
 const PDF = new TextEncoder().encode("%PDF-1.7\n")
 const ctx = { userId: "user-a" }
 
@@ -139,14 +142,18 @@ console.log("confirm")
     allowedTypes: ["image/png"],
     afterUpload: (u) => void after.push(u),
   })
-  const p = await uploads.presignUpload(ctx, { name: "a.png", type: "image/png", size: 12 })
+  const p = await uploads.presignUpload(ctx, {
+    name: "a.png",
+    type: "image/png",
+    size: PNG.byteLength,
+  })
   ok(
     "confirm before upload is NOT_FOUND",
     (await code(() => uploads.confirmUpload(ctx, p.key))) === "NOT_FOUND",
   )
   await store.put(p.key, PNG, { contentType: "image/png" })
   const u = await uploads.confirmUpload(ctx, p.key)
-  ok("confirmed", u.size === 12 && u.type === "image/png")
+  ok("confirmed", u.size === PNG.byteLength && u.type === "image/png")
   ok("afterUpload ran (follow-up job hook)", after[0]?.key === p.key)
   // The client lied: it PUT a JPEG as image/png at a signed URL.
   const q = await uploads.presignUpload(ctx, { name: "b.png", type: "image/png", size: 10 })

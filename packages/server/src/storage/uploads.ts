@@ -16,7 +16,7 @@
 
 import { assertBlobKey, type BlobStore, type KeyValue } from "../adapters/index.js"
 import { defineJob, type Job } from "../jobs/jobs.js"
-import { sniffType, stripMetadata } from "./metadata.js"
+import { sniffIsoBmffTypes, sniffType, stripMetadataChecked } from "./metadata.js"
 
 /** Who is uploading. */
 export type UploadContext = { userId: string }
@@ -120,7 +120,7 @@ export type UploadsOptions = {
   quota?: { bytes: number; usage?: (ctx: UploadContext) => Promise<number> }
   /** Store identical content once (SHA-256), reference-counted in `kv`. Default false. */
   dedupe?: boolean
-  /** Strip EXIF/XMP/IPTC from JPEG, PNG and WebP in `acceptUpload`. Default true. */
+  /** Strip EXIF/XMP/IPTC from JPEG, PNG and WebP in `acceptUpload` and `confirmUpload` (including `completeMultipart`). Default true. */
   stripMetadata?: boolean
   /** Unconfirmed uploads older than this are removed by `cleanupAbandoned`. Default 24. */
   abandonAfterHours?: number
@@ -130,12 +130,32 @@ export type UploadsOptions = {
 
 const baseType = (t: string) => (t.split(";")[0] ?? "").trim().toLowerCase()
 
-const SNIFFABLE = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"])
+const SNIFFABLE = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/heic",
+  "image/heic-sequence",
+  "image/heif",
+  "image/heif-sequence",
+  "image/avif",
+  "application/pdf",
+])
 
 /** Throws TYPE_MISMATCH when the bytes contradict the declared type (a renamed file). */
 export function assertContentMatches(bytes: Uint8Array, declared: string): void {
-  const sniffed = sniffType(bytes)
   const type = baseType(declared)
+  const isoTypes = sniffIsoBmffTypes(bytes)
+  if (isoTypes.length > 0) {
+    if (isoTypes.includes(type)) return
+    throw new UploadError(
+      "TYPE_MISMATCH",
+      `The file's content (${isoTypes[0]}) does not match its type (${type}).`,
+      415,
+    )
+  }
+  const sniffed = sniffType(bytes)
   if (sniffed ? sniffed !== type : SNIFFABLE.has(type))
     throw new UploadError(
       "TYPE_MISMATCH",
@@ -155,8 +175,15 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("")
 }
 
+function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a === b) return true
+  if (a.byteLength !== b.byteLength) return false
+  for (let i = 0; i < a.byteLength; i++) if (a[i] !== b[i]) return false
+  return true
+}
+
 type Meta = { size: number; type: string; userId: string; sha256?: string }
-type Pending = { key: string; at: number; uploadId?: string }
+type Pending = { key: string; at: number; uploadId?: string; assembled?: boolean }
 
 const MIN_PART = 5 * 1024 * 1024
 const PENDING = "dobbykit-upload:pending"
@@ -194,9 +221,31 @@ export function createUploads(options: UploadsOptions) {
     else await writeJson(key, next)
     return next
   }
+  const assembledKeys = new Set<string>()
+  const isAssembled = async (key: string) => {
+    if (assembledKeys.has(key)) return true
+    if (!kv) return false
+    const list = await readJson<Pending[]>(PENDING, [])
+    return list.some((p) => p.key === key && p.assembled === true)
+  }
+  const markAssembled = async (key: string) => {
+    assembledKeys.add(key)
+    if (!kv) return
+    const list = await readJson<Pending[]>(PENDING, [])
+    const idx = list.findIndex((p) => p.key === key)
+    const existing = list[idx]
+    if (existing) {
+      const next = [...list]
+      next[idx] = { ...existing, assembled: true, uploadId: undefined }
+      await writeJson(PENDING, next)
+    } else {
+      await writeJson(PENDING, [...list, { key, at: Date.now(), assembled: true }])
+    }
+  }
   const addPending = (entry: Pending) =>
     kv ? readJson<Pending[]>(PENDING, []).then((l) => writeJson(PENDING, [...l, entry])) : undefined
   const dropPending = async (key: string) => {
+    assembledKeys.delete(key)
     if (!kv) return
     const list = await readJson<Pending[]>(PENDING, [])
     if (list.some((p) => p.key === key))
@@ -271,7 +320,8 @@ export function createUploads(options: UploadsOptions) {
   /**
    * Record a stored file: dedupe, quota, metadata, pending list, afterUpload.
    * `landedAt` is where the bytes are now (the key itself for direct uploads),
-   * or undefined when they still need writing.
+   * or undefined when they still need writing. `rewrite` persists `bytes` back
+   * to `key` when stripping changed them.
    */
   const finish = async (
     ctx: UploadContext,
@@ -279,6 +329,7 @@ export function createUploads(options: UploadsOptions) {
     bytes: Uint8Array,
     type: string,
     landedAt: string | undefined,
+    rewrite = false,
   ): Promise<Upload> => {
     const upload: Upload = { key, type, size: bytes.byteLength, userId: ctx.userId }
     if (options.dedupe) {
@@ -288,7 +339,7 @@ export function createUploads(options: UploadsOptions) {
         await store.put(contentKey(hash), bytes, { contentType: type })
       await bump(refKey(hash), 1)
       if (landedAt) await store.delete(landedAt)
-    } else if (!landedAt) {
+    } else if (!landedAt || rewrite) {
       await store.put(key, bytes, { contentType: type })
     }
     if (kv) {
@@ -371,7 +422,10 @@ export function createUploads(options: UploadsOptions) {
           "This BlobStore has no multipart uploads.",
           501,
         )
-      await (store as MultipartBlobStore).multipart.complete(key, uploadId, parts)
+      if (!(await isAssembled(key))) {
+        await (store as MultipartBlobStore).multipart.complete(key, uploadId, parts)
+        await markAssembled(key)
+      }
       return uploads.confirmUpload(ctx, key)
     },
 
@@ -389,25 +443,38 @@ export function createUploads(options: UploadsOptions) {
 
     /**
      * After a direct upload: re-check what actually landed (a signed URL
-     * cannot enforce size or content), delete it if it fails, then record it
-     * and run `afterUpload`.
+     * cannot enforce size or content), strip image metadata by default
+     * (`stripMetadata: false` to keep original bytes), delete it if validation
+     * or quota fails, then persist cleaned bytes (when changed), record it and
+     * run `afterUpload`.
      */
     async confirmUpload(ctx: UploadContext, key: string): Promise<Upload> {
       checkKey(ctx, key)
       const obj = await store.get(key)
       if (!obj) throw new UploadError("NOT_FOUND", "No file was uploaded at that key.", 404)
-      const bytes = new Uint8Array(obj.body)
-      const type = baseType(obj.contentType ?? sniffType(bytes) ?? "application/octet-stream")
+      const raw = new Uint8Array(obj.body)
+      const type = baseType(obj.contentType ?? sniffType(raw) ?? "application/octet-stream")
+      let bytes: Uint8Array = raw
       try {
-        checkFile({ type, size: bytes.byteLength })
-        assertContentMatches(bytes, type)
+        checkFile({ type, size: raw.byteLength })
+        assertContentMatches(raw, type)
+        if (options.stripMetadata !== false) {
+          const cleaned = stripMetadataChecked(raw)
+          if (!cleaned.ok)
+            throw new UploadError(
+              "TYPE_MISMATCH",
+              `The ${type} image is malformed and its metadata could not be stripped.`,
+              415,
+            )
+          bytes = cleaned.bytes
+        }
         await checkQuota(ctx, bytes.byteLength)
       } catch (e) {
         await store.delete(key)
         await dropPending(key)
         throw e
       }
-      return finish(ctx, key, bytes, type, key)
+      return finish(ctx, key, bytes, type, key, !sameBytes(raw, bytes))
     },
 
     /**
@@ -442,7 +509,16 @@ export function createUploads(options: UploadsOptions) {
       }
       checkFile({ type, size })
       assertContentMatches(bytes, type)
-      if (options.stripMetadata !== false) bytes = new Uint8Array(stripMetadata(bytes))
+      if (options.stripMetadata !== false) {
+        const cleaned = stripMetadataChecked(bytes)
+        if (!cleaned.ok)
+          throw new UploadError(
+            "TYPE_MISMATCH",
+            `The ${type} image is malformed and its metadata could not be stripped.`,
+            415,
+          )
+        bytes = new Uint8Array(cleaned.bytes)
+      }
       await checkQuota(ctx, bytes.byteLength)
       const key = newKey(ctx, { name: opts.name ?? "file", type, size })
       return finish(ctx, key, bytes, type, undefined)
