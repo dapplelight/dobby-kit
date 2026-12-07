@@ -3,7 +3,6 @@
  * OAuth 2.1 resource server JWT verification & Hono middleware (`oauth-rs/*`).
  * Owns: packages/server/src/realtime/index.ts#createRealtime,
  *   packages/server/src/realtime/index.ts#admit,
- *   packages/server/src/realtime/index.ts#ActionRejected,
  *   packages/server/src/oauth-rs/verify.ts#createTokenVerifier,
  *   packages/server/src/oauth-rs/verify.ts#scopesOf,
  *   packages/server/src/oauth-rs/metadata.ts#wwwAuthenticate,
@@ -84,10 +83,7 @@ oracleProperty<
   }
 >({
   id: "server-realtime-oauth/realtime tenant isolation, reducer atomicity, and conflict rules",
-  owns: [
-    "packages/server/src/realtime/index.ts#createRealtime",
-    "packages/server/src/realtime/index.ts#ActionRejected",
-  ],
+  owns: ["packages/server/src/realtime/index.ts#createRealtime"],
   law: {
     statement:
       "Org channels are strictly isolated; reducer channels reject set with FORBIDDEN and leave state unchanged when a reducer mutates and throws ActionRejected; set emits conflict iff base < prev.version and prev.by !== sender.",

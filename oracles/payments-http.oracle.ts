@@ -3,12 +3,15 @@
  * `createPayments` orchestrator (checkout routing, outage-only failover, idempotency, webhook
  * verification, deduplication, monotonic status transitions, and ledger postings).
  * Owns: packages/payments/src/http.ts#request,
+ *   packages/payments/src/http.ts#withQuery,
+ *   packages/payments/src/http.ts#formEncode,
  *   packages/payments/src/http.ts#hmac,
  *   packages/payments/src/http.ts#safeEqual,
  *   packages/payments/src/http.ts#checkTimestamp,
  *   packages/payments/src/http.ts#toMajor,
  *   packages/payments/src/http.ts#toMinor,
  *   packages/payments/src/http.ts#defineGateway,
+ *   packages/payments/src/http.ts#jsonRaw,
  *   packages/payments/src/payments.ts#createPayments
  *
  * Laws:
@@ -31,6 +34,11 @@
  *    400 on bad signature and 404 on unknown gateway, deduplicates repeated `(gateway, id)`
  *    deliveries, enforces monotonic `RANK` status transitions, applies partial/full refunds, and
  *    keeps double-entry ledger postings balanced and replay-idempotent.
+ * 7. `withQuery, formEncode, and jsonRaw request assembly`: `withQuery` appends only defined
+ *    query entries using `?` or `&`, `formEncode` flattens nested objects/arrays while skipping
+ *    nullish values, and `jsonRaw` uppercases methods, sets `content-type: application/json` only
+ *    when `body !== undefined`, retries only `GET` or keyed writes, and preserves `gateway` on
+ *    mapped HTTP errors.
  *
  * Authority: `packages/payments/src/http.ts` and `packages/payments/src/payments.ts`.
  */
@@ -42,11 +50,14 @@ import {
   badSignature,
   checkTimestamp,
   defineGateway,
+  formEncode,
   hmac,
+  jsonRaw,
   request,
   safeEqual,
   toMajor,
   toMinor,
+  withQuery,
 } from "../packages/payments/src/http.ts"
 import { balance } from "../packages/payments/src/ledger.ts"
 import { createPayments, type IdempotencyRunner } from "../packages/payments/src/payments.ts"
@@ -735,6 +746,7 @@ type GuardCase =
   | "unsupported-method"
   | "unsupported-currency"
   | "unsupported-feature"
+  | "unsupported-webhook"
   | "partial-refund-blocked"
 
 type GuardHistory = {
@@ -760,6 +772,7 @@ oracleProperty<GuardHistory, GuardHistory, { expectCalls: number; errorCode: str
         "unsupported-method",
         "unsupported-currency",
         "unsupported-feature",
+        "unsupported-webhook",
         "partial-refund-blocked",
       ),
       amount: fc.integer({ min: 1, max: 50_000 }),
@@ -771,6 +784,7 @@ oracleProperty<GuardHistory, GuardHistory, { expectCalls: number; errorCode: str
       "unsupported-method",
       "unsupported-currency",
       "unsupported-feature",
+      "unsupported-webhook",
       "partial-refund-blocked",
     ],
     measured: [],
@@ -806,6 +820,11 @@ oracleProperty<GuardHistory, GuardHistory, { expectCalls: number; errorCode: str
         name: "unsupported feature blocked",
         enters: ["unsupported-feature"],
         build: () => ({ kind: "unsupported-feature", amount: 500 }),
+      },
+      {
+        name: "verifyWebhook without webhooks capability blocked",
+        enters: ["unsupported-webhook"],
+        build: () => ({ kind: "unsupported-webhook", amount: 500 }),
       },
       {
         name: "partial refund without capability blocked",
@@ -866,6 +885,10 @@ oracleProperty<GuardHistory, GuardHistory, { expectCalls: number; errorCode: str
           calls++
           throw new Error("should not be called")
         },
+        verifyWebhook: async () => {
+          calls++
+          throw new Error("should not be called")
+        },
       },
     )
 
@@ -913,6 +936,8 @@ oracleProperty<GuardHistory, GuardHistory, { expectCalls: number; errorCode: str
           destination: "dest_1",
           idempotencyKey: "k1",
         })
+      } else if (h.kind === "unsupported-webhook") {
+        await gw.verifyWebhook(new Request("https://example.test/webhooks", { method: "POST" }))
       } else {
         await gw.refund("pay_1", { amount: h.amount, idempotencyKey: "k1" })
       }
@@ -939,6 +964,15 @@ oracleProperty<GuardHistory, GuardHistory, { expectCalls: number; errorCode: str
       name: "calling impl despite missing idempotency key detected",
       law: "defineGateway guards",
       history: { constructed: "missing idempotencyKey blocked" },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "guard" ? { ...o, value: { calls: 1, errorCode: null } } : o,
+        ),
+    },
+    {
+      name: "calling verifyWebhook despite missing webhooks capability detected",
+      law: "defineGateway guards",
+      history: { constructed: "verifyWebhook without webhooks capability blocked" },
       corrupt: (t) =>
         t.map((o) =>
           o.checkpoint === "guard" ? { ...o, value: { calls: 1, errorCode: null } } : o,
@@ -1679,6 +1713,352 @@ oracleProperty<WebhookHistory, WebhookHistory, WebhookSnap>({
             ? {
                 ...o,
                 value: { ...(o.value as WebhookSnap), duplicates: [false, false], onEventCalls: 3 },
+              }
+            : o,
+        ),
+    },
+  ],
+})
+
+// ── Law 7: withQuery, formEncode, and jsonRaw request assembly ───────────────
+
+type RawMethod = "get" | "post" | "put" | "delete" | "GET" | "POST"
+type RawStatus = 200 | 400 | 402 | 404 | 500
+type QueryMode = "none" | "empty" | "all-undefined" | "mixed"
+
+type RawHistory = {
+  gateway: string
+  method: RawMethod
+  pathHasQuery: boolean
+  queryMode: QueryMode
+  hasBody: boolean
+  idempotencyKey: string | undefined
+  status: RawStatus
+  formNested: boolean
+  formHasNullish: boolean
+  formCount: number
+}
+
+type RawSnap = {
+  sentUrl: string
+  sentMethod: string
+  headerSawMethod: string | null
+  sentContentType: string | null
+  sentBody: string | null
+  customHeaderPreserved: boolean
+  fetchCalls: number
+  ok: boolean
+  errorCode: string | null
+  errorGateway: string | null
+  errorStatus: number | null
+  encodedForm: string
+}
+
+function modelRaw(h: RawHistory): RawSnap {
+  const basePath = h.pathHasQuery ? "/v1/items?existing=1" : "/v1/items"
+  const baseUrl = `https://api.example.test${basePath}`
+  const sentUrl =
+    h.queryMode === "mixed"
+      ? `${baseUrl}${h.pathHasQuery ? "&" : "?"}limit=${h.formCount}&tag=v1`
+      : baseUrl
+  const sentMethod = h.method.toUpperCase()
+  const isRetryable = sentMethod === "GET" || Boolean(h.idempotencyKey)
+  const fetchCalls = h.status === 500 && isRetryable ? 2 : 1
+
+  const errorCode =
+    h.status === 200
+      ? null
+      : h.status === 402
+        ? "DECLINED"
+        : h.status === 404
+          ? "NOT_FOUND"
+          : h.status === 500
+            ? "GATEWAY_UNAVAILABLE"
+            : "GATEWAY_ERROR"
+
+  const formParams = new URLSearchParams()
+  formParams.append("amount", String(h.formCount))
+  if (h.formNested) {
+    formParams.append("meta[tag]", "v1")
+    formParams.append("items[0][id]", "1")
+    formParams.append("items[1][id]", "2")
+  }
+
+  return {
+    sentUrl,
+    sentMethod,
+    headerSawMethod: sentMethod,
+    sentContentType: h.hasBody ? "application/json" : null,
+    sentBody: h.hasBody ? JSON.stringify({ amount: h.formCount }) : null,
+    customHeaderPreserved: true,
+    fetchCalls,
+    ok: h.status === 200,
+    errorCode,
+    errorGateway: h.status === 200 ? null : h.gateway,
+    errorStatus: h.status === 200 ? null : h.status,
+    encodedForm: formParams.toString(),
+  }
+}
+
+oracleProperty<RawHistory, RawHistory, RawSnap>({
+  id: "payments-http/withQuery, formEncode, and jsonRaw request assembly",
+  owns: [
+    "packages/payments/src/http.ts#withQuery",
+    "packages/payments/src/http.ts#formEncode",
+    "packages/payments/src/http.ts#jsonRaw",
+  ],
+  law: {
+    statement:
+      "withQuery appends only defined query params using ? or &, formEncode encodes nested objects/arrays while skipping nullish entries, and jsonRaw uppercases methods, sends content-type: application/json only when body !== undefined, retries only GET or keyed writes, and attaches gateway and status on mapped HTTP errors.",
+    authority: "packages/payments/src/http.ts#withQuery, #formEncode, #jsonRaw",
+    limits: "Uses mocked fetch with retries: 1 and retryDelayMs: 0.",
+  },
+  histories: {
+    arbitrary: fc.record({
+      gateway: fc.constantFrom("stripe", "razorpay", "cashfree"),
+      method: fc.constantFrom<RawMethod>("get", "post", "put", "delete", "GET", "POST"),
+      pathHasQuery: fc.boolean(),
+      queryMode: fc.constantFrom<QueryMode>("none", "empty", "all-undefined", "mixed"),
+      hasBody: fc.boolean(),
+      idempotencyKey: fc.option(fc.constantFrom("idem_a", "idem_b"), { nil: undefined }),
+      status: fc.constantFrom<RawStatus>(200, 400, 402, 404, 500),
+      formNested: fc.boolean(),
+      formHasNullish: fc.boolean(),
+      formCount: fc.integer({ min: 1, max: 50 }),
+    }),
+    states: [
+      "query-appended-new",
+      "query-appended-existing",
+      "query-all-undefined-skipped",
+      "body-with-content-type",
+      "no-body-omits-content-type",
+      "lowercase-method-uppercased",
+      "non-ok-mapped-with-gateway",
+      "nested-form-encoded",
+    ],
+    measured: [],
+    runs: 120,
+    fixedSeeds: [20261207],
+    constructed: [
+      {
+        name: "lowercase post with body and new query params",
+        enters: [
+          "query-appended-new",
+          "body-with-content-type",
+          "lowercase-method-uppercased",
+          "nested-form-encoded",
+        ],
+        build: () => ({
+          gateway: "stripe",
+          method: "post",
+          pathHasQuery: false,
+          queryMode: "mixed",
+          hasBody: true,
+          idempotencyKey: "idem_a",
+          status: 200,
+          formNested: true,
+          formHasNullish: true,
+          formCount: 10,
+        }),
+      },
+      {
+        name: "get without body appends to existing query",
+        enters: ["query-appended-existing", "no-body-omits-content-type"],
+        build: () => ({
+          gateway: "razorpay",
+          method: "get",
+          pathHasQuery: true,
+          queryMode: "mixed",
+          hasBody: false,
+          idempotencyKey: undefined,
+          status: 200,
+          formNested: false,
+          formHasNullish: true,
+          formCount: 5,
+        }),
+      },
+      {
+        name: "all-undefined query produces clean url and maps 402 error with gateway",
+        enters: ["query-all-undefined-skipped", "non-ok-mapped-with-gateway"],
+        build: () => ({
+          gateway: "cashfree",
+          method: "post",
+          pathHasQuery: false,
+          queryMode: "all-undefined",
+          hasBody: true,
+          idempotencyKey: undefined,
+          status: 402,
+          formNested: true,
+          formHasNullish: true,
+          formCount: 25,
+        }),
+      },
+    ],
+  },
+  resolve: (h) => h,
+  model: modelRaw,
+  reached: (h) => {
+    const out: string[] = []
+    if (h.queryMode === "mixed" && !h.pathHasQuery) out.push("query-appended-new")
+    if (h.queryMode === "mixed" && h.pathHasQuery) out.push("query-appended-existing")
+    if (h.queryMode === "all-undefined") out.push("query-all-undefined-skipped")
+    if (h.hasBody) out.push("body-with-content-type")
+    if (!h.hasBody) out.push("no-body-omits-content-type")
+    if (h.method !== h.method.toUpperCase()) out.push("lowercase-method-uppercased")
+    if (h.status !== 200) out.push("non-ok-mapped-with-gateway")
+    if (h.formNested) out.push("nested-form-encoded")
+    return out
+  },
+  driver: async (h, observe) => {
+    let sentUrl = ""
+    let sentMethod = ""
+    let headerSawMethod: string | null = null
+    let sentContentType: string | null = null
+    let sentBody: string | null = null
+    let customHeaderPreserved = false
+    let fetchCalls = 0
+
+    const mockFetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      fetchCalls++
+      sentUrl = String(input)
+      sentMethod = init?.method ?? ""
+      const hdrs = new Headers(init?.headers)
+      sentContentType = hdrs.get("content-type")
+      sentBody = typeof init?.body === "string" ? init.body : null
+      customHeaderPreserved =
+        hdrs.get("x-custom") === "1" && hdrs.get("authorization") === "Bearer tok"
+      if (h.status === 200) return Response.json({ ok: true }, { status: 200 })
+      return Response.json({ error: `err_${h.status}` }, { status: h.status })
+    }) as unknown as typeof fetch
+
+    const raw = jsonRaw(
+      h.gateway,
+      () => "https://api.example.test",
+      (o) => {
+        headerSawMethod = o.method
+        return { authorization: "Bearer tok" }
+      },
+      { fetch: mockFetch, retries: 1, retryDelayMs: 0 },
+    )
+
+    const path = h.pathHasQuery ? "/v1/items?existing=1" : "/v1/items"
+    const query =
+      h.queryMode === "none"
+        ? undefined
+        : h.queryMode === "empty"
+          ? {}
+          : h.queryMode === "all-undefined"
+            ? { omit: undefined }
+            : { limit: h.formCount, tag: "v1", omit: undefined }
+
+    // Also exercise withQuery directly to confirm parity with jsonRaw URL assembly.
+    const directUrl = withQuery(`https://api.example.test${path}`, query)
+
+    const formInput: Record<string, unknown> = {
+      amount: h.formCount,
+      ...(h.formHasNullish ? { undef: undefined, nil: null } : {}),
+      ...(h.formNested
+        ? {
+            meta: { tag: "v1", ...(h.formHasNullish ? { skip: undefined } : {}) },
+            items: [{ id: 1 }, { id: 2 }],
+          }
+        : {}),
+    }
+    const encodedForm = formEncode(formInput)
+
+    let ok = true
+    let errorCode: string | null = null
+    let errorGateway: string | null = null
+    let errorStatus: number | null = null
+
+    try {
+      await raw(h.method, path, h.hasBody ? { amount: h.formCount } : undefined, {
+        query,
+        idempotencyKey: h.idempotencyKey,
+        headers: { "x-custom": "1" },
+      })
+    } catch (err) {
+      ok = false
+      if (isPaymentsError(err)) {
+        errorCode = err.code
+        errorGateway = err.gateway ?? null
+        errorStatus = err.status ?? null
+      } else {
+        errorCode = String(err)
+      }
+    }
+
+    observe("raw", {
+      sentUrl: sentUrl === directUrl ? sentUrl : `MISMATCH:${sentUrl}!=${directUrl}`,
+      sentMethod,
+      headerSawMethod,
+      sentContentType,
+      sentBody,
+      customHeaderPreserved,
+      fetchCalls,
+      ok,
+      errorCode,
+      errorGateway,
+      errorStatus,
+      encodedForm,
+    } satisfies RawSnap)
+  },
+  check: (_h, obs, expected) => {
+    const actual = obs.find((o) => o.checkpoint === "raw")?.value as RawSnap | undefined
+    if (!actual) return violation("raw", "missing observation", "raw request assembly")
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+      return violation(
+        "raw",
+        "withQuery/formEncode/jsonRaw diverged from model",
+        "raw request assembly",
+        { actual, expected },
+      )
+    }
+    return pass
+  },
+  calibrations: [
+    {
+      name: "sending content-type without body is detected",
+      law: "raw request assembly",
+      history: { constructed: "get without body appends to existing query" },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "raw"
+            ? {
+                ...o,
+                value: { ...(o.value as RawSnap), sentContentType: "application/json" },
+              }
+            : o,
+        ),
+    },
+    {
+      name: "omitting gateway name on jsonRaw error is detected",
+      law: "raw request assembly",
+      history: {
+        constructed: "all-undefined query produces clean url and maps 402 error with gateway",
+      },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "raw"
+            ? { ...o, value: { ...(o.value as RawSnap), errorGateway: null } }
+            : o,
+        ),
+    },
+    {
+      name: "leaking undefined query param in withQuery is detected",
+      law: "raw request assembly",
+      history: {
+        constructed: "all-undefined query produces clean url and maps 402 error with gateway",
+      },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "raw"
+            ? {
+                ...o,
+                value: {
+                  ...(o.value as RawSnap),
+                  sentUrl: "https://api.example.test/v1/items?omit=undefined",
+                },
               }
             : o,
         ),

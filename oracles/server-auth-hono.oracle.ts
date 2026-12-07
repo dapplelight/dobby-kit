@@ -14,9 +14,9 @@
  *
  * Laws:
  * 1. `stateless and stored session middleware enforcement`: missing, tampered, expired, wrong-secret,
- *    or revoked credentials always return 401; stateless and stored modes refuse each other's
- *    tokens; bearer tokens only work when `bearer: true`; rotated secrets re-sign cookies only for
- *    cookie-authenticated requests, never bearer requests.
+ *    or revoked credentials always return 401 with `error === "Unauthorized"`; stateless and stored
+ *    modes refuse each other's tokens; bearer tokens only work when `bearer: true`; rotated secrets
+ *    re-sign cookies only for cookie-authenticated requests, never bearer requests.
  * 2. `dual auth, shared token, and session routes isolation`: `requireAuth` checks prefixed API
  *    tokens before cookies and does not fall through on an invalid API token; `requireSharedToken`
  *    enforces exact bearer match; `sessionRoutes` isolates users (cross-user DELETE returns 404),
@@ -30,6 +30,9 @@
  * 5. `zValidator middleware and VALIDATES metadata`: attaches `VALIDATES` metadata, forwards valid
  *    parsed inputs to `c.req.valid(target)`, and rejects invalid or malformed inputs with 400
  *    without invoking the route handler.
+ * 6. `requireStoredSession client IP trust forwarding`: forwards `clientIp(c, opts.trust ?? "none")`
+ *    to session validation/touch so `"none"`/default ignores proxy headers (`null`) while trusted
+ *    `forwardedHops` and `cloudflare` modes record the extracted client IP.
  *
  * Authority: `packages/server/src/auth/hono.ts` and `packages/server/src/http/validate.ts`.
  */
@@ -50,6 +53,7 @@ import {
 import { issueSession, type SessionPayload } from "../packages/server/src/auth/session.ts"
 import {
   kvSessionStore,
+  type SessionStore,
   startSession,
   type ValidSession,
 } from "../packages/server/src/auth/sessions.ts"
@@ -62,6 +66,7 @@ import {
   zValidator,
 } from "../packages/server/src/http/validate.ts"
 import { csrfMiddleware } from "../packages/server/src/middleware/csrf.ts"
+import type { ClientIpTrust } from "../packages/server/src/middleware/rate-limit.ts"
 
 const SECRET_CURR = "c".repeat(32)
 const SECRET_PREV = "p".repeat(32)
@@ -92,6 +97,7 @@ type SessionMwExpected = {
   status: number
   sub: string | null
   expectResignedCookie: boolean
+  errorMessage: string | null
 }
 
 function modelSessionMw(h: SessionMwHistory): SessionMwExpected {
@@ -99,13 +105,18 @@ function modelSessionMw(h: SessionMwHistory): SessionMwExpected {
     case "valid-stateless":
     case "valid-stored-cookie":
     case "valid-stored-bearer":
-      return { status: 200, sub: h.sub, expectResignedCookie: false }
+      return { status: 200, sub: h.sub, expectResignedCookie: false, errorMessage: null }
     case "rotated-cookie-resigned":
-      return { status: 200, sub: h.sub, expectResignedCookie: true }
+      return { status: 200, sub: h.sub, expectResignedCookie: true, errorMessage: null }
     case "rotated-bearer-no-cookie":
-      return { status: 200, sub: h.sub, expectResignedCookie: false }
+      return { status: 200, sub: h.sub, expectResignedCookie: false, errorMessage: null }
     default:
-      return { status: 401, sub: null, expectResignedCookie: false }
+      return {
+        status: 401,
+        sub: null,
+        expectResignedCookie: false,
+        errorMessage: "Unauthorized",
+      }
   }
 }
 
@@ -296,12 +307,14 @@ oracleProperty<SessionMwHistory, SessionMwHistory, SessionMwExpected>({
     }
 
     const res = await app.request(path, { headers })
-    const json = (await res.json()) as { sub?: string }
+    const json = (await res.json()) as { sub?: string; error?: unknown }
     const setCookie = res.headers.get("set-cookie")
     observe("auth", {
       status: res.status,
       sub: res.status === 200 ? (json.sub ?? null) : null,
       expectResignedCookie: Boolean(setCookie?.startsWith("sid=")),
+      errorMessage:
+        res.status === 401 ? (typeof json.error === "string" ? json.error : null) : null,
     } satisfies SessionMwExpected)
   },
   check: (_h, obs, expected) => {
@@ -325,7 +338,15 @@ oracleProperty<SessionMwHistory, SessionMwHistory, SessionMwExpected>({
       corrupt: (t) =>
         t.map((o) =>
           o.checkpoint === "auth"
-            ? { ...o, value: { status: 200, sub: "u_alice", expectResignedCookie: false } }
+            ? {
+                ...o,
+                value: {
+                  status: 200,
+                  sub: "u_alice",
+                  expectResignedCookie: false,
+                  errorMessage: null,
+                },
+              }
             : o,
         ),
     },
@@ -336,7 +357,34 @@ oracleProperty<SessionMwHistory, SessionMwHistory, SessionMwExpected>({
       corrupt: (t) =>
         t.map((o) =>
           o.checkpoint === "auth"
-            ? { ...o, value: { status: 200, sub: "u_alice", expectResignedCookie: false } }
+            ? {
+                ...o,
+                value: {
+                  status: 200,
+                  sub: "u_alice",
+                  expectResignedCookie: false,
+                  errorMessage: null,
+                },
+              }
+            : o,
+        ),
+    },
+    {
+      name: "missing 401 Unauthorized message detected",
+      law: "session middleware",
+      history: { constructed: "missing cookie returns 401" },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "auth"
+            ? {
+                ...o,
+                value: {
+                  status: 401,
+                  sub: null,
+                  expectResignedCookie: false,
+                  errorMessage: "",
+                },
+              }
             : o,
         ),
     },
@@ -1274,6 +1322,214 @@ oracleProperty<ZValHistory, ZValHistory, ZValExpected>({
             ? {
                 ...o,
                 value: { status: 500, handlerRan: false, metaOk: true, code: "INTERNAL_ERROR" },
+              }
+            : o,
+        ),
+    },
+  ],
+})
+
+// ── Law 6: requireStoredSession client IP trust forwarding ──────────────────
+
+type TrustMode = "default" | "none" | "forwarded" | "cloudflare"
+
+type TrustIpHistory = {
+  trustMode: TrustMode
+  xffIp: string
+  cfIp: string
+}
+
+type TrustIpExpected = {
+  status: number
+  touchCalled: boolean
+  touchedIp: string | null
+  storedIp: string | null
+}
+
+const ipv4Arb = fc
+  .tuple(
+    fc.integer({ min: 1, max: 223 }),
+    fc.integer({ min: 0, max: 255 }),
+    fc.integer({ min: 0, max: 255 }),
+    fc.integer({ min: 1, max: 254 }),
+  )
+  .map(
+    ([a, b, c, d]) => `${a}.${b}.${c}.${d}`,
+    (value): [number, number, number, number] => {
+      if (typeof value !== "string") throw new Error("not an IPv4 string")
+      const parts = value.split(".").map(Number)
+      if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n))) {
+        throw new Error("not an IPv4 string")
+      }
+      return [parts[0] ?? 1, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1]
+    },
+  )
+
+function modelTrustIp(h: TrustIpHistory): TrustIpExpected {
+  if (h.trustMode === "forwarded") {
+    return { status: 200, touchCalled: true, touchedIp: h.xffIp, storedIp: h.xffIp }
+  }
+  if (h.trustMode === "cloudflare") {
+    return { status: 200, touchCalled: true, touchedIp: h.cfIp, storedIp: h.cfIp }
+  }
+  return { status: 200, touchCalled: true, touchedIp: null, storedIp: null }
+}
+
+oracleProperty<TrustIpHistory, TrustIpHistory, TrustIpExpected>({
+  id: "server-auth-hono/requireStoredSession client IP trust forwarding",
+  owns: ["packages/server/src/auth/hono.ts#requireStoredSession"],
+  law: {
+    statement:
+      "requireStoredSession passes clientIp(c, opts.trust ?? 'none') to session validation/touch: omitted or 'none' trust ignores proxy headers (null), while forwardedHops and cloudflare trust modes extract the corresponding header IP.",
+    authority: "packages/server/src/auth/hono.ts#requireStoredSession",
+    limits: "Uses touchEverySeconds: 0 so every request invokes SessionStore.touch.",
+  },
+  histories: {
+    arbitrary: fc.record({
+      trustMode: fc.constantFrom<TrustMode>("default", "none", "forwarded", "cloudflare"),
+      xffIp: ipv4Arb,
+      cfIp: ipv4Arb,
+    }),
+    states: [
+      "trust-default-ignores-headers",
+      "trust-none-ignores-headers",
+      "trust-forwarded-extracts-xff",
+      "trust-cloudflare-extracts-cf",
+    ],
+    measured: [],
+    runs: 60,
+    fixedSeeds: [20261207],
+    constructed: [
+      {
+        name: "default trust ignores proxy headers",
+        enters: ["trust-default-ignores-headers"],
+        build: () => ({ trustMode: "default", xffIp: "203.0.113.10", cfIp: "198.51.100.7" }),
+      },
+      {
+        name: "trust none ignores proxy headers",
+        enters: ["trust-none-ignores-headers"],
+        build: () => ({ trustMode: "none", xffIp: "203.0.113.10", cfIp: "198.51.100.7" }),
+      },
+      {
+        name: "forwardedHops extracts x-forwarded-for IP",
+        enters: ["trust-forwarded-extracts-xff"],
+        build: () => ({ trustMode: "forwarded", xffIp: "203.0.113.10", cfIp: "198.51.100.7" }),
+      },
+      {
+        name: "cloudflare trust extracts cf-connecting-ip",
+        enters: ["trust-cloudflare-extracts-cf"],
+        build: () => ({ trustMode: "cloudflare", xffIp: "203.0.113.10", cfIp: "198.51.100.7" }),
+      },
+    ],
+  },
+  resolve: (h) => h,
+  model: modelTrustIp,
+  reached: (h) => {
+    if (h.trustMode === "default") return ["trust-default-ignores-headers"]
+    if (h.trustMode === "none") return ["trust-none-ignores-headers"]
+    if (h.trustMode === "forwarded") return ["trust-forwarded-extracts-xff"]
+    return ["trust-cloudflare-extracts-cf"]
+  },
+  driver: async (h, observe) => {
+    const baseStore = kvSessionStore(memoryKv())
+    let touchCalled = false
+    let touchedIp: string | null = null
+    const store: SessionStore = {
+      ...baseStore,
+      async touch(record, seen) {
+        touchCalled = true
+        touchedIp = seen.ip
+        await baseStore.touch(record, seen)
+      },
+    }
+
+    const trustOpt: { trust?: ClientIpTrust } =
+      h.trustMode === "default"
+        ? {}
+        : h.trustMode === "none"
+          ? { trust: "none" }
+          : h.trustMode === "forwarded"
+            ? { trust: { forwardedHops: 1 } }
+            : { trust: { cloudflare: { originLocked: true } } }
+
+    const storedOpts = {
+      cookieName: "sid",
+      secret: SECRET_CURR,
+      store,
+      touchEverySeconds: 0,
+      ...trustOpt,
+    }
+
+    const { token, record } = await startSession(storedOpts, { sub: "u_ip" })
+
+    const app = new Hono()
+    app.onError(errorHandler({ isProduction: () => true }))
+    app.get("/stored", requireStoredSession(storedOpts), (c) => c.json({ ok: true }))
+
+    const res = await app.request("/stored", {
+      headers: {
+        cookie: `sid=${token}`,
+        "x-forwarded-for": h.xffIp,
+        "cf-connecting-ip": h.cfIp,
+      },
+    })
+    const updated = await store.get(record.id)
+
+    observe("trust-ip", {
+      status: res.status,
+      touchCalled,
+      touchedIp,
+      storedIp: updated?.ip ?? null,
+    } satisfies TrustIpExpected)
+  },
+  check: (_h, obs, expected) => {
+    const actual = obs.find((o) => o.checkpoint === "trust-ip")?.value as
+      | TrustIpExpected
+      | undefined
+    if (!actual) return violation("trust-ip", "missing observation", "client IP trust")
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+      return violation("trust-ip", "client IP forwarding diverged from model", "client IP trust", {
+        actual,
+        expected,
+      })
+    }
+    return pass
+  },
+  calibrations: [
+    {
+      name: "spoofed header accepted under trust none detected",
+      law: "client IP trust",
+      history: { constructed: "trust none ignores proxy headers" },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "trust-ip"
+            ? {
+                ...o,
+                value: {
+                  status: 200,
+                  touchCalled: true,
+                  touchedIp: "203.0.113.10",
+                  storedIp: "203.0.113.10",
+                },
+              }
+            : o,
+        ),
+    },
+    {
+      name: "dropped client IP under trusted proxy detected",
+      law: "client IP trust",
+      history: { constructed: "forwardedHops extracts x-forwarded-for IP" },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "trust-ip"
+            ? {
+                ...o,
+                value: {
+                  status: 200,
+                  touchCalled: true,
+                  touchedIp: null,
+                  storedIp: null,
+                },
               }
             : o,
         ),
