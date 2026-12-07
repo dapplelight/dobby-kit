@@ -164,7 +164,7 @@ Results: `APPROVAL_DECLINED` (a no), `APPROVAL_PENDING` (store set, waiting for 
 | --- | --- | --- | --- |
 | `ttlSeconds` | `number` | `86400` | How long it can be approved, then used. |
 | `keepSeconds` | `number` | 7 days | History kept after expiry. |
-| `prefix` | `string` | `"signet-approval"` | |
+| `prefix` | `string` | `"dobbykit-approval"` | |
 | `onEvent` | `({ type, record }) => void` | none | `requested`, `approved`, `denied`, `used`. For an audit log. |
 
 ### `mcp/client`
@@ -180,7 +180,7 @@ Results: `APPROVAL_DECLINED` (a no), `APPROVAL_PENDING` (store set, waiting for 
 | `url` | `string \| URL` | required | The server's MCP endpoint. |
 | `token` | `string \| () => string \| Promise<string>` | none | Sent as a bearer token; a function runs per request. |
 | `era` | `"legacy" \| "modern"` | `"legacy"` | `modern` for a 2026-07-28-only server. |
-| `clientInfo` | `{ name, version }` | `signet-mcp-client` | |
+| `clientInfo` | `{ name, version }` | `dobby-kit-mcp-client` | |
 | `headers` | `Record<string, string>` | none | |
 | `fetch` | `(Request) => Promise<Response>` | global | Pass an app-backed one for tests. |
 

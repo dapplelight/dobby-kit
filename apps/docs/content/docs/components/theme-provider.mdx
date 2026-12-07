@@ -79,7 +79,7 @@ bun path/to/dobby-kit/packages/cli/src/index.ts add theme-provider
 import { ThemeProvider, useTheme, themeInitScript } from "@dobbykit/ui/components/theme-provider"
 import { App } from "./app"
 
-<ThemeProvider defaultTheme="system" storageKey="signet-theme">
+<ThemeProvider defaultTheme="system" storageKey="dobbykit-theme">
   <App />
 </ThemeProvider>
 
@@ -124,7 +124,7 @@ export function Demo() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `defaultTheme` | `"light" \| "dark" \| "system"` | `"system"` | Used when nothing is stored yet. |
-| `storageKey` | `string` | `"signet-theme"` | localStorage key. Storage that throws is tolerated. |
+| `storageKey` | `string` | `"dobbykit-theme"` | localStorage key. Storage that throws is tolerated. |
 | `syncThemeColor` | `boolean` | `true` | Keep `<meta name="theme-color">` in step with the theme. `false` leaves it alone. |
 | `themeColor` | `string \| ((resolved: "light" \| "dark") => string)` | `--background` | Value for the meta tag instead of `--background`. |
 

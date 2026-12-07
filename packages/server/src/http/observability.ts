@@ -42,7 +42,7 @@ const DEFAULT_DAYS = 30
 const STATUS: Record<string, ApiErrorStatus> = { BAD_VALUE: 400 }
 const onError = (e: Error) => {
   const code = (e as { code?: unknown }).code
-  if (e.name === "SignetDbError" && typeof code === "string" && STATUS[code])
+  if (e.name === "DobbyKitDbError" && typeof code === "string" && STATUS[code])
     throw new ApiException(STATUS[code] as ApiErrorStatus, e.message, "VALIDATION_FAILED")
   throw e
 }

@@ -1,7 +1,7 @@
 // End to end: spawn the built `kit-mcp` bin under node and talk to it over
 // stdio as Claude Code or Cursor would, through kit-server's MCP client (its
 // fetch is bridged to the child's stdin and stdout). Then the same server over
-// HTTP through signetMcpFetch, and with kit-db's agent tools for two users.
+// HTTP through dobbyKitMcpFetch, and with kit-db's agent tools for two users.
 // Needs `bun run build:all`.
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process"
 import { existsSync } from "node:fs"
@@ -11,7 +11,7 @@ import { createMcpHandler } from "@modelcontextprotocol/server"
 import { agentTools } from "../../db/src/agent"
 import { scoped } from "../../db/src/scoped"
 import { backends } from "../../db/test/harness"
-import { signetMcpFetch, signetMcpOptions } from "../src/index"
+import { dobbyKitMcpFetch, dobbyKitMcpOptions } from "../src/index"
 
 let pass = 0,
   fail = 0
@@ -153,7 +153,7 @@ try {
   ok(
     "search_docs: finds the CSRF section",
     s.json?.hits?.some(
-      (h: any) => h.ref === "signet://docs/server#csrf-turn-it-on-with-samesite-none",
+      (h: any) => h.ref === "dobbykit://docs/server#csrf-turn-it-on-with-samesite-none",
     ),
     s.json?.hits?.slice(0, 3),
   )
@@ -657,7 +657,7 @@ try {
   const resources = await raw("resources/list")
   const uris: string[] = resources.result?.resources?.map((r: any) => r.uri) ?? []
   ok(
-    "resources/list: every doc as signet://docs/<name>",
+    "resources/list: every doc as dobbykit://docs/<name>",
     [
       "signet",
       "api",
@@ -673,30 +673,30 @@ try {
       "config",
       "create-dobby-kit",
       "mcp",
-    ].every((n) => uris.includes(`signet://docs/${n}`)),
+    ].every((n) => uris.includes(`dobbykit://docs/${n}`)),
     uris,
   )
-  const read = await raw("resources/read", { uri: "signet://docs/contract" })
+  const read = await raw("resources/read", { uri: "dobbykit://docs/contract" })
   ok(
     "resources/read: CONTRACT.md as markdown",
     read.result?.contents?.[0]?.mimeType === "text/markdown" &&
       read.result.contents[0].text.includes("**83 required, 16 optional.**"),
     read,
   )
-  const nope = await raw("resources/read", { uri: "signet://docs/nope" })
+  const nope = await raw("resources/read", { uri: "dobbykit://docs/nope" })
   ok("resources/read: an unknown doc is a JSON-RPC error", nope.error !== undefined, nope)
 
   const prompts = await raw("prompts/list")
   const pnames = prompts.result?.prompts?.map((p: any) => p.name) ?? []
   ok(
     "prompts/list: the three prompts",
-    ["build-signet-app", "review-against-signet", "add-signet-feature"].every((p) =>
+    ["build-dobbykit-app", "review-against-signet", "add-dobbykit-feature"].every((p) =>
       pnames.includes(p),
     ),
     pnames,
   )
   const prompt = await raw("prompts/get", {
-    name: "add-signet-feature",
+    name: "add-dobbykit-feature",
     arguments: { feature: "rate limiting" },
   })
   ok(
@@ -712,12 +712,12 @@ try {
   child.stdin.end()
 }
 
-// --- HTTP: the same server through signetMcpFetch (stateless, 2025-era client) ---
+// --- HTTP: the same server through dobbyKitMcpFetch (stateless, 2025-era client) ---
 {
-  const http = createMcpClient({ url: "http://localhost/mcp", fetch: signetMcpFetch() })
+  const http = createMcpClient({ url: "http://localhost/mcp", fetch: dobbyKitMcpFetch() })
   const r = await callOn(http, "check_app", { path: "/" })
   ok(
-    "http: signetMcpFetch answers tools/call",
+    "http: dobbyKitMcpFetch answers tools/call",
     r.r.error === undefined && r.r.content?.length > 0,
     r.text,
   )
@@ -738,7 +738,7 @@ try {
 
   /** A client whose requests carry a verified token for `userId`, as `mountMcp` would give them. */
   const as = (
-    options: ReturnType<typeof signetMcpOptions>,
+    options: ReturnType<typeof dobbyKitMcpOptions>,
     userId?: string,
     scopes: string[] = [],
   ) => {
@@ -747,7 +747,7 @@ try {
     return createMcpClient({ url: "http://localhost/mcp", fetch: (req) => handler.fetch(req) })
   }
   const dbOptions = (allowWrites?: boolean) =>
-    signetMcpOptions({
+    dobbyKitMcpOptions({
       db: { db, agentTools, tables: [S.tags], ...(allowWrites ? { allowWrites } : {}) },
     })
 
@@ -827,14 +827,14 @@ try {
   )
   const missingRow = await callOn(writer, "tags_update", { id: b1!.id, set: { label: "mine now" } })
   ok(
-    "db: updating another user's row is a SignetDbError with its message unchanged",
+    "db: updating another user's row is a DobbyKitDbError with its message unchanged",
     missingRow.isError &&
       missingRow.text.startsWith("NOT_FOUND: No tags row with id") &&
       missingRow.text.includes("for this user. Use tags_list or tags_search to find it."),
     missingRow.text,
   )
 
-  const gated = signetMcpOptions({
+  const gated = dobbyKitMcpOptions({
     db: {
       db,
       agentTools,
@@ -878,7 +878,7 @@ try {
 
   const scopeSetup = (scopes: { read?: string[]; write?: string[] }, allowWrites: boolean) => {
     try {
-      signetMcpOptions({ db: { db, agentTools, tables: [S.tags], allowWrites, scopes } })
+      dobbyKitMcpOptions({ db: { db, agentTools, tables: [S.tags], allowWrites, scopes } })
       return ""
     } catch (e) {
       return (e as Error).message
@@ -905,7 +905,7 @@ try {
 
   let setup = ""
   try {
-    signetMcpOptions({ db: { db, agentTools, tables: [S.users] } })
+    dobbyKitMcpOptions({ db: { db, agentTools, tables: [S.users] } })
   } catch (e) {
     setup = (e as Error).message
   }

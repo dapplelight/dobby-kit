@@ -40,7 +40,7 @@ export type DbConfig = {
 /** The `recordVersions` table from `collabTables()` and the tables whose writes it snapshots. */
 export type VersionsConfig = { table: Table; track: readonly Table[] }
 
-export type SignetDb<TOrm = unknown> = {
+export type DobbyKitDb<TOrm = unknown> = {
   /** The Drizzle instance, for any query kit-db does not wrap. */
   readonly orm: TOrm
   readonly dialect: Dialect
@@ -61,7 +61,7 @@ type AnyOrm = any
 export function fromDrizzle<TOrm>(
   orm: TOrm,
   options: { dialect: Dialect; atomicity: Atomicity } & DbConfig,
-): SignetDb<TOrm> {
+): DobbyKitDb<TOrm> {
   const { dialect, atomicity, cipher, audit, outbox, idempotency, versions } = options
   const o = orm as AnyOrm
   const batch = async (statements: ReadonlyArray<(tx: TOrm) => unknown>): Promise<unknown[]> => {

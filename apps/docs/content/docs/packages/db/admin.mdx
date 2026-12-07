@@ -69,7 +69,7 @@ Filter operators: `eq`, `ne`, `in`, `isNull`, `lt`, `lte`, `gt`, `gte`, `contain
 ### adminTools(admin, options)
 | Option | Type | Default | |
 | --- | --- | --- | --- |
-| `db` | `SignetDb` | required | Db for this request |
+| `db` | `DobbyKitDb` | required | Db for this request |
 | `ctx` | `AdminContext` | required | The caller |
 | `approve` | `Approve` | none | Gate for writes; without it no write tools exist |
 | `actor` | `Actor` | `{ type: "agent", id: ctx.actor.id }` | Recorded in the audit log |

@@ -292,7 +292,10 @@ ok(
     dp2.blobs.join(","),
   )
 
-  const h = new Headers({ "x-signet-anonymous-id": "anon-9", "x-signet-session-id": "<script>" })
+  const h = new Headers({
+    "x-dobbykit-anonymous-id": "anon-9",
+    "x-dobbykit-session-id": "<script>",
+  })
   const ctx = analyticsContext(h)
   ok(
     "analyticsContext reads headers, drops junk",

@@ -10,7 +10,7 @@ import { dirname, join, relative, resolve } from "node:path"
 import { conventions, type Finding, sourceFiles } from "./check-conventions.js"
 import { checkPages } from "./check-pages.js"
 import { FLAGS } from "./conformance.js"
-import { SignetCliError } from "./core.js"
+import { DobbyKitCliError } from "./core.js"
 
 const USAGE =
   "Usage: dobby-kit check [--api <url>] [--pages <path...>] [--web <url>] [--json] [--cwd <path>]"
@@ -229,7 +229,7 @@ export async function check(args: string[]): Promise<number> {
   const pages: string[] = []
   const value = (i: number, flag: string) => {
     const v = args[i]
-    if (v === undefined) throw new SignetCliError(`${flag} needs a value.`)
+    if (v === undefined) throw new DobbyKitCliError(`${flag} needs a value.`)
     return v
   }
   for (let i = 0; i < args.length; i++) {
@@ -244,17 +244,17 @@ export async function check(args: string[]): Promise<number> {
       while (args[i + 1] !== undefined && !(args[i + 1] as string).startsWith("-"))
         pages.push(args[++i] as string)
     } else if (key) opts[key] = value(++i, a)
-    else throw new SignetCliError(a.startsWith("-") ? `Unknown option "${a}".` : USAGE)
+    else throw new DobbyKitCliError(a.startsWith("-") ? `Unknown option "${a}".` : USAGE)
   }
   for (const u of [api, ...(pages.length ? [web] : [])])
     if (u !== undefined)
       try {
         new URL(u)
       } catch {
-        throw new SignetCliError(`"${u}" is not a URL. Example: http://localhost:3000`)
+        throw new DobbyKitCliError(`"${u}" is not a URL. Example: http://localhost:3000`)
       }
   if (!existsSync(join(cwd, "package.json")))
-    throw new SignetCliError(`No package.json in ${cwd}. Run dobby-kit check from the app root.`)
+    throw new DobbyKitCliError(`No package.json in ${cwd}. Run dobby-kit check from the app root.`)
 
   const steps: Step[] = [await typecheck(cwd), await lint(cwd)]
   try {

@@ -6,13 +6,13 @@
  * reads the pair back as a `Money`.
  */
 
-import { SignetDbError } from "./errors.js"
+import { DobbyKitDbError } from "./errors.js"
 
 export type Money = { amount: number; currency: string }
 
 function check(m: Money): Money {
   if (!Number.isSafeInteger(m.amount)) {
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "BAD_MONEY",
       `Money amounts are integer minor units (paise, cents); got ${m.amount}. Convert with Math.round(major * 10 ** minorDigits(currency)) at the input boundary.`,
     )
@@ -24,7 +24,7 @@ function same(a: Money, b: Money): void {
   check(a)
   check(b)
   if (a.currency !== b.currency) {
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "CURRENCY_MISMATCH",
       `Cannot combine ${a.currency} and ${b.currency}. Convert one amount to the other currency first.`,
     )
@@ -57,7 +57,7 @@ export function sumMoney(items: readonly Money[], currency?: string): Money {
   const first = items[0]
   const start = { amount: 0, currency: first?.currency ?? currency ?? "" }
   if (!start.currency)
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "BAD_MONEY",
       'sumMoney([]) cannot know the currency. Pass it: sumMoney(items, "INR").',
     )

@@ -42,10 +42,10 @@ await ai.extract({ schema, input, instructions, budget: { key: "user_1" } })
 | `gen_ai.request.model` | `model` | |
 | `gen_ai.usage.input_tokens` | `usage` | Left out when usage is missing |
 | `gen_ai.usage.output_tokens` | `usage` | Left out when usage is missing |
-| `signet.cost_usd` | `costUsd` | 0 when unpriced or a cache hit |
-| `signet.cache_hit` | `cacheHit` | `true` or `false` |
-| `signet.saved_usd` | `savedUsd` | Only on a cache hit |
-| `signet.key` | `key` | Only with `includeKey` |
+| `dobbykit.cost_usd` | `costUsd` | 0 when unpriced or a cache hit |
+| `dobbykit.cache_hit` | `cacheHit` | `true` or `false` |
+| `dobbykit.saved_usd` | `savedUsd` | Only on a cache hit |
+| `dobbykit.key` | `key` | Only with `includeKey` |
 
 When usage is missing, the token attributes are left out and the cost is still set. With no active span, nothing happens and nothing throws.
 
@@ -53,7 +53,7 @@ When usage is missing, the token attributes are left out and the cost is still s
 | Option | Type | Default | |
 | --- | --- | --- | --- |
 | `attributes(report)` | `(UsageReport) => Record<string, string \| number \| boolean>` | none | Extra attributes per report |
-| `includeKey` | `boolean` | `false` | Also set `signet.key` |
+| `includeKey` | `boolean` | `false` | Also set `dobbykit.key` |
 
 ### spendUsage(cfg)
 | Option | Type | Default | |

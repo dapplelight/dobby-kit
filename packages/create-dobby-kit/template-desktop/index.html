@@ -6,7 +6,7 @@
     <title>__APP_NAME__</title>
     <!-- Applies the stored theme before first paint; React mounts too late. -->
     <script>
-      (() => { try { const t = localStorage.getItem("signet-theme"); const d = t === "dark" || ((!t || t === "system") && matchMedia("(prefers-color-scheme: dark)").matches); document.documentElement.classList.toggle("dark", d); document.documentElement.style.colorScheme = d ? "dark" : "light" } catch {} })()
+      (() => { try { const t = localStorage.getItem("dobbykit-theme"); const d = t === "dark" || ((!t || t === "system") && matchMedia("(prefers-color-scheme: dark)").matches); document.documentElement.classList.toggle("dark", d); document.documentElement.style.colorScheme = d ? "dark" : "light" } catch {} })()
     </script>
   </head>
   <body>

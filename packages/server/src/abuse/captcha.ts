@@ -22,7 +22,7 @@ import { type ClientIpTrust, clientIp } from "../middleware/rate-limit.js"
 export type CaptchaProvider = "turnstile" | "hcaptcha" | "test"
 
 /** The token test mode accepts. Any other token fails. */
-export const CAPTCHA_TEST_PASS = "signet-captcha-test-pass"
+export const CAPTCHA_TEST_PASS = "dobbykit-captcha-test-pass"
 
 export const SITEVERIFY_URLS = {
   turnstile: "https://challenges.cloudflare.com/turnstile/v0/siteverify",

@@ -31,8 +31,8 @@ import {
   or,
   type Table,
 } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 
 export { type GrowthToolsOptions, growthTools } from "./growth-tools.js"
 
@@ -117,7 +117,7 @@ type AnyOrm = any
 // biome-ignore lint/suspicious/noExplicitAny: growth columns are known by name
 type Cols = Record<string, any>
 
-const bad = (msg: string) => new SignetDbError("BAD_INPUT", msg)
+const bad = (msg: string) => new DobbyKitDbError("BAD_INPUT", msg)
 
 /** Lower-cased, trimmed; throws BAD_INPUT unless it looks like an address. */
 export function normalizeEmail(email: string): string {
@@ -144,7 +144,7 @@ async function sha256Hex(s: string): Promise<string> {
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("")
 }
 
-export function createGrowth(db: SignetDb<unknown>, options: GrowthOptions) {
+export function createGrowth(db: DobbyKitDb<unknown>, options: GrowthOptions) {
   const o = db.orm as AnyOrm
   const T = options.tables
   const W = T.waitlist as unknown as Cols
@@ -428,7 +428,7 @@ export function createGrowth(db: SignetDb<unknown>, options: GrowthOptions) {
         } catch {} // the code collided with another subject's; try a new one
       }
       const have = await get()
-      if (!have) throw new SignetDbError("BAD_VALUE", "Could not allocate a referral code.")
+      if (!have) throw new DobbyKitDbError("BAD_VALUE", "Could not allocate a referral code.")
       return have
     },
     /** Record that `referee` signed up with `code`. One referrer per person; no self-referral. */

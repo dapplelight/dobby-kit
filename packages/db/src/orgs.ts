@@ -38,8 +38,8 @@ import {
   isNull,
   type Table,
 } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError, type SignetDbErrorCode } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError, type DobbyKitDbErrorCode } from "./errors.js"
 import { normalizeEmail } from "./growth.js"
 import { newId } from "./id.js"
 
@@ -72,12 +72,12 @@ export const DEFAULT_ORG_ROLES = {
 export function defineRoles<const R extends RoleMap>(roles: R): R {
   for (const [name, perms] of Object.entries(roles)) {
     if (!/^[a-z][a-z0-9_-]{0,39}$/.test(name))
-      throw new SignetDbError(
+      throw new DobbyKitDbError(
         "BAD_CONFIG",
         `Role "${name}": use lower-case letters, digits, - and _.`,
       )
     if (!Array.isArray(perms))
-      throw new SignetDbError("BAD_CONFIG", `Role "${name}": expected a list.`)
+      throw new DobbyKitDbError("BAD_CONFIG", `Role "${name}": expected a list.`)
   }
   return roles
 }
@@ -163,9 +163,9 @@ export type By = { by?: string }
  * A deliberate failure with an HTTP status, like admin's `AdminError`, so
  * kit-server's routes turn it into the error envelope.
  */
-export class OrgError extends SignetDbError {
+export class OrgError extends DobbyKitDbError {
   readonly status: 400 | 403 | 404 | 409
-  constructor(status: OrgError["status"], code: SignetDbErrorCode, message: string) {
+  constructor(status: OrgError["status"], code: DobbyKitDbErrorCode, message: string) {
     super(code, message)
     this.status = status
   }
@@ -215,7 +215,7 @@ async function sha256Hex(s: string): Promise<string> {
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("")
 }
 
-export function createOrgs(db: SignetDb<unknown>, options: OrgsOptions) {
+export function createOrgs(db: DobbyKitDb<unknown>, options: OrgsOptions) {
   const o = db.orm as AnyOrm
   const T = options.tables
   const O = T.organizations as unknown as Cols
@@ -227,7 +227,7 @@ export function createOrgs(db: SignetDb<unknown>, options: OrgsOptions) {
   const now = options.now ?? (() => new Date())
   const ttl = options.inviteTtlMs ?? 7 * 86_400_000
   if (!Object.hasOwn(codeRoles, owner))
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "BAD_CONFIG",
       `createOrgs: roles must include the owner role "${owner}".`,
     )
@@ -593,7 +593,7 @@ export function createOrgs(db: SignetDb<unknown>, options: OrgsOptions) {
       permissions: Permission[],
       opts: By = {},
     ): Promise<void> {
-      if (!R) throw new SignetDbError("BAD_CONFIG", "saveRole needs tables.orgRoles.")
+      if (!R) throw new DobbyKitDbError("BAD_CONFIG", "saveRole needs tables.orgRoles.")
       await mustGet(orgId)
       defineRoles({ [name]: permissions })
       if (Object.hasOwn(codeRoles, name)) throw bad(`"${name}" is a built-in role.`)

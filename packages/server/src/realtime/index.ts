@@ -832,7 +832,7 @@ export type RealtimeMembers = {
 
 /**
  * `authenticate` from a kit-server session cookie plus org membership. The
- * org comes from the `org` query parameter, else the `signet_org` cookie that
+ * org comes from the `org` query parameter, else the `dobbykit_org` cookie that
  * `orgRoutes`' switch sets; the user must be a member of it, or the socket is
  * refused. Pass `verify` for stored sessions or Better Auth.
  *
@@ -846,7 +846,7 @@ export function sessionAuth(options: {
   ) => Promise<{ sub?: string; exp?: number } | null> | { sub?: string; exp?: number } | null
   cookieName: string
   orgs: RealtimeMembers
-  /** The org id for this request. Default: `?org=` then the `signet_org` cookie. */
+  /** The org id for this request. Default: `?org=` then the `dobbykit_org` cookie. */
   org?: (request: Request) => string | null | undefined
   /** Display name and avatar for presence. */
   profile?: (userId: string) => Promise<{ name?: string; avatar?: string } | null>
@@ -859,7 +859,7 @@ export function sessionAuth(options: {
     if (!payload?.sub) return null
     const orgId = options.org
       ? options.org(request)
-      : (new URL(request.url).searchParams.get("org") ?? cookie(cookies, "signet_org"))
+      : (new URL(request.url).searchParams.get("org") ?? cookie(cookies, "dobbykit_org"))
     if (!orgId) return null
     const m = await options.orgs.membership(orgId, payload.sub)
     if (!m) return null

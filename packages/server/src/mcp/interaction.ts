@@ -14,7 +14,7 @@ import { inputRequired, inputResponse, isInputRequiredResult } from "@modelconte
 import type { ApprovalRecord } from "./approvals.js"
 import { type CallToolResult, type ToolContext, toolResult } from "./server.js"
 
-const CONFIRM_KEY = "signet_confirm"
+const CONFIRM_KEY = "dobbykit_confirm"
 
 /** The signed state `confirm()` mints and re-checks on the retry. */
 export type ConfirmPayload = { tool: string; id: string; fp: string }

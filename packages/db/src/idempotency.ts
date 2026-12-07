@@ -18,8 +18,8 @@
 
 import { and, eq, getTableColumns, lt, type Table } from "drizzle-orm"
 import { isCiphertext } from "./cipher.js"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 
 export type IdempotencyOptions = {
   /** How long a finished result is replayed. Default 24 h. */
@@ -33,9 +33,9 @@ type AnyOrm = any
 // biome-ignore lint/suspicious/noExplicitAny: idempotency columns are known by name
 type Cols = Record<string, any>
 
-function table(db: SignetDb<unknown>): Table {
+function table(db: DobbyKitDb<unknown>): Table {
   if (!db.idempotency) {
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "NO_IDEMPOTENCY_TABLE",
       "No idempotency table. Define idempotencyKeys() in the schema, migrate it, and pass createDb(..., { idempotency }).",
     )
@@ -44,14 +44,14 @@ function table(db: SignetDb<unknown>): Table {
 }
 
 export async function withIdempotency<R>(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   key: string,
   scope: string,
   fn: () => Promise<R>,
   options: IdempotencyOptions = {},
 ): Promise<R> {
   const { ttlMs = 86_400_000, leaseMs = 60_000 } = options
-  if (!key) throw new SignetDbError("BAD_VALUE", "withIdempotency needs a non-empty key.")
+  if (!key) throw new DobbyKitDbError("BAD_VALUE", "withIdempotency needs a non-empty key.")
   const t = table(db)
   const c = getTableColumns(t) as Cols
   const o = db.orm as AnyOrm
@@ -93,19 +93,19 @@ export async function withIdempotency<R>(
           ? JSON.parse(await db.cipher.decrypt(row.result))
           : row.result
       ) as R
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "IDEMPOTENCY_IN_FLIGHT",
       `A request with idempotency key "${key}" is still running. Retry after it finishes (respond 409).`,
     )
   }
-  throw new SignetDbError(
+  throw new DobbyKitDbError(
     "IDEMPOTENCY_IN_FLIGHT",
     `Idempotency key "${key}" is contended; retry shortly.`,
   )
 }
 
 /** Delete expired keys. Run it from a cron. Returns how many. */
-export async function pruneIdempotency(db: SignetDb<unknown>): Promise<number> {
+export async function pruneIdempotency(db: DobbyKitDb<unknown>): Promise<number> {
   const t = table(db)
   const c = getTableColumns(t) as Cols
   const rows = await (db.orm as AnyOrm)

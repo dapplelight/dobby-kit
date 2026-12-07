@@ -113,7 +113,7 @@ export function waitUntilDefer(ctx: { waitUntil(promise: Promise<unknown>): void
  * same value and lose increments, and Workers KV is eventually consistent on
  * top of that. Fine for smoothing, not for a login limiter.
  */
-export function kvRateLimitStore(kv: KeyValue, prefix = "signet-rl"): RateLimitStore {
+export function kvRateLimitStore(kv: KeyValue, prefix = "dobbykit-rl"): RateLimitStore {
   return {
     async hit(scope, key, max, windowSeconds) {
       const now = Date.now()

@@ -4,8 +4,8 @@
  */
 
 import { sql, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 
 // biome-ignore lint/suspicious/noExplicitAny: structural call into a Drizzle db of any dialect
 type AnyOrm = any
@@ -16,11 +16,11 @@ type AnyOrm = any
  * is used up even if the caller then fails; it is never handed out twice.
  */
 export async function nextSequence(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   table: Table,
   key: string,
 ): Promise<number> {
-  if (!key) throw new SignetDbError("BAD_VALUE", "nextSequence needs a key.")
+  if (!key) throw new DobbyKitDbError("BAD_VALUE", "nextSequence needs a key.")
   // biome-ignore lint/suspicious/noExplicitAny: sequence columns are known by name
   const c = table as any
   const [row] = await (db.orm as AnyOrm)

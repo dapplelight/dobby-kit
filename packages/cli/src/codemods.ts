@@ -3,8 +3,8 @@
  *
  * Each codemod is keyed by a Dobby Kit package and the first version that needs
  * it. It runs once the app has that version installed (node_modules, else the
- * range in package.json), and signet.json records it so it never runs twice.
- * The recorded ids keep their pre-rename `signet-*` names: an app that already
+ * range in package.json), and dobbykit.json records it so it never runs twice.
+ * The recorded ids keep their pre-rename `dobbykit-*` names: an app that already
  * ran one would otherwise run it again.
  *
  * Source is read with the TypeScript scanner from the app's own node_modules
@@ -119,7 +119,7 @@ const atLeast = (v: string, min: string) => {
 
 export const CODEMODS: Codemod[] = [
   {
-    id: "signet-ai@0.4.0/generate-text-output", // legacy-name: stored in apps' signet.json, never rename
+    id: "dobbykit-ai@0.4.0/generate-text-output", // legacy-name: stored in apps' dobbykit.json, never rename
     pkg: "@dobbykit/ai",
     since: "0.4.0",
     title: "AI SDK 7: generateObject becomes generateText with output: Output.object({ schema })",
@@ -227,7 +227,7 @@ export const CODEMODS: Codemod[] = [
     },
   },
   {
-    id: "signet-db@0.1.0/set-plan-precedence", // legacy-name: stored in apps' signet.json, never rename
+    id: "dobbykit-db@0.1.0/set-plan-precedence", // legacy-name: stored in apps' dobbykit.json, never rename
     pkg: "@dobbykit/db",
     since: "0.1.0",
     title: "kit-db: setPlan no longer overrides a live subscription on a later plan",
@@ -244,7 +244,7 @@ export const CODEMODS: Codemod[] = [
   },
   {
     // The first kit-server release after 0.4.0 carries the change.
-    id: "signet-server@0.4.1/ingest-user-id", // legacy-name: stored in apps' signet.json, never rename
+    id: "signet-server@0.4.1/ingest-user-id", // legacy-name: stored in apps' dobbykit.json, never rename
     pkg: "@dobbykit/server",
     since: "0.4.1",
     title: "Analytics: registerIngest drops a client-sent userId",

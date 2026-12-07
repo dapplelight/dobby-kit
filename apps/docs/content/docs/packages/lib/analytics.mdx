@@ -42,11 +42,11 @@ With no `transport`, every call is a no-op, so you can instrument first and wire
 | `batchSize` | `number` | `10` | Flush after this many events |
 | `flushIntervalMs` | `number` | `5000` | |
 | `respectDoNotTrack` | `boolean` | `true` | Honour `navigator.doNotTrack` |
-| `optOutKey` | `string` | `"signet-analytics-optout"` | localStorage key for the choice |
+| `optOutKey` | `string` | `"dobbykit-analytics-optout"` | localStorage key for the choice |
 | `requireConsent` | `boolean` | `false` | Track nothing until `optIn()` |
 | `sessionTimeoutMs` | `number` | `1800000` | A visit ends after this idle time |
 | `traitKeys` | `string[]` | `[]` | Trait keys `identify()` may send |
-| `storageKey` | `string` | `"signet-analytics"` | Prefix for the stored ids |
+| `storageKey` | `string` | `"dobbykit-analytics"` | Prefix for the stored ids |
 
 ### Client members
 | Member | What it does |

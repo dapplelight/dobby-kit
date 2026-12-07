@@ -29,13 +29,13 @@
 import { generateWebhookSecret, signWebhook } from "@dobbykit/lib/webhooks"
 import { and, desc, eq, getTableColumns, isNull, lt, type Table } from "drizzle-orm"
 import { isCiphertext } from "./cipher.js"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { newId } from "./id.js"
 import { enqueue, type OutboxMessage } from "./outbox.js"
 
 /** The outbox topic of webhook deliveries. */
-export const WEBHOOK_TOPIC = "signet.webhook"
+export const WEBHOOK_TOPIC = "dobbykit.webhook"
 
 export type WebhookEndpoint = {
   id: string
@@ -118,16 +118,16 @@ export function assertWebhookUrl(url: string, allowPrivate = false): void {
   try {
     u = new URL(url)
   } catch {
-    throw new SignetDbError("BAD_VALUE", "Webhook url is not a valid URL.")
+    throw new DobbyKitDbError("BAD_VALUE", "Webhook url is not a valid URL.")
   }
   if (allowPrivate) {
     if (u.protocol !== "https:" && u.protocol !== "http:")
-      throw new SignetDbError("BAD_VALUE", "Webhook url must be http or https.")
+      throw new DobbyKitDbError("BAD_VALUE", "Webhook url must be http or https.")
     return
   }
-  if (u.protocol !== "https:") throw new SignetDbError("BAD_VALUE", "Webhook url must be https.")
+  if (u.protocol !== "https:") throw new DobbyKitDbError("BAD_VALUE", "Webhook url must be https.")
   if (PRIVATE_HOST.test(u.hostname) || u.username || u.password)
-    throw new SignetDbError("BAD_VALUE", "Webhook url must be a public host without credentials.")
+    throw new DobbyKitDbError("BAD_VALUE", "Webhook url must be a public host without credentials.")
 }
 
 /**
@@ -195,7 +195,7 @@ export async function defaultResolveHost(): Promise<Resolver | null> {
 
 const truncate = (s: string, n: number) => (s.length > n ? s.slice(0, n) : s)
 
-export function createWebhooks(db: SignetDb<unknown>, options: WebhooksOptions) {
+export function createWebhooks(db: DobbyKitDb<unknown>, options: WebhooksOptions) {
   const E = options.endpoints
   const D = options.deliveries
   const e = getTableColumns(E) as Cols
@@ -239,7 +239,7 @@ export function createWebhooks(db: SignetDb<unknown>, options: WebhooksOptions) 
       events.length === 0 ||
       events.some((x) => typeof x !== "string" || !x)
     )
-      throw new SignetDbError("BAD_VALUE", 'events is a non-empty list of event types, or ["*"].')
+      throw new DobbyKitDbError("BAD_VALUE", 'events is a non-empty list of event types, or ["*"].')
   }
 
   async function getRow(owner: string, id: string): Promise<Cols | undefined> {
@@ -387,7 +387,7 @@ export function createWebhooks(db: SignetDb<unknown>, options: WebhooksOptions) 
      */
     async send(message: OutboxMessage): Promise<void> {
       if (message.topic !== WEBHOOK_TOPIC)
-        throw new SignetDbError("BAD_VALUE", `webhooks.send got topic "${message.topic}".`)
+        throw new DobbyKitDbError("BAD_VALUE", `webhooks.send got topic "${message.topic}".`)
       const deliveryId = (message.payload as { deliveryId?: string } | null)?.deliveryId ?? ""
       const [del]: Cols[] = await o.select().from(D).where(eq(d.id, deliveryId)).limit(1)
       // Outbox delivery is at least once: a delivered (or given-up) row is never sent again.
@@ -419,7 +419,7 @@ export function createWebhooks(db: SignetDb<unknown>, options: WebhooksOptions) 
           method: "POST",
           headers: {
             "content-type": "application/json",
-            "user-agent": "Signet-Webhooks",
+            "user-agent": "DobbyKit-Webhooks",
             ...headers,
           },
           body: del.body,
@@ -474,7 +474,7 @@ export function createWebhooks(db: SignetDb<unknown>, options: WebhooksOptions) 
         if (!last) await o.update(D).set({ status: "failed" }).where(eq(d.id, del.id))
         return
       }
-      throw new SignetDbError("WEBHOOK_FAILED", `Webhook ${del.id} to ${ep.url}: ${error}`)
+      throw new DobbyKitDbError("WEBHOOK_FAILED", `Webhook ${del.id} to ${ep.url}: ${error}`)
     },
 
     /** The owner's delivery log, newest first. `before` is a delivery id, for paging. */
@@ -516,7 +516,10 @@ export function createWebhooks(db: SignetDb<unknown>, options: WebhooksOptions) 
       if (!del) return null
       const ep = await getRow(owner, del.endpointId)
       if (!ep || ep.disabledAt)
-        throw new SignetDbError("CONFLICT", "The endpoint is disabled or deleted; enable it first.")
+        throw new DobbyKitDbError(
+          "CONFLICT",
+          "The endpoint is disabled or deleted; enable it first.",
+        )
       const { id, statements } = deliveryStatements(ep, {
         id: del.eventId,
         type: del.type,

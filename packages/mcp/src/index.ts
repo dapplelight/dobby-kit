@@ -17,24 +17,24 @@ import {
 import { createMcpHandler, type McpServer } from "@modelcontextprotocol/server"
 import { INDEX } from "./generated/index.js"
 import {
+  dobbyKitPrompts,
+  dobbyKitResources,
+  dobbyKitTools,
   INSTRUCTIONS,
   mapError,
-  signetPrompts,
-  signetResources,
-  signetTools,
   type ToolOptions,
 } from "./tools.js"
 
 export { type CheckResult, checkApp, checkTheme, type Finding } from "./checks.js"
 export { INDEX } from "./generated/index.js"
 export {
+  DobbyKitMcpError,
+  dobbyKitPrompts,
+  dobbyKitResources,
+  dobbyKitTools,
   INSTRUCTIONS,
-  SignetMcpError,
-  signetPrompts,
-  signetResources,
-  signetTools,
 } from "./tools.js"
-export type { SignetIndex } from "./types.js"
+export type { DobbyKitIndex } from "./types.js"
 
 /** This package's version, from its package.json via the index. */
 export const VERSION = INDEX.packages.find((p) => p.name === "@dobbykit/mcp")?.version ?? "0.0.0"
@@ -67,7 +67,7 @@ export type DbToolsOptions<D, T> = {
   scopes?: { read?: string[]; write?: string[] }
 }
 
-export type SignetMcpOptions<D = unknown, T = unknown> = ToolOptions & {
+export type DobbyKitMcpOptions<D = unknown, T = unknown> = ToolOptions & {
   /** More tools, resources or prompts to serve beside Dobby Kit's (e.g. an app's own). */
   tools?: readonly AnyTool[]
   resources?: readonly McpResource[]
@@ -75,12 +75,12 @@ export type SignetMcpOptions<D = unknown, T = unknown> = ToolOptions & {
   /**
    * Serve the caller's rows through kit-db's agent tools, after Dobby Kit's
    * own tools. Built per request for the caller, so host it with `mountMcp`
-   * or `resolveMcpServer` and a verified token, not `signetMcpFetch`.
+   * or `resolveMcpServer` and a verified token, not `dobbyKitMcpFetch`.
    */
   db?: DbToolsOptions<D, T>
 }
 
-type StaticOptions = Omit<SignetMcpOptions, "db">
+type StaticOptions = Omit<DobbyKitMcpOptions, "db">
 
 /**
  * Options for kit-server's `createMcpServer`, or for `mountMcp(app, "/mcp", ...)`
@@ -88,22 +88,22 @@ type StaticOptions = Omit<SignetMcpOptions, "db">
  * `db` the tool list is a function of the caller: pass it to `mountMcp` or
  * `resolveMcpServer`.
  */
-export function signetMcpOptions(options?: StaticOptions): CreateMcpServerOptions
-export function signetMcpOptions<D, T>(
-  options: SignetMcpOptions<D, T> & { db: DbToolsOptions<D, T> },
+export function dobbyKitMcpOptions(options?: StaticOptions): CreateMcpServerOptions
+export function dobbyKitMcpOptions<D, T>(
+  options: DobbyKitMcpOptions<D, T> & { db: DbToolsOptions<D, T> },
 ): ResolveMcpServerOptions
-export function signetMcpOptions<D, T>(
-  options: SignetMcpOptions<D, T> = {},
+export function dobbyKitMcpOptions<D, T>(
+  options: DobbyKitMcpOptions<D, T> = {},
 ): CreateMcpServerOptions | ResolveMcpServerOptions {
   const base = {
     name: "dobby-kit",
     version: VERSION,
     instructions: INSTRUCTIONS,
-    resources: [...signetResources(), ...(options.resources ?? [])],
-    prompts: [...signetPrompts(), ...(options.prompts ?? [])],
+    resources: [...dobbyKitResources(), ...(options.resources ?? [])],
+    prompts: [...dobbyKitPrompts(), ...(options.prompts ?? [])],
     mapError,
   }
-  const own = signetTools(options)
+  const own = dobbyKitTools(options)
   const mine = options.tools ?? []
   const { db } = options
   if (!db) return { ...base, tools: [...own, ...mine] }
@@ -137,18 +137,18 @@ export function signetMcpOptions<D, T>(
 }
 
 /** A new McpServer with every Dobby Kit tool, resource and prompt. Cheap; one per connection or request. */
-export function createSignetMcpServer(options: StaticOptions = {}): McpServer {
-  return createMcpServer(signetMcpOptions(options))
+export function createDobbyKitMcpServer(options: StaticOptions = {}): McpServer {
+  return createMcpServer(dobbyKitMcpOptions(options))
 }
 
 /**
  * A fetch handler serving the server over streamable HTTP (2026-07-28 and
  * 2025-era clients), for Workers, Bun.serve, Deno or any fetch host:
- * `export default { fetch: signetMcpFetch() }`. File-system access is off.
+ * `export default { fetch: dobbyKitMcpFetch() }`. File-system access is off.
  */
-export function signetMcpFetch(
+export function dobbyKitMcpFetch(
   options: Omit<StaticOptions, "fs"> = {},
 ): (req: Request) => Promise<Response> {
-  const handler = createMcpHandler(() => createSignetMcpServer({ ...options, fs: false }))
+  const handler = createMcpHandler(() => createDobbyKitMcpServer({ ...options, fs: false }))
   return (req) => handler.fetch(req)
 }

@@ -16,10 +16,10 @@ import {
   add,
   CONFIG,
   DEFAULTS,
+  DobbyKitCliError,
   diff,
   list,
   loadConfig,
-  SignetCliError,
   saveConfig,
   unifiedDiff,
   upgrade,
@@ -84,7 +84,7 @@ function parseArgs(argv: string[]) {
   const args = argv.slice(2)
   const value = (i: number, flag: string) => {
     const v = args[i]
-    if (v === undefined) throw new SignetCliError(`${flag} needs a value.`)
+    if (v === undefined) throw new DobbyKitCliError(`${flag} needs a value.`)
     return v
   }
   for (let i = 0; i < args.length; i++) {
@@ -98,7 +98,7 @@ function parseArgs(argv: string[]) {
     else if (a === "--dir") o.dir = value(++i, a)
     else if (a === "--alias") o.alias = value(++i, a)
     else if (a === "-h" || a === "--help") o.command = "help"
-    else if (a.startsWith("-")) throw new SignetCliError(`Unknown option "${a}".`)
+    else if (a.startsWith("-")) throw new DobbyKitCliError(`Unknown option "${a}".`)
     else if (!o.command) o.command = a
     else o.names.push(a)
   }
@@ -226,7 +226,7 @@ async function main(): Promise<number> {
     return 0
   }
   if (!existsSync(o.registry))
-    throw new SignetCliError(`No registry at ${o.registry}. Run bun run build in packages/cli.`)
+    throw new DobbyKitCliError(`No registry at ${o.registry}. Run bun run build in packages/cli.`)
   const reg = JSON.parse(readFileSync(o.registry, "utf8")) as Registry
   const print = (json: unknown, text: string) => console.log(o.json ? JSON.stringify(json) : text)
 
@@ -241,7 +241,7 @@ async function main(): Promise<number> {
             required: true,
           }),
         )
-      if (!o.names.length) throw new SignetCliError("Usage: dobby-kit add <name...>")
+      if (!o.names.length) throw new DobbyKitCliError("Usage: dobby-kit add <name...>")
       const config = {
         ...(o.dir !== undefined && { dir: o.dir }),
         ...(o.alias !== undefined && { alias: o.alias }),
@@ -345,7 +345,7 @@ async function main(): Promise<number> {
               select({ message: "Which item?", options: added.map((value) => ({ value })) }),
             )
           : undefined)
-      if (!name) throw new SignetCliError("Usage: dobby-kit diff <name>")
+      if (!name) throw new DobbyKitCliError("Usage: dobby-kit diff <name>")
       const d = diff(o.cwd, reg, name)
       print({ diff: d }, d || `  ${name}: no upstream changes since it was copied.`)
       return 0
@@ -369,13 +369,13 @@ async function main(): Promise<number> {
     return 0
   }
 
-  throw new SignetCliError(`Unknown command "${o.command}".${HELP}`)
+  throw new DobbyKitCliError(`Unknown command "${o.command}".${HELP}`)
 }
 
 try {
   process.exit(await main())
 } catch (err) {
-  if (!(err instanceof SignetCliError)) throw err
+  if (!(err instanceof DobbyKitCliError)) throw err
   console.error(`\n  ${err.message}\n`)
   process.exit(1)
 }

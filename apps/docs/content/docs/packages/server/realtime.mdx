@@ -74,7 +74,7 @@ Identity: `{ userId, orgId, name?, avatar?, permissions?, expiresAt? }`. A sessi
 | `verify` | `(token) => { sub?, exp? } \| null` | required | |
 | `cookieName` | `string` | required | |
 | `orgs` | `{ membership(orgId, userId) }` | required | A non-member is refused. |
-| `org` | `(request) => string` | `?org=`, then the `signet_org` cookie | |
+| `org` | `(request) => string` | `?org=`, then the `dobbykit_org` cookie | |
 | `profile` | `(userId) => { name?, avatar? }` | none | For presence. |
 
 ### Wire protocol

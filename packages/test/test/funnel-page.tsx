@@ -28,7 +28,7 @@ globalThis.fetch = (async (input: string, init: RequestInit = {}) => {
     method: init.method ?? "GET",
     path: url.pathname + url.search,
     body,
-    visitor: headers.get("x-signet-anonymous-id"),
+    visitor: headers.get("x-dobbykit-anonymous-id"),
   })
   const json = (v: unknown, status = 200) => Response.json(v, { status })
   if (url.pathname === "/f/spring/config")

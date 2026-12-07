@@ -390,7 +390,7 @@ const token = await issueSession(sessionOpts, "alice")
   ok("the same origin is admitted", !(same instanceof Response))
   const listed = await admit(
     req(
-      { cookie: `signet_org=org_a; app_session=${token}`, origin: "https://web.example" },
+      { cookie: `dobbykit_org=org_a; app_session=${token}`, origin: "https://web.example" },
       "http://app.example/realtime",
     ),
     { authenticate, origins: ["https://web.example"] },
@@ -567,7 +567,7 @@ const liveHub = () => createRealtime({ authorize: allowRecords })
   const upgrade = (who: RealtimeIdentity) =>
     ns.get(who.orgId as never).fetch(
       new Request("https://app.example/realtime", {
-        headers: { upgrade: "websocket", "x-signet-realtime-identity": JSON.stringify(who) },
+        headers: { upgrade: "websocket", "x-dobbykit-realtime-identity": JSON.stringify(who) },
       }),
     )
   await upgrade(alice)

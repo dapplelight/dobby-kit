@@ -47,8 +47,8 @@ import {
   type SQL,
   type Table,
 } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { newId } from "./id.js"
 
 export type WorkflowTables = {
@@ -260,7 +260,7 @@ class Lost {}
 const message = (err: unknown) => String(err instanceof Error ? err.message : err).slice(0, 1000)
 const json = <T>(v: T): T => (v === undefined ? null : JSON.parse(JSON.stringify(v))) as T
 
-export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions) {
+export function createWorkflows(db: DobbyKitDb<unknown>, options: WorkflowsOptions) {
   const { workflowRuns: R, workflowSteps: S, workflowEvents: E } = options.tables
   const r = R as unknown as Cols
   const s = S as unknown as Cols
@@ -271,7 +271,7 @@ export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions
   const pollMs = options.approvalPollMs ?? 60_000
   const byName = new Map(options.workflows.map((w) => [w.name, w]))
   if (byName.size !== options.workflows.length)
-    throw new SignetDbError("BAD_CONFIG", "Two workflows share a name.")
+    throw new DobbyKitDbError("BAD_CONFIG", "Two workflows share a name.")
 
   const approvalCall = (run: WorkflowRun, stepId: string, principal: string, summary = "") => ({
     tool: `workflow:${run.workflow}`,
@@ -322,14 +322,14 @@ export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions
 
     const enter = (id: string, kind: StepKind) => {
       if (seen.has(id))
-        throw new SignetDbError(
+        throw new DobbyKitDbError(
           "BAD_INPUT",
           `Step id "${id}" is used twice in workflow "${wf.name}".`,
         )
       seen.add(id)
       const prev = steps.get(id)
       if (prev && prev.kind !== kind)
-        throw new SignetDbError(
+        throw new DobbyKitDbError(
           "NONDETERMINISTIC",
           `Step "${id}" was a ${prev.kind} step in an earlier run of "${wf.name}" and is a ${kind} step now. Step ids must be stable.`,
         )
@@ -437,7 +437,7 @@ export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions
         const prev = enter(id, "run")
         if (prev?.status === "completed") return prev.output as never
         if (prev?.status === "failed")
-          throw new SignetDbError("STEP_FAILED", `Step "${id}" failed: ${prev.error}`)
+          throw new DobbyKitDbError("STEP_FAILED", `Step "${id}" failed: ${prev.error}`)
         if (prev?.status === "retrying" && prev.wakeAt && prev.wakeAt.getTime() > t())
           throw new Suspend("sleeping", prev.wakeAt.getTime(), { step: id, kind: "retry" })
         await hold()
@@ -451,7 +451,7 @@ export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions
           const max = opts.attempts ?? options.attempts ?? 3
           if (attempts >= max) {
             await save(id, "run", { status: "failed", error: message(err), finishedAt: now() })
-            throw new SignetDbError("STEP_FAILED", `Step "${id}" failed: ${message(err)}`)
+            throw new DobbyKitDbError("STEP_FAILED", `Step "${id}" failed: ${message(err)}`)
           }
           const until = t() + (opts.backoff ?? options.backoff ?? defaultBackoff)(attempts)
           await save(id, "run", {
@@ -507,7 +507,10 @@ export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions
 
       async approval({ approvers, timeout = WEEK, summary, details, id = "approval" }) {
         if (!approvers.length)
-          throw new SignetDbError("BAD_INPUT", `Approval step "${id}" needs at least one approver.`)
+          throw new DobbyKitDbError(
+            "BAD_INPUT",
+            `Approval step "${id}" needs at least one approver.`,
+          )
         const prev = enter(id, "approval")
         if (prev?.status === "completed") return prev.output as ApprovalDecision
         const text = summary ?? `Approve "${wf.name}"?`
@@ -636,7 +639,7 @@ export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions
     ): Promise<WorkflowRun> {
       const name = typeof workflow === "string" ? workflow : workflow.name
       if (!byName.has(name))
-        throw new SignetDbError("NOT_FOUND", `No workflow named "${name}" is registered.`)
+        throw new DobbyKitDbError("NOT_FOUND", `No workflow named "${name}" is registered.`)
       const t = now()
       const [row] = await o
         .insert(R)
@@ -791,9 +794,9 @@ export function createWorkflows(db: SignetDb<unknown>, options: WorkflowsOptions
         .from(S)
         .where(and(eq(s.runId, runId), eq(s.stepId, stepId)))) as WorkflowStep[]
       if (row?.kind !== "approval")
-        throw new SignetDbError("NOT_FOUND", `No approval step "${stepId}" in run ${runId}.`)
+        throw new DobbyKitDbError("NOT_FOUND", `No approval step "${stepId}" in run ${runId}.`)
       if (!row.approvers?.includes(d.by))
-        throw new SignetDbError("FORBIDDEN", `${d.by} is not an approver of step "${stepId}".`)
+        throw new DobbyKitDbError("FORBIDDEN", `${d.by} is not an approver of step "${stepId}".`)
       const decision: ApprovalDecision = {
         approved: d.approved,
         by: d.by,

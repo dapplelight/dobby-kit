@@ -481,7 +481,7 @@ export type FunnelRedemptionProps = Omit<React.ComponentProps<"section">, "child
 /**
  * After the web purchase: waits for the webhook, then offers the app link and the code to paste.
  * The server only returns `redemption` to the browser that started the checkout (HttpOnly
- * `signet_funnel` cookie), so fetch the session from the same site with `credentials: "include"`.
+ * `dobbykit_funnel` cookie), so fetch the session from the same site with `credentials: "include"`.
  * Any other caller gets `paid` without `redemption` and sees "we emailed you the link".
  */
 export function FunnelRedemption({

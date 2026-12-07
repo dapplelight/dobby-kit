@@ -11,7 +11,7 @@ import {
   roles,
 } from "../src/admin"
 import { createCipher, generateKey } from "../src/cipher"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import { backends, type Instance, type Schema } from "./harness"
 
 const cipher = createCipher({ keys: { k: generateKey() }, current: "k" })
@@ -454,7 +454,7 @@ describe.each(backends)("$name", (backend) => {
     // Bad input fails before anyone is asked.
     const before = asked.length
     expect(
-      isSignetDbError(
+      isDobbyKitDbError(
         await err(tool("admin_tags_create").run({ values: {} })),
         "VALIDATION_FAILED",
       ),

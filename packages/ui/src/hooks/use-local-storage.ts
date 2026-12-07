@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react"
 
-const EVENT = "signet:local-storage"
+const EVENT = "dobbykit:local-storage"
 
 function read(key: string): string | null {
   try {

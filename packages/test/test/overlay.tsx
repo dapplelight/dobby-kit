@@ -46,9 +46,9 @@ await demo.senders.email.send(
   { subject: "Your receipt", html: "", text: "", headers: {} },
   { idempotencyKey: "e1" },
 )
-const dev = await (await demo.handle(new Request("http://app.test/__signet/dev")))?.json()
+const dev = await (await demo.handle(new Request("http://app.test/__dobbykit/dev")))?.json()
 ok(
-  "demo: /__signet/dev has user, plan, flags and outbox",
+  "demo: /__dobbykit/dev has user, plan, flags and outbox",
   dev.user.id === "user_1" &&
     dev.plan === "pro" &&
     dev.flags.newDashboard &&
@@ -57,14 +57,14 @@ ok(
 )
 
 demo.data.invoices.push({ id: "inv_2" })
-await demo.handle(new Request("http://app.test/__signet/reset", { method: "POST" }))
+await demo.handle(new Request("http://app.test/__dobbykit/reset", { method: "POST" }))
 ok(
   "demo: reset restores the seed and empties the outbox",
   demo.data.invoices.length === 1 && demo.outbox.messages.length === 0,
 )
 
 await demo.handle(
-  new Request("http://app.test/__signet/seed", {
+  new Request("http://app.test/__dobbykit/seed", {
     method: "POST",
     body: JSON.stringify({ invoices: [] }),
   }),
@@ -78,14 +78,14 @@ const c = await demo.payments.checkout({
   userId: "user_1",
 })
 const paid = await demo.handle(
-  new Request("http://app.test/__signet/pay", {
+  new Request("http://app.test/__dobbykit/pay", {
     method: "POST",
     body: JSON.stringify({ gateway: "razorpay", checkoutId: c.gatewayId }),
   }),
 )
 const pid = [...demo.gateways.razorpay.state.payments.keys()][0] as string
 ok(
-  "demo: /__signet/pay completes a checkout through the signed webhook",
+  "demo: /__dobbykit/pay completes a checkout through the signed webhook",
   paid?.status === 200 && demo.payments.gateways.length === 3 && pid.startsWith("pay_"),
 )
 ok(
@@ -108,7 +108,7 @@ await demo.notifyStore.addInbox("user_1", {
   body: "b",
   createdAt: "",
 })
-await demo.handle(new Request("http://app.test/__signet/reset", { method: "POST" }))
+await demo.handle(new Request("http://app.test/__dobbykit/reset", { method: "POST" }))
 ok(
   "demo: reset empties gateways, payments, notify store and rewinds the clock",
   demo.gateways.razorpay.state.payments.size === 0 &&
@@ -150,7 +150,7 @@ await act(async () => {
 })
 const text = document.body.textContent ?? ""
 ok(
-  "overlay: shows user, plan, entitlements and flags from /__signet/dev",
+  "overlay: shows user, plan, entitlements and flags from /__dobbykit/dev",
   ["Test User", "pro", "export, ai", "newDashboard"].every((t) => text.includes(t)),
   text,
 )
@@ -191,7 +191,7 @@ cleanup()
 render(<DevOverlay enabled={false} defaultOpen state={{ plan: "pro" }} />)
 ok(
   "overlay: enabled={false} renders nothing",
-  document.querySelector("[data-signet-dev-overlay]") === null,
+  document.querySelector("[data-dobbykit-dev-overlay]") === null,
 )
 cleanup()
 
@@ -218,7 +218,7 @@ ok(
 ok(
   "production strip: a production build has none of it",
   !prod.includes("Dobby Kit dev overlay") &&
-    !prod.includes("__signet/dev") &&
+    !prod.includes("__dobbykit/dev") &&
     !prod.includes("kit-ui"),
   prod,
 )

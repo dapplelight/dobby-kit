@@ -127,7 +127,7 @@ export type TenantOptions<O extends TenantOrg = TenantOrg> = {
   param?: string
   /** A header holding the org's slug or id. Default "x-org"; false turns it off. */
   header?: string | false
-  /** The cookie `orgRoutes`' switch sets. Default "signet_org"; false turns it off. */
+  /** The cookie `orgRoutes`' switch sets. Default "dobbykit_org"; false turns it off. */
   cookie?: string | false
   /** The request's host. Default the URL's hostname; behind a proxy, read X-Forwarded-Host yourself. */
   host?: (c: Context) => string | undefined
@@ -152,7 +152,7 @@ const readCookie = (header: string | undefined, name: string) => {
 export function tenant<O extends TenantOrg>(opts: TenantOptions<O>): MiddlewareHandler {
   const root = opts.rootDomain?.toLowerCase().replace(/^\.|\.$/g, "")
   const header = opts.header === undefined ? "x-org" : opts.header
-  const cookie = opts.cookie === undefined ? "signet_org" : opts.cookie
+  const cookie = opts.cookie === undefined ? "dobbykit_org" : opts.cookie
   const bySlugOrId = async (v: string | undefined) =>
     v ? ((await opts.orgs.bySlug(v)) ?? (await opts.orgs.get(v))) : null
   return async (c, next) => {
@@ -225,14 +225,14 @@ export type OrgRoutesOptions<O extends TenantOrg = TenantOrg> = OrgGuardOptions 
     c: Context,
     invite: { invitation: Invitation; token: string; org: O },
   ) => Promise<void>
-  /** The switch cookie. Must match `tenant({ cookie })`. Default "signet_org". */
+  /** The switch cookie. Must match `tenant({ cookie })`. Default "dobbykit_org". */
   cookie?: string
   /** Cookie attributes. `secure` defaults to true. */
   cookieOptions?: { secure?: boolean; sameSite?: "Strict" | "Lax" | "None"; domain?: string }
 }
 
 export type OrgCookieOptions = NonNullable<OrgRoutesOptions["cookieOptions"]> & {
-  /** Default "signet_org", which `tenant()` reads. */
+  /** Default "dobbykit_org", which `tenant()` reads. */
   name?: string | undefined
 }
 
@@ -242,7 +242,7 @@ export type OrgCookieOptions = NonNullable<OrgRoutesOptions["cookieOptions"]> & 
  */
 export function orgCookie(orgId: string, o: OrgCookieOptions = {}): string {
   return [
-    `${o.name ?? "signet_org"}=${encodeURIComponent(orgId)}`,
+    `${o.name ?? "dobbykit_org"}=${encodeURIComponent(orgId)}`,
     "Path=/",
     "HttpOnly",
     `SameSite=${o.sameSite ?? "Lax"}`,
@@ -255,7 +255,7 @@ export function orgCookie(orgId: string, o: OrgCookieOptions = {}): string {
 /** Write kit-db's OrgError (by shape) as the error envelope. */
 const isStatusError = (e: unknown): e is Error & { status: ApiErrorStatus; code: string } =>
   e instanceof Error &&
-  e.name === "SignetDbError" &&
+  e.name === "DobbyKitDbError" &&
   typeof (e as { status?: unknown }).status === "number" &&
   typeof (e as { code?: unknown }).code === "string"
 

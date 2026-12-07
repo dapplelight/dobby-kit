@@ -42,7 +42,7 @@ export type ApiDocOptions = {
   security?: false | SecuritySchemeName[]
 }
 
-const DOC = Symbol.for("signet.http.apiDoc")
+const DOC = Symbol.for("dobbykit.http.apiDoc")
 
 /**
  * What the spec says about a route, as a no-op middleware before the handler.

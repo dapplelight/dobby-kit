@@ -37,8 +37,7 @@
   },
   "bin": {
     "kit-mcp": "./dist/bin.js",
-    "dobby-kit-mcp": "./dist/bin.js",
-    "signet-mcp": "./dist/bin.js"
+    "dobby-kit-mcp": "./dist/bin.js"
   },
   "scripts": {
     "gen": "bun run scripts/build-index.ts",

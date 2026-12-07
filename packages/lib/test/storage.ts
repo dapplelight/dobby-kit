@@ -191,7 +191,7 @@ ok("tauri: saves after each write", saves === 4, saves)
   )
 }
 
-const dir = mkdtempSync(join(tmpdir(), "signet-storage-"))
+const dir = mkdtempSync(join(tmpdir(), "dobbykit-storage-"))
 try {
   const path = join(dir, "nested", "auth.json")
   await contract("file", fileStorage(path))

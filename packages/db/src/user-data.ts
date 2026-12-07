@@ -8,8 +8,8 @@
 
 import { type Column, count, eq, getTableName, type Table } from "drizzle-orm"
 import { decryptRows } from "./crypt.js"
-import { columnsOf, type SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import { columnsOf, type DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import type { Actor } from "./scoped.js"
 
 export type UserTable = Table | readonly [Table, Column]
@@ -22,7 +22,7 @@ function resolve(spec: UserTable): [Table, Column] {
   const table = spec as Table
   const col = columnsOf(table).userId
   if (!col) {
-    throw new SignetDbError(
+    throw new DobbyKitDbError(
       "NO_OWNER_COLUMN",
       `${getTableName(table)} has no userId column. Pass [table, table.<ownerColumn>], e.g. [users, users.id].`,
     )
@@ -35,7 +35,7 @@ function resolve(spec: UserTable): [Table, Column] {
  * encrypted fields decrypted. Keyed by SQL table name; JSON-serialisable.
  */
 export async function exportUser(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   userId: string,
   tables: readonly UserTable[],
 ): Promise<Record<string, Record<string, unknown>[]>> {
@@ -60,13 +60,13 @@ export async function exportUser(
  * Returns the count per table.
  */
 export async function deleteUser(
-  db: SignetDb<unknown>,
+  db: DobbyKitDb<unknown>,
   userId: string,
   tables: readonly UserTable[],
   options: { actor?: Actor } = {},
 ): Promise<Record<string, number>> {
   if (!userId)
-    throw new SignetDbError("NO_USER_ID", "deleteUser() got an empty userId; refusing to run.")
+    throw new DobbyKitDbError("NO_USER_ID", "deleteUser() got an empty userId; refusing to run.")
   const o = db.orm as AnyOrm
   const specs = tables.map(resolve)
   const counts: Record<string, number> = {}

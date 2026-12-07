@@ -73,10 +73,10 @@ export type RedemptionOptions = {
   now?: () => number
 }
 
-const PURPOSE = "signet-funnel-redeem"
+const PURPOSE = "dobbykit-funnel-redeem"
 const DEFAULT_TTL = 7 * 24 * 60 * 60
-const BUYER_COOKIE = "signet_funnel"
-const buyerProof = (secret: string, id: string) => hmacSha256(secret, `signet-funnel-buyer.${id}`)
+const BUYER_COOKIE = "dobbykit_funnel"
+const buyerProof = (secret: string, id: string) => hmacSha256(secret, `dobbykit-funnel-buyer.${id}`)
 
 const b64url = (s: string) =>
   btoa(String.fromCharCode(...new TextEncoder().encode(s)))
@@ -180,7 +180,7 @@ export const DEFAULT_FUNNEL_PAGE_LABELS = {
 const STATUS: Record<string, ApiErrorStatus> = { BAD_VALUE: 400, NOT_FOUND: 404, CONFLICT: 409 }
 const onError = (e: Error) => {
   const code = (e as { code?: unknown }).code
-  if (e.name === "SignetDbError" && typeof code === "string" && STATUS[code])
+  if (e.name === "DobbyKitDbError" && typeof code === "string" && STATUS[code])
     throw new ApiException(
       STATUS[code] as ApiErrorStatus,
       e.message,
@@ -234,7 +234,7 @@ export function funnelRoutes(opts: FunnelRoutesOptions) {
     return /^[A-Za-z]{2}$/.test(v) ? { country: v.toUpperCase() } : {}
   }
   const visitor = (c: Context) => {
-    const v = c.req.header("x-signet-anonymous-id")
+    const v = c.req.header("x-dobbykit-anonymous-id")
     return v && /^[A-Za-z0-9_.:-]{1,64}$/.test(v) ? v : undefined
   }
   return app
@@ -389,13 +389,13 @@ const C = JSON.parse(document.getElementById("cfg").textContent), L = C.labels
 const app = document.getElementById("app")
 const base = location.pathname.replace(/\\/+$/, ""), root = base.slice(0, base.lastIndexOf("/"))
 const qs = new URLSearchParams(location.search)
-let visitor = localStorage.getItem("signet-visitor")
-if (!visitor) { visitor = "v_" + crypto.randomUUID(); localStorage.setItem("signet-visitor", visitor) }
+let visitor = localStorage.getItem("dobbykit-visitor")
+if (!visitor) { visitor = "v_" + crypto.randomUUID(); localStorage.setItem("dobbykit-visitor", visitor) }
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e }
 const clear = (title) => { app.replaceChildren(); if (title) app.append(el("h1", { textContent: title })) }
 const fail = (msg) => app.append(el("p", { className: "err", role: "alert", textContent: msg || L.error }))
 async function api(path, data) {
-  const r = await fetch(path, { method: data ? "POST" : "GET", headers: { "content-type": "application/json", "x-signet-anonymous-id": visitor }, body: data ? JSON.stringify(data) : undefined })
+  const r = await fetch(path, { method: data ? "POST" : "GET", headers: { "content-type": "application/json", "x-dobbykit-anonymous-id": visitor }, body: data ? JSON.stringify(data) : undefined })
   if (r.status === 204) return null
   const j = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(j.error || L.error)

@@ -34,9 +34,9 @@ Authenticate the route and cap `messages` yourself.
 <Step>
 ### Read it in React
 ```tsx title="src/web/chat.tsx"
-import { useSignetChat } from "@dobbykit/ai/react"
+import { useDobbyKitChat } from "@dobbykit/ai/react"
 
-const { messages, sendMessage, status, stop, usage } = useSignetChat({ api: "/api/chat" })
+const { messages, sendMessage, status, stop, usage } = useDobbyKitChat({ api: "/api/chat" })
 ```
 </Step>
 <Step>
@@ -99,7 +99,7 @@ export const onUsage = analyticsUsage(sink) // one ai.usage event per call
 
 ## Next
 <Cards>
-  <Card title="Chat" href="/docs/packages/ai/chat" description="streamChat, runTools and useSignetChat." />
+  <Card title="Chat" href="/docs/packages/ai/chat" description="streamChat, runTools and useDobbyKitChat." />
   <Card title="Ground" href="/docs/packages/ai/ground" description="Embeddings and grounded answers." />
   <Card title="Fake provider" href="/docs/packages/ai/fake" description="Test without network or spend." />
 </Cards>

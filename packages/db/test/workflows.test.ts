@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import * as pgc from "../src/columns/pg"
 import * as sqc from "../src/columns/sqlite"
-import { isSignetDbError } from "../src/errors"
+import { isDobbyKitDbError } from "../src/errors"
 import {
   createWorkflows,
   defineWorkflow,
@@ -103,7 +103,7 @@ for (const backend of backends) {
             { attempts: 3, backoff: (n) => n * MIN },
           )
         } catch (err) {
-          return { gaveUp: isSignetDbError(err, "STEP_FAILED") }
+          return { gaveUp: isDobbyKitDbError(err, "STEP_FAILED") }
         }
       })
       const engine = make([wf])

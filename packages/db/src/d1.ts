@@ -4,12 +4,12 @@
  */
 
 import { type AnyD1Database, type DrizzleD1Database, drizzle } from "drizzle-orm/d1"
-import { type DbConfig, fromDrizzle, type SignetDb } from "./db.js"
+import { type DbConfig, type DobbyKitDb, fromDrizzle } from "./db.js"
 
 export function createDb<TSchema extends Record<string, unknown> = Record<string, never>>(
   binding: AnyD1Database,
   config: DbConfig & { schema?: TSchema } = {},
-): SignetDb<DrizzleD1Database<TSchema>> {
+): DobbyKitDb<DrizzleD1Database<TSchema>> {
   const { schema, ...rest } = config
   return fromDrizzle(drizzle(binding, { schema }), {
     dialect: "sqlite",

@@ -497,7 +497,7 @@ const DEFAULT_ICONS: Record<RichTextFormat, React.ReactNode> = {
 const SHORTCUTS: Record<string, RichTextFormat> = { b: "bold", i: "italic", e: "code", k: "link" }
 
 /** The mention node, read from and written as the `span[data-mention]` richTextToHtml makes. */
-const SignetMention = Mention.extend({
+const DobbyKitMention = Mention.extend({
   parseHTML() {
     return [{ tag: "span[data-mention]" }]
   },
@@ -577,7 +577,7 @@ export function RichTextEditor({
         isAllowedUri: (url) => isSafeUrl(url),
         HTMLAttributes: { rel: "noopener noreferrer nofollow", target: null },
       }),
-      SignetMention.configure({
+      DobbyKitMention.configure({
         HTMLAttributes: { "data-mention": "", contenteditable: "false" },
         renderText: ({ node }) => `@${node.attrs.label ?? node.attrs.id}`,
         renderHTML: ({ options, node }) => [

@@ -1,7 +1,7 @@
 /**
  * Backend modules: registry items with `root: "app"`. Their files come from
  * packages/cli/modules and go to the app's src/, so add, upgrade, diff, list,
- * the .signet/base copies and the 3-way merge apply to them unchanged.
+ * the .dobbykit/base copies and the 3-way merge apply to them unchanged.
  *
  * What a module adds on top is wiring: an import and a `.route(...)` line in
  * src/app.ts, keys in `envSchema` in src/env.ts, and entries in .env.example.

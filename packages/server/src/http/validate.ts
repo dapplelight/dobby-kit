@@ -103,4 +103,4 @@ export function zValidator<T extends keyof ValidationTargets, S extends z.ZodTyp
 }
 
 /** Marks a `zValidator` middleware with what it checks: `{ target, schema }`. */
-export const VALIDATES = Symbol.for("signet.http.validates")
+export const VALIDATES = Symbol.for("dobbykit.http.validates")

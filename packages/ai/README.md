@@ -235,7 +235,7 @@ step. Check `capped`: a capped run's `text` is often empty.
 
 ### Streaming chat
 
-The server returns `streamChat(...)`; the client reads it with `useSignetChat`,
+The server returns `streamChat(...)`; the client reads it with `useDobbyKitChat`,
 which wraps `useChat` from `@ai-sdk/react` (an optional peer, install it in the
 web app).
 
@@ -252,9 +252,9 @@ app.post("/api/chat", async (c) => {
 
 ```tsx
 // client
-import { useSignetChat } from "@dobbykit/ai/react"
+import { useDobbyKitChat } from "@dobbykit/ai/react"
 
-const { messages, sendMessage, status, stop, usage } = useSignetChat({ api: "/api/chat" })
+const { messages, sendMessage, status, stop, usage } = useDobbyKitChat({ api: "/api/chat" })
 ```
 
 Usage reaches `onUsage` on the server when the stream ends, and the client as
@@ -330,7 +330,7 @@ import { createExtractor } from "@dobbykit/ai"              // no `ai` needed
 import { aiSdkProvider } from "@dobbykit/ai/providers/ai-sdk" // needs `ai`
 import { runTools, streamChat } from "@dobbykit/ai/chat"     // needs `ai`
 import { groundedAnswer } from "@dobbykit/ai/ground"         // needs `ai`
-import { useSignetChat } from "@dobbykit/ai/react"           // needs `ai`, `@ai-sdk/react`
+import { useDobbyKitChat } from "@dobbykit/ai/react"           // needs `ai`, `@ai-sdk/react`
 ```
 
 ## Testing without network or spend

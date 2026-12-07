@@ -17,8 +17,8 @@
  */
 
 import { and, asc, desc, eq, gte, isNull, or, type Table } from "drizzle-orm"
-import type { SignetDb } from "./db.js"
-import { SignetDbError } from "./errors.js"
+import type { DobbyKitDb } from "./db.js"
+import { DobbyKitDbError } from "./errors.js"
 import { type Actor, audited } from "./scoped.js"
 
 /** Ordered best to worst. */
@@ -87,7 +87,7 @@ type AnyOrm = any
 type Cols = Record<string, any>
 
 const KEY = /^[a-z0-9][a-z0-9._-]{0,63}$/i
-const bad = (message: string) => new SignetDbError("BAD_VALUE", message)
+const bad = (message: string) => new DobbyKitDbError("BAD_VALUE", message)
 const oneOf = <T extends string>(list: readonly T[], v: unknown, name: string): T => {
   if (!list.includes(v as T)) throw bad(`${name} is one of ${list.join(", ")}.`)
   return v as T
@@ -102,7 +102,7 @@ const text = (v: unknown, name: string, max: number): string => {
 export const worst = (a: ComponentStatus, b: ComponentStatus): ComponentStatus =>
   COMPONENT_STATUSES.indexOf(a) >= COMPONENT_STATUSES.indexOf(b) ? a : b
 
-export function createStatus(db: SignetDb<unknown>, options: StatusOptions) {
+export function createStatus(db: DobbyKitDb<unknown>, options: StatusOptions) {
   const { statusComponents: C, statusIncidents: I, maintenance: M } = options.tables
   const cc = C as unknown as Cols
   const ic = I as unknown as Cols
@@ -257,8 +257,8 @@ export function createStatus(db: SignetDb<unknown>, options: StatusOptions) {
       const status = oneOf(INCIDENT_STATUSES, input.status, "status")
       const message = text(input.message, "message", 5000)
       const inc = await getIncident(id)
-      if (!inc) throw new SignetDbError("NOT_FOUND", `No incident "${id}".`)
-      if (inc.resolvedAt) throw new SignetDbError("CONFLICT", "This incident is resolved.")
+      if (!inc) throw new DobbyKitDbError("NOT_FOUND", `No incident "${id}".`)
+      if (inc.resolvedAt) throw new DobbyKitDbError("CONFLICT", "This incident is resolved.")
       const at = now()
       const values: Cols = {
         status,
@@ -274,7 +274,7 @@ export function createStatus(db: SignetDb<unknown>, options: StatusOptions) {
         values as never,
         and(eq(ic.id, id), isNull(ic.resolvedAt)),
       )
-      if (!row) throw new SignetDbError("CONFLICT", "This incident changed; reload it.")
+      if (!row) throw new DobbyKitDbError("CONFLICT", "This incident changed; reload it.")
       return incidentView(row as Cols)
     },
 

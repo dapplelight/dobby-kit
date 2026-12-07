@@ -68,10 +68,10 @@ export type StepDeps = {
   ttlSeconds: number
 }
 
-const stepKey = (id: string, name: string) => `signet-job:step:${id}:${name}`
-const waitersKey = (event: string) => `signet-job:waiters:${event}`
-const APPROVALS = "signet-job:approvals"
-export const approvalEvent = (id: string, step: string) => `signet-approval:${id}:${step}`
+const stepKey = (id: string, name: string) => `dobbykit-job:step:${id}:${name}`
+const waitersKey = (event: string) => `dobbykit-job:waiters:${event}`
+const APPROVALS = "dobbykit-job:approvals"
+export const approvalEvent = (id: string, step: string) => `dobbykit-approval:${id}:${step}`
 
 async function readJson<T>(store: KeyValue, key: string, fallback: T): Promise<T> {
   const raw = await store.get(key)
@@ -90,7 +90,7 @@ const LOCK_SECONDS = 10
  * table (kit-db workflows) if that matters.
  */
 export async function locked<T>(store: KeyValue, key: string, fn: () => Promise<T>): Promise<T> {
-  const lock = `signet-job:lock:${key}`
+  const lock = `dobbykit-job:lock:${key}`
   const mine = held.get(store) ?? new Set<string>()
   held.set(store, mine)
   const giveUp = Date.now() + LOCK_SECONDS * 3000

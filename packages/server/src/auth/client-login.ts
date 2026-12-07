@@ -63,7 +63,7 @@ export type ClientLoginOptions = {
   deviceStartsPerIp?: { max: number; windowSeconds: number }
   /** Approvals (user-code guesses) per signed-in user. Default 10 per 10 minutes. */
   approvalsPerUser?: { max: number; windowSeconds: number }
-  /** KeyValue key prefix. Default "signet-cl". */
+  /** KeyValue key prefix. Default "dobbykit-cl". */
   prefix?: string
 }
 
@@ -163,7 +163,7 @@ async function claim(kv: KeyValue, key: string, exp: number): Promise<boolean> {
 }
 
 const keys = (o: ClientLoginOptions) => {
-  const p = o.prefix ?? "signet-cl"
+  const p = o.prefix ?? "dobbykit-cl"
   return {
     code: (hash: string) => `${p}:ac:${hash}`,
     device: (hash: string) => `${p}:dc:${hash}`,

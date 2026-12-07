@@ -9,7 +9,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { expect, type Page, test } from "@playwright/test"
 
-const OUT = mkdtempSync(join(tmpdir(), "signet-rte-"))
+const OUT = mkdtempSync(join(tmpdir(), "dobbykit-rte-"))
 const HTML = `<!doctype html><html><body><div id="root"></div><script type="module" src="/rich-text-page.js"></script></body></html>`
 let origin = ""
 const server = createServer((req, res) => {

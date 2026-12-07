@@ -5,7 +5,7 @@
  * takes, plus the approval gate every write tool goes through.
  */
 
-import { SignetDbError } from "./errors.js"
+import { DobbyKitDbError } from "./errors.js"
 
 export type ApprovalRequest = { summary: string; details: Record<string, unknown>; args: unknown }
 
@@ -47,7 +47,7 @@ export const obj = (properties: Record<string, unknown>, required: string[] = []
   additionalProperties: false,
 })
 
-export const bad = (msg: string) => new SignetDbError("BAD_INPUT", msg)
+export const bad = (msg: string) => new DobbyKitDbError("BAD_INPUT", msg)
 
 /** A required non-empty string argument. */
 export const str = (input: Record<string, unknown>, key: string): string => {

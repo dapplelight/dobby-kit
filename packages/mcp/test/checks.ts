@@ -309,7 +309,7 @@ try {
 const hits = search("rate limit durable object")
 ok(
   "search: rate limiting finds the server docs",
-  hits.some((h) => h.ref.startsWith("signet://docs/server")),
+  hits.some((h) => h.ref.startsWith("dobbykit://docs/server")),
   hits.slice(0, 3),
 )
 ok(

@@ -60,7 +60,7 @@ console.log(`node ${process.version}`)
   await q.sendBatch(Array.from({ length: 150 }, (_, i) => i))
   ok("cloudflareQueue splits batches", batches.join() === "100,50", batches.join())
 
-  const dir = mkdtempSync(join(tmpdir(), "signet-node-smoke-"))
+  const dir = mkdtempSync(join(tmpdir(), "dobbykit-node-smoke-"))
   try {
     const blobs = fsBlobStore(dir)
     await blobs.put("a/b.txt", "hello")

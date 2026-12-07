@@ -101,7 +101,7 @@ export type PhoneOtpOptions = {
   verifyFailuresPerIp?: { max: number; windowSeconds: number }
   /** The SMS text. Default "Your code is 123456. It expires in 5 minutes." */
   message?: (code: string, ttlSeconds: number) => string
-  /** KeyValue key prefix. Default "signet-otp". */
+  /** KeyValue key prefix. Default "dobbykit-otp". */
   prefix?: string
 }
 
@@ -128,7 +128,7 @@ function randomCode(length: number): string {
 }
 
 const keys = (o: PhoneOtpOptions, phone: string) => {
-  const p = o.prefix ?? "signet-otp"
+  const p = o.prefix ?? "dobbykit-otp"
   return { code: `${p}:c:${phone}`, attempts: `${p}:n:${phone}` }
 }
 

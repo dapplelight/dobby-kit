@@ -20,7 +20,7 @@ const PKG = new URL("..", import.meta.url).pathname
 const CLI = join(PKG, "src/index.ts")
 const REG_PATH = new URL("../dist/registry.json", import.meta.url).pathname
 const reg = JSON.parse(readFileSync(REG_PATH, "utf8")) as Registry
-const TMP = join(tmpdir(), "signet-cli-test")
+const TMP = join(tmpdir(), "dobbykit-cli-test")
 const DIALOG = "components/ui/dialog.tsx"
 
 /** A copy of the registry with one file changed upstream (hashes kept honest). */
@@ -51,7 +51,7 @@ const cli = (root: string, ...args: string[]) => {
   return { code: r.exitCode, out: r.stdout.toString() + r.stderr.toString() }
 }
 const file = (root: string, p: string) =>
-  readFileSync(join(root, "src/components/signet", p), "utf8")
+  readFileSync(join(root, "src/components/dobbykit", p), "utf8")
 
 rmSync(TMP, { recursive: true, force: true })
 try {
@@ -90,26 +90,26 @@ try {
   ok(
     "add: copies the item and its dependencies, keeping kit-ui's layout",
     ["components/ui/dialog.tsx", "components/ui/button.tsx", "lib/utils.ts"].every((p) =>
-      existsSync(join(a, "src/components/signet", p)),
+      existsSync(join(a, "src/components/dobbykit", p)),
     ),
   )
   const d = file(a, DIALOG)
   ok(
     "add: relative imports are rewritten to the alias",
-    d.includes('from "@/components/signet/components/ui/button"') &&
-      d.includes('from "@/components/signet/lib/utils"') &&
+    d.includes('from "@/components/dobbykit/components/ui/button"') &&
+      d.includes('from "@/components/dobbykit/lib/utils"') &&
       !d.includes("../../lib/utils.js"),
     d.slice(0, 400),
   )
   const cfg = loadConfig(a)
   ok(
-    "add: signet.json records dir, alias, items and base hashes",
-    cfg.dir === "src/components/signet" &&
-      cfg.alias === "@/components/signet" &&
+    "add: dobbykit.json records dir, alias, items and base hashes",
+    cfg.dir === "src/components/dobbykit" &&
+      cfg.alias === "@/components/dobbykit" &&
       cfg.items.dialog?.version === reg.version &&
       cfg.items.button?.hash === reg.items.button?.hash &&
       cfg.files[DIALOG] === reg.files[DIALOG]?.hash &&
-      existsSync(join(a, ".signet/base", DIALOG)),
+      existsSync(join(a, ".dobbykit/base", DIALOG)),
     cfg,
   )
   ok(
@@ -124,7 +124,7 @@ try {
     "add: every aliased import points at a copied file",
     [...d.matchAll(/"@\/components\/signet\/([^"]+)"/g)].every((m) =>
       ["", ".ts", ".tsx", "/index.ts"].some((x) =>
-        existsSync(join(a, "src/components/signet", `${m[1]}${x}`)),
+        existsSync(join(a, "src/components/dobbykit", `${m[1]}${x}`)),
       ),
     ),
   )
@@ -142,7 +142,7 @@ try {
   // ---- upgrade: app edit + upstream edit in different places merges cleanly
   const m = app("merge")
   add(m, reg, ["dialog"])
-  const appPath = join(m, "src/components/signet", DIALOG)
+  const appPath = join(m, "src/components/dobbykit", DIALOG)
   writeFileSync(appPath, `// app: our tweak\n${readFileSync(appPath, "utf8")}`)
   const up = bump(reg, DIALOG, (s) => `${s}\n// upstream: new helper\n`)
   ok(
@@ -185,7 +185,7 @@ try {
   // ---- upgrade: both sides change the same line -> conflict markers, exit 1
   const c = app("conflict")
   add(c, reg, ["dialog"])
-  const cPath = join(c, "src/components/signet", DIALOG)
+  const cPath = join(c, "src/components/dobbykit", DIALOG)
   const line = readFileSync(cPath, "utf8").split("\n")[0] as string
   writeFileSync(cPath, readFileSync(cPath, "utf8").replace(line, `${line} // app`))
   const upC = bump(reg, DIALOG, (s) => s.replace(s.split("\n")[0] as string, `${line} // upstream`))
@@ -215,7 +215,7 @@ try {
   // ---- add refuses to overwrite edits unless --force
   const f = app("force")
   add(f, reg, ["dialog"])
-  const fPath = join(f, "src/components/signet", DIALOG)
+  const fPath = join(f, "src/components/dobbykit", DIALOG)
   writeFileSync(fPath, "// mine\n")
   writeFileSync(join(TMP, "up2.json"), JSON.stringify(up))
   const r3 = cli(f, "add", "dialog", "--registry", join(TMP, "up2.json"))
@@ -232,7 +232,7 @@ try {
   )
   const keep = app("keep")
   add(keep, reg, ["dialog"])
-  const kPath = join(keep, "src/components/signet", "components/ui/button.tsx")
+  const kPath = join(keep, "src/components/dobbykit", "components/ui/button.tsx")
   writeFileSync(kPath, "// my button\n")
   add(keep, reg, ["dialog"])
   ok(
@@ -253,8 +253,8 @@ try {
   ok(
     "upgrade: a new upstream dependency is added and its import rewritten",
     u3.added.includes("kbd") &&
-      existsSync(join(n, "src/components/signet/components/ui/kbd.tsx")) &&
-      file(n, DIALOG).includes('from "@/components/signet/components/ui/kbd"') &&
+      existsSync(join(n, "src/components/dobbykit/components/ui/kbd.tsx")) &&
+      file(n, DIALOG).includes('from "@/components/dobbykit/components/ui/kbd"') &&
       !!loadConfig(n).items.kbd,
     u3,
   )
@@ -274,9 +274,9 @@ try {
   const legacyCfg = loadConfig(legacy)
   legacyCfg.items["block:pricing"] = { version: "0.3.0", hash: "deadbeef1234" }
   legacyCfg.files["blocks/pricing.tsx"] = "deadbeef1234"
-  writeFileSync(join(legacy, "signet.json"), `${JSON.stringify(legacyCfg, null, 2)}\n`)
-  const legacyBlockFile = join(legacy, "src/components/signet/blocks/pricing.tsx")
-  mkdirSync(join(legacy, "src/components/signet/blocks"), { recursive: true })
+  writeFileSync(join(legacy, "dobbykit.json"), `${JSON.stringify(legacyCfg, null, 2)}\n`)
+  const legacyBlockFile = join(legacy, "src/components/dobbykit/blocks/pricing.tsx")
+  mkdirSync(join(legacy, "src/components/dobbykit/blocks"), { recursive: true })
   writeFileSync(legacyBlockFile, "// local pricing block\n")
   const legacyDry = upgrade(legacy, up, [], { dryRun: true })
   ok(

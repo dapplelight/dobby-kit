@@ -14,8 +14,8 @@ import type { AnalyticsSink } from "./sinks.js"
 
 /** The header names kit-lib's `analytics.headers()` sets. */
 export const ANALYTICS_HEADERS = {
-  anonymousId: "x-signet-anonymous-id",
-  sessionId: "x-signet-session-id",
+  anonymousId: "x-dobbykit-anonymous-id",
+  sessionId: "x-dobbykit-session-id",
 } as const
 
 export type AnalyticsContext = { anonymousId?: string; sessionId?: string; userId?: string }

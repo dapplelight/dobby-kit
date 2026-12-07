@@ -70,7 +70,7 @@ export type RoomState = {
   }
 }
 
-const IDENTITY = "x-signet-realtime-identity"
+const IDENTITY = "x-dobbykit-realtime-identity"
 const DEADLINE = "deadline\u0000"
 const deadlineKey = (orgId: string, channel: string, name: string) =>
   DEADLINE + JSON.stringify([orgId, channel, name])

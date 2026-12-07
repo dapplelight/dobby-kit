@@ -170,7 +170,7 @@ export function createApp(env: Bindings) {
 | `perUnknownIp` | `{ max, windowSeconds }` | 200 per hour | Used only when `ip` is null; one shared bucket, so keep it high. The per-phone limit still applies. |
 | `verifyFailuresPerIp` | `{ max, windowSeconds }` | 30 per hour | Skipped when no `ip` is passed. |
 | `message` | `(code, ttlSeconds) => string` | built-in text | |
-| `prefix` | `string` | `"signet-otp"` | |
+| `prefix` | `string` | `"dobbykit-otp"` | |
 
 ### `auth/client-login` (extension, desktop, CLI)
 
@@ -203,7 +203,7 @@ Authorization code with PKCE (S256 only) and device code (RFC 8628). Both end in
 | `pollIntervalSeconds` | `number` | `5` | |
 | `deviceStartsPerIp` | `{ max, windowSeconds }` | 10 per 10 min | |
 | `approvalsPerUser` | `{ max, windowSeconds }` | 10 per 10 min | |
-| `prefix` | `string` | `"signet-cl"` | |
+| `prefix` | `string` | `"dobbykit-cl"` | |
 
 `clientLoginRoutes` adds `trust` (required) and `loginUrl(returnTo)`, and mounts `GET /authorize`, `POST /token`, `POST /device/code`, `POST /device/approve` and `POST /revoke`.
 

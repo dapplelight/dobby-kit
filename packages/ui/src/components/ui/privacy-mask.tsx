@@ -88,7 +88,7 @@ export function PrivacyMaskProvider({
   masked: controlled,
   onMaskedChange,
   defaultMasked = false,
-  storageKey = "signet-privacy-mask",
+  storageKey = "dobbykit-privacy-mask",
 }: PrivacyMaskProviderProps) {
   const [own, setOwn] = useState(() => readPersisted(storageKey, defaultMasked))
   const isControlled = controlled !== undefined

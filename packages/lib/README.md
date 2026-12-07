@@ -333,7 +333,7 @@ it runs on Workers, Node, Bun and Deno.
 ```ts
 import { verifyWebhook } from "@dobbykit/lib/webhooks"
 
-app.post("/hooks/signet", async (c) => {
+app.post("/hooks/dobbykit", async (c) => {
   const body = await c.req.text() // the raw text: re-serialised JSON does not verify
   if (!(await verifyWebhook(env.WEBHOOK_SECRET, c.req.raw.headers, body))) return c.text("bad signature", 401)
   const id = c.req.header("webhook-id") // the same on every retry: dedupe on it

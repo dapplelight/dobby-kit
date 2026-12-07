@@ -61,7 +61,7 @@
         },
         "topic": {
           "type": "string",
-          "const": "signet.webhook"
+          "const": "dobbykit.webhook"
         },
         "payload": {
           "type": "object",

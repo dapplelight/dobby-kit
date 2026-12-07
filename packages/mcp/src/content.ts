@@ -58,7 +58,7 @@ export function section(d: Doc, heading: string): string | null {
 export type SearchHit = {
   kind: "doc" | "export" | "component" | "recipe"
   title: string
-  /** `signet://docs/<name>#<slug>`, an import path, or a component/recipe name. */
+  /** `dobbykit://docs/<name>#<slug>`, an import path, or a component/recipe name. */
   ref: string
   snippet: string
   score: number
@@ -110,7 +110,7 @@ export function search(query: string, limit = 10): SearchHit[] {
         hits.push({
           kind: "doc",
           title: `${d.title}${s.heading ? ` › ${s.heading}` : ""}`,
-          ref: `signet://docs/${d.name}${s.heading ? `#${slug(s.heading)}` : ""}`,
+          ref: `dobbykit://docs/${d.name}${s.heading ? `#${slug(s.heading)}` : ""}`,
           snippet: snippet(s.text, terms),
           score: sc,
         })
@@ -205,7 +205,7 @@ export function packageKey(name: string): string {
 }
 
 // CHANGELOG headings written before the rename use the old names.
-const NAMED = "create-(?:signet-app|dobby-kit)|(?<![\\w-])(?:signet|kit)-[a-z]+" // legacy-name
+const NAMED = "create-(?:dobbykit-app|dobby-kit)|(?<![\\w-])(?:signet|kit)-[a-z]+" // legacy-name
 
 type Entry = { heading: string; packages: string[]; versions: Record<string, string>; body: string }
 
@@ -258,7 +258,7 @@ export function migration(from: string, to: string, pkg?: string) {
     if (m && inRange(`${m[1]}.${Number(m[2]) + 1}.0`))
       notes.push({
         title: s.heading,
-        ref: `signet://docs/${readme?.name}#${slug(s.heading)}`,
+        ref: `dobbykit://docs/${readme?.name}#${slug(s.heading)}`,
         markdown: section(readme as Doc, s.heading) ?? s.text,
       })
   }

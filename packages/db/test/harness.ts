@@ -30,7 +30,7 @@ import postgres from "postgres"
 import type { Cipher } from "../src/cipher"
 import * as pgc from "../src/columns/pg"
 import * as sqc from "../src/columns/sqlite"
-import { type DbConfig, fromDrizzle, type SignetDb } from "../src/db"
+import { type DbConfig, type DobbyKitDb, fromDrizzle } from "../src/db"
 import { createDb as createPg } from "../src/postgres"
 import { createDb as createSqlite } from "../src/sqlite"
 
@@ -145,7 +145,7 @@ export function fakeD1(sqlite: Database) {
 }
 
 export type Instance = {
-  db: SignetDb<any>
+  db: DobbyKitDb<any>
   S: Schema
   exec(sql: string): Promise<unknown>
   close(): Promise<void>
@@ -215,7 +215,7 @@ if (PG_URL) {
       // One fresh schema per instance, as PGlite gives one fresh database:
       // tests add their own tables (some referencing these), so dropping
       // known tables by name is not enough on a shared server.
-      const schema = `signet_test_${crypto.randomUUID().replaceAll("-", "")}`
+      const schema = `dobbykit_test_${crypto.randomUUID().replaceAll("-", "")}`
       const client = postgres(PG_URL, {
         onnotice: () => {},
         connection: { search_path: schema },

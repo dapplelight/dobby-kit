@@ -1,7 +1,7 @@
 /**
  * A dev-only panel in the corner of the app: who is signed in, their plan,
  * entitlements and flags, a theme and light/dark switcher, and the fake
- * providers' outbox (from demo mode's `/__signet/dev`, or `state` you pass).
+ * providers' outbox (from demo mode's `/__dobbykit/dev`, or `state` you pass).
  *
  *   <DevOverlay themes={THEMES} theme={theme} onThemeChange={applyTheme} />
  *
@@ -39,7 +39,7 @@ export type { DevState }
 export type DevOverlayProps = {
   /** Shown as is. Without it, the panel fetches `src` when opened. */
   state?: DevState
-  /** Demo mode's state route. Default "/__signet/dev". */
+  /** Demo mode's state route. Default "/__dobbykit/dev". */
   src?: string
   /** Brand themes to offer. Hidden without `onThemeChange`. */
   themes?: readonly string[]
@@ -93,7 +93,7 @@ function summary(m: NonNullable<DevState["outbox"]>[number]): string {
 
 function Overlay({
   state: given,
-  src = "/__signet/dev",
+  src = "/__dobbykit/dev",
   themes,
   theme,
   onThemeChange,
@@ -136,7 +136,7 @@ function Overlay({
     return (
       <button
         type="button"
-        data-signet-dev-overlay=""
+        data-dobbykit-dev-overlay=""
         aria-label="Open Dobby Kit dev overlay"
         onClick={() => setOpen(true)}
         style={{ ...panel, ...side, ...button(), padding: "4px 10px" }}
@@ -150,7 +150,7 @@ function Overlay({
   const outbox = [...(s.outbox ?? [])].reverse().slice(0, 10)
   return (
     <aside
-      data-signet-dev-overlay=""
+      data-dobbykit-dev-overlay=""
       aria-label="Dobby Kit dev overlay"
       style={{ ...panel, ...side, width: 300, maxHeight: "70vh", overflow: "auto" }}
     >
