@@ -228,6 +228,7 @@ export function webCryptoPushSender(config: WebCryptoPushConfig): PushSender {
 
 /** 404 Not Found and 410 Gone both mean the subscription will never work again. */
 export function isGone(err: unknown): boolean {
+  if (err === null || err === undefined || typeof err !== "object") return false
   const status = (err as { statusCode?: number }).statusCode ?? (err as { status?: number }).status
   return status === 404 || status === 410
 }

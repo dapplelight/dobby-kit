@@ -211,7 +211,12 @@ export function openApiSpec(app: RoutableApp, options: OpenApiOptions): OpenApiD
           ? { content: { "application/json": { schema: jsonSchema(r.schema, "output") } } }
           : {}),
       }
-    if (doc.responses && !doc.response && Object.keys(doc.responses).some((s) => s.startsWith("2")))
+    if (
+      doc.responses &&
+      !doc.response &&
+      !("200" in doc.responses) &&
+      Object.keys(doc.responses).some((s) => s.startsWith("2"))
+    )
       delete responses["200"]
     if (checks.length) responses["400"] ??= ERR
     if (secured) responses["401"] ??= ERR
