@@ -35,11 +35,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
 
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${sans.variable} ${mono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col antialiased">
         <Provider>{children}</Provider>
       </body>

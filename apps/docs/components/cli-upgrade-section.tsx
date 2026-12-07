@@ -36,7 +36,10 @@ const STEPS: Step[] = [
     lines: [
       { text: "export function Button({ variant = 'default', track, ...props }) {", tone: "local" },
       { text: "  const onClick = (e) => { track?.(); props.onClick?.(e) }", tone: "local" },
-      { text: "  return <button onClick={onClick} className={cx(variant)} {...props} />", tone: "neutral" },
+      {
+        text: "  return <button onClick={onClick} className={cx(variant)} {...props} />",
+        tone: "neutral",
+      },
       { text: "}", tone: "neutral" },
     ],
   },
@@ -45,11 +48,15 @@ const STEPS: Step[] = [
     num: "3",
     title: "Upgrade without losing edits",
     command: "npx @dobbykit/cli upgrade button",
-    summary: "3-way merge brings in upstream accessibility and bug fixes while keeping your changes.",
+    summary:
+      "3-way merge brings in upstream accessibility and bug fixes while keeping your changes.",
     lines: [
       { text: "export function Button({ variant = 'default', track, ...props }) {", tone: "local" },
       { text: "  const onClick = (e) => { track?.(); props.onClick?.(e) }", tone: "local" },
-      { text: "  return <button type='button' onClick={onClick} className={cx(variant)} />", tone: "merged" },
+      {
+        text: "  return <button type='button' onClick={onClick} className={cx(variant)} />",
+        tone: "merged",
+      },
       { text: "}", tone: "neutral" },
     ],
   },

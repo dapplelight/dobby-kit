@@ -52,11 +52,7 @@ const LOGOS: LogoDef[] = [
   },
 ]
 
-function BrandGlyph({
-  path,
-  className,
-  ...props
-}: SVGProps<SVGSVGElement> & { path: string }) {
+function BrandGlyph({ path, className, ...props }: SVGProps<SVGSVGElement> & { path: string }) {
   return (
     <svg
       viewBox="0 0 24 24"

@@ -91,8 +91,8 @@ export function PaymentsFlowSection() {
           12 payment gateways. One ledger. Zero vendor SDKs.
         </h2>
         <p className="text-base leading-relaxed text-pretty text-fd-muted-foreground">
-          Pick a currency or app store to watch Dobby Kit route the payment, verify webhooks with Web
-          Crypto, and balance your double-entry ledger automatically.
+          Pick a currency or app store to watch Dobby Kit route the payment, verify webhooks with
+          Web Crypto, and balance your double-entry ledger automatically.
         </p>
       </div>
 

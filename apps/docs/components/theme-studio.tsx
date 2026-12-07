@@ -319,9 +319,8 @@ export function ThemeStudio() {
     >
       {/* Simple, friendly theme color bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
+        <fieldset
           className="flex flex-wrap items-center gap-1.5 rounded-full border border-fd-border bg-fd-card p-1 shadow-xs"
-          role="group"
           aria-label="Try a brand color"
         >
           {PRESETS.map((p) => {
@@ -333,7 +332,9 @@ export function ThemeStudio() {
                 onClick={() => setBrand(p.hex)}
                 aria-pressed={active}
                 className={`relative inline-flex h-8 items-center gap-2 rounded-full px-3 text-xs font-medium transition-colors ${
-                  active ? "text-fd-foreground" : "text-fd-muted-foreground hover:text-fd-foreground"
+                  active
+                    ? "text-fd-foreground"
+                    : "text-fd-muted-foreground hover:text-fd-foreground"
                 }`}
               >
                 {active ? (
@@ -361,12 +362,11 @@ export function ThemeStudio() {
             />
             <span>Custom</span>
           </label>
-        </div>
+        </fieldset>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div
+          <fieldset
             className="flex items-center rounded-full border border-fd-border bg-fd-card p-1 shadow-xs"
-            role="group"
             aria-label="Spacing density"
           >
             {DENSITIES.map((d) => {
@@ -378,7 +378,9 @@ export function ThemeStudio() {
                   onClick={() => setDensity(d.id)}
                   aria-pressed={active}
                   className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                    active ? "text-fd-foreground" : "text-fd-muted-foreground hover:text-fd-foreground"
+                    active
+                      ? "text-fd-foreground"
+                      : "text-fd-muted-foreground hover:text-fd-foreground"
                   }`}
                 >
                   {active ? (
@@ -392,7 +394,7 @@ export function ThemeStudio() {
                 </button>
               )
             })}
-          </div>
+          </fieldset>
           {!isDefault && (
             <button
               type="button"
@@ -417,13 +419,25 @@ export function ThemeStudio() {
         style={previewStyle}
         className="grid items-stretch gap-5 text-left text-foreground lg:grid-cols-3"
       >
-        <motion.div className="h-full" whileHover={{ y: -3 }} transition={{ type: "spring", stiffness: 360, damping: 28 }}>
+        <motion.div
+          className="h-full"
+          whileHover={{ y: -3 }}
+          transition={{ type: "spring", stiffness: 360, damping: 28 }}
+        >
           <HappySalesCard />
         </motion.div>
-        <motion.div className="h-full" whileHover={{ y: -3 }} transition={{ type: "spring", stiffness: 360, damping: 28 }}>
+        <motion.div
+          className="h-full"
+          whileHover={{ y: -3 }}
+          transition={{ type: "spring", stiffness: 360, damping: 28 }}
+        >
           <LaunchChecklistCard />
         </motion.div>
-        <motion.div className="h-full" whileHover={{ y: -3 }} transition={{ type: "spring", stiffness: 360, damping: 28 }}>
+        <motion.div
+          className="h-full"
+          whileHover={{ y: -3 }}
+          transition={{ type: "spring", stiffness: 360, damping: 28 }}
+        >
           <PublishAndSignInCard />
         </motion.div>
       </div>

@@ -23,8 +23,7 @@ const COMMANDS = [
   },
   {
     label: "MCP",
-    command: (r: Runner) =>
-      r === "pnpm" ? "pnpm dlx @dobbykit/mcp" : `${r} @dobbykit/mcp`,
+    command: (r: Runner) => (r === "pnpm" ? "pnpm dlx @dobbykit/mcp" : `${r} @dobbykit/mcp`),
   },
 ] as const
 
@@ -104,8 +103,7 @@ export function Commands({ scope = "hero" }: { scope?: string }) {
           })}
         </div>
 
-        <div
-          role="group"
+        <fieldset
           aria-label="Package runner"
           className="flex items-center gap-0.5 rounded-lg border border-fd-border p-0.5"
         >
@@ -124,7 +122,7 @@ export function Commands({ scope = "hero" }: { scope?: string }) {
               {r}
             </button>
           ))}
-        </div>
+        </fieldset>
       </div>
 
       <div

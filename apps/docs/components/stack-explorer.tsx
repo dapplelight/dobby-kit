@@ -4,10 +4,7 @@ import { Badge } from "@dobbykit/ui/components/badge"
 import { Button } from "@dobbykit/ui/components/button"
 import { type TraceSpan, TraceWaterfall } from "@dobbykit/ui/domain/trace-waterfall"
 import { type RemoteOffering, RemotePaywall } from "@dobbykit/ui/screens/monetisation-screens"
-import {
-  ApprovalInboxCard,
-  type WorkflowApprovalView,
-} from "@dobbykit/ui/screens/workflow-screens"
+import { ApprovalInboxCard, type WorkflowApprovalView } from "@dobbykit/ui/screens/workflow-screens"
 import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock"
 import { ArrowRightIcon, CheckCircle2Icon, RotateCcwIcon } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
@@ -116,7 +113,15 @@ mountMcp(app, "/mcp", {
 const SPANS: TraceSpan[] = [
   { id: "checkout", name: "Checkout", start: 0, end: 1800, status: "done" },
   { id: "session", parentId: "checkout", name: "Session", start: 0, end: 140, status: "done" },
-  { id: "gateway", parentId: "checkout", name: "Razorpay", start: 140, end: 1220, status: "done", meta: "INR" },
+  {
+    id: "gateway",
+    parentId: "checkout",
+    name: "Razorpay",
+    start: 140,
+    end: 1220,
+    status: "done",
+    meta: "INR",
+  },
   { id: "ledger", parentId: "checkout", name: "Ledger", start: 1220, end: 1800, status: "done" },
   { id: "welcome", name: "Receipt", start: 1900, status: "running", meta: "sending" },
 ]
@@ -196,7 +201,10 @@ function LivePreview({ tab }: { tab: TabId }) {
             offering={OFFERING}
             display={{
               starter: { name: "Starter", features: ["5 projects", "Email support"] },
-              pro: { name: "Pro", features: ["Unlimited projects", "Priority support", "API access"] },
+              pro: {
+                name: "Pro",
+                features: ["Unlimited projects", "Priority support", "API access"],
+              },
             }}
             onPurchase={(p) => setPickedPlan(p.id)}
             onImpression={() => undefined}

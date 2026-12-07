@@ -10,7 +10,9 @@ GlobalRegistrator.register()
 
 // testing-library reads `document` when it loads, so everything that touches
 // the DOM is imported after happy-dom is registered.
-const { act, cleanup, fireEvent, render, screen, within } = await import("@testing-library/react")
+const { act, cleanup, fireEvent, render, screen, waitFor, within } = await import(
+  "@testing-library/react"
+)
 const { default: userEvent } = await import("@testing-library/user-event")
 const { useState } = await import("react")
 const { AnswerHeadline, answerText } = await import("../src/components/ui/answer-headline")
@@ -117,9 +119,12 @@ await t("Dialog auto: a sheet on phone", async () => {
   stubMedia(true)
   let closed = 0
   render(<AutoDialog onClose={() => closed++} subtitle="Name it" />)
-  await act(() => new Promise((r) => setTimeout(r, 50)))
   // happy-dom has no layout, so the sheet may still be hidden while it loads.
-  const dialog = screen.getByRole("dialog", { name: "Add goal", hidden: true })
+  const dialog = await waitFor(() => {
+    const el = screen.getByRole("dialog", { name: "Add goal", hidden: true })
+    if (el.dataset.presentation !== "sheet") throw new Error("waiting for sheet presentation")
+    return el
+  })
   ok(
     "Dialog auto: data-presentation is sheet on a small touch screen",
     dialog.dataset.presentation === "sheet",

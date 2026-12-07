@@ -109,6 +109,12 @@ export const defaultLabels = {
   pinHint: "Click the image to add a pin",
   pinLabel: (n: number) => `Pin ${n}`,
   pinNoNote: "No note yet",
+  qrCodeLabel: "QR code",
+  qrDownloadSvg: "Download SVG",
+  qrEmptyTitle: "Nothing to encode",
+  qrEmptyDescription: "Add a value to generate a QR code.",
+  qrErrorTitle: "QR code unavailable",
+  qrErrorDetail: "Content exceeds the maximum size for this error-correction level.",
 }
 
 export type Labels = typeof defaultLabels
