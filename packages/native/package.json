@@ -3,15 +3,29 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Dobby Kit for React Native: kit parts drawn from the shared definitions with RN primitives and native tokens. Spike.",
+  "description": "Dobby Kit for React Native: kit parts drawn from shared behaviour definitions with RN primitives and native tokens.",
+  "homepage": "https://github.com/dapplelight/dobby-kit",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dapplelight/dobby-kit.git",
+    "directory": "packages/native"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
     "./primitives": "./src/ui-sdk.ts"
   },
   "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts && bun run test/screen-tile.ts && bun run test/compare-slider.ts && bun run test/pin-comment.ts && bun run test/pin-comment-render.tsx && bun run test/custom-parts.tsx && bun run test/basics-2.tsx && bun run test/popups.tsx"
   },

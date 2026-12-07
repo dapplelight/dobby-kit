@@ -168,17 +168,29 @@ async function compare(base: string, head: string, work: string): Promise<Remova
   return removed
 }
 
-/** True when a breaking kit-ui fragment has a line naming this removal. */
+/** True when a breaking kit-ui fragment (or folded Unreleased changelog entry) names this removal. */
 function noted({ path, name, prop }: Removal): boolean {
   const root = process.env.CHANGES_ROOT ?? ROOT
   const known = packages(ROOT)
   const words = prop ? [name, prop] : [name ?? path]
-  return headings(root).some(({ file, heading }) => {
+  const inChanges = headings(root).some(({ file, heading }) => {
     const level = named(heading, known).pkgs.get("ui")
     if (level !== "minor" && level !== "major") return false
     return readFileSync(join(root, ".changes", file), "utf8")
       .split("\n")
       .some((line) => words.every((w) => line.includes(`\`${w}\``)))
+  })
+  if (inChanges) return true
+  const changelogPath = join(root, "CHANGELOG.md")
+  if (!existsSync(changelogPath)) return false
+  const text = readFileSync(changelogPath, "utf8")
+  const unreleased = text.split(/^## Unreleased\s*$/m)[1]?.split(/^## /m)[0] ?? ""
+  return unreleased.split(/(?=^### )/m).some((block) => {
+    const [heading, ...rest] = block.split("\n")
+    if (!heading?.startsWith("### ")) return false
+    const level = named(heading, known).pkgs.get("ui")
+    if (level !== "minor" && level !== "major") return false
+    return rest.some((line) => words.every((w) => line.includes(`\`${w}\``)))
   })
 }
 

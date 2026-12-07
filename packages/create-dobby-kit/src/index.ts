@@ -264,7 +264,7 @@ const DEPS = {
   "@dobbykit/lib": "^0.4.13",
   "@dobbykit/tokens": "^0.4.5",
   // LabelsProvider (src/components/kit-labels.tsx) since 0.3.2.
-  "@dobbykit/ui": "^0.13.0",
+  "@dobbykit/ui": "^0.14.0",
   "@tanstack/react-query": "^5.108.0",
   "@tanstack/react-router": "^1.170.39",
   "class-variance-authority": "^0.7.1",
