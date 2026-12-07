@@ -134,12 +134,11 @@ test.describe("on a phone", () => {
     await expect
       .poll(async () => {
         const b = await dialog(page).boundingBox()
-        return b && Math.round(b.y + b.height)
+        const field = await input(page, "Fruit").boundingBox()
+        if (!b || !field) return false
+        return Math.round(b.y + b.height) === 740 && field.y >= 0 && field.y + field.height <= 740
       })
-      .toBe(740)
-    await dialog(page).evaluate((el) =>
-      Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))),
-    )
+      .toBe(true)
     await input(page, "Fruit").tap()
     await option(page, "Cherry").tap()
     await expect(picked(page, "Fruit")).toHaveText("Cherry")
