@@ -45,8 +45,27 @@ export function fingerprintSchema(schema: unknown, depth = 0): string {
     const keys = Object.keys(shape).sort()
     return `${name}{${keys.map((k) => `${k}:${fingerprintSchema((shape as Record<string, unknown>)[k], depth + 1)}`).join(",")}}`
   }
-  const inner = (def as { innerType?: unknown; type?: unknown }).innerType ?? def.type
+  const inner =
+    (def as { innerType?: unknown; element?: unknown; type?: unknown }).innerType ??
+    (def as { element?: unknown }).element ??
+    def.type
   if (inner && typeof inner === "object") return `${name}<${fingerprintSchema(inner, depth + 1)}>`
+  if (Array.isArray(def.options)) {
+    return `${name}(${def.options
+      .map((o) => fingerprintSchema(o, depth + 1))
+      .sort()
+      .join("|")})`
+  }
+  if (Array.isArray(def.items)) {
+    return `${name}[${def.items.map((o) => fingerprintSchema(o, depth + 1)).join(",")}]`
+  }
+  if (def.valueType && typeof def.valueType === "object") {
+    const k =
+      def.keyType && typeof def.keyType === "object"
+        ? `${fingerprintSchema(def.keyType, depth + 1)},`
+        : ""
+    return `${name}<${k}${fingerprintSchema(def.valueType, depth + 1)}>`
+  }
   return name
 }
 
