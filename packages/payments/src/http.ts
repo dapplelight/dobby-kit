@@ -188,12 +188,12 @@ export function toMinor(value: string | number, currency: string): number {
   const d = minorDigits(currency)
   const s = typeof value === "number" ? value.toFixed(d) : value.trim()
   const m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(s)
-  if (!m) throw new PaymentsError("BAD_INPUT", `Not an amount: "${value}".`)
+  if (!m || (!m[2] && !m[3])) throw new PaymentsError("BAD_INPUT", `Not an amount: "${value}".`)
   const [, sign, int = "", frac = ""] = m
   if (frac.length > d && /[^0]/.test(frac.slice(d)))
     throw new PaymentsError("BAD_INPUT", `"${value}" has more than ${d} decimals for ${currency}.`)
   const n = Number(`${int || "0"}${frac.slice(0, d).padEnd(d, "0")}`)
-  return sign ? -n : n
+  return sign && n !== 0 ? -n : n
 }
 
 /** Seconds or ms since epoch, or an ISO string, as a Date. */
