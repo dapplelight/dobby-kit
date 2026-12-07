@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/native",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "license": "MIT",
   "description": "Dobby Kit for React Native: kit parts drawn from shared behaviour definitions with RN primitives and native tokens.",
   "homepage": "https://github.com/dapplelight/dobby-kit",
@@ -41,8 +41,8 @@
     "@dobbykit/ui-sdk-react-native": "0.1.0-beta.19.dobby.b34349d2"
   },
   "peerDependencies": {
-    "@dobbykit/tokens": ">=0.4.0",
-    "@dobbykit/ui": ">=0.14.0",
+    "@dobbykit/tokens": "^1.0.0",
+    "@dobbykit/ui": "^1.0.0",
     "react": ">=19.0.0",
     "react-native": ">=0.86"
   },
