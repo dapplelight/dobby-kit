@@ -5,6 +5,11 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### native (minor): publish @dobbykit/native publicly using @dobbykit/ui-sdk-react-native
+
+- Removed the vendored UI SDK copy and local `.tgz` tarball in favor of the published `@dobbykit/ui-sdk-core` and `@dobbykit/ui-sdk-react-native` packages.
+- Removed `"private": true`, enabled `dist/` compilation and exports, and wired `@dobbykit/native` into CI, `build:all`, `verify:publish`, and `release`.
+
 ### native: add dist build and publish metadata
 
 - Added `tsconfig.build.json`, `build` / `prepublishOnly` scripts, `dist/` exports, and `publishConfig` to `@dobbykit/native` and wired it into `build:all`.
