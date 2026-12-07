@@ -103,7 +103,7 @@ MCP server that gives AI agents all of Dobby Kit: docs, exports, components, the
 
 ## @dobbykit/native
 
-Dobby Kit for React Native: kit parts drawn from the shared definitions with RN primitives and native tokens. Spike.
+Dobby Kit for React Native: kit parts drawn from shared behaviour definitions with RN primitives and native tokens.
 
 | Import | Exports | What |
 |---|---|---|

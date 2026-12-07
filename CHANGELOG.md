@@ -5,6 +5,18 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### native: add dist build and publish metadata
+
+- Added `tsconfig.build.json`, `build` / `prepublishOnly` scripts, `dist/` exports, and `publishConfig` to `@dobbykit/native` and wired it into `build:all`.
+
+### test: stabilize mobile sheet dialog Playwright test
+
+- Waited for running sheet animations to settle before tapping the combobox inside a sheet dialog in `test/e2e/popups.spec.ts`.
+
+### create-dobby-kit: update @dobbykit/ui dependency range to ^0.14.0
+
+- Kept scaffolded apps aligned with the latest `@dobbykit/ui` release.
+
 ### db, server, ai, cli, mcp, lib, ui, test (minor): BREAKING — rename remaining Signet APIs, wire names, tables, and prefixes to DobbyKit
 
 - **db:** renamed `SignetDb`, `SignetDbError`, `SignetDbErrorCode`, and `isSignetDbError` to `DobbyKitDb`, `DobbyKitDbError`, `DobbyKitDbErrorCode`, and `isDobbyKitDbError`; renamed `signet_*` SQL tables and `signet-*` prefixes to `dobbykit_*` / `dobbykit-*`; dropped the legacy `signet-db-check` bin alias (use `dobby-kit-db-check`).
