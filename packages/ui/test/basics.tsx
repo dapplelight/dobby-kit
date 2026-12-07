@@ -132,9 +132,10 @@ await t("Toast", async () => {
   await userEvent.keyboard("{F6}")
   ok("Toast: F6 focuses the newest toast", document.activeElement === err)
   await userEvent.keyboard("{Escape}")
-  await waitFor(() =>
-    ok("Toast: Escape dismisses the focused toast", !screen.queryByText("Couldn't save")),
-  )
+  await waitFor(() => {
+    if (screen.queryByText("Couldn't save")) throw new Error("toast still visible")
+  })
+  ok("Toast: Escape dismisses the focused toast", !screen.queryByText("Couldn't save"))
   before.remove()
 
   const id = await act(async () => toast.loading("Uploading"))
@@ -159,7 +160,10 @@ await t("Toast: position and close button", async () => {
     region.dataset.side === "top" && region.dataset.align === "center",
   )
   await userEvent.click(screen.getByRole("button", { name: "Close" }))
-  await waitFor(() => ok("Toaster: close button dismisses", !screen.queryByText("Heads up")))
+  await waitFor(() => {
+    if (screen.queryByText("Heads up")) throw new Error("toast still visible")
+  })
+  ok("Toaster: close button dismisses", !screen.queryByText("Heads up"))
 })
 
 // --- AlertDialog ---

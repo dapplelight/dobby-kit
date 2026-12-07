@@ -508,6 +508,34 @@ Error-correction levels (`level`, default `"medium"`) and UTF-8 byte limits (ISO
 
 Payloads exceeding the limit for the selected level render a destructive `Alert` (and `encodeQr` throws `QrCapacityError`). Non-ASCII UTF-8 payloads emit a 12-bit UTF-8 ECI header (ECI 26), reducing the Version 40 limit by 1 byte per level. All default copy (`qrCodeLabel`, `qrDownloadSvg`, `qrEmptyTitle`, `qrEmptyDescription`, `qrErrorTitle`, `qrErrorDetail`) lives in `LabelsProvider` and can be overridden per instance via props.
 
+### Media gallery (`@dobbykit/ui/components/media-gallery`)
+
+`MediaGallery` renders a responsive photo grid (2 columns on phones, 3–4 on tablets, 4–5 on desktop) with a full-screen lightbox (`Dialog`), ScreenTile zoom and pan (50%–400%), optional multi-selection (`Checkbox` + floating capsule selection bar), loading `Skeleton`, `EmptyState`, `ErrorState`, and broken-image fallbacks. Tile triggers are siblings of selection checkboxes, caller badges (`item.badges` / `renderBadges`), and item actions (`item.actions` / `renderItemActions`), so interacting with checkboxes or actions never opens the viewer.
+
+Key props:
+
+| Prop | Default | Purpose |
+|---|---|---|
+| `items` | — | Photos with stable `id`, `src`, `title`, and optional `thumbnailSrc`, `alt`, `caption`, `aspectRatio`, `badges`, `actions` |
+| `selectable` | `false` | Enables tile checkboxes and the floating bottom capsule selection bar |
+| `selectedIds` / `defaultSelectedIds` / `onSelectedIdsChange` | `[]` | Controlled or uncontrolled selected photo IDs |
+| `activeId` / `defaultActiveId` / `onActiveIdChange` | `null` | Controlled or uncontrolled open lightbox photo ID |
+| `loading` / `skeletonCount` | `false` / `8` | Renders a matching `aria-busy` skeleton grid |
+| `error` / `onRetry` | `false` | Renders `ErrorState` with optional retry |
+| `renderSelectionActions` / `renderLightboxActions` | — | Caller action slots inside the floating selection bar and lightbox bar |
+
+Keyboard controls:
+
+| Context | Key | Action |
+|---|---|---|
+| Grid tile | `Enter` / `Space` | Open photo in lightbox |
+| Tile checkbox | `Space` | Toggle selection without opening lightbox |
+| Lightbox | `ArrowLeft` / `ArrowRight` | Previous / next photo (stops at first/last, resets zoom and pan) |
+| Lightbox | `+` / `=` / `-` / `0` | Zoom in, zoom out, reset to 100% |
+| Lightbox | `Escape` | Close viewer and restore focus to the opening photo (or nearest remaining photo / gallery container if removed) |
+
+All default copy (`mediaEmptyTitle`, `mediaEmptyDescription`, `mediaImageUnavailable`, `mediaSelectedCount`, `mediaSelectAll`, `mediaSelectItem`, `mediaOpenItem`, `mediaPrevious`, `mediaNext`, `mediaPosition`) lives in `LabelsProvider`.
+
 ## Customising
 
 Every basic follows the same contract, and a new component should too:
