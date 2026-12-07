@@ -95,10 +95,10 @@
     },
     "packages/ai": {
       "name": "@dobbykit/ai",
-      "version": "0.6.11",
+      "version": "1.0.0",
       "devDependencies": {
         "@ai-sdk/react": "^4.0.180",
-        "@dobbykit/lib": "^0.4.0",
+        "@dobbykit/lib": "^1.0.0",
         "@opentelemetry/api": "^1.10.0",
         "@types/bun": "^1.4.4",
         "typescript": "^7.0.2",
@@ -106,7 +106,7 @@
       },
       "peerDependencies": {
         "@ai-sdk/react": ">=4.0.0",
-        "@dobbykit/lib": "^0.2.0 || ^0.3.0 || ^0.4.0",
+        "@dobbykit/lib": "^1.0.0",
         "@opentelemetry/api": "^1.9.0",
         "ai": ">=7.0.0",
         "zod": "^4.6.7",
@@ -119,14 +119,14 @@
     },
     "packages/cli": {
       "name": "@dobbykit/cli",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "bin": {
         "dobby-kit": "./dist/index.js",
       },
       "dependencies": {
         "@clack/prompts": "1.8.1",
-        "@dobbykit/spec": "^0.1.0",
-        "@dobbykit/tokens": "^0.4.5",
+        "@dobbykit/spec": "^1.0.0",
+        "@dobbykit/tokens": "^1.0.0",
       },
       "devDependencies": {
         "@types/bun": "^1.4.4",
@@ -135,7 +135,7 @@
     },
     "packages/config": {
       "name": "@dobbykit/config",
-      "version": "0.2.2",
+      "version": "1.0.0",
       "devDependencies": {
         "@biomejs/biome": "^2.5.14",
         "@types/bun": "^1.4.4",
@@ -144,13 +144,13 @@
     },
     "packages/create-dobby-kit": {
       "name": "create-dobby-kit",
-      "version": "0.9.13",
+      "version": "1.0.0",
       "bin": {
         "create-dobby-kit": "./src/index.ts",
       },
       "dependencies": {
         "@clack/prompts": "1.8.1",
-        "@dobbykit/mcp": "^0.1.5",
+        "@dobbykit/mcp": "^1.0.0",
       },
       "devDependencies": {
         "@types/bun": "^1.4.4",
@@ -159,12 +159,12 @@
     },
     "packages/db": {
       "name": "@dobbykit/db",
-      "version": "0.3.7",
+      "version": "1.0.0",
       "bin": {
         "dobby-kit-db-check": "./dist/migrations/cli.js",
       },
       "devDependencies": {
-        "@dobbykit/lib": "^0.4.0",
+        "@dobbykit/lib": "^1.0.0",
         "@electric-sql/pglite": "^0.5.16",
         "@types/bun": "^1.4.4",
         "@types/node": "^26.6.6",
@@ -174,7 +174,7 @@
         "zod": "^4.6.7",
       },
       "peerDependencies": {
-        "@dobbykit/lib": "^0.4.0",
+        "@dobbykit/lib": "^1.0.0",
         "drizzle-orm": "^0.45.0",
         "postgres": ">=3.4.0",
         "zod": "^4.6.7",
@@ -186,7 +186,7 @@
     },
     "packages/lib": {
       "name": "@dobbykit/lib",
-      "version": "0.4.15",
+      "version": "1.0.0",
       "devDependencies": {
         "@tanstack/react-form": "^1.33.5",
         "@tanstack/react-query": "^5.108.0",
@@ -207,13 +207,13 @@
     },
     "packages/mcp": {
       "name": "@dobbykit/mcp",
-      "version": "0.1.17",
+      "version": "1.0.0",
       "bin": {
         "kit-mcp": "./dist/bin.js",
         "dobby-kit-mcp": "./dist/bin.js",
       },
       "dependencies": {
-        "@dobbykit/server": "^0.7.0",
+        "@dobbykit/server": "^1.0.0",
       },
       "devDependencies": {
         "@modelcontextprotocol/server": "^2.4.0",
@@ -229,7 +229,7 @@
     },
     "packages/native": {
       "name": "@dobbykit/native",
-      "version": "0.0.0",
+      "version": "1.0.0",
       "dependencies": {
         "@dobbykit/ui-sdk-core": "0.1.0-beta.19.dobby.b34349d2",
         "@dobbykit/ui-sdk-react-native": "0.1.0-beta.19.dobby.b34349d2",
@@ -240,15 +240,15 @@
         "react-native": "0.88.1",
       },
       "peerDependencies": {
-        "@dobbykit/tokens": ">=0.4.0",
-        "@dobbykit/ui": ">=0.14.0",
+        "@dobbykit/tokens": "^1.0.0",
+        "@dobbykit/ui": "^1.0.0",
         "react": ">=19.0.0",
         "react-native": ">=0.86",
       },
     },
     "packages/payments": {
       "name": "@dobbykit/payments",
-      "version": "0.1.3",
+      "version": "1.0.0",
       "devDependencies": {
         "@electric-sql/pglite": "^0.5.16",
         "@types/bun": "^1.4.4",
@@ -258,7 +258,7 @@
     },
     "packages/server": {
       "name": "@dobbykit/server",
-      "version": "0.7.13",
+      "version": "1.0.0",
       "bin": {
         "dobby-kit-doctor": "./dist/doctor/cli.js",
       },
@@ -286,7 +286,7 @@
     },
     "packages/spec": {
       "name": "@dobbykit/spec",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "devDependencies": {
         "@types/bun": "^1.4.4",
         "@types/node": "^26.6.6",
@@ -299,11 +299,11 @@
     },
     "packages/test": {
       "name": "@dobbykit/test",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "devDependencies": {
-        "@dobbykit/db": "^0.3.0",
-        "@dobbykit/payments": "^0.1.0",
-        "@dobbykit/server": "^0.7.0",
+        "@dobbykit/db": "^1.0.0",
+        "@dobbykit/payments": "^1.0.0",
+        "@dobbykit/server": "^1.0.0",
         "@dobbykit/ui": "workspace:*",
         "@happy-dom/global-registrator": "^21.0.4",
         "@playwright/test": "1.65.1",
@@ -320,9 +320,9 @@
         "zod": "^4.6.7",
       },
       "peerDependencies": {
-        "@dobbykit/payments": "^0.1.0",
-        "@dobbykit/server": "^0.5.0 || ^0.6.0 || ^0.7.0",
-        "@dobbykit/ui": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^0.14.0",
+        "@dobbykit/payments": "^1.0.0",
+        "@dobbykit/server": "^1.0.0",
+        "@dobbykit/ui": "^1.0.0",
         "@playwright/test": ">=1.50.0",
         "ai": ">=7.0.0",
         "react": ">=19.0.0",
@@ -338,7 +338,7 @@
     },
     "packages/tokens": {
       "name": "@dobbykit/tokens",
-      "version": "0.4.6",
+      "version": "1.0.0",
       "dependencies": {
         "tw-animate-css": "1.4.0",
       },
@@ -349,7 +349,7 @@
     },
     "packages/ui": {
       "name": "@dobbykit/ui",
-      "version": "0.14.0",
+      "version": "1.0.0",
       "dependencies": {
         "@ui-sdk/core": "0.1.0-beta.2",
         "@ui-sdk/react": "0.1.0-beta.2",
@@ -386,7 +386,7 @@
       "peerDependencies": {
         "@autoform/react": "^5.0.0",
         "@autoform/zod": "^6.0.0",
-        "@dobbykit/tokens": "^0.3.0 || ^0.4.0",
+        "@dobbykit/tokens": "^1.0.0",
         "@tanstack/react-form": "^1.0.0",
         "@tanstack/react-hotkeys": ">=0.27.0 <0.28.0",
         "@tanstack/react-table": ">=9.0.0",

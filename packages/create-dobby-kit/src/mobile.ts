@@ -21,8 +21,8 @@ export const MOBILE_PKG = {
     test: "jest",
   },
   dependencies: {
-    "@dobbykit/lib": "^0.4.13",
-    "@dobbykit/tokens": "^0.4.5",
+    "@dobbykit/lib": "^1.0.0",
+    "@dobbykit/tokens": "^1.0.0",
     "@expo/vector-icons": "^15.0.2",
     "@tanstack/react-query": "^5.108.0",
     expo: "~58.0.26",
@@ -46,7 +46,7 @@ export const MOBILE_PKG = {
   },
   devDependencies: {
     "@biomejs/biome": "^2.5.14",
-    "@dobbykit/config": "^0.2.2",
+    "@dobbykit/config": "^1.0.0",
     "@react-native/jest-preset": "~0.88.1",
     "@testing-library/react-native": "^14.1.0",
     "@types/react": "~19.3.0",
