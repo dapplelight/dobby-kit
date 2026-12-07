@@ -347,8 +347,8 @@ export function createUploads(options: UploadsOptions) {
       if (upload.sha256) meta.sha256 = upload.sha256
       await writeJson(metaKey(key), meta)
       if (options.quota && !options.quota.usage) await bump(usageKey(ctx.userId), upload.size)
-      await dropPending(key)
     }
+    await dropPending(key)
     await options.afterUpload?.(upload)
     return upload
   }
