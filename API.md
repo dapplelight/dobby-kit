@@ -221,7 +221,7 @@ Dobby Kit backend primitives. Auth first.
 | `@dobbykit/server/realtime/bun` | bunRealtime, BunSocket, BunServer | The realtime hub on Bun's built-in WebSocket server |
 | `@dobbykit/server/realtime/cloudflare` | realtimeRoom, connectRoom, roomPublisher, RealtimeNamespace, WorkerSocket, RoomState | The realtime hub in a Cloudflare Durable Object: one object per org, so every connection and channel of a tenant meets in one place and two orgs never |
 | `@dobbykit/server/realtime/node` | attachRealtime, NodeRealtimeOptions | The realtime hub on a Node `http.Server`, with no dependency |
-| `@dobbykit/server/storage` | sniffType, stripMetadata, UploadError, assertContentMatches, createUploads, abandonedUploadsJob, … | re-exports metadata, uploads |
+| `@dobbykit/server/storage` | sniffType, stripMetadata, UploadError, assertContentMatches, createUploads, abandonedUploadsJob, … | re-exports metadata, uploads, zip |
 
 ## @dobbykit/spec
 
