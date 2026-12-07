@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### payments, ai, server: oracle-discovered bug fixes
+
+- `@dobbykit/payments`: reject digitless strings (`""`, `"."`, `"-"`, `"-."`) with `PaymentsError("BAD_INPUT")` in `toMinor()` and normalize `-0` to `0`.
+- `@dobbykit/ai`: walk Zod 4 `element`, `options`, `items`, and `keyType`/`valueType` in `fingerprintSchema()` to prevent cache-key collisions, and catch synchronous throws in `analyticsUsage()` and `spendUsage()`.
+- `@dobbykit/server`: preserve explicit `200` responses in `openApiSpec()` and guard `isGone()` against nullish/non-object errors so `createPusher.sendTo()` never throws.
+
 ### db: harden webhook SSRF host/IPv6 checks and add Wave 2 TanStack Oracles
 
 - **@dobbykit/db**: stripped trailing dots from `u.hostname` in `assertWebhookUrl()` so trailing-dot FQDNs like `https://localhost./hook` and `https://service.internal./hook` cannot bypass SSRF protection; rejected malformed IPv6 addresses containing multiple `::` compressions in `isPrivateAddress()`.
