@@ -36,12 +36,21 @@ const BUNX = existsSync(join(homedir(), ".bun/bin/bunx"))
   : "bunx"
 const TAG = process.env.ORACLE_NPM_TAG ?? "latest"
 
+const PUBLIC_NPM_REGISTRY = "https://registry.npmjs.org"
+
 function run(cmd: string, args: string[], cwd: string): { ok: boolean; err: string } {
+  const env: NodeJS.ProcessEnv = { ...process.env, CI: "1" }
+  for (const key of Object.keys(env)) {
+    if (/^(?:npm_config_|BUN_CONFIG_REGISTRY)/i.test(key)) delete env[key]
+  }
+  env.NPM_CONFIG_REGISTRY = PUBLIC_NPM_REGISTRY
+  env.BUN_CONFIG_REGISTRY = PUBLIC_NPM_REGISTRY
+  env["npm_config_@dobbykit:registry"] = PUBLIC_NPM_REGISTRY
   const r = spawnSync(cmd, args, {
     cwd,
     encoding: "utf8",
     timeout: 120_000,
-    env: { ...process.env, CI: "1" },
+    env,
   })
   if (r.status === 0) return { ok: true, err: "" }
   const tail = `${r.stderr ?? ""}\n${r.stdout ?? ""}`.trim().slice(-600)
@@ -236,20 +245,26 @@ oracleProperty<PlatformCliHistory, PlatformCliHistory, { ok: true }>({
       const steps: [string, string[], string][] = [
         [BUNX, scaffoldArgs, dir],
         [BUN, ["install"], appDir],
-        [BUN, ["run", "lint"], appDir],
-        [BUN, ["run", "typecheck"], appDir],
         ...(h.platform === "web"
           ? [
               [BUNX, [`@dobbykit/cli@${TAG}`, "list"], appDir] as [string, string[], string],
               [BUNX, [`@dobbykit/cli@${TAG}`, "add", h.item], appDir] as [string, string[], string],
             ]
           : []),
+        [BUN, ["run", "lint"], appDir],
+        [BUN, ["run", "typecheck"], appDir],
       ]
       for (const [cmd, args, cwd] of steps) {
         const res = run(cmd, args, cwd)
         if (!res.ok) {
           failedStep = res.err
           break
+        }
+      }
+      if (!failedStep && h.platform === "web") {
+        const copied = join(appDir, "src/components/dobbykit", `${h.item}.tsx`)
+        if (!existsSync(copied)) {
+          failedStep = `expected copied component at ${copied}`
         }
       }
       observe("live-platform", { failedStep })
