@@ -96,6 +96,15 @@ export default function HomePage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-5 pb-24 md:px-6">
       <section className="flex flex-col items-start gap-6 pt-16 pb-14 md:pt-24 md:pb-16">
+        <Link
+          href="/docs/packages"
+          className="inline-flex items-center gap-2 rounded-full border border-fd-border bg-fd-card px-3 py-1 text-xs text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"
+        >
+          <span className="size-1.5 rounded-full bg-dobby" aria-hidden="true" />
+          <span className="font-mono font-medium text-fd-foreground">v1.0</span>
+          <span>14 packages live on npm</span>
+          <ArrowRightIcon className="size-3" />
+        </Link>
         <h1 className="max-w-4xl text-[clamp(2.5rem,6.2vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
           Write the business logic. Dobby Kit ships the rest.
         </h1>
@@ -112,7 +121,7 @@ export default function HomePage() {
       <section aria-label="Live components">
         <Showcase />
         <p className="mt-6 text-sm text-fd-muted-foreground">
-          Every tile is a live <code className="text-fd-foreground">kit-ui</code> component.{" "}
+          Every tile is a live <code className="text-fd-foreground">@dobbykit/ui</code> component.{" "}
           <Link
             href="/docs/components"
             className="text-fd-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring"

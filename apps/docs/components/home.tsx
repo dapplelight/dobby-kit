@@ -2,9 +2,26 @@
 import { CheckIcon, CopyIcon, XIcon } from "lucide-react"
 import { useId, useState } from "react"
 
+const RUNNERS = ["bunx", "npx", "pnpm"] as const
+type Runner = (typeof RUNNERS)[number]
+
 const COMMANDS = [
-  { label: "New app", command: "npx create-dobby-kit@latest my-app" },
-  { label: "MCP server", command: "claude mcp add dobby-kit -- bunx @dobbykit/mcp" },
+  {
+    label: "New app",
+    command: (r: Runner) =>
+      r === "pnpm"
+        ? "pnpm dlx create-dobby-kit@latest my-app"
+        : `${r} create-dobby-kit@latest my-app`,
+  },
+  {
+    label: "MCP server",
+    command: (r: Runner) =>
+      r === "bunx"
+        ? "claude mcp add dobby-kit -- bunx @dobbykit/mcp"
+        : r === "npx"
+          ? "claude mcp add dobby-kit -- npx -y @dobbykit/mcp"
+          : "claude mcp add dobby-kit -- pnpm dlx @dobbykit/mcp",
+  },
 ] as const
 
 /** Copies `text` and shows a check for two seconds. */
@@ -46,29 +63,49 @@ function CopyButton({ text }: { text: string }) {
 /** The two commands a visitor runs first: the scaffolder, then the MCP server. */
 export function Commands() {
   const [tab, setTab] = useState(0)
+  const [runner, setRunner] = useState<Runner>("bunx")
   const id = useId()
   const current = COMMANDS[tab] ?? COMMANDS[0]
+  const text = current.command(runner)
   return (
     <div className="w-full max-w-xl overflow-hidden rounded-xl border border-fd-border bg-fd-card">
-      <div
-        role="tablist"
-        aria-label="Get started"
-        className="flex gap-1 border-b border-fd-border px-2"
-      >
-        {COMMANDS.map((c, i) => (
-          <button
-            key={c.label}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${i}`}
-            aria-selected={tab === i}
-            aria-controls={`${id}-panel`}
-            onClick={() => setTab(i)}
-            className="-mb-px border-b-2 border-transparent px-2.5 py-2.5 text-sm text-fd-muted-foreground transition-colors hover:text-fd-foreground aria-selected:border-fd-foreground aria-selected:text-fd-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fd-ring"
-          >
-            {c.label}
-          </button>
-        ))}
+      <div className="flex items-center justify-between gap-2 border-b border-fd-border px-2">
+        <div role="tablist" aria-label="Get started" className="flex gap-1">
+          {COMMANDS.map((c, i) => (
+            <button
+              key={c.label}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${i}`}
+              aria-selected={tab === i}
+              aria-controls={`${id}-panel`}
+              onClick={() => setTab(i)}
+              className="-mb-px border-b-2 border-transparent px-2.5 py-2.5 text-sm text-fd-muted-foreground transition-colors hover:text-fd-foreground aria-selected:border-fd-foreground aria-selected:text-fd-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fd-ring"
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <fieldset
+          aria-label="Package runner"
+          className="flex items-center gap-0.5 rounded-md border border-fd-border p-0.5"
+        >
+          {RUNNERS.map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={runner === r}
+              onClick={() => setRunner(r)}
+              className={`rounded px-1.5 py-0.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-fd-ring ${
+                runner === r
+                  ? "bg-fd-secondary text-fd-foreground"
+                  : "text-fd-muted-foreground hover:text-fd-foreground"
+              }`}
+            >
+              {r}
+            </button>
+          ))}
+        </fieldset>
       </div>
       <div
         role="tabpanel"
@@ -78,9 +115,9 @@ export function Commands() {
       >
         <code className="min-w-0 flex-1 py-1.5 text-sm break-all sm:overflow-x-auto sm:break-normal sm:whitespace-nowrap">
           <span className="text-fd-muted-foreground select-none">$ </span>
-          {current.command}
+          {text}
         </code>
-        <CopyButton text={current.command} />
+        <CopyButton text={text} />
       </div>
     </div>
   )
