@@ -20,7 +20,7 @@ const COMMANDS = [
         ? "claude mcp add dobby-kit -- bunx @dobbykit/mcp"
         : r === "npx"
           ? "claude mcp add dobby-kit -- npx -y @dobbykit/mcp"
-          : "claude mcp add dobby-kit -- pnpm --package=@dobbykit/mcp dlx dobby-kit-mcp",
+          : "claude mcp add dobby-kit -- pnpm --silent --package=@dobbykit/mcp dlx dobby-kit-mcp",
   },
 ] as const
 
