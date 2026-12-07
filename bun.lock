@@ -95,7 +95,7 @@
     },
     "packages/ai": {
       "name": "@dobbykit/ai",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "devDependencies": {
         "@ai-sdk/react": "^4.0.180",
         "@dobbykit/lib": "^1.0.0",
@@ -159,7 +159,7 @@
     },
     "packages/db": {
       "name": "@dobbykit/db",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "bin": {
         "dobby-kit-db-check": "./dist/migrations/cli.js",
       },
@@ -248,7 +248,7 @@
     },
     "packages/payments": {
       "name": "@dobbykit/payments",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "devDependencies": {
         "@electric-sql/pglite": "^0.5.16",
         "@types/bun": "^1.4.4",
@@ -258,7 +258,7 @@
     },
     "packages/server": {
       "name": "@dobbykit/server",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "bin": {
         "dobby-kit-doctor": "./dist/doctor/cli.js",
       },

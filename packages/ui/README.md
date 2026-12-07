@@ -74,7 +74,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   `label`, `pagination`, `popover`, `progress`, `select`, `skeleton`, `slider`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
   There is no `sheet` component: use `drawer`, or `presentation="auto"` on `dialog`, `popover`, `select` and `dropdown-menu` (a bottom sheet on a phone, the usual popup elsewhere).
 - App pieces: `empty-state`, `error-state`, `kbd` (a key cap), `pill-group`
-  (pick one of a row of pills), `search-input`, `skip-link` ("Skip to
+  (pick one of a row of pills), `qr-code` (themed, printable QR code with optional standalone SVG download), `search-input`, `skip-link` ("Skip to
   content"), `theme-provider` and `theme-toggle` (dark mode).
 - Answers as sentences: `answer-headline`, `metric-headline` (one metric with
   its trend; not in the barrel: import it from
@@ -492,6 +492,21 @@ needs directly, with Dobby Kit's own types: `useShortcut(keys, handler)` and
 shape `@dobbykit/lib/form` reads. `Command` takes `filter={false}`
 with your own results, so a `@dobbykit/lib/search` result list can
 drive it.
+
+### QR code (`@dobbykit/ui/components/qr-code`)
+
+`QrCode` renders a responsive, themed QR code inside a `Card` with a built-in four-module quiet zone, accessible `role="img"` label, loading `Skeleton`, blank-value `EmptyState`, and capacity-error `Alert`. Set `downloadable` to show the optional outline `Button` that exports a standalone `#000000`-on-`#ffffff` SVG with no CSS variables and no payload text interpolated into the markup (default filename `qr-code.svg`). In `@media print`, the download button is hidden and modules force pure black on pure white.
+
+Error-correction levels (`level`, default `"medium"`) and UTF-8 byte limits (ISO/IEC 18004 Version 40, byte mode):
+
+| Level | Alias | Recovery | Max UTF-8 bytes |
+|---|---|---|---|
+| `"low"` | `"L"` | ~7% | 2,953 |
+| `"medium"` (default) | `"M"` | ~15% | 2,331 |
+| `"quartile"` | `"Q"` | ~25% | 1,663 |
+| `"high"` | `"H"` | ~30% | 1,273 |
+
+Payloads exceeding the limit for the selected level render a destructive `Alert` (and `encodeQr` throws `QrCapacityError`). All default copy (`qrCodeLabel`, `qrDownloadSvg`, `qrEmptyTitle`, `qrEmptyDescription`, `qrErrorTitle`, `qrErrorDetail`) lives in `LabelsProvider` and can be overridden per instance via props.
 
 ## Customising
 
