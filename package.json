@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "typecheck": "bun run --filter '*' typecheck",
-    "test:oracles": "vitest run --config vitest.oracle.config.ts",
+    "test:oracles": "bun run --cwd packages/mcp gen && vitest run --config vitest.oracle.config.ts",
     "test:oracles:live": "vitest run --config vitest.oracle.live.config.ts",
     "gen:api": "bun run scripts/gen-api.ts",
     "changes": "bun run scripts/changes.ts",
