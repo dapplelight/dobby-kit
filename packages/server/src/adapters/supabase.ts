@@ -21,6 +21,7 @@ export type SupabaseStorageConfig = {
 }
 
 export type SupabaseBlobStore = BlobStore & {
+  getStream: NonNullable<BlobStore["getStream"]>
   signedUrl: NonNullable<BlobStore["signedUrl"]>
   /**
    * A TUS target for a resumable upload of `key` (tus-js-client, Uppy): the
@@ -73,6 +74,25 @@ export function supabaseBlobStore(cfg: SupabaseStorageConfig): SupabaseBlobStore
       if (res.ok) {
         return {
           body: await res.arrayBuffer(),
+          contentType: res.headers.get("content-type") ?? undefined,
+        }
+      }
+      // Older Storage versions answer a missing object with 400 and statusCode "404" in the body.
+      const text = await res.text().catch(() => "")
+      if (res.status === 404 || /"statusCode":\s*"404"/.test(text)) return null
+      throw new Error(`Supabase Storage download ${res.status}: ${text}`)
+    },
+    async getStream(key) {
+      const res = await fetch(`${base}/object/${path(key)}`, { headers: auth })
+      if (res.ok) {
+        return {
+          body:
+            res.body ??
+            new ReadableStream<Uint8Array>({
+              start(c) {
+                c.close()
+              },
+            }),
           contentType: res.headers.get("content-type") ?? undefined,
         }
       }

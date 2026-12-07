@@ -1334,6 +1334,68 @@ every method refuses a key outside the caller's prefix (`canAccess` to
 change that). Errors are `UploadError` with a `code` and the HTTP `status`
 to answer with (413 too large, 415 type, 403 not yours, 501 no presign).
 
+### Streaming ZIP downloads
+
+`streamZip(store, entries, opts?)` streams several stored objects as a single
+uncompressed (STORE) classic ZIP archive with UTF-8 filenames and data
+descriptors, opening one object at a time so slow downloads stay within
+bounded working memory.
+
+```ts
+import { streamZip, ZipError } from "@dobbykit/server/storage"
+
+app.get("/downloads/bundle.zip", async (c) => {
+  const userId = c.get("userId")
+  // Authorize every key before passing it to streamZip.
+  const files = await listAuthorizedFiles(userId)
+  try {
+    const body = streamZip(
+      store,
+      files.map((f) => ({ key: f.storageKey, name: f.filename })),
+      { maxArchiveBytes: 250 * 1024 * 1024 },
+    )
+    return new Response(body, {
+      headers: {
+        "Content-Type": "application/zip",
+        "Content-Disposition": 'attachment; filename="bundle.zip"',
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    })
+  } catch (err) {
+    if (err instanceof ZipError) return c.json({ error: err.message }, err.status)
+    throw err
+  }
+})
+```
+
+- **Adapter support.** `streamZip` requires the optional `BlobStore.getStream`
+  method. The bundled `fsBlobStore`, `r2BlobStore`, `s3BlobStore` and
+  `supabaseBlobStore` adapters implement it over native streams (Node/Bun file
+  streams, R2 `R2ObjectBody.body`, and `fetch` `Response.body`). Stores without
+  `getStream` throw `ZipError` with code `STREAM_UNSUPPORTED` (501).
+- **Caller authorization.** `streamZip` does not know who is downloading and
+  reads any storage key you give it. Verify that the caller is allowed to read
+  each key before constructing `entries`.
+- **Archive limits.** Classic (non-ZIP64) limits apply by default: at most
+  65,535 entries (`ZIP_MAX_ENTRIES`), 65,535 UTF-8 bytes per archive filename
+  (`ZIP_MAX_NAME_BYTES`), 4,294,967,295 bytes (~4 GiB) per file
+  (`ZIP_MAX_FILE_BYTES`), and 4,294,967,295 bytes total archive size
+  (`ZIP_MAX_ARCHIVE_BYTES`). Pass `maxEntries`, `maxFileBytes` or
+  `maxArchiveBytes` in `opts` for tighter per-route caps. Unsafe filenames
+  (empty, leading/trailing `/`, `..`, `.`, `//`, `\`, drive prefixes like
+  `C:`, ASCII control characters) and duplicate or conflicting file/directory
+  names are rejected.
+- **Failures after streaming starts.** Adapter support, storage keys, archive
+  filenames, duplicates, entry counts and header-size limits are validated
+  synchronously before `streamZip` returns, so you can answer with a normal
+  JSON error status. Once the `Response` begins streaming, a missing object
+  (`NOT_FOUND`), storage read error, or file/archive size overflow
+  (`FILE_TOO_LARGE`, `ARCHIVE_TOO_LARGE`) cancels the active source stream and
+  errors the `ReadableStream`: the HTTP 200 headers are already sent, so the
+  connection aborts and the client sees a failed download instead of a valid
+  archive.
+
 ## Logging
 
 ```ts

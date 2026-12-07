@@ -1,4 +1,10 @@
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { r2BlobStore } from "../src/adapters/cloudflare"
 import { type BlobStore, memoryKv } from "../src/adapters/index"
+import { fsBlobStore } from "../src/adapters/node"
 import { s3BlobStore } from "../src/adapters/s3"
 import { supabaseBlobStore } from "../src/adapters/supabase"
 import { createTestJobs } from "../src/jobs/index"
@@ -8,7 +14,9 @@ import {
   createUploads,
   type ImagesBindingLike,
   sniffType,
+  streamZip,
   stripMetadata,
+  ZipError,
 } from "../src/storage/index"
 
 let pass = 0,
@@ -635,6 +643,531 @@ console.log("resize")
       }),
     )) !== "none",
   )
+}
+
+console.log("streamZip")
+{
+  const readAll = async (stream: ReadableStream<Uint8Array>): Promise<Uint8Array> =>
+    new Uint8Array(await new Response(stream).arrayBuffer())
+
+  const inspectZip = (
+    zipBytes: Uint8Array,
+    dir: string,
+    filename: string,
+  ): {
+    testzip: string | null
+    entries: { name: string; b64: string; compressType: number; flagBits: number }[]
+  } => {
+    const zipPath = join(dir, filename)
+    writeFileSync(zipPath, zipBytes)
+    const py = spawnSync(
+      "python3",
+      [
+        "-c",
+        [
+          "import base64, json, sys, zipfile",
+          "with zipfile.ZipFile(sys.argv[1], 'r') as zf:",
+          "  bad = zf.testzip()",
+          "  entries = [{'name': i.filename, 'b64': base64.b64encode(zf.read(i.filename)).decode('ascii'), 'compressType': i.compress_type, 'flagBits': i.flag_bits} for i in zf.infolist()]",
+          "  print(json.dumps({'testzip': bad, 'entries': entries}))",
+        ].join("\n"),
+        zipPath,
+      ],
+      { encoding: "utf8" },
+    )
+    if (py.status !== 0) throw new Error(`python3 zipfile failed: ${py.stderr}`)
+    return JSON.parse(py.stdout)
+  }
+
+  // 1. Real filesystem adapter + independent ZIP readers (python3 zipfile & Info-ZIP unzip)
+  const dir = mkdtempSync(join(tmpdir(), "dobbykit-zip-"))
+  try {
+    const fsStore = fsBlobStore(join(dir, "blobs"))
+    const binaryPayload = new Uint8Array(96 * 1024)
+    for (let i = 0; i < binaryPayload.length; i++) binaryPayload[i] = (i * 31 + 17) & 0xff
+    const utf8Text = te.encode("Hello café 日本語 🚀\n")
+
+    await fsStore.put("u1/obj-1", utf8Text)
+    await fsStore.put("u1/obj-2", binaryPayload)
+    await fsStore.put("u1/obj-empty", new Uint8Array(0))
+    await fsStore.put("u1/obj-3", "nested content")
+
+    const zipBytes = await readAll(
+      streamZip(fsStore, [
+        { key: "u1/obj-1", name: "docs/résumé.txt" },
+        { key: "u1/obj-2", name: "bin/data.bin" },
+        { key: "u1/obj-empty", name: "empty.txt" },
+        { key: "u1/obj-3", name: "日本語/🚀-notes.md" },
+      ]),
+    )
+
+    const parsed = inspectZip(zipBytes, dir, "fs.zip")
+    ok("fs archive: python3 zipfile CRC testzip passes", parsed.testzip === null, parsed.testzip)
+    ok(
+      "fs archive: UTF-8 filenames preserved in order",
+      JSON.stringify(parsed.entries.map((e) => e.name)) ===
+        JSON.stringify(["docs/résumé.txt", "bin/data.bin", "empty.txt", "日本語/🚀-notes.md"]),
+      parsed.entries.map((e) => e.name),
+    )
+    const decodeB64 = (s: string) => new Uint8Array(Buffer.from(s, "base64"))
+    const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+      a.byteLength === b.byteLength && a.every((x, i) => x === b[i])
+    ok(
+      "fs archive: extracted bytes match originals including empty file",
+      sameBytes(decodeB64(parsed.entries[0]?.b64 ?? ""), utf8Text) &&
+        sameBytes(decodeB64(parsed.entries[1]?.b64 ?? ""), binaryPayload) &&
+        sameBytes(decodeB64(parsed.entries[2]?.b64 ?? ""), new Uint8Array(0)) &&
+        sameBytes(decodeB64(parsed.entries[3]?.b64 ?? ""), te.encode("nested content")),
+    )
+    ok(
+      "fs archive: STORE method + UTF-8 and data-descriptor flags",
+      parsed.entries.every((e) => e.compressType === 0 && (e.flagBits & 0x0808) === 0x0808),
+    )
+    const unzipCheck = spawnSync("unzip", ["-t", join(dir, "fs.zip")], { encoding: "utf8" })
+    ok(
+      "fs archive: Info-ZIP unzip -t verifies archive",
+      unzipCheck.status === 0,
+      unzipCheck.stderr || unzipCheck.stdout,
+    )
+
+    // 2. Workers path with R2 binding exposing native ReadableStream body
+    const r2Data = new Map<string, Uint8Array>([
+      ["r2/a", te.encode("from r2")],
+      ["r2/empty", new Uint8Array(0)],
+    ])
+    let r2ArrayBufferCalled = false
+    const r2 = r2BlobStore({
+      put: async () => {},
+      delete: async () => {},
+      async get(key) {
+        const bytes = r2Data.get(key)
+        if (!bytes) return null
+        return {
+          body: new ReadableStream<Uint8Array>({
+            start(c) {
+              if (bytes.byteLength > 0) {
+                c.enqueue(bytes.subarray(0, 3))
+                c.enqueue(bytes.subarray(3))
+              }
+              c.close()
+            },
+          }),
+          async arrayBuffer() {
+            r2ArrayBufferCalled = true
+            throw new Error("arrayBuffer should not be called by streamZip")
+          },
+          httpMetadata: { contentType: "application/octet-stream" },
+        }
+      },
+    })
+    const r2Res = new Response(
+      streamZip(r2, [
+        { key: "r2/a", name: "café.txt" },
+        { key: "r2/empty", name: "zero.bin" },
+      ]),
+      { headers: { "Content-Type": "application/zip" } },
+    )
+    const r2Parsed = inspectZip(new Uint8Array(await r2Res.arrayBuffer()), dir, "r2.zip")
+    ok(
+      "r2 binding: streams native body without calling arrayBuffer",
+      !r2ArrayBufferCalled &&
+        r2Parsed.testzip === null &&
+        sameBytes(decodeB64(r2Parsed.entries[0]?.b64 ?? ""), te.encode("from r2")) &&
+        sameBytes(decodeB64(r2Parsed.entries[1]?.b64 ?? ""), new Uint8Array(0)),
+    )
+
+    // 3. S3 and Supabase adapters support getStream through streamZip
+    const origFetch = globalThis.fetch
+    try {
+      const s3 = s3BlobStore({
+        endpoint: "https://s3.example.test",
+        region: "us-east-1",
+        bucket: "b",
+        accessKeyId: "k",
+        secretAccessKey: "s",
+      })
+      globalThis.fetch = (async () =>
+        new Response("s3-bytes", {
+          headers: { "content-type": "text/plain" },
+        })) as unknown as typeof fetch
+      const s3Parsed = inspectZip(
+        await readAll(streamZip(s3, [{ key: "a/b", name: "s3.txt" }])),
+        dir,
+        "s3.zip",
+      )
+      ok(
+        "s3BlobStore getStream works with streamZip",
+        s3Parsed.testzip === null &&
+          sameBytes(decodeB64(s3Parsed.entries[0]?.b64 ?? ""), te.encode("s3-bytes")),
+      )
+
+      const sb = supabaseBlobStore({
+        url: "https://sb.example.test",
+        serviceRoleKey: "srk",
+        bucket: "b",
+      })
+      globalThis.fetch = (async () =>
+        new Response("sb-bytes", {
+          headers: { "content-type": "text/plain" },
+        })) as unknown as typeof fetch
+      const sbParsed = inspectZip(
+        await readAll(streamZip(sb, [{ key: "a/b", name: "sb.txt" }])),
+        dir,
+        "sb.zip",
+      )
+      ok(
+        "supabaseBlobStore getStream works with streamZip",
+        sbParsed.testzip === null &&
+          sameBytes(decodeB64(sbParsed.entries[0]?.b64 ?? ""), te.encode("sb-bytes")),
+      )
+    } finally {
+      globalThis.fetch = origFetch
+    }
+
+    // 4. Round-trip invariant: empty archive & chunk-size invariance
+    const emptyParsed = inspectZip(await readAll(streamZip(fsStore, [])), dir, "empty.zip")
+    ok(
+      "empty archive is a valid 0-entry ZIP",
+      emptyParsed.testzip === null && emptyParsed.entries.length === 0,
+    )
+
+    const sample = te.encode("chunk-size invariant payload 0123456789!@#$%^&*()")
+    const makeChunkedStore = (chunkSize: number): BlobStore => ({
+      put: async () => {},
+      get: async () => null,
+      delete: async () => {},
+      async getStream() {
+        let pos = 0
+        return {
+          body: new ReadableStream<Uint8Array>({
+            pull(c) {
+              if (pos >= sample.byteLength) {
+                c.close()
+                return
+              }
+              c.enqueue(new Uint8Array(0))
+              c.enqueue(sample.subarray(pos, pos + chunkSize))
+              pos += chunkSize
+            },
+          }),
+        }
+      },
+    })
+    const zip1 = await readAll(streamZip(makeChunkedStore(1), [{ key: "k", name: "f.txt" }]))
+    const zip7 = await readAll(streamZip(makeChunkedStore(7), [{ key: "k", name: "f.txt" }]))
+    const zipAll = await readAll(streamZip(makeChunkedStore(999), [{ key: "k", name: "f.txt" }]))
+    ok(
+      "invariant: identical ZIP bytes regardless of source chunk boundaries",
+      sameBytes(zip1, zip7) && sameBytes(zip7, zipAll),
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+
+  // 5. Slow reader: starts before large file finishes, opens one object at a time, stops on cancel
+  {
+    const opened: string[] = []
+    const cancelled: string[] = []
+    let openNow = 0
+    let maxOpen = 0
+    let chunksPulled = 0
+    const TOTAL_CHUNKS = 20
+
+    const slowStore: BlobStore = {
+      put: async () => {},
+      get: async () => null,
+      delete: async () => {},
+      async getStream(key) {
+        opened.push(key)
+        openNow++
+        maxOpen = Math.max(maxOpen, openNow)
+        let sent = 0
+        let closed = false
+        const closeOnce = () => {
+          if (!closed) {
+            closed = true
+            openNow--
+          }
+        }
+        return {
+          body: new ReadableStream<Uint8Array>(
+            {
+              pull(c) {
+                if (sent >= TOTAL_CHUNKS) {
+                  closeOnce()
+                  c.close()
+                  return
+                }
+                sent++
+                if (key === "large") chunksPulled++
+                c.enqueue(new Uint8Array(1024).fill(sent & 0xff))
+              },
+              cancel() {
+                cancelled.push(key)
+                closeOnce()
+              },
+            },
+            { highWaterMark: 0 },
+          ),
+        }
+      },
+    }
+
+    const reader = streamZip(slowStore, [
+      { key: "large", name: "large.bin" },
+      { key: "second", name: "second.bin" },
+    ]).getReader()
+
+    // First read delivers the local header before any file chunk is pulled
+    const first = await reader.read()
+    // Second read pulls exactly one chunk of the large file
+    const second = await reader.read()
+    ok(
+      "slow reader: archive starts before large file finishes reading",
+      !first.done &&
+        (first.value?.byteLength ?? 0) > 0 &&
+        !second.done &&
+        chunksPulled === 1 &&
+        chunksPulled < TOTAL_CHUNKS,
+      { chunksPulled },
+    )
+    ok(
+      "slow reader: opens only the first object while reading it",
+      opened.length === 1 && opened[0] === "large" && maxOpen === 1,
+      { opened, maxOpen },
+    )
+    await reader.cancel("client aborted")
+    ok(
+      "slow reader: cancelling stops reading and never opens remaining objects",
+      cancelled.includes("large") && chunksPulled === 1 && opened.length === 1 && openNow === 0,
+      { cancelled, chunksPulled, opened, openNow },
+    )
+
+    // Full read of 2 entries still opens only one object at a time
+    opened.length = 0
+    cancelled.length = 0
+    maxOpen = 0
+    await readAll(
+      streamZip(slowStore, [
+        { key: "a", name: "a.bin" },
+        { key: "b", name: "b.bin" },
+      ]),
+    )
+    ok(
+      "full read: opens one object at a time sequentially",
+      opened.join(",") === "a,b" && maxOpen === 1 && openNow === 0,
+      { opened, maxOpen, openNow },
+    )
+  }
+
+  // 6. Validation, missing objects, read failures, and limits
+  {
+    const noStreamStore: BlobStore = {
+      put: async () => {},
+      get: async () => null,
+      delete: async () => {},
+    }
+    const syncCode = (fn: () => unknown) => {
+      try {
+        fn()
+        return "none"
+      } catch (e) {
+        return e instanceof ZipError ? e.code : String(e)
+      }
+    }
+
+    ok(
+      "store without getStream rejected with STREAM_UNSUPPORTED",
+      syncCode(() => streamZip(noStreamStore, [{ key: "a", name: "a.txt" }])) ===
+        "STREAM_UNSUPPORTED",
+    )
+
+    const stubStore: BlobStore = {
+      put: async () => {},
+      get: async () => null,
+      delete: async () => {},
+      getStream: async () => null,
+    }
+    ok(
+      "invalid storage key rejected with BAD_KEY",
+      syncCode(() => streamZip(stubStore, [{ key: "../secret", name: "a.txt" }])) === "BAD_KEY",
+    )
+    for (const badName of [
+      "",
+      "/abs.txt",
+      "dir/",
+      "../escape.txt",
+      "a/../../b.txt",
+      "a/./b.txt",
+      "a//b.txt",
+      "a\\b.txt",
+      "C:drive.txt",
+      "null\0byte.txt",
+      "line\nbreak.txt",
+      "a".repeat(65_536),
+      "é".repeat(32_768), // 65,536 UTF-8 bytes
+    ]) {
+      ok(
+        `invalid filename rejected: ${JSON.stringify(badName.slice(0, 20))}`,
+        syncCode(() => streamZip(stubStore, [{ key: "k", name: badName }])) === "INVALID_NAME",
+      )
+    }
+    ok(
+      "duplicate filename rejected",
+      syncCode(() =>
+        streamZip(stubStore, [
+          { key: "k1", name: "dup.txt" },
+          { key: "k2", name: "dup.txt" },
+        ]),
+      ) === "DUPLICATE_NAME",
+    )
+    ok(
+      "file/directory path conflict rejected (file then dir)",
+      syncCode(() =>
+        streamZip(stubStore, [
+          { key: "k1", name: "docs" },
+          { key: "k2", name: "docs/a.txt" },
+        ]),
+      ) === "DUPLICATE_NAME",
+    )
+    ok(
+      "file/directory path conflict rejected (dir then file)",
+      syncCode(() =>
+        streamZip(stubStore, [
+          { key: "k1", name: "docs/a.txt" },
+          { key: "k2", name: "docs" },
+        ]),
+      ) === "DUPLICATE_NAME",
+    )
+    ok(
+      "too many entries rejected (> 65,535)",
+      syncCode(() =>
+        streamZip(
+          stubStore,
+          Array.from({ length: 65_536 }, (_, i) => ({ key: `k/${i}`, name: `f/${i}.txt` })),
+        ),
+      ) === "TOO_MANY_ENTRIES",
+    )
+    ok(
+      "invalid limits rejected (> classic ZIP 32-bit/16-bit)",
+      syncCode(() => streamZip(stubStore, [], { maxFileBytes: 0x1_0000_0000 })) ===
+        "INVALID_LIMIT" &&
+        syncCode(() => streamZip(stubStore, [], { maxArchiveBytes: 0x1_0000_0000 })) ===
+          "INVALID_LIMIT" &&
+        syncCode(() => streamZip(stubStore, [], { maxEntries: 0x1_0000 })) === "INVALID_LIMIT" &&
+        syncCode(() => streamZip(stubStore, [], { maxFileBytes: -1 })) === "INVALID_LIMIT",
+    )
+
+    // Missing object after streaming already started
+    const partialStore: BlobStore = {
+      put: async () => {},
+      get: async () => null,
+      delete: async () => {},
+      async getStream(key) {
+        if (key === "ok") {
+          return {
+            body: new ReadableStream<Uint8Array>({
+              start(c) {
+                c.enqueue(te.encode("first"))
+                c.close()
+              },
+            }),
+          }
+        }
+        return null
+      },
+    }
+    ok(
+      "missing object errors the stream with NOT_FOUND",
+      (await code(() =>
+        readAll(
+          streamZip(partialStore, [
+            { key: "ok", name: "first.txt" },
+            { key: "missing", name: "second.txt" },
+          ]),
+        ),
+      )) === "NOT_FOUND",
+    )
+
+    // Read failure mid-stream
+    const failingStore: BlobStore = {
+      put: async () => {},
+      get: async () => null,
+      delete: async () => {},
+      async getStream() {
+        let n = 0
+        return {
+          body: new ReadableStream<Uint8Array>({
+            pull(c) {
+              if (n++ === 0) {
+                c.enqueue(te.encode("partial"))
+              } else {
+                c.error(new Error("disk read failure"))
+              }
+            },
+          }),
+        }
+      },
+    }
+    ok(
+      "mid-stream read failure errors the zip stream",
+      (await code(() => readAll(streamZip(failingStore, [{ key: "k", name: "a.txt" }])))).includes(
+        "disk read failure",
+      ),
+    )
+
+    // File exceeding maxFileBytes mid-stream cancels underlying stream and errors
+    let limitCancelled = false
+    const oversizeStore: BlobStore = {
+      put: async () => {},
+      get: async () => null,
+      delete: async () => {},
+      async getStream() {
+        let chunks = 0
+        return {
+          body: new ReadableStream<Uint8Array>(
+            {
+              pull(c) {
+                chunks++
+                if (chunks > 5) {
+                  c.close()
+                  return
+                }
+                c.enqueue(new Uint8Array(50))
+              },
+              cancel() {
+                limitCancelled = true
+              },
+            },
+            { highWaterMark: 0 },
+          ),
+        }
+      },
+    }
+    ok(
+      "file exceeding maxFileBytes fails with FILE_TOO_LARGE and cancels source",
+      (await code(() =>
+        readAll(streamZip(oversizeStore, [{ key: "k", name: "big.bin" }], { maxFileBytes: 80 })),
+      )) === "FILE_TOO_LARGE" && limitCancelled,
+    )
+
+    // Archive exceeding maxArchiveBytes upfront and mid-stream
+    ok(
+      "archive headers exceeding maxArchiveBytes rejected upfront",
+      syncCode(() =>
+        streamZip(stubStore, [{ key: "k", name: "a.txt" }], { maxArchiveBytes: 50 }),
+      ) === "ARCHIVE_TOO_LARGE",
+    )
+    limitCancelled = false
+    ok(
+      "archive exceeding maxArchiveBytes mid-stream fails with ARCHIVE_TOO_LARGE",
+      (await code(() =>
+        readAll(
+          streamZip(oversizeStore, [{ key: "k", name: "big.bin" }], { maxArchiveBytes: 180 }),
+        ),
+      )) === "ARCHIVE_TOO_LARGE" && limitCancelled,
+    )
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`)

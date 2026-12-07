@@ -7,11 +7,12 @@
  * by extension, or keep it beside the key in your own records.
  */
 
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdir, open, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, resolve, sep } from "node:path"
-import { assertBlobKey, type BlobStore } from "./index.js"
+import { Readable } from "node:stream"
+import { assertBlobKey, type StreamingBlobStore } from "./index.js"
 
-export function fsBlobStore(dir: string): BlobStore {
+export function fsBlobStore(dir: string): StreamingBlobStore {
   const root = resolve(dir)
   const pathOf = (key: string) => {
     assertBlobKey(key)
@@ -33,6 +34,34 @@ export function fsBlobStore(dir: string): BlobStore {
         }
       } catch (err) {
         if ((err as { code?: string }).code === "ENOENT") return null
+        throw err
+      }
+    },
+    async getStream(key) {
+      let fh: Awaited<ReturnType<typeof open>>
+      try {
+        fh = await open(pathOf(key), "r")
+      } catch (err) {
+        if ((err as { code?: string }).code === "ENOENT") return null
+        throw err
+      }
+      try {
+        const info = await fh.stat()
+        if (info.isDirectory()) {
+          await fh.close()
+          const err = new Error(
+            "EISDIR: illegal operation on a directory, read",
+          ) as NodeJS.ErrnoException
+          err.code = "EISDIR"
+          throw err
+        }
+        return {
+          body: Readable.toWeb(
+            fh.createReadStream({ autoClose: true }),
+          ) as unknown as ReadableStream<Uint8Array>,
+        }
+      } catch (err) {
+        await fh.close().catch(() => {})
         throw err
       }
     },

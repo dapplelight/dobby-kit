@@ -5,7 +5,7 @@
  * `cloudflareConsumer` in `./jobs`.
  */
 
-import type { BlobStore, KeyValue, Queue } from "./index.js"
+import type { KeyValue, Queue, StreamingBlobStore } from "./index.js"
 
 /** The subset of a Workers KV namespace this uses. */
 export type KvNamespaceLike = {
@@ -22,6 +22,7 @@ export type R2BucketLike = {
     options?: { httpMetadata?: { contentType?: string } },
   ): Promise<unknown>
   get(key: string): Promise<{
+    body?: ReadableStream<Uint8Array>
     arrayBuffer(): Promise<ArrayBuffer>
     httpMetadata?: { contentType?: string }
   } | null>
@@ -47,7 +48,7 @@ export function cloudflareKv(namespace: KvNamespaceLike): KeyValue {
 }
 
 /** R2 as a `BlobStore`. No `signedUrl`: a binding cannot presign; use R2's S3 API for that. */
-export function r2BlobStore(bucket: R2BucketLike): BlobStore {
+export function r2BlobStore(bucket: R2BucketLike): StreamingBlobStore {
   return {
     async put(key, body, opts) {
       await bucket.put(
@@ -60,6 +61,12 @@ export function r2BlobStore(bucket: R2BucketLike): BlobStore {
       const obj = await bucket.get(key)
       if (!obj) return null
       return { body: await obj.arrayBuffer(), contentType: obj.httpMetadata?.contentType }
+    },
+    async getStream(key) {
+      const obj = await bucket.get(key)
+      if (!obj) return null
+      if (!obj.body) throw new Error("R2 object returned no body stream")
+      return { body: obj.body, contentType: obj.httpMetadata?.contentType }
     },
     delete: (key) => bucket.delete(key),
   }

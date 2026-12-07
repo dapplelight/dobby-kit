@@ -37,6 +37,7 @@ const rfc3986 = (s: string) =>
   encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
 
 export type S3BlobStore = BlobStore & {
+  getStream: NonNullable<BlobStore["getStream"]>
   signedUrl: NonNullable<BlobStore["signedUrl"]>
   /** Presign any request: `query` adds sub-resources such as `uploads` or `partNumber`. */
   presign(
@@ -127,6 +128,23 @@ export function s3BlobStore(cfg: S3Config): S3BlobStore {
       if (res.status === 404) return null
       return {
         body: await res.arrayBuffer(),
+        contentType: res.headers.get("content-type") ?? undefined,
+      }
+    },
+    async getStream(key) {
+      const res = await call("GET", key)
+      if (res.status === 404) {
+        await res.body?.cancel().catch(() => {})
+        return null
+      }
+      return {
+        body:
+          res.body ??
+          new ReadableStream<Uint8Array>({
+            start(c) {
+              c.close()
+            },
+          }),
         contentType: res.headers.get("content-type") ?? undefined,
       }
     },
