@@ -8,6 +8,8 @@
  * that do not parse, come back unchanged.
  */
 
+import { crc32 } from "./crc32.js"
+
 function ascii(b: Uint8Array, from: number, to: number): string {
   return String.fromCharCode(...b.subarray(from, to))
 }
@@ -72,18 +74,6 @@ function orientationTiff(o: number): Uint8Array<ArrayBuffer> {
     0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, o, 0, 0, // Orientation, SHORT, 1, value
     0, 0, 0, 0, // no next IFD
   ])
-}
-
-const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
-  let c = n
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
-  return c >>> 0
-})
-
-function crc32(b: Uint8Array): number {
-  let c = 0xffffffff
-  for (const x of b) c = (CRC_TABLE[(c ^ x) & 0xff] as number) ^ (c >>> 8)
-  return (c ^ 0xffffffff) >>> 0
 }
 
 /** JPEG: drop APP1 (EXIF, XMP), APP13 (IPTC) and COM segments before the scan; EXIF becomes Orientation only. */

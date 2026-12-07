@@ -144,6 +144,13 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
       "fsBlobStore bytes",
       new Uint8Array((await fs.get("bin"))?.body ?? new ArrayBuffer(0)).join() === "1,2,3",
     )
+    const fsStream = await fs.getStream("bin")
+    ok(
+      "fsBlobStore getStream reads bytes",
+      !!fsStream &&
+        new Uint8Array(await new Response(fsStream.body).arrayBuffer()).join() === "1,2,3",
+    )
+    ok("fsBlobStore getStream missing -> null", (await fs.getStream("nope")) === null)
     await fs.delete("a/b.txt")
     ok("fsBlobStore delete -> null", (await fs.get("a/b.txt")) === null)
     ok("fsBlobStore delete of missing is fine", !(await throws(() => fs.delete("nope"))))
@@ -182,6 +189,12 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
       const s = stored.get(k)
       return s
         ? {
+            body: new ReadableStream<Uint8Array>({
+              start(c) {
+                c.enqueue(new TextEncoder().encode(String(s.body)))
+                c.close()
+              },
+            }),
             arrayBuffer: async () => new TextEncoder().encode(String(s.body)).buffer as ArrayBuffer,
             httpMetadata: { contentType: s.ct },
           }
@@ -196,6 +209,14 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
     !!got && text(got.body) === "hi" && got.contentType === "text/plain",
   )
   ok("r2BlobStore missing -> null", (await r2.get("y")) === null)
+  const r2Stream = await r2.getStream("x")
+  ok(
+    "r2BlobStore getStream returns native body + contentType",
+    !!r2Stream &&
+      (await new Response(r2Stream.body).text()) === "hi" &&
+      r2Stream.contentType === "text/plain",
+  )
+  ok("r2BlobStore getStream missing -> null", (await r2.getStream("y")) === null)
 
   // A Queues binding is already a Queue<T>: this line is the test.
   const binding = {
@@ -360,6 +381,16 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
   ok("supabase missing (400 + statusCode 404) -> null", (await sb.get("x")) === null)
   reset(json({ error: "nope" }, 404))
   ok("supabase missing (404) -> null", (await sb.get("x")) === null)
+  reset(new Response("streamed", { headers: { "content-type": "text/plain" } }))
+  const sbStream = await sb.getStream("dir/x")
+  ok(
+    "supabase getStream returns body + contentType",
+    !!sbStream &&
+      (await new Response(sbStream.body).text()) === "streamed" &&
+      sbStream.contentType === "text/plain",
+  )
+  reset(json({ statusCode: "404", error: "not_found" }, 400))
+  ok("supabase getStream missing (400 + 404) -> null", (await sb.getStream("x")) === null)
   reset(json([]))
   await sb.delete("dir/x")
   ok(

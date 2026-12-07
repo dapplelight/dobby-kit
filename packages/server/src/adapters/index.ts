@@ -31,11 +31,22 @@ export type BlobBody = ArrayBuffer | Uint8Array | string
 export type BlobStore = {
   put(key: string, body: BlobBody, opts?: { contentType?: string }): Promise<void>
   get(key: string): Promise<{ body: ArrayBuffer; contentType?: string } | null>
+  /**
+   * Optional streaming read for large objects and archive downloads.
+   * Implemented by the bundled filesystem, R2, S3 and Supabase adapters.
+   */
+  getStream?(
+    key: string,
+  ): Promise<{ body: ReadableStream<Uint8Array>; contentType?: string } | null>
   delete(key: string): Promise<void>
   signedUrl?(
     key: string,
     opts: { expiresInSeconds: number; method?: "GET" | "PUT" },
   ): Promise<string>
+}
+
+export type StreamingBlobStore = BlobStore & {
+  getStream: NonNullable<BlobStore["getStream"]>
 }
 
 /** Run work after the response without blocking it, e.g. `waitUntilDefer(ctx)`. */
