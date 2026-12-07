@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://signet.dapplelight.in/spec/v1/tracked-event.schema.json",
+  "$id": "https://dobbykit.dapplelight.in/spec/v1/tracked-event.schema.json",
   "specVersion": "v1",
   "title": "Dobby Kit tracked event",
   "type": "object",

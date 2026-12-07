@@ -7,9 +7,6 @@
 @import "@dobbykit/tokens/base.css";
 @source "../../../packages/ui/src";
 
-/* Dobby Kit's dobby theme shifts the type scale down a step (text-sm is
-   13px) for dense app screens. The docs site, previews included, uses
-   Tailwind's default scale, as shadcn/ui does. */
 @theme {
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -18,20 +15,15 @@
   --text-xl: 1.25rem;
 }
 
-/* Dobby green fills the primary action and nothing else; the chrome stays
-   neutral. White text on it is 5.3:1, and 6.7:1 on hover. It darkens on hover
-   rather than fading, because a fade drops the label below 4.5:1. */
 @theme {
   --color-dobby: #0d7b43;
   --color-dobby-hover: #0b6a3a;
 }
 
-/* Dobby Kit's base.css paints body with the theme background; the docs chrome
-   keeps Fumadocs' neutral one. Previews set their own. */
 body {
   background: var(--color-fd-background);
   color: var(--color-fd-foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
 }
 
 code,
@@ -40,34 +32,47 @@ pre {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* shadcn/Vercel look: pure white (near-black in dark), one surface, the
-   sidebar and top bar the same colour as the page. */
+/* Warm sunlit paper in light (matching dobby.dapplelight.in), calm soft charcoal in dark. */
 :root {
-  --color-fd-background: #ffffff;
+  --color-fd-background: #f8f7f3;
   --color-fd-card: #ffffff;
-  --color-fd-secondary: #f5f5f5;
-  --color-fd-muted: #f5f5f5;
-  --color-fd-border: #e5e5e5;
-  --color-fd-muted-foreground: #737373;
+  --color-fd-secondary: #efeee8;
+  --color-fd-muted: #efeee8;
+  --color-fd-border: #e6e4dc;
+  --color-fd-foreground: #181715;
+  --color-fd-muted-foreground: #66635b;
 }
 .dark {
-  --color-fd-background: #0a0a0a;
-  --color-fd-card: #0a0a0a;
-  --color-fd-secondary: #171717;
-  --color-fd-muted: #171717;
-  --color-fd-border: #262626;
-  --color-fd-muted-foreground: #a3a3a3;
+  --color-fd-background: #0f1011;
+  --color-fd-card: #16181a;
+  --color-fd-secondary: #1e2024;
+  --color-fd-muted: #1e2024;
+  --color-fd-border: #272a30;
+  --color-fd-foreground: #f4f3ef;
+  --color-fd-muted-foreground: #969ba5;
 }
+
 #nd-sidebar,
 #nd-nav {
   background: var(--color-fd-background);
+}
+
+/* Align Fumadocs HomeLayout navbar width with the landing page's max-w-6xl container. */
+#nd-nav nav > div {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 768px) {
+  #nd-nav nav > div {
+    padding-inline: 1.5rem;
+  }
 }
 
 html {
   scrollbar-gutter: stable;
 }
 
-/* react-remove-scroll injects these with !important; only !important beats it. */
 html > body[data-scroll-locked] {
   /* biome-ignore lint/complexity/noImportantStyles: must beat the injected !important */
   margin-right: 0px !important;
@@ -75,8 +80,6 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
-/* Match shadcn/ui's sizes: 16px body, 14px sidebar and code. Fumadocs'
-   defaults are a step smaller. */
 .prose {
   font-size: 1rem;
   line-height: 1.75;
@@ -92,15 +95,16 @@ figure pre code {
   font-size: 0.875rem;
 }
 
-/* Dobby Kit's base.css gives every element the bright ring as its outline
-   colour; a clicked (focusable) code block then shows a white frame. Keep
-   a ring for keyboard focus only, in the docs' own border colour. */
+/* Prevent click-focus outlines from @dobbykit/tokens/base.css while keeping full keyboard focus-visible rings. */
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="tab"]:focus:not(:focus-visible),
 figure :focus,
 figure:focus,
 #nd-sidebar a:focus {
   outline: none;
 }
-/* Sidebar links show keyboard focus as a fill, not a frame round the active item. */
+
 #nd-sidebar a:focus-visible {
   outline: none;
   background: var(--color-fd-accent);
@@ -111,18 +115,14 @@ figure :focus-visible {
   outline-offset: -2px;
 }
 
-/* The shared header is 3.5rem; sticky sidebar and TOC sit below it. */
 :root {
   --fd-nav-height: 3.5rem;
 }
 
-/* Jump links (On this page, #anchors) land below the shared 3.5rem header. */
 :where(h1, h2, h3, h4)[id] {
   scroll-margin-top: 5rem;
 }
 
-/* Next.js-style code titles: tinted bar, language icon, mono filename, copy
-   button on the right. Fumadocs renders the icon and button; this styles them. */
 figure.shiki > div:first-child:has(> figcaption) {
   background: var(--color-fd-secondary);
   height: 2.5rem;
@@ -134,22 +134,4 @@ figure.shiki > div:first-child > figcaption {
 }
 figure.shiki > div:first-child svg {
   color: var(--color-fd-muted-foreground);
-}
-
-/* Crisp sidebar active pill & TOC active link (monochrome per DESIGN.md). */
-#nd-sidebar a[data-active="true"] {
-  background: var(--color-fd-secondary);
-  color: var(--color-fd-foreground);
-  font-weight: 500;
-  border-radius: 0.5rem;
-}
-
-#nd-toc a[data-active="true"] {
-  color: var(--color-fd-foreground);
-  font-weight: 500;
-}
-
-/* Hairline vertical rail on Getting Started / Installation steppers. */
-.fd-steps {
-  border-inline-start-color: var(--color-fd-border);
 }

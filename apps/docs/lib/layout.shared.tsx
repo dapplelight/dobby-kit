@@ -17,6 +17,7 @@ export function baseOptions(): BaseLayoutProps {
       { text: "Guides", url: "/docs/guides" },
       { text: "Components", url: "/docs/components" },
       { text: "Packages", url: "/docs/packages" },
+      { text: "Dobby", url: "https://dobby.dapplelight.in", external: true },
     ],
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   }

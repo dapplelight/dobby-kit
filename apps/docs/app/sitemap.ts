@@ -3,7 +3,7 @@ import { source } from "@/lib/source"
 
 export const dynamic = "force-static"
 
-const origin = "https://signet.dapplelight.in"
+const origin = "https://dobbykit.dapplelight.in"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = ["/", "/llms.txt", "/llms-full.txt", ...source.getPages().map((p) => p.url)]
