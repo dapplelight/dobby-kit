@@ -158,7 +158,9 @@ export function Commands({ scope = "hero" }: { scope?: string }) {
               exit={{ opacity: 0, y: -3 }}
               transition={{ duration: 0.14 }}
               className={`block text-[13.5px] text-fd-foreground ${
-                current.isPrompt ? "whitespace-normal leading-relaxed font-sans" : "whitespace-nowrap"
+                current.isPrompt
+                  ? "whitespace-normal leading-relaxed font-sans"
+                  : "whitespace-nowrap"
               }`}
             >
               {current.isPrompt ? null : (
