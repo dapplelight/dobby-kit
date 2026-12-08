@@ -13,9 +13,9 @@ npm i @dobbykit/tokens clsx tailwind-merge
 <Step>
 ### Copy the component
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
+bunx @dobbykit/cli add dialog
 ```
-It copies `dialog` and what it imports into `src/components/dobbykit/`. The CLI is not on npm yet: `path/to/dobby-kit` is your clone, see [Run from source](/docs/packages/cli#run-from-source-today).
+It copies `dialog` and what it imports into `src/components/dobbykit/`.
 </Step>
 <Step>
 ### Import your copy
@@ -37,9 +37,9 @@ Commit `dobbykit.json` and `.dobbykit/`: upgrades merge against them.
 <Step>
 ### Upgrade later
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts diff dialog
-bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
-bun path/to/dobby-kit/packages/cli/src/index.ts upgrade dialog
+bunx @dobbykit/cli diff dialog
+bunx @dobbykit/cli upgrade --dry-run
+bunx @dobbykit/cli upgrade dialog
 ```
 Where you and kit-ui changed the same lines, the file keeps git conflict markers. Resolve them, then run lint, typecheck and tests.
 </Step>

@@ -133,8 +133,11 @@ export const mediaGallery = defineComponent<
       const o = options()
       if (!o.selectable) return
       const next = normalizeSelectedIds(nextRaw, o.itemIds)
-      const current = normalizeSelectedIds(store.get().selectedIds, o.itemIds)
-      if (sameIds(current, next)) return
+      const stored = store.get().selectedIds
+      const current = normalizeSelectedIds(stored, o.itemIds)
+      const storedChanged = o.selectedIds === undefined && !sameIds(stored, next)
+      const visibleChanged = !sameIds(current, next)
+      if (!storedChanged && !visibleChanged) return
       if (o.selectedIds === undefined) {
         store.set({ selectedIds: next })
       }

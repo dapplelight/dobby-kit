@@ -22,6 +22,7 @@
       "!packages/create-dobby-kit/template-desktop",
       "!packages/create-dobby-kit/template-mobile",
       "!.claude",
+      "!.mcp.json",
       "!packages/mcp/src/generated",
       "!packages/native/src/vendor",
       "!packages/spec/schemas",

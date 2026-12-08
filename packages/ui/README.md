@@ -48,7 +48,7 @@ Required:
 | Package | Range |
 |---|---|
 | `react`, `react-dom` | `>=19.0.0` |
-| `@dobbykit/tokens` | `^0.3.0 \|\| ^0.4.0` |
+| `@dobbykit/tokens` | `^1.0.0` |
 | `@tanstack/react-table` | `>=9.0.0` |
 | `class-variance-authority` | `>=0.0.0` |
 | `clsx` | `>=2.0.0` |

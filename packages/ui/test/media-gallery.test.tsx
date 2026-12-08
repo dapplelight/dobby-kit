@@ -91,6 +91,25 @@ describe("mediaGallery behavior", () => {
     expect(resolveFocusFallbackId(["a"], "b", 5)).toBe("a")
     expect(resolveFocusFallbackId([], "b", 1)).toBeNull()
   })
+
+  test("clearSelection empties hidden selected IDs so they do not reappear when items return", () => {
+    const inst = mediaGallery({
+      id: "g-clear-hidden",
+      itemIds: ["a", "b"],
+      selectable: true,
+    })
+    inst.api.toggleSelect("a")
+    expect(JSON.stringify(inst.get().selectedIds)).toBe(JSON.stringify(["a"]))
+
+    // Replace collection with B only so A is hidden, then clear selection
+    inst.setOptions({ itemIds: ["b"], selectable: true })
+    inst.api.clearSelection()
+
+    // Bring A back: it must remain unselected
+    inst.setOptions({ itemIds: ["a", "b"], selectable: true })
+    expect(JSON.stringify(inst.get().selectedIds)).toBe(JSON.stringify([]))
+    inst.destroy()
+  })
 })
 
 describe("MediaGallery grid, states, and responsive viewports", () => {
@@ -451,5 +470,189 @@ describe("MediaGallery reduced motion and ScreenTile regression", () => {
     expect(getByRole("button", { name: "Zoom 125%, reset to 100%" })).not.toBeNull()
     fireEvent.keyDown(dialog, { key: "0" })
     expect(getByRole("button", { name: "Zoom 100%, reset to 100%" })).not.toBeNull()
+  })
+})
+
+describe("MediaGallery review regressions", () => {
+  test("retries failed image URLs on viewer open or explicit retry and clears failure on load", () => {
+    setViewport({ width: 1280 })
+    const { container, getByRole, queryByRole } = render(<MediaGallery items={[PHOTOS[0]]} />)
+
+    // Fail the grid thumbnail
+    const gridImg = container.querySelector("img") as HTMLImageElement
+    fireEvent.error(gridImg)
+    expect(container.querySelector("[data-slot=media-gallery-fallback]")).not.toBeNull()
+
+    // Opening the viewer retries the image instead of staying stuck on fallback
+    fireEvent.click(getByRole("button", { name: "Open Harbor Dawn" }))
+    const viewerImg = document.querySelector("[data-slot=media-gallery-zoomed]") as HTMLImageElement
+    expect(viewerImg).not.toBeNull()
+
+    // Failing inside the viewer shows fallback with an explicit retry button
+    fireEvent.error(viewerImg)
+    expect(document.querySelector("[data-slot=media-gallery-lightbox-fallback]")).not.toBeNull()
+    fireEvent.click(getByRole("button", { name: "Try again" }))
+
+    const retriedImg = document.querySelector(
+      "[data-slot=media-gallery-zoomed]",
+    ) as HTMLImageElement
+    expect(retriedImg).not.toBeNull()
+
+    // Loading clears the broken state for both viewer and grid
+    fireEvent.load(retriedImg)
+    fireEvent.click(getByRole("button", { name: "Close" }))
+    expect(queryByRole("dialog")).toBeNull()
+    expect(container.querySelector("[data-slot=media-gallery-fallback]")).toBeNull()
+    expect(container.querySelector("img")).not.toBeNull()
+  })
+
+  test("keeps the lightbox mounted across loading transitions and does not reopen after closing", () => {
+    setViewport({ width: 1280 })
+    const { getByRole, queryByRole, rerender } = render(<MediaGallery items={PHOTOS} />)
+
+    fireEvent.click(getByRole("button", { name: "Open Harbor Dawn" }))
+    expect(getByRole("dialog")).not.toBeNull()
+
+    // Entering loading keeps the dialog mounted instead of unmounting it with stale activeId
+    rerender(<MediaGallery items={PHOTOS} loading />)
+    expect(queryByRole("dialog")).not.toBeNull()
+
+    // Closing while loading clears activeId so finishing the refresh does not reopen the modal
+    fireEvent.click(getByRole("button", { name: "Close" }))
+    expect(queryByRole("dialog")).toBeNull()
+
+    rerender(<MediaGallery items={PHOTOS} loading={false} />)
+    expect(queryByRole("dialog")).toBeNull()
+  })
+
+  test("skips viewer shortcuts when typing in editable controls or when a child handles the key", () => {
+    setViewport({ width: 1280 })
+    const { getByLabelText, getByRole } = render(
+      <MediaGallery
+        items={PHOTOS}
+        defaultActiveId="photo-b"
+        renderLightboxActions={() => (
+          <>
+            <input type="text" aria-label="Caption" defaultValue="Cedar" />
+            <button type="button" onKeyDown={(e) => e.preventDefault()}>
+              Custom control
+            </button>
+          </>
+        )}
+      />,
+    )
+
+    const captionInput = getByLabelText("Caption")
+    captionInput.focus()
+
+    // Zoom in once so pressing 0 would visibly reset if intercepted
+    fireEvent.click(getByRole("button", { name: "Zoom in" }))
+    expect(getByRole("button", { name: "Zoom 125%, reset to 100%" })).not.toBeNull()
+
+    const leftEv = new KeyboardEvent("keydown", {
+      key: "ArrowLeft",
+      bubbles: true,
+      cancelable: true,
+    })
+    captionInput.dispatchEvent(leftEv)
+    expect(leftEv.defaultPrevented).toBe(false)
+    expect(document.querySelector("[data-slot=media-gallery-counter]")?.textContent).toBe("2 / 3")
+
+    const zeroEv = new KeyboardEvent("keydown", { key: "0", bubbles: true, cancelable: true })
+    captionInput.dispatchEvent(zeroEv)
+    expect(zeroEv.defaultPrevented).toBe(false)
+    expect(getByRole("button", { name: "Zoom 125%, reset to 100%" })).not.toBeNull()
+
+    const minusEv = new KeyboardEvent("keydown", { key: "-", bubbles: true, cancelable: true })
+    captionInput.dispatchEvent(minusEv)
+    expect(minusEv.defaultPrevented).toBe(false)
+    expect(getByRole("button", { name: "Zoom 125%, reset to 100%" })).not.toBeNull()
+
+    // Child that already prevented default also suppresses viewer navigation
+    const customBtn = getByRole("button", { name: "Custom control" })
+    fireEvent.keyDown(customBtn, { key: "ArrowLeft" })
+    expect(document.querySelector("[data-slot=media-gallery-counter]")?.textContent).toBe("2 / 3")
+  })
+
+  test("separates tile selection and actions in a wrapping overlay and wraps narrow selection and lightbox bars", () => {
+    setViewport({ width: 360 })
+    const { container } = render(
+      <MediaGallery
+        items={PHOTOS}
+        selectable
+        defaultSelectedIds={["photo-a"]}
+        defaultActiveId="photo-b"
+        renderItemActions={() => (
+          <>
+            <Button size="sm" style={{ width: 72 }}>
+              Edit
+            </Button>
+            <Button size="sm" style={{ width: 72 }}>
+              Delete
+            </Button>
+          </>
+        )}
+        renderSelectionActions={() => (
+          <>
+            <Button size="sm" style={{ width: 100 }}>
+              Download
+            </Button>
+            <Button size="sm" style={{ width: 100 }}>
+              Archive
+            </Button>
+          </>
+        )}
+        renderLightboxActions={() => (
+          <>
+            <Button size="sm" style={{ width: 60 }}>
+              Share
+            </Button>
+            <Button size="sm" style={{ width: 60 }}>
+              Info
+            </Button>
+          </>
+        )}
+      />,
+    )
+
+    // Tile overlay: leading (checkbox) and actions share a wrapping row instead of overlapping absolute boxes
+    const overlay = container.querySelector("[data-slot=media-gallery-overlay-top]") as HTMLElement
+    const leading = container.querySelector("[data-slot=media-gallery-leading]") as HTMLElement
+    const actions = container.querySelector("[data-slot=media-gallery-actions]") as HTMLElement
+    expect(overlay).not.toBeNull()
+    expect(overlay.className).toContain("flex-wrap")
+    expect(overlay.contains(leading)).toBe(true)
+    expect(overlay.contains(actions)).toBe(true)
+    expect(actions.className).not.toContain("absolute")
+    expect(actions.className).toContain("flex-wrap")
+    expect(actions.className).toContain("max-w-full")
+
+    // Selection bar wraps caller actions within the capsule width
+    const selBar = document.querySelector("[data-slot=media-gallery-selection-bar]") as HTMLElement
+    const selActions = document.querySelector(
+      "[data-slot=media-gallery-selection-actions]",
+    ) as HTMLElement
+    expect(selBar.className).toContain("flex-wrap")
+    expect(selBar.className).toContain("max-w-[calc(100vw-2rem)]")
+    expect(selActions).not.toBeNull()
+    expect(selActions.className).toContain("flex-wrap")
+    expect(selActions.className).toContain("max-w-full")
+
+    // Lightbox bar wraps caller actions onto a responsive second row
+    const lightboxBar = document.querySelector(
+      "[data-slot=media-gallery-lightbox-bar]",
+    ) as HTMLElement
+    const lightboxControls = document.querySelector(
+      "[data-slot=media-gallery-lightbox-controls]",
+    ) as HTMLElement
+    const lightboxActions = document.querySelector(
+      "[data-slot=media-gallery-lightbox-actions]",
+    ) as HTMLElement
+    expect(lightboxBar.className).toContain("flex-wrap")
+    expect(lightboxBar.className).toContain("max-w-[calc(100vw-2rem)]")
+    expect(lightboxControls).not.toBeNull()
+    expect(lightboxActions).not.toBeNull()
+    expect(lightboxActions.className).toContain("flex-wrap")
+    expect(lightboxActions.className).toContain("max-w-full")
   })
 })

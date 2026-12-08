@@ -59,7 +59,7 @@ bun add @dobbykit/ui
 <Tab value="copy source">
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add action-row
+bunx @dobbykit/cli add action-row
 ```
 
 </Tab>
@@ -138,7 +138,7 @@ Five levels, use the lowest that does the job.
 2. **Props and text.** `tone` (`neutral`, `ask`, `warn`), `icon`, `title`, `description`, `actions`. Every string is yours; there is no built-in copy. `warn` is amber, never red: red means destructive.
 3. **className and data-\* hooks.** `className` and any `data-*` or `aria-*` prop go on the root. `classNames={{ icon, body, title, description, actions }}` styles one part. Style from CSS with `[data-slot=action-row]`, `[data-tone=warn]` and `[data-slot=action-row-title]`.
 4. **Parts.** Build your own layout from `ActionRowRoot`, `ActionRowIcon`, `ActionRowBody`, `ActionRowTitle`, `ActionRowDescription` and `ActionRowActions`.
-5. **Copy-in.** `bun path/to/dobby-kit/packages/cli/src/index.ts add action-row` copies the file into your app to edit. The CLI is not on npm yet ([run from source](/docs/packages/cli#run-from-source-today)).
+5. **Copy-in.** `bunx @dobbykit/cli add action-row` copies the file into your app to edit.
 
 ```tsx
 import { Button } from "@dobbykit/ui/components/button"

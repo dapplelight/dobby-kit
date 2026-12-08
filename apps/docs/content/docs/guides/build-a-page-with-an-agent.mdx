@@ -74,7 +74,7 @@ Wire the route to your backend data using the modules listed in the plan.
 Finish with `check_app` on the project and fix every error it reports. Then run the CLI `check` command with the dev server up. It typechecks, lints, checks Dobby Kit's conventions and screenshots the page at 390 and 1280 px with axe.
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /dashboard
+bunx @dobbykit/cli check --pages /dashboard
 ```
 
 Fix every finding, rerun until it exits 0. Each finding has a file, a line, a rule and a fix, so an agent can act on it. Add `--json` to hand it the list as one line of JSON. The [CLI page](/docs/packages/cli#check) lists the flags.

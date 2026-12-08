@@ -28,6 +28,14 @@ import { Skeleton } from "./skeleton.js"
 
 const DESKTOP_VIEWER_QUERY = "(min-width: 1280px)"
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  const tag = target.tagName
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true
+  return target.closest("[contenteditable='true'], [contenteditable=''], [role='textbox']") !== null
+}
+
 type MediaGalleryPart =
   | "root"
   | "grid"
@@ -189,6 +197,7 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
   const openingIndexRef = React.useRef<number>(0)
 
   const [brokenSrcs, setBrokenSrcs] = React.useState<ReadonlySet<string>>(() => new Set())
+  const [retryCount, setRetryCount] = React.useState(0)
   const markBroken = React.useCallback((src: string) => {
     setBrokenSrcs((prev) => {
       if (prev.has(src)) return prev
@@ -197,11 +206,30 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
       return next
     })
   }, [])
+  const clearBroken = React.useCallback((...srcs: Array<string | undefined>) => {
+    setBrokenSrcs((prev) => {
+      let next: Set<string> | null = null
+      for (const src of srcs) {
+        if (src && prev.has(src)) {
+          next ??= new Set(prev)
+          next.delete(src)
+        }
+      }
+      return next ?? prev
+    })
+  }, [])
+  const retrySrcs = React.useCallback(
+    (...srcs: Array<string | undefined>) => {
+      clearBroken(...srcs)
+      setRetryCount((n) => n + 1)
+    },
+    [clearBroken],
+  )
 
   const activeId = galleryState.activeId
   const activeIndex = activeItemIndex(itemIds, activeId)
   const activeItem = activeIndex >= 0 ? items[activeIndex] : undefined
-  const isOpen = activeItem !== undefined
+  const isOpen = !error && activeItem !== undefined
   const hasPrev = activeIndex > 0
   const hasNext = activeIndex >= 0 && activeIndex < items.length - 1
 
@@ -215,20 +243,24 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
     [items, selectedSet],
   )
 
-  // Reset zoom and pan whenever the active photo changes or the lightbox closes.
+  // Reset zoom and pan whenever the active photo changes or the lightbox closes,
+  // and allow previously failed URLs to retry on a new viewer opening.
   const prevActiveIdRef = React.useRef<string | null>(activeId)
   React.useEffect(() => {
     if (prevActiveIdRef.current !== activeId) {
       prevActiveIdRef.current = activeId
       drag.current = null
       view.api.reset()
+      if (activeItem) {
+        clearBroken(activeItem.src, activeItem.thumbnailSrc)
+      }
     }
-  }, [activeId, view])
+  }, [activeId, activeItem, clearBroken, view])
 
-  // If the currently open item is removed from `items`, close the lightbox cleanly
-  // and restore focus to the nearest remaining item (or the gallery container).
+  // If the currently open item is removed from `items` or the gallery enters an error
+  // state, close the lightbox cleanly and restore focus.
   React.useEffect(() => {
-    if (activeId !== null && activeIndex === -1) {
+    if (activeId !== null && (activeIndex === -1 || Boolean(error))) {
       gallery.api.close()
       view.api.reset()
       const fallbackId = resolveFocusFallbackId(
@@ -240,7 +272,7 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
         (fallbackId != null ? triggerRefs.current.get(fallbackId) : null) ?? galleryRef.current
       target?.focus()
     }
-  }, [activeId, activeIndex, gallery, view])
+  }, [activeId, activeIndex, error, gallery, view])
 
   const getFinalFocusElement = React.useCallback((): HTMLElement | null => {
     const fallbackId = resolveFocusFallbackId(
@@ -256,13 +288,14 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
   }, [])
 
   const openPhoto = React.useCallback(
-    (itemId: string, index: number) => {
-      openingIdRef.current = itemId
+    (item: T, index: number) => {
+      openingIdRef.current = item.id
       openingIndexRef.current = index
+      clearBroken(item.src, item.thumbnailSrc)
       view.api.reset()
-      gallery.api.open(itemId)
+      gallery.api.open(item.id)
     },
-    [gallery, view],
+    [clearBroken, gallery, view],
   )
 
   const stepPrev = React.useCallback(() => {
@@ -291,237 +324,227 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
     classNames.grid,
   )
 
-  if (loading) {
-    const placeholders = Array.from({ length: Math.max(1, skeletonCount) }, (_, i) => i)
-    return (
-      <div
-        ref={galleryRef}
-        tabIndex={-1}
-        data-slot="media-gallery"
-        aria-busy="true"
-        className={cn("min-w-0 max-w-full outline-none", classNames.root, className)}
-        {...props}
-      >
-        <div data-slot="media-gallery-grid" className={gridClass}>
-          {placeholders.map((i) => (
-            <div key={i} data-slot="media-gallery-skeleton" className="min-w-0">
-              <Skeleton className="w-full rounded-xl" style={{ aspectRatio }} />
-              <Skeleton className="mt-2 h-4 w-3/4 rounded-md" />
-            </div>
-          ))}
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div
-        ref={galleryRef}
-        tabIndex={-1}
-        data-slot="media-gallery"
-        className={cn("min-w-0 max-w-full outline-none", classNames.root, className)}
-        {...props}
-      >
-        <ErrorState message={typeof error === "string" ? error : undefined} onRetry={onRetry} />
-      </div>
-    )
-  }
-
-  if (items.length === 0) {
-    return (
-      <div
-        ref={galleryRef}
-        tabIndex={-1}
-        data-slot="media-gallery"
-        className={cn("min-w-0 max-w-full outline-none", classNames.root, className)}
-        {...props}
-      >
-        <EmptyState
-          size="section"
-          icon={<Image aria-hidden="true" />}
-          title={emptyTitle ?? l.mediaEmptyTitle}
-          description={emptyDescription ?? l.mediaEmptyDescription}
-          action={emptyAction}
-        />
-      </div>
-    )
-  }
-
   const activeBroken = activeItem ? brokenSrcs.has(activeItem.src) : false
   const allSelected = selectable && visibleSelectedIds.length === items.length && items.length > 0
+
+  let content: React.ReactNode
+  if (loading) {
+    const placeholders = Array.from({ length: Math.max(1, skeletonCount) }, (_, i) => i)
+    content = (
+      <div data-slot="media-gallery-grid" className={gridClass}>
+        {placeholders.map((i) => (
+          <div key={i} data-slot="media-gallery-skeleton" className="min-w-0">
+            <Skeleton className="w-full rounded-xl" style={{ aspectRatio }} />
+            <Skeleton className="mt-2 h-4 w-3/4 rounded-md" />
+          </div>
+        ))}
+      </div>
+    )
+  } else if (error) {
+    content = (
+      <ErrorState message={typeof error === "string" ? error : undefined} onRetry={onRetry} />
+    )
+  } else if (items.length === 0) {
+    content = (
+      <EmptyState
+        size="section"
+        icon={<Image aria-hidden="true" />}
+        title={emptyTitle ?? l.mediaEmptyTitle}
+        description={emptyDescription ?? l.mediaEmptyDescription}
+        action={emptyAction}
+      />
+    )
+  } else {
+    content = (
+      <>
+        <div data-slot="media-gallery-grid" className={gridClass}>
+          {items.map((item, index) => {
+            const isSelected = selectedSet.has(item.id)
+            const thumbSrc = item.thumbnailSrc ?? item.src
+            const isBroken = brokenSrcs.has(thumbSrc)
+            const itemBadges = (
+              <>
+                {item.badges}
+                {renderBadges?.(item)}
+              </>
+            )
+            const hasBadges = Boolean(item.badges) || Boolean(renderBadges)
+            const hasActions = Boolean(item.actions) || Boolean(renderItemActions)
+
+            return (
+              <div
+                key={item.id}
+                data-slot="media-gallery-tile"
+                data-item-id={item.id}
+                data-selected={isSelected ? "true" : undefined}
+                className={cn("min-w-0", classNames.tile)}
+              >
+                <div
+                  data-slot="media-gallery-card"
+                  className={cn(
+                    "group relative overflow-hidden rounded-xl border border-border-default bg-bg-elevated",
+                    isSelected && "ring-2 ring-ring",
+                    !reduced &&
+                      "motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 min-[834px]:hover:motion-safe:-translate-y-0.5",
+                    "min-[834px]:hover:border-border-strong min-[834px]:hover:shadow-md",
+                    classNames.card,
+                  )}
+                  style={{ aspectRatio: item.aspectRatio ?? aspectRatio }}
+                >
+                  <button
+                    ref={(node) => {
+                      if (node) triggerRefs.current.set(item.id, node)
+                      else triggerRefs.current.delete(item.id)
+                    }}
+                    type="button"
+                    data-slot="media-gallery-trigger"
+                    aria-label={l.mediaOpenItem(item.title)}
+                    onClick={() => openPhoto(item, index)}
+                    className="block size-full min-h-11 min-w-11 cursor-pointer text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
+                  >
+                    {isBroken ? (
+                      <span
+                        data-slot="media-gallery-fallback"
+                        className="flex size-full flex-col items-center justify-center gap-1.5 bg-bg-elevated p-3 text-center text-xs text-text-muted"
+                      >
+                        <ImageOff className="size-5 shrink-0" aria-hidden="true" />
+                        <span className="max-w-full truncate">{l.mediaImageUnavailable}</span>
+                      </span>
+                    ) : (
+                      <img
+                        src={thumbSrc}
+                        alt={item.alt ?? ""}
+                        loading="lazy"
+                        draggable={false}
+                        onLoad={() => clearBroken(thumbSrc)}
+                        onError={() => markBroken(thumbSrc)}
+                        className={cn("size-full object-cover", classNames.image)}
+                      />
+                    )}
+                  </button>
+
+                  {(selectable || hasBadges || hasActions) && (
+                    <div
+                      data-slot="media-gallery-overlay-top"
+                      className="pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-wrap items-start justify-between gap-1.5"
+                    >
+                      {(selectable || hasBadges) && (
+                        <div
+                          data-slot="media-gallery-leading"
+                          className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5"
+                        >
+                          {selectable && (
+                            <div className="pointer-events-auto flex shrink-0 items-center justify-center">
+                              <Checkbox
+                                aria-label={l.mediaSelectItem(item.title)}
+                                checked={isSelected}
+                                onCheckedChange={(checked) =>
+                                  gallery.api.setSelected(item.id, checked === true)
+                                }
+                                className="relative size-5 rounded-md border-border-default bg-bg-surface/90 shadow-xs backdrop-blur-sm after:absolute after:-inset-3 focus-visible:ring-3 focus-visible:ring-ring"
+                              />
+                            </div>
+                          )}
+                          {hasBadges && (
+                            <div className="pointer-events-auto flex min-w-0 flex-wrap items-center gap-1">
+                              {itemBadges}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {hasActions && (
+                        <div
+                          data-slot="media-gallery-actions"
+                          className="pointer-events-auto ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-1"
+                        >
+                          {item.actions}
+                          {renderItemActions?.(item)}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  data-slot="media-gallery-caption"
+                  className={cn("mt-2 min-w-0 px-0.5", classNames.caption)}
+                >
+                  <p className="truncate text-sm font-medium text-text-primary">{item.title}</p>
+                  {item.caption && (
+                    <p className="truncate text-xs text-text-muted">{item.caption}</p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        {selectable && (
+          <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+            {visibleSelectedIds.length > 0 ? l.mediaSelectedCount(visibleSelectedIds.length) : ""}
+          </div>
+        )}
+
+        {selectable && visibleSelectedIds.length > 0 && (
+          <div
+            data-slot="media-gallery-selection-bar"
+            role="toolbar"
+            aria-label={l.mediaSelectedCount(visibleSelectedIds.length)}
+            className={cn(
+              "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-3xl border border-border-default bg-bg-surface/90 px-3 py-1 text-text-primary shadow-md backdrop-blur-sm sm:rounded-full",
+              classNames.selectionBar,
+            )}
+          >
+            <span
+              data-slot="media-gallery-selection-count"
+              className="px-1.5 text-sm font-medium whitespace-nowrap tabular-nums"
+            >
+              {l.mediaSelectedCount(visibleSelectedIds.length)}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={allSelected}
+              onClick={() => gallery.api.selectAll()}
+              className="min-h-11 rounded-full px-3 text-xs whitespace-nowrap"
+            >
+              {l.mediaSelectAll}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => gallery.api.clearSelection()}
+              className="min-h-11 rounded-full px-3 text-xs whitespace-nowrap"
+            >
+              {l.clear}
+            </Button>
+            {renderSelectionActions && (
+              <div
+                data-slot="media-gallery-selection-actions"
+                className="flex max-w-full min-w-0 flex-wrap items-center justify-center gap-1"
+              >
+                {renderSelectionActions(visibleSelectedIds, selectedItems)}
+              </div>
+            )}
+          </div>
+        )}
+      </>
+    )
+  }
 
   return (
     <div
       ref={galleryRef}
       tabIndex={-1}
       data-slot="media-gallery"
+      aria-busy={loading ? "true" : undefined}
       className={cn("relative min-w-0 max-w-full outline-none", classNames.root, className)}
       {...props}
     >
-      <div data-slot="media-gallery-grid" className={gridClass}>
-        {items.map((item, index) => {
-          const isSelected = selectedSet.has(item.id)
-          const thumbSrc = item.thumbnailSrc ?? item.src
-          const isBroken = brokenSrcs.has(thumbSrc)
-          const itemBadges = (
-            <>
-              {item.badges}
-              {renderBadges?.(item)}
-            </>
-          )
-          const hasBadges = Boolean(item.badges) || Boolean(renderBadges)
-          const hasActions = Boolean(item.actions) || Boolean(renderItemActions)
-
-          return (
-            <div
-              key={item.id}
-              data-slot="media-gallery-tile"
-              data-item-id={item.id}
-              data-selected={isSelected ? "true" : undefined}
-              className={cn("min-w-0", classNames.tile)}
-            >
-              <div
-                data-slot="media-gallery-card"
-                className={cn(
-                  "group relative overflow-hidden rounded-xl border border-border-default bg-bg-elevated",
-                  isSelected && "ring-2 ring-ring",
-                  !reduced &&
-                    "motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 min-[834px]:hover:motion-safe:-translate-y-0.5",
-                  "min-[834px]:hover:border-border-strong min-[834px]:hover:shadow-md",
-                  classNames.card,
-                )}
-                style={{ aspectRatio: item.aspectRatio ?? aspectRatio }}
-              >
-                <button
-                  ref={(node) => {
-                    if (node) triggerRefs.current.set(item.id, node)
-                    else triggerRefs.current.delete(item.id)
-                  }}
-                  type="button"
-                  data-slot="media-gallery-trigger"
-                  aria-label={l.mediaOpenItem(item.title)}
-                  onClick={() => openPhoto(item.id, index)}
-                  className="block size-full min-h-11 min-w-11 cursor-pointer text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
-                >
-                  {isBroken ? (
-                    <span
-                      data-slot="media-gallery-fallback"
-                      className="flex size-full flex-col items-center justify-center gap-1.5 bg-bg-elevated p-3 text-center text-xs text-text-muted"
-                    >
-                      <ImageOff className="size-5 shrink-0" aria-hidden="true" />
-                      <span className="max-w-full truncate">{l.mediaImageUnavailable}</span>
-                    </span>
-                  ) : (
-                    <img
-                      src={thumbSrc}
-                      alt={item.alt ?? ""}
-                      loading="lazy"
-                      draggable={false}
-                      onError={() => markBroken(thumbSrc)}
-                      className={cn("size-full object-cover", classNames.image)}
-                    />
-                  )}
-                </button>
-
-                {(selectable || hasBadges) && (
-                  <div
-                    data-slot="media-gallery-leading"
-                    className="pointer-events-none absolute top-2 left-2 z-10 flex max-w-[calc(100%-3.5rem)] items-center gap-1.5"
-                  >
-                    {selectable && (
-                      <div className="pointer-events-auto flex items-center justify-center">
-                        <Checkbox
-                          aria-label={l.mediaSelectItem(item.title)}
-                          checked={isSelected}
-                          onCheckedChange={(checked) =>
-                            gallery.api.setSelected(item.id, checked === true)
-                          }
-                          className="relative size-5 rounded-md border-border-default bg-bg-surface/90 shadow-xs backdrop-blur-sm after:absolute after:-inset-3 focus-visible:ring-3 focus-visible:ring-ring"
-                        />
-                      </div>
-                    )}
-                    {hasBadges && (
-                      <div className="pointer-events-auto flex min-w-0 flex-wrap items-center gap-1">
-                        {itemBadges}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {hasActions && (
-                  <div
-                    data-slot="media-gallery-actions"
-                    className="pointer-events-none absolute top-2 right-2 z-10 flex items-center gap-1"
-                  >
-                    <div className="pointer-events-auto flex items-center gap-1">
-                      {item.actions}
-                      {renderItemActions?.(item)}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div
-                data-slot="media-gallery-caption"
-                className={cn("mt-2 min-w-0 px-0.5", classNames.caption)}
-              >
-                <p className="truncate text-sm font-medium text-text-primary">{item.title}</p>
-                {item.caption && <p className="truncate text-xs text-text-muted">{item.caption}</p>}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {selectable && (
-        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {visibleSelectedIds.length > 0 ? l.mediaSelectedCount(visibleSelectedIds.length) : ""}
-        </div>
-      )}
-
-      {selectable && visibleSelectedIds.length > 0 && (
-        <div
-          data-slot="media-gallery-selection-bar"
-          role="toolbar"
-          aria-label={l.mediaSelectedCount(visibleSelectedIds.length)}
-          className={cn(
-            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full border border-border-default bg-bg-surface/90 px-3 py-1 text-text-primary shadow-md backdrop-blur-sm",
-            classNames.selectionBar,
-          )}
-        >
-          <span
-            data-slot="media-gallery-selection-count"
-            className="px-1.5 text-sm font-medium whitespace-nowrap tabular-nums"
-          >
-            {l.mediaSelectedCount(visibleSelectedIds.length)}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={allSelected}
-            onClick={() => gallery.api.selectAll()}
-            className="min-h-11 rounded-full px-3 text-xs whitespace-nowrap"
-          >
-            {l.mediaSelectAll}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => gallery.api.clearSelection()}
-            className="min-h-11 rounded-full px-3 text-xs whitespace-nowrap"
-          >
-            {l.clear}
-          </Button>
-          {renderSelectionActions && (
-            <div className="flex items-center gap-1">
-              {renderSelectionActions(visibleSelectedIds, selectedItems)}
-            </div>
-          )}
-        </div>
-      )}
+      {content}
 
       <Dialog
         presentation="auto"
@@ -538,6 +561,15 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
           showCloseButton={false}
           finalFocus={getFinalFocusElement}
           onKeyDown={(e: React.KeyboardEvent) => {
+            if (
+              e.defaultPrevented ||
+              e.metaKey ||
+              e.ctrlKey ||
+              e.altKey ||
+              isEditableTarget(e.target)
+            ) {
+              return
+            }
             if (e.key === "ArrowLeft") {
               e.preventDefault()
               stepPrev()
@@ -644,13 +676,24 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
                   >
                     <ImageOff className="size-6" aria-hidden="true" />
                     <span>{l.mediaImageUnavailable}</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => retrySrcs(activeItem.src)}
+                      className="mt-1 min-h-11"
+                    >
+                      {l.tryAgain}
+                    </Button>
                   </div>
                 ) : (
                   <img
+                    key={`${activeItem.src}:${retryCount}`}
                     src={activeItem.src}
                     alt={activeItem.alt ?? activeItem.title}
                     draggable={false}
                     data-slot="media-gallery-zoomed"
+                    onLoad={() => clearBroken(activeItem.src)}
                     onError={() => markBroken(activeItem.src)}
                     className={cn(
                       "max-h-full max-w-full rounded-lg border border-border-default object-contain shadow-md select-none",
@@ -664,62 +707,70 @@ function MediaGallery<T extends MediaGalleryItem = MediaGalleryItem>({
               <div
                 data-slot="media-gallery-lightbox-bar"
                 className={cn(
-                  "absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-10 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-full border border-border-default bg-bg-surface/90 p-1 shadow-md backdrop-blur-sm",
+                  "absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-10 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-3xl border border-border-default bg-bg-surface/90 p-1 shadow-md backdrop-blur-sm sm:rounded-full",
                   classNames.viewerBar,
                 )}
               >
-                {!isDesktopViewer && (
+                <div
+                  data-slot="media-gallery-lightbox-controls"
+                  className="flex shrink-0 items-center gap-1"
+                >
+                  {!isDesktopViewer && (
+                    <button
+                      type="button"
+                      data-slot="media-gallery-prev"
+                      aria-label={l.mediaPrevious}
+                      disabled={!hasPrev}
+                      onClick={stepPrev}
+                      className={barBtn}
+                    >
+                      <ChevronLeft className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
                   <button
                     type="button"
-                    data-slot="media-gallery-prev"
-                    aria-label={l.mediaPrevious}
-                    disabled={!hasPrev}
-                    onClick={stepPrev}
+                    aria-label={l.zoomOut}
+                    disabled={zoom <= MIN_ZOOM}
+                    onClick={() => view.api.zoomOut()}
                     className={barBtn}
                   >
-                    <ChevronLeft className="size-4" aria-hidden="true" />
+                    <Minus className="size-4" aria-hidden="true" />
                   </button>
-                )}
-                <button
-                  type="button"
-                  aria-label={l.zoomOut}
-                  disabled={zoom <= MIN_ZOOM}
-                  onClick={() => view.api.zoomOut()}
-                  className={barBtn}
-                >
-                  <Minus className="size-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={l.zoomReset(percent)}
-                  onClick={() => view.api.reset()}
-                  className={cn(barBtn, "w-16 rounded-full font-mono text-sm tabular-nums")}
-                >
-                  {percent}%
-                </button>
-                <button
-                  type="button"
-                  aria-label={l.zoomIn}
-                  disabled={zoom >= MAX_ZOOM}
-                  onClick={() => view.api.zoomIn()}
-                  className={barBtn}
-                >
-                  <Plus className="size-4" aria-hidden="true" />
-                </button>
-                {!isDesktopViewer && (
                   <button
                     type="button"
-                    data-slot="media-gallery-next"
-                    aria-label={l.mediaNext}
-                    disabled={!hasNext}
-                    onClick={stepNext}
+                    aria-label={l.zoomReset(percent)}
+                    onClick={() => view.api.reset()}
+                    className={cn(barBtn, "w-16 rounded-full font-mono text-sm tabular-nums")}
+                  >
+                    {percent}%
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={l.zoomIn}
+                    disabled={zoom >= MAX_ZOOM}
+                    onClick={() => view.api.zoomIn()}
                     className={barBtn}
                   >
-                    <ChevronRight className="size-4" aria-hidden="true" />
+                    <Plus className="size-4" aria-hidden="true" />
                   </button>
-                )}
+                  {!isDesktopViewer && (
+                    <button
+                      type="button"
+                      data-slot="media-gallery-next"
+                      aria-label={l.mediaNext}
+                      disabled={!hasNext}
+                      onClick={stepNext}
+                      className={barBtn}
+                    >
+                      <ChevronRight className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
                 {renderLightboxActions && (
-                  <div className="flex items-center gap-1 pr-1">
+                  <div
+                    data-slot="media-gallery-lightbox-actions"
+                    className="flex max-w-full min-w-0 flex-wrap items-center justify-center gap-1 px-1"
+                  >
                     {renderLightboxActions(activeItem)}
                   </div>
                 )}
