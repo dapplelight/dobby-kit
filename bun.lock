@@ -145,7 +145,7 @@
     },
     "packages/create-dobby-kit": {
       "name": "create-dobby-kit",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "bin": {
         "create-dobby-kit": "./src/index.ts",
       },
@@ -355,7 +355,7 @@
     },
     "packages/ui": {
       "name": "@dobbykit/ui",
-      "version": "1.1.0",
+      "version": "1.1.2",
       "dependencies": {
         "@ui-sdk/core": "0.1.0-beta.2",
         "@ui-sdk/react": "0.1.0-beta.2",
@@ -395,8 +395,8 @@
         "@autoform/react": "^5.0.0",
         "@autoform/zod": "^6.0.0",
         "@dobbykit/tokens": "^1.0.0",
-        "@legendapp/list": "*",
-        "@pierre/diffs": "*",
+        "@legendapp/list": "^3.9.3",
+        "@pierre/diffs": "^1.7.2",
         "@tanstack/react-form": "^1.0.0",
         "@tanstack/react-hotkeys": ">=0.27.0 <0.28.0",
         "@tanstack/react-table": ">=9.0.0",

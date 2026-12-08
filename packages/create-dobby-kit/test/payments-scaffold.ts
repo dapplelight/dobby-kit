@@ -69,6 +69,11 @@ try {
       servicesTs.includes("export function startPaymentInbox"),
   )
   ok(
+    "services retries unmapped plans and processes events without a billing subject",
+    servicesTs.includes('result.reason === "unknown_plan"') &&
+      !servicesTs.includes('result.reason === "no_subject"'),
+  )
+  ok(
     "server schedules startPaymentInbox(services.payments)",
     serverTs.includes("startPaymentInbox(services.payments)"),
   )

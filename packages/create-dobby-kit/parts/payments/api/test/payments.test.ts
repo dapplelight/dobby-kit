@@ -195,6 +195,7 @@ test("razorpay subscription checkout deduplicates tabs, recognizes legacy price 
     body: JSON.stringify({ id: "evt_ok", userId: me.user.id, subscriptionId: "sub_test_1" }),
   })
   expect(okWebhook.status).toBe(200)
+  expect(await kv.get(`billing:checkout:${me.user.id}:razorpay`)).toBeNull()
 
   // Renewals from a rotated/legacy gateway plan id remain recognized as Pro.
   const legacyWebhook = await liveApp.request("/api/webhooks/razorpay", {
@@ -347,4 +348,188 @@ test("startPaymentInbox schedules periodic processInbox retries", async () => {
   const afterStop = calls
   await Bun.sleep(60)
   expect(calls).toBe(afterStop)
+})
+
+test("replaying a legacy cancellation preserves a newer pending checkout", async () => {
+  const userId = "test-user"
+  const legacyPlan = "plan_pro_monthly_v1"
+  const currentPlan = "plan_pro_monthly_v2"
+  const gateway = defineGateway(
+    "razorpay",
+    { methods: ["card"], features: ["subscriptions", "webhooks"], currencies: ["INR"] },
+    {
+      async raw() {
+        throw new Error("Unexpected Razorpay API call")
+      },
+      async verifyWebhook() {
+        return {
+          id: "evt_legacy_cancelled",
+          gateway: "razorpay",
+          type: "subscription.cancelled",
+          gatewayType: "subscription.cancelled",
+          occurredAt: new Date("2026-12-08T12:00:00.000Z"),
+          subscriptionId: "sub_legacy",
+          productId: legacyPlan,
+          raw: { payload: { subscription: { entity: { plan_id: legacyPlan, notes: { userId } } } } },
+        }
+      },
+    },
+  )
+  const { db, query } = openDb(":memory:")
+  const kv = sqlKv(db.orm)
+  const deps = { db, query, kv, gateways: [gateway] }
+  const billing = { currency: "INR", proMonthlyId: currentPlan, proMonthlyAmount: 59900 }
+  const { payments } = createServices({ ...deps, billing })
+  const response = await payments.handleWebhook(
+    "razorpay",
+    new Request("http://localhost/api/webhooks/razorpay", { method: "POST" }),
+  )
+  expect(response.status).toBe(200)
+  expect((await payments.db?.getEvent("razorpay", "evt_legacy_cancelled"))?.status).toBe("failed")
+
+  const key = `billing:checkout:${userId}:razorpay`
+  const checkout = JSON.stringify({
+    plan: "pro",
+    interval: "month",
+    gatewayPlanId: currentPlan,
+    gateway: "razorpay",
+    gatewayId: "sub_new",
+    url: "https://rzp.io/i/sub_new",
+  })
+  await kv.set(key, checkout, { ttlSeconds: 30 * 60 })
+
+  const services = createServices({ ...deps, billing: { ...billing, proLegacyIds: [legacyPlan] } })
+  expect(await services.payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+  expect(await kv.get(key)).toBe(checkout)
+})
+
+test("unmapped plans stay failed in the payment inbox until retried", async () => {
+  const gateway = defineGateway(
+    "razorpay",
+    { methods: ["card"], features: ["subscriptions", "webhooks"], currencies: ["INR"] },
+    {
+      async raw() {
+        return {}
+      },
+      async verifyWebhook(req) {
+        const body = (await req.json()) as {
+          id: string
+          type?: "subscription.activated" | "payment.captured"
+          userId?: string
+          subscriptionId?: string
+          productId?: string
+          occurredAt?: string
+        }
+        const type = body.type ?? "subscription.activated"
+        return {
+          id: body.id,
+          gateway: "razorpay",
+          type,
+          gatewayType: type,
+          occurredAt: new Date(body.occurredAt ?? "2026-12-08T12:00:00.000Z"),
+          ...(body.subscriptionId ? { subscriptionId: body.subscriptionId } : {}),
+          ...(body.productId ? { productId: body.productId } : {}),
+          raw: {
+            payload: {
+              subscription: {
+                entity: {
+                  ...(body.productId ? { plan_id: body.productId } : {}),
+                  ...(body.userId ? { notes: { userId: body.userId } } : {}),
+                },
+              },
+            },
+          },
+        }
+      },
+    },
+  )
+
+  const codes = new Map<string, string>()
+  const { db, query } = openDb(":memory:")
+  const kv = sqlKv(db.orm)
+  const sms = {
+    send: async (to: string, msg: string) => void codes.set(to, msg.match(/\d{6}/)?.[0] ?? ""),
+  }
+  const services = createServices({
+    db,
+    query,
+    kv,
+    sms,
+    gateways: [gateway],
+    billing: {
+      currency: "INR",
+      proMonthlyId: "plan_pro_monthly_v2",
+      proMonthlyAmount: 59900,
+    },
+  })
+  const liveApp = createApp({ db, query, kv }, services)
+  const send = (path: string, body: unknown, cookie = "") =>
+    liveApp.request(path, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, "x-forwarded-for": "10.1.0.3" },
+      body: JSON.stringify(body),
+    })
+
+  expect((await send("/api/auth/otp", { phone: "+919000000097" })).status).toBe(200)
+  const verifyRes = await send("/api/auth/verify", {
+    phone: "+919000000097",
+    code: codes.get("+919000000097"),
+  })
+  const cookie = (verifyRes.headers.get("set-cookie") ?? "").split(";")[0] ?? ""
+  const me = (await (await liveApp.request("/api/account/me", { headers: { cookie } })).json()) as {
+    user: { id: string }
+  }
+
+  // An unknown gateway plan ID stays failed in the inbox.
+  const unknownPlanWebhook = await send("/api/webhooks/razorpay", {
+    id: "evt_unknown_plan",
+    userId: me.user.id,
+    subscriptionId: "sub_unmapped_1",
+    productId: "plan_pro_unmapped",
+  })
+  expect(unknownPlanWebhook.status).toBe(200)
+  const unknownPlanEvent = await services.payments.db?.getEvent("razorpay", "evt_unknown_plan")
+  expect(unknownPlanEvent?.status).toBe("failed")
+  expect(unknownPlanEvent?.error).toContain("unknown_plan")
+  expect((await services.entitlements.get(me.user.id)).plan).toBe("free")
+
+  // Events without a billing subject complete without an inbox retry.
+  const noSubjectWebhook = await send("/api/webhooks/razorpay", {
+    id: "evt_no_subject",
+    subscriptionId: "sub_orphan_1",
+    productId: "plan_pro_monthly_v2",
+    occurredAt: "2026-12-08T12:05:00.000Z",
+  })
+  expect(noSubjectWebhook.status).toBe(200)
+  const noSubjectEvent = await services.payments.db?.getEvent("razorpay", "evt_no_subject")
+  expect(noSubjectEvent?.status).toBe("processed")
+
+  // Non-subscription events also complete as processed.
+  const nonSubWebhook = await send("/api/webhooks/razorpay", {
+    id: "evt_payment_only",
+    type: "payment.captured",
+  })
+  expect(nonSubWebhook.status).toBe(200)
+  const nonSubEvent = await services.payments.db?.getEvent("razorpay", "evt_payment_only")
+  expect(nonSubEvent?.status).toBe("processed")
+
+  // Once the operator adds the missing plan mapping, processInbox retries and applies the upgrade.
+  const servicesWithMapping = createServices({
+    db,
+    query,
+    kv,
+    sms,
+    gateways: [gateway],
+    billing: {
+      currency: "INR",
+      proMonthlyId: "plan_pro_monthly_v2",
+      proMonthlyAmount: 59900,
+      proLegacyIds: ["plan_pro_unmapped"],
+    },
+  })
+  expect(await servicesWithMapping.payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+  expect(
+    (await servicesWithMapping.payments.db?.getEvent("razorpay", "evt_unknown_plan"))?.status,
+  ).toBe("processed")
+  expect((await servicesWithMapping.entitlements.get(me.user.id)).plan).toBe("pro")
 })

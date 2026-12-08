@@ -123,7 +123,7 @@ type Comp = {
   example: string
   summary: string
 }
-const comps = (INDEX.components as Comp[]).filter((c) => c.importPath.includes("kit-ui"))
+const comps = (INDEX.components as Comp[]).filter((c) => c.importPath.startsWith("@dobbykit/ui"))
 const kind = (c: Comp) =>
   c.importPath.includes("/domain/")
     ? "domain"
@@ -217,7 +217,7 @@ for (const c of comps) {
     "| --- | --- |",
     ...c.exports.map((e) => `| \`${e}\` | ${c.props[e] ? `\`${cell(c.props[e])}\`` : "—"} |`),
   ].join("\n")
-  const description = esc(c.summary || `${titleOf(c.name)} from kit-ui.`)
+  const description = esc(c.summary || `${titleOf(c.name)} from @dobbykit/ui.`)
   writeFileSync(
     join(compDir, `${c.name}.mdx`),
     `---\ntitle: "${titleOf(c.name)}"\ndescription: "${description}"\n---\n\n${MARK}\n\n${preview}\n` +
@@ -267,7 +267,7 @@ const cards = comps
   .sort((a, b) => a.title.localeCompare(b.title))
 writeFileSync(
   join(compDir, "index.mdx"),
-  `---\ntitle: "Components"\ndescription: "Themed, accessible React components, domain blocks and screens from kit-ui."\n---\n\n${MARK}\n\n<Cards>\n${cards
+  `---\ntitle: "Components"\ndescription: "Themed, accessible React components, domain blocks and screens from @dobbykit/ui."\n---\n\n${MARK}\n\n<Cards>\n${cards
     .map(
       (c) =>
         `  <Card title="${esc(c.title)}" href="${c.href}" description="${esc(c.description)}" />`,

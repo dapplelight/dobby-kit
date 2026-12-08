@@ -3,20 +3,20 @@ title: Introduction
 description: Write your business logic. Dobby Kit handles the rest.
 ---
 
-Dobby Kit is a design system and backend kit for React apps, published as `@dobbykit/*` packages. Your app holds only its own business logic.
+Dobby Kit is an open-source (MIT) TypeScript kit for web, Expo (iOS & Android), and Tauri desktop, published as 14 versioned `@dobbykit/*` packages. Your app holds only its own business logic.
 
-Vite + React + Tailwind v4 on the front, Hono on Cloudflare Workers behind.
+React + Tailwind v4 on Vercel's `ui-sdk` for web and desktop, Expo on mobile, and Hono + Drizzle behind.
 
-- Install packages to get updates.
-- Run `bun path/to/dobby-kit/packages/cli/src/index.ts add <name>` to copy source you own. The CLI is not on npm yet, so `path/to/dobby-kit` is your clone ([run from source](/docs/packages/cli#run-from-source-today)).
+- Install packages and keep them updated with `bun update`.
+- Run `bunx @dobbykit/cli add <name>` to copy component source you own, and `bunx @dobbykit/cli upgrade <name>` to 3-way merge upstream fixes without losing your edits.
 
 ## How it fits
 
 | Layer | Packages | You get |
 | --- | --- | --- |
-| Frontend | `@dobbykit/ui`, `@dobbykit/tokens`, `@dobbykit/lib` | Components, themes, API client, forms |
-| Backend | `@dobbykit/server`, `@dobbykit/db`, `@dobbykit/payments`, `@dobbykit/ai` | Auth, middleware, tables, billing, models |
-| Tooling | `create-dobby-kit`, `@dobbykit/cli`, `@dobbykit/mcp`, `@dobbykit/config`, `@dobbykit/test` | Scaffold, copy-in, agents, presets, fakes |
+| Frontend | `@dobbykit/ui`, `@dobbykit/native`, `@dobbykit/tokens`, `@dobbykit/lib` | Web & native components, shared theme tokens, API client, forms |
+| Backend | `@dobbykit/server`, `@dobbykit/db`, `@dobbykit/payments`, `@dobbykit/ai` | Auth, middleware, Drizzle helpers, workflows, billing ledger, AI & MCP |
+| Tooling | `create-dobby-kit`, `@dobbykit/cli`, `@dobbykit/mcp`, `@dobbykit/spec`, `@dobbykit/config`, `@dobbykit/test` | Scaffolder, 3-way copy/upgrade, docs MCP, contracts, presets, test fakes |
 
 ## Example
 
@@ -61,37 +61,56 @@ export default app
 ### Frontend
 
 <Cards>
-  <Card title="ui" href="/docs/packages/ui" description="Themed, accessible React components and screens." />
-  <Card title="tokens" href="/docs/packages/tokens" description="Themes as CSS variables." />
+  <Card title="ui" href="/docs/packages/ui" description="Themed, accessible React components and screens on Vercel ui-sdk." />
+  <Card title="native" href="/docs/packages/native" description="React Native / Expo components sharing theme tokens and behavior." />
+  <Card title="tokens" href="/docs/packages/tokens" description="Theme CSS variables and generated native tokens." />
   <Card title="lib" href="/docs/packages/lib" description="API client, forms, formatting, analytics, sessions." />
 </Cards>
 
 ### Backend
 
 <Cards>
-  <Card title="server" href="/docs/packages/server" description="Auth, admin, billing, notify, realtime, jobs." />
-  <Card title="db" href="/docs/packages/db" description="Tables, audit, outbox, flags, growth." />
-  <Card title="payments" href="/docs/packages/payments" description="One payment model over 12 gateways." />
-  <Card title="ai" href="/docs/packages/ai" description="Typed model output with budget and cache." />
+  <Card title="server" href="/docs/packages/server" description="Auth, admin, billing, notify, realtime, jobs, Hono-to-MCP." />
+  <Card title="db" href="/docs/packages/db" description="Scoped Drizzle helpers, field encryption, audit, outbox, workflows." />
+  <Card title="payments" href="/docs/packages/payments" description="10 web payment adapters + App Store & Play into one ledger." />
+  <Card title="ai" href="/docs/packages/ai" description="AI SDK streaming, provider failover, spend caps and cache." />
 </Cards>
 
 ### Tooling
 
 <Cards>
-  <Card title="create-dobby-kit" href="/docs/packages/create-dobby-kit" description="Scaffold an app wired to every package." />
-  <Card title="cli" href="/docs/packages/cli" description="Copy components and backend modules in as source." />
-  <Card title="mcp" href="/docs/packages/mcp" description="Dobby Kit for coding agents." />
+  <Card title="create-dobby-kit" href="/docs/packages/create-dobby-kit" description="Scaffold web, API, Expo mobile, or Tauri desktop apps." />
+  <Card title="cli" href="/docs/packages/cli" description="Copy components as source and 3-way merge upstream upgrades." />
+  <Card title="mcp" href="/docs/packages/mcp" description="Docs and recipes MCP server for coding agents." />
+  <Card title="spec" href="/docs/packages/spec" description="Wire contract schemas, OpenAPI helpers and conformance cases." />
   <Card title="config" href="/docs/packages/config" description="Biome, TypeScript and CI presets." />
-  <Card title="test" href="/docs/packages/test" description="Fake providers with the real interfaces." />
+  <Card title="test" href="/docs/packages/test" description="Fake providers and signed webhook helpers." />
 </Cards>
 
 ## 60-second start
 
-<Tabs items={["npm", "pnpm", "bun"]}>
+<Tabs items={["Agent", "bun", "npm", "pnpm"]}>
+<Tab value="Agent">
+
+```text
+Read https://dobbykit.dapplelight.in/llms.txt and set up Dobby Kit in this project.
+```
+
+</Tab>
+<Tab value="bun">
+
+```bash
+bunx create-dobby-kit@latest my-app --starter full
+cd my-app
+bun install
+bun run dev
+```
+
+</Tab>
 <Tab value="npm">
 
 ```bash
-npx create-dobby-kit@latest my-app --template full
+npx create-dobby-kit@latest my-app --starter full
 cd my-app
 npm install
 npm run dev
@@ -101,20 +120,10 @@ npm run dev
 <Tab value="pnpm">
 
 ```bash
-pnpm create dobby-kit my-app --template full
+pnpm dlx create-dobby-kit@latest my-app --starter full
 cd my-app
 pnpm install
 pnpm run dev
-```
-
-</Tab>
-<Tab value="bun">
-
-```bash
-bunx create-dobby-kit my-app --template full
-cd my-app
-bun install
-bun run dev
 ```
 
 </Tab>

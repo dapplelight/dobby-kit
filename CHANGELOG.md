@@ -5,6 +5,14 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ui: MediaGallery component and behavior
+
+- Added `@dobbykit/ui/components/media-gallery` (`MediaGallery`) and `@dobbykit/ui/behaviors/media-gallery` (`mediaGallery`): responsive photo grid with full-screen UI SDK `Dialog` lightbox, `ScreenTile` zoom and pan, optional multi-selection via `Checkbox` and floating capsule bars, keyboard navigation, focus restoration with removal fallback, and `LabelsProvider` defaults.
+
+### create-dobby-kit: Preserve pending checkouts during webhook replay
+
+- Replaying an older subscription event leaves a newer checkout available for the customer to finish.
+
 ### ui: QrCode component and standalone SVG export
 
 - Added `@dobbykit/ui/components/qr-code` (`QrCode`, `encodeQr`, `renderQrSvg`, `qrMatrixToPath`, `QrCapacityError`, `QR_CAPACITY_BYTES`, `QR_QUIET_ZONE`) with all four ISO/IEC 18004 error-correction levels (defaulting to `medium`), a built-in four-module quiet zone, responsive mobile/tablet/desktop and `@media print` styling, loading/empty/capacity-error states, `LabelsProvider` copy defaults, and an optional standalone `#000000`-on-`#ffffff` SVG download control.

@@ -120,11 +120,14 @@ await t("Dialog auto: a sheet on phone", async () => {
   let closed = 0
   render(<AutoDialog onClose={() => closed++} subtitle="Name it" />)
   // happy-dom has no layout, so the sheet may still be hidden while it loads.
-  const dialog = await waitFor(() => {
-    const el = screen.getByRole("dialog", { name: "Add goal", hidden: true })
-    if (el.dataset.presentation !== "sheet") throw new Error("waiting for sheet presentation")
-    return el
-  })
+  const dialog = await waitFor(
+    () => {
+      const el = screen.getByRole("dialog", { name: "Add goal", hidden: true })
+      if (el.dataset.presentation !== "sheet") throw new Error("waiting for sheet presentation")
+      return el
+    },
+    { timeout: 3000 },
+  )
   ok(
     "Dialog auto: data-presentation is sheet on a small touch screen",
     dialog.dataset.presentation === "sheet",

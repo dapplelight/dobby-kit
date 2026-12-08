@@ -52,7 +52,7 @@ bun add @dobbykit/ui
 <Tab value="copy source">
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add stage-rail
+bunx @dobbykit/cli add stage-rail
 ```
 
 </Tab>
@@ -139,7 +139,7 @@ export function Demo() {
 2. **Props.** `stages` and `current`. The words screen readers hear (`stageDone`, `stageCurrent`, `stageUpcoming`) come from `LabelsProvider`, so an app can translate them.
 3. **`className`.** Merged onto the root, for example `max-w-md`.
 4. **`classNames`.** `segment` and `label` replace or extend the classes of every segment and of its screen-reader text.
-5. **Own the source.** `bun path/to/dobby-kit/packages/cli/src/index.ts add stage-rail` copies the file into your project. The CLI is not on npm yet ([run from source](/docs/packages/cli#run-from-source-today)).
+5. **Own the source.** `bunx @dobbykit/cli add stage-rail` copies the file into your project.
 
 ## API Reference
 

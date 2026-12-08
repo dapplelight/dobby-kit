@@ -34,7 +34,7 @@ Then import from your copy:
 import { Dialog } from "@/components/dobbykit/components/ui/dialog"
 ```
 
-Elsewhere in these docs `path/to/dobby-kit` stands for your clone, so `bun path/to/dobby-kit/packages/cli/src/index.ts add dialog` is the same command. Below, a command name such as `add` or `upgrade` is what follows that path.
+Run any command with `bunx @dobbykit/cli <command>` (or install `@dobbykit/cli` globally). Below, a command name such as `add` or `upgrade` is what follows `bunx @dobbykit/cli`.
 
 ## After 1.0
 
@@ -72,7 +72,7 @@ dobby-kit add dialog                        # after installing it; not available
 
 ## Components
 
-Any subpath of kit-ui's exports map is an item: `button`, `data-table`, `utils`, `behaviors`, `trend-chip`. Run `bun path/to/dobby-kit/packages/cli/src/index.ts list` for every name.
+Any subpath of kit-ui's exports map is an item: `button`, `data-table`, `utils`, `behaviors`, `trend-chip`. Run `bunx @dobbykit/cli list` for every name.
 
 `add` prints the npm packages the copies need that your `package.json` lacks. It never overwrites a file you edited when kit-ui also changed it: it writes nothing, lists the files and points to the `upgrade` command. `--force` overwrites them.
 
@@ -96,11 +96,11 @@ It then installs the npm packages with the app's package manager, read from its 
 
 ```bash
 # what changed in kit-ui since you copied it
-bun path/to/dobby-kit/packages/cli/src/index.ts diff dialog
+bunx @dobbykit/cli diff dialog
 # what an upgrade would do
-bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
+bunx @dobbykit/cli upgrade --dry-run
 # upgrade one item, or with no name every added item
-bun path/to/dobby-kit/packages/cli/src/index.ts upgrade dialog
+bunx @dobbykit/cli upgrade dialog
 ```
 
 | Your copy | On upgrade |
@@ -137,7 +137,7 @@ Where the same lines changed on both sides, the file keeps git conflict markers:
 ## Conformance
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts conformance http://localhost:3000 --json-path /api/json
+bunx @dobbykit/cli conformance http://localhost:3000 --json-path /api/json
 ```
 
 It runs the cases from [Spec: Conformance](/docs/packages/spec/conformance) against a live backend and prints one line per case, `pass` or `fail` with the reason. It exits 1 when any case fails, otherwise 0. It does not need a registry or an app directory.
@@ -153,7 +153,7 @@ It runs the cases from [Spec: Conformance](/docs/packages/spec/conformance) agai
 ## Check
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts check --api http://localhost:8787 --pages /dashboard
+bunx @dobbykit/cli check --api http://localhost:8787 --pages /dashboard
 ```
 
 The verify loop for code an agent wrote. Run it from the app root. It runs five steps in order and prints one line for each: `typecheck` (`tsc --noEmit`), `lint` (Biome), `conventions`, `conformance` and `pages`. The last two are skipped unless you pass `--api` or `--pages`. It exits 1 when any finding is an error, otherwise 0.
@@ -211,8 +211,8 @@ With `--json` the result has the same shape as the MCP `check_app` tool, plus th
 ## Theme
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base dobby --out src/brand.css
-bun path/to/dobby-kit/packages/cli/src/index.ts theme --import tokens.json --out src/brand.css
+bunx @dobbykit/cli theme "#e11d48" --base dobby --out src/brand.css
+bunx @dobbykit/cli theme --import tokens.json --out src/brand.css
 ```
 
 | Flag | Values | Default | |

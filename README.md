@@ -1,51 +1,67 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/dobby-mark-dark.svg">
-    <img src="docs/brand/dobby-mark-light.svg" width="96" height="96" alt="Dobby Kit">
+    <img src="docs/brand/dobby-mark-light.svg" width="72" height="72" alt="Dobby Kit">
   </picture>
 </p>
 
-# Dobby Kit
+<h1 align="center">Dobby Kit</h1>
 
-TypeScript kit for web apps and their APIs.
+<p align="center">
+  <strong>One TypeScript kit for web, Expo (iOS &amp; Android), and Tauri desktop.</strong><br />
+  Shared theme tokens, component behavior, and reusable Hono + Drizzle backend modules — shipped as 14 versioned MIT packages.
+</p>
 
-Dobby Kit is a set of TypeScript packages, published as
-`@dobbykit/*`, for building web apps and their APIs:
+<p align="center">
+  <a href="https://dobbykit.dapplelight.in"><strong>Docs &amp; Playground</strong></a> &nbsp;·&nbsp;
+  <a href="https://dobbykit.dapplelight.in/llms.txt"><strong>llms.txt</strong></a> &nbsp;·&nbsp;
+  <a href="https://www.npmjs.com/org/dobbykit"><strong>npm (@dobbykit)</strong></a> &nbsp;·&nbsp;
+  <a href="https://dobby.dapplelight.in"><strong>Dobby</strong></a> &nbsp;·&nbsp;
+  <a href="LICENSE"><strong>MIT License</strong></a>
+</p>
 
-- **UI**: 63 React components on Tailwind v4, in the shadcn style (you read the
-  source, it is not a black box), plus hand-built extras such as a virtualised
-  `data-table`, `combobox`, and `stat-strip`.
-- **Tokens and themes**: every visual decision (colour, radius, type, shadow,
-  motion) is a CSS variable. A theme is one CSS file that defines the variables
-  in the [theme contract](packages/tokens/CONTRACT.md). Swap the file and every
-  component changes; no component is edited.
-- **Server kit** for Cloudflare Workers and Hono: error envelope, request
-  validation, auth helpers, rate limiting, logging, MCP and OAuth resource-server
-  support.
-- **Client lib** and **AI**: a typed API client that speaks the same envelope,
-  formatters, forms, analytics, and structured LLM calls with budgets, caching
-  and failover.
+<p align="center">
+  <a href="https://dobbykit.dapplelight.in">
+    <img src="docs/brand/banner.png" alt="Dobby Kit — One TypeScript kit for web, mobile & desktop" width="100%" />
+  </a>
+</p>
 
-It is for people who build several small apps and want them to share a design
-system and a backend baseline without copying files between repos. It is
-opinionated (see [Conventions](#conventions)); if you want a neutral kit, use
-shadcn/ui directly.
+---
 
-## Quick start
+## Start with your coding agent
+
+Paste this into your coding agent (Dobby, Codex, Cursor, etc.):
+
+```text
+Read https://dobbykit.dapplelight.in/llms.txt and set up Dobby Kit in this project.
+```
+
+You can also connect the docs & recipes MCP server directly:
+
+```bash
+bunx @dobbykit/mcp
+```
+
+## Or scaffold from the CLI
 
 Needs [Bun](https://bun.sh) 1.3 or later.
 
 ```bash
-bunx create-dobby-kit@latest my-app --template full
-cd my-app
-bun install
-bun run dev
+# Full-stack web app + Hono API
+bunx create-dobby-kit@latest my-app --starter full
+
+# Expo (iOS & Android) + Hono API
+bunx create-dobby-kit@latest my-app --starter mobile
+
+# Tauri v2 desktop app
+bunx create-dobby-kit@latest my-app --platform desktop
 ```
 
-Open `http://localhost:5173`. `--theme` is `dobby` (default); `--template api` scaffolds a Hono Worker instead.
-Details in [packages/create-dobby-kit](packages/create-dobby-kit/README.md).
+See [packages/create-dobby-kit](packages/create-dobby-kit/README.md) for all starters (`full`, `api`, `mobile`, `desktop`) and flags.
 
-To add Dobby Kit to an existing Vite + React + Tailwind v4 app:
+### Add to an existing app
+
+Install only the packages you need and keep them updated with `bun update`:
 
 ```bash
 bun add @dobbykit/ui @dobbykit/tokens
@@ -56,99 +72,83 @@ bun add @dobbykit/ui @dobbykit/tokens
 @import "tailwindcss";
 @import "@dobbykit/tokens/dobby.css";
 @import "@dobbykit/tokens/base.css";
-/* Tailwind does not scan node_modules; the kit's class names must be seen. */
+/* Tailwind v4 does not scan node_modules by default */
 @source "../node_modules/@dobbykit/ui/dist";
 ```
 
 ```tsx
-// src/components/example.tsx
 import { Button, DataTable, EmptyState } from "@dobbykit/ui"
-// or one component at a time, to keep the module graph small:
+// or import a single component to keep the module graph small:
 import { Button } from "@dobbykit/ui/components/button"
 ```
 
-`@dobbykit/ui` lists its peer dependencies (React 19, Base UI,
-TanStack Table and a few more); recharts, TanStack Hotkeys and the Markdown
-stack are optional. The full table is in the
-[UI README](packages/ui/README.md#peer-dependencies).
+When you want to own and customize a component's source in your repo, copy it in and pull upstream fixes with a 3-way git merge:
 
-Run `bun run dev` in [apps/showcase](apps/showcase) to see the components under
-every theme, light and dark.
+```bash
+bunx @dobbykit/cli add button
+# later, after customizing button.tsx locally:
+bunx @dobbykit/cli upgrade button
+```
 
-## Secure your API
+---
 
-Check these in the [server README](packages/server/README.md) before you ship:
+## What's inside
 
-- [Middleware](packages/server/README.md#middleware): request ids, secure headers, CORS, CSRF and rate limits in one setup.
-- [Client IP trust and rate limit stores](packages/server/README.md#rate-limiting-has-a-pluggable-store-on-purpose): set `trust`; use a durable store for logins.
-- [CSRF](packages/server/README.md#csrf-turn-it-on-with-samesite-none): turn it on if your session cookie uses `sameSite: "none"`.
-- Sign-in: [stored sessions and revocation](packages/server/README.md#stored-sessions-devices-and-revocation), [signing-key rotation](packages/server/README.md#signing-key-rotation), [API keys](packages/server/README.md#api-keys).
-- Abuse: [bot checks](packages/server/README.md#bot-checks), [disposable email](packages/server/README.md#disposable-email), [AI spend caps](packages/server/README.md#ai-spend-routes).
-- Secrets: [Workers-safe env configuration](packages/server/README.md#env--workers-safe-configuration).
+- **UI & Native (`@dobbykit/ui`, `@dobbykit/native`, `@dobbykit/tokens`)** — React + Tailwind v4 components on Vercel's `ui-sdk`, React Native (Expo) components, Tauri v2 desktop starter, and shared theme tokens (CSS on web/desktop, generated JS tokens on native).
+- **Backend & DB (`@dobbykit/server`, `@dobbykit/db`, `@dobbykit/lib`)** — Reusable Hono + Drizzle modules for Cloudflare Workers, D1, SQLite, and Postgres: sessions & device revocation, API keys, CSRF, rate limits, bot/disposable-email checks, field encryption, DB-backed workflows with retries & human approvals, and Hono routes exposed as MCP tools.
+- **Payments & Growth (`@dobbykit/payments`)** — 10 web payment adapters (Stripe, Razorpay, Paddle, and more) plus App Store & Google Play verification feeding one double-entry ledger, with remote paywalls, feature flags, and signed webhook test fakes.
+- **AI & MCP (`@dobbykit/ai`, `@dobbykit/mcp`)** — Streaming chat on Vercel's AI SDK, provider failover, pre-call spend caps, caching, and a docs MCP server for coding agents.
 
-## The theme contract
-
-[CONTRACT.md](packages/tokens/CONTRACT.md) is the whole interface between
-components and design. Any CSS file that defines the **83 required variables**
-(colour roles, radius and spacing scale, type ramp, shadows, motion) is a valid
-theme; **16 more are optional** named slots (chart colours, focus ring, brand
-accents). `bun run test` in `packages/tokens` compiles every theme against the
-real components to prove the utilities resolve differently.
-
-Shipped theme: `dobby` (the default: warm off-white, near-black in dark, green
-primary action). You can also generate a custom theme from any brand colour with
-`@dobbykit/tokens/theme` and swap it in by changing the import.
-
-To make your own, copy `packages/tokens/src/themes/dobby.css`, change the
-values and check it against the contract. See [CONTRIBUTING.md](CONTRIBUTING.md).
+---
 
 ## Packages
 
-Every export path and symbol is listed on one page in [API.md](API.md).
+All 14 packages are published to npm under `@dobbykit/*` (`create-dobby-kit` unscoped). Every export path and symbol is listed in [API.md](API.md).
 
-| Package | What it is |
-|---|---|
-| `@dobbykit/tokens` | Theme (`dobby`), theme builder, and base styles |
-| `@dobbykit/ui` | 63 token-driven React components, plus 9 page blocks and 19 screen modules |
-| `@dobbykit/lib` | Client: API client and error envelope, format, form, analytics, crypto |
-| `@dobbykit/server` | Workers/Hono: auth, http, env, middleware, notify, MCP, OAuth resource server, observability |
-| `@dobbykit/ai` | Structured LLM calls: budget, cache, failover, a classifier adapter |
-| `@dobbykit/db` | Drizzle helpers: scoping, money, encrypted fields, audit log, admin, entitlements |
-| `@dobbykit/payments` | Payment gateways (Razorpay, Stripe and more), webhooks, GST |
-| `@dobbykit/spec` | The wire contract as schemas, OpenAPI helpers and the conformance cases |
-| `@dobbykit/config` | Biome preset and tsconfig bases (`react`, `worker`) |
-| `create-dobby-kit` | Scaffolder for a web app, a Worker API or both in one project |
-| `@dobbykit/mcp` | MCP server: gives AI agents Dobby Kit's docs, exports, components, themes, checks and recipes |
-| `@dobbykit/cli` | CLI: `add`, `upgrade`, `diff`, `list`, `theme`, `conformance`, `check` |
-| `@dobbykit/test` | Testing kit: fake providers, Playwright visual-regression helpers, dev overlay and demo mode |
+| Package | What it does |
+| --- | --- |
+| [`@dobbykit/tokens`](packages/tokens) | Theme contract (`dobby` light/dark), OKLCH theme builder, CSS base styles, and generated native tokens |
+| [`@dobbykit/ui`](packages/ui) | Token-driven React + Tailwind v4 components, behaviors, page blocks, and screen modules on `ui-sdk` |
+| [`@dobbykit/native`](packages/native) | React Native / Expo components sharing theme tokens and interaction behavior with web |
+| [`@dobbykit/lib`](packages/lib) | Typed API client, shared error envelope, formatters, forms, analytics, and crypto helpers |
+| [`@dobbykit/server`](packages/server) | Hono / Workers modules: auth, sessions, API keys, CSRF, rate limits, abuse checks, notify, OAuth, and Hono-to-MCP |
+| [`@dobbykit/db`](packages/db) | Drizzle helpers: user-scoped queries, money, field encryption, audit log, outbox, workflows, and entitlements |
+| [`@dobbykit/payments`](packages/payments) | 10 web payment adapters + App Store & Google Play billing, double-entry ledger, webhooks, and GST |
+| [`@dobbykit/ai`](packages/ai) | AI SDK streaming, provider failover, pre-call spend limits, caching, and structured LLM calls |
+| [`@dobbykit/mcp`](packages/mcp) | MCP server giving coding agents Dobby Kit's docs, exports, components, themes, checks, and recipes |
+| [`@dobbykit/cli`](packages/cli) | CLI for copying and upgrading UI source (`add`, `upgrade` 3-way merge, `diff`, `list`, `theme`, `check`) |
+| [`create-dobby-kit`](packages/create-dobby-kit) | Scaffolder for web + API (`full`), API-only (`api`), Expo (`mobile`), and Tauri v2 (`desktop`) |
+| [`@dobbykit/spec`](packages/spec) | Wire contract schemas, OpenAPI helpers, and conformance test cases |
+| [`@dobbykit/test`](packages/test) | Local test fakes, signed webhook helpers, Playwright visual-regression helpers, and demo mode |
+| [`@dobbykit/config`](packages/config) | Shared Biome preset and strict `tsconfig` bases (`react`, `worker`) |
 
-All of these are public on npm (`create-dobby-kit` unscoped, the rest under
-`@dobbykit`).
+---
 
-Each package has its own README with design notes.
+## Theme contract
+
+[CONTRACT.md](packages/tokens/CONTRACT.md) defines the interface between components and design: **83 required CSS variables** (color roles, radius, spacing, type ramp, shadows, motion) plus **16 optional slots** (charts, focus ring, brand accents).
+
+- Swap one CSS import on web/desktop to re-theme every component.
+- Generate custom light and dark themes from a single brand color with `@dobbykit/tokens/theme` (WCAG contrast checked).
+- Run `bun run gen:native` in `packages/tokens` to generate matching React Native token objects from the theme CSS.
+
+## Security checklist
+
+Before shipping an API with `@dobbykit/server`, review the [server README](packages/server/README.md):
+
+- [Middleware](packages/server/README.md#middleware): request IDs, secure headers, CORS, CSRF, and rate limits.
+- [Rate-limit stores & IP trust](packages/server/README.md#rate-limiting-has-a-pluggable-store-on-purpose): set `trust` and use a durable store for auth routes.
+- [Sessions & auth](packages/server/README.md#stored-sessions-devices-and-revocation): stored sessions, device revocation, signing-key rotation, and API keys.
+- [Abuse protection](packages/server/README.md#bot-checks): bot checks, disposable-email blocking, and AI spend caps.
+- [Workers-safe env](packages/server/README.md#env--workers-safe-configuration): validated config read lazily at request time.
 
 ## Conventions
 
-The stack decisions are written down in [CONVENTIONS.md](CONVENTIONS.md):
-TypeScript strict, Vite + React, Tailwind v4, Hono on Workers, Drizzle, sonner
-for toasts, TanStack Form + zod, Biome for lint and format. The rule that runs
-through all of it: where Dobby Kit owns a behaviour (an error message, a retry
-policy, a guard failure) it ships a working default and an override point.
+Stack decisions live in [CONVENTIONS.md](CONVENTIONS.md): strict TypeScript, Vite + React, Tailwind v4, Hono, Drizzle, TanStack Form + Zod, and Biome. Everywhere Dobby Kit owns a behavior (error messages, retries, guard failures), it ships a working default and an override point.
 
-Two other rules worth knowing: server modules take config and never read env
-at module scope (Workers have no `process.env` at import time), and a base
-package carries no domain vocabulary.
+## Status & Contributing
 
-## Status
-
-Pre-1.0 (0.x versions, see [CHANGELOG.md](CHANGELOG.md)); expect minor
-versions to break things. Dobby Kit was extracted from 23 of the author's own
-apps and is used across them. The packages are published to npm under the
-`@dobbykit` scope (`create-dobby-kit` is unscoped); [PUBLISHING.md](PUBLISHING.md) explains how releases work.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome.
+Pre-1.0 (`0.x` releases, see [CHANGELOG.md](CHANGELOG.md)). Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [PUBLISHING.md](PUBLISHING.md).
 
 ## License
 

@@ -1,14 +1,23 @@
 "use client"
-import { CheckIcon, CopyIcon, XIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, SparklesIcon, XIcon } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useId, useState } from "react"
 
 const RUNNERS = ["npx", "bunx", "pnpm"] as const
 type Runner = (typeof RUNNERS)[number]
 
+const AGENT_PROMPT =
+  "Read https://dobbykit.dapplelight.in/llms.txt and set up Dobby Kit in this project."
+
 const COMMANDS = [
   {
+    label: "Agent",
+    isPrompt: true,
+    command: () => AGENT_PROMPT,
+  },
+  {
     label: "New app",
+    isPrompt: false,
     command: (r: Runner) =>
       r === "pnpm"
         ? "pnpm dlx create-dobby-kit@latest my-app"
@@ -16,6 +25,7 @@ const COMMANDS = [
   },
   {
     label: "Add UI",
+    isPrompt: false,
     command: (r: Runner) =>
       r === "pnpm"
         ? "pnpm dlx @dobbykit/cli add button card dialog"
@@ -23,6 +33,7 @@ const COMMANDS = [
   },
   {
     label: "MCP",
+    isPrompt: false,
     command: (r: Runner) => (r === "pnpm" ? "pnpm dlx @dobbykit/mcp" : `${r} @dobbykit/mcp`),
   },
 ] as const
@@ -103,26 +114,33 @@ export function Commands({ scope = "hero" }: { scope?: string }) {
           })}
         </div>
 
-        <fieldset
-          aria-label="Package runner"
-          className="flex items-center gap-0.5 rounded-lg border border-fd-border p-0.5"
-        >
-          {RUNNERS.map((r) => (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={runner === r}
-              onClick={() => setRunner(r)}
-              className={`rounded-md px-2 py-0.5 font-mono text-[11px] transition-colors ${
-                runner === r
-                  ? "bg-fd-secondary font-medium text-fd-foreground"
-                  : "text-fd-muted-foreground hover:text-fd-foreground"
-              }`}
-            >
-              {r}
-            </button>
-          ))}
-        </fieldset>
+        {current.isPrompt ? (
+          <span className="hidden items-center gap-1 pr-1.5 text-[11px] font-medium text-fd-muted-foreground sm:inline-flex">
+            <SparklesIcon className="size-3 text-dobby dark:text-[#3fe08a]" />
+            Paste into your agent
+          </span>
+        ) : (
+          <fieldset
+            aria-label="Package runner"
+            className="flex items-center gap-0.5 rounded-lg border border-fd-border p-0.5"
+          >
+            {RUNNERS.map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={runner === r}
+                onClick={() => setRunner(r)}
+                className={`rounded-md px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                  runner === r
+                    ? "bg-fd-secondary font-medium text-fd-foreground"
+                    : "text-fd-muted-foreground hover:text-fd-foreground"
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </fieldset>
+        )}
       </div>
 
       <div
@@ -139,9 +157,15 @@ export function Commands({ scope = "hero" }: { scope?: string }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -3 }}
               transition={{ duration: 0.14 }}
-              className="block text-[13.5px] whitespace-nowrap text-fd-foreground"
+              className={`block text-[13.5px] text-fd-foreground ${
+                current.isPrompt
+                  ? "whitespace-normal leading-relaxed font-sans"
+                  : "whitespace-nowrap"
+              }`}
             >
-              <span className="text-fd-muted-foreground select-none">$ </span>
+              {current.isPrompt ? null : (
+                <span className="text-fd-muted-foreground select-none">$ </span>
+              )}
               {text}
             </motion.code>
           </AnimatePresence>
