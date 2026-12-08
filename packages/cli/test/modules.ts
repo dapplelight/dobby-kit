@@ -50,6 +50,8 @@ function apiApp(root: string, lockfile?: string): string {
       read(TEMPLATE, `src/${f}`).replace(/^[ \t]*\/\/ mcp:(begin|end)\n/gm, ""),
     )
   cpSync(join(TEMPLATE, "tsconfig.json"), join(root, "tsconfig.json"))
+  for (const f of ["src/index.ts", "wrangler.jsonc"])
+    cpSync(join(TEMPLATE, "_targets/cloudflare", f), join(root, f))
   writeFileSync(
     join(root, "package.json"),
     JSON.stringify({
@@ -98,7 +100,8 @@ try {
   for (const [name, lock, cmd] of pms) {
     const a = apiApp(join(TMP, `pm-${name}`), lock)
     const r1 = cli(a, "add", ...MODULES, "--no-install")
-    const snapshot = ["src/app.ts", "src/env.ts", ".env.example"].map((p) => read(a, p))
+    const files = ["src/app.ts", "src/env.ts", ".env.example", "src/index.ts", "wrangler.jsonc"]
+    const snapshot = files.map((p) => read(a, p))
     const r2 = cli(a, "add", ...MODULES, "--no-install")
     const app = read(a, "src/app.ts")
     const env = read(a, "src/env.ts")
@@ -141,10 +144,18 @@ try {
         ),
       { app, env, example },
     )
+    const entry = read(a, "src/index.ts")
+    const wrangler = read(a, "wrangler.jsonc")
+    ok(
+      `add (${name}): the Worker gets the payments cron and its trigger once`,
+      count(entry, 'import { paymentsCron } from "./server/payments.ts"') === 1 &&
+        count(entry, "export default Object.assign(app, { scheduled: paymentsCron })") === 1 &&
+        count(wrangler, '"triggers": { "crons": ["* * * * *"] },') === 1,
+      { entry, wrangler },
+    )
     ok(
       `add (${name}): the second add changes nothing`,
-      ["src/app.ts", "src/env.ts", ".env.example"].every((p, i) => read(a, p) === snapshot[i]) &&
-        !r2.out.includes("wired "),
+      files.every((p, i) => read(a, p) === snapshot[i]) && !r2.out.includes("wired "),
       r2.out,
     )
   }
@@ -161,6 +172,22 @@ try {
       read(bare, "src/app.ts") === "export const app = 1\n" &&
       read(bare, "src/env.ts").includes("SESSION_SECRET:"),
     rb.out,
+  )
+
+  // ---- payments added before the cron existed, in an app with its own triggers
+  const old = apiApp(join(TMP, "old-payments"), "bun.lock")
+  cli(old, "add", "payments", "--no-install")
+  cpSync(join(TEMPLATE, "_targets/cloudflare/src/index.ts"), join(old, "src/index.ts"))
+  const own = '{\n  "main": "src/index.ts",\n  "triggers": { "crons": ["0 0 * * *"] }\n}\n'
+  writeFileSync(join(old, "wrangler.jsonc"), own)
+  const ro = cli(old, "upgrade")
+  ok(
+    "upgrade: wires the payments cron, and leaves an app's own triggers for the user",
+    ro.code === 0 &&
+      read(old, "src/index.ts").includes("{ scheduled: paymentsCron }") &&
+      read(old, "wrangler.jsonc") === own &&
+      ro.out.includes("wrangler.jsonc (a cron trigger)"),
+    ro.out,
   )
 
   // ---- edit, then upgrade: the 3-way merge applies to module files too
@@ -205,6 +232,37 @@ try {
   ]
   for (const [name, target] of links)
     symlinkSync(join(PACKAGES, target), join(tc, "node_modules", name))
+  // The cron applies an event a webhook stored but never finished.
+  writeFileSync(
+    join(tc, "cron.ts"),
+    `import { Database } from "bun:sqlite"
+import { paymentsSchema } from "@dobbykit/payments"
+import worker from "./src/index.ts"
+
+const sql = new Database(":memory:")
+for (const s of paymentsSchema("sqlite")) sql.run(s)
+sql.run(
+  "INSERT INTO pay_events (gateway, id, type, occurred_at, received_at, status, attempts, body) VALUES ('stripe', 'evt_1', 'unknown', 0, 0, 'failed', 1, ?)",
+  [JSON.stringify({ gateway: "stripe", id: "evt_1", type: "unknown" })],
+)
+const DB = {
+  prepare: (q: string) => ({
+    bind: (...p: never[]) => ({ all: async () => ({ results: sql.query(q).all(...p) }) }),
+  }),
+}
+const keys = "RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET NOTIFY_SECRET SESSION_SECRET EMAIL_FROM RESEND_API_KEY RESEND_WEBHOOK_SECRET".split(" ")
+const env = { DB, API_URL: "http://localhost", ...Object.fromEntries(keys.map((k) => [k, "x".repeat(32)])) }
+await (worker as any).scheduled({}, env)
+console.log((sql.query("SELECT status FROM pay_events").get() as { status: string }).status)
+`,
+  )
+  const cron = Bun.spawnSync(["bun", join(tc, "cron.ts")])
+  rmSync(join(tc, "cron.ts"))
+  ok(
+    "cron: the wired Worker's scheduled handler retries a failed webhook event",
+    cron.stdout.toString().trim() === "processed",
+    cron.stdout.toString() + cron.stderr.toString(),
+  )
   const tsc = Bun.spawnSync(["bun", join(PKG, "node_modules/.bin/tsc"), "-p", tc])
   rmSync(tc, { recursive: true, force: true })
   ok(
