@@ -214,7 +214,7 @@ oracleProperty<IpHistory, IpHistory, { expectedPrivate: boolean }>({
 
 type UrlCase = { url: string; shouldAllow: boolean; tag: "ssrf" | "public" }
 
-const URL_CASES: UrlCase[] = [
+const URL_CASES = [
   { url: "https://localhost/hook", shouldAllow: false, tag: "ssrf" },
   { url: "https://localhost./hook", shouldAllow: false, tag: "ssrf" },
   { url: "https://sub.localhost./hook", shouldAllow: false, tag: "ssrf" },
@@ -228,7 +228,7 @@ const URL_CASES: UrlCase[] = [
   { url: "file:///etc/passwd", shouldAllow: false, tag: "ssrf" },
   { url: "https://hooks.example.com/v1/events", shouldAllow: true, tag: "public" },
   { url: "https://api.dobbykit.dev/webhooks", shouldAllow: true, tag: "public" },
-]
+] satisfies [UrlCase, ...UrlCase[]]
 
 oracleProperty<UrlCase, UrlCase, { shouldAllow: boolean }>({
   id: "db-webhooks-ssrf/assertWebhookUrl blocks SSRF hosts including trailing-dot FQDNs",
@@ -240,15 +240,15 @@ oracleProperty<UrlCase, UrlCase, { shouldAllow: boolean }>({
     limits: "Static URL validation only (DNS resolution is checked separately at delivery time).",
   },
   histories: {
-    arbitrary: fc.constantFrom(...URL_CASES),
+    arbitrary: fc.constantFrom<UrlCase>(...URL_CASES),
     states: ["ssrf", "public"],
     measured: [],
     runs: 40,
     fixedSeeds: [20261207],
     constructed: [
-      { name: "trailing-dot localhost.", enters: ["ssrf"], build: () => URL_CASES[1]! },
-      { name: "trailing-dot service.internal.", enters: ["ssrf"], build: () => URL_CASES[3]! },
-      { name: "clean public https hook", enters: ["public"], build: () => URL_CASES[11]! },
+      { name: "trailing-dot localhost.", enters: ["ssrf"], build: () => URL_CASES[1] },
+      { name: "trailing-dot service.internal.", enters: ["ssrf"], build: () => URL_CASES[3] },
+      { name: "clean public https hook", enters: ["public"], build: () => URL_CASES[11] },
     ],
   },
   resolve: (h) => h,

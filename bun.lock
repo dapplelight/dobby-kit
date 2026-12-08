@@ -305,7 +305,7 @@
     },
     "packages/test": {
       "name": "@dobbykit/test",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "devDependencies": {
         "@dobbykit/db": "^1.0.0",
         "@dobbykit/payments": "^1.0.0",
