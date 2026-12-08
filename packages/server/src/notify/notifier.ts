@@ -343,6 +343,9 @@ export type OptIn = { channel: Channel; at: string; source?: string }
 export type Suppression = { reason: string; at: string }
 
 const pendingHandoff = Symbol("pendingHandoff")
+const claimHandoff = Symbol("claimHandoff")
+/** How long a crashed local handoff blocks a retry. Workers KV's shortest TTL. */
+const HANDOFF_LEASE_SECONDS = 60
 
 /** Everything notifications persist. `kvNotifyStore` is the default. */
 export type NotifyStore = {
@@ -350,7 +353,10 @@ export type NotifyStore = {
   setPrefs(userId: string, prefs: Prefs): Promise<void>
   /** False when `id` already exists: the idempotency check. */
   createDelivery(d: Delivery): Promise<boolean>
-  [pendingHandoff]?(id: string): Promise<Delivery | null>
+  /** A delivery with no send attempt yet, so a retry may finish handing it off. */
+  [pendingHandoff]?(id: string, local: boolean): Promise<Delivery | null>
+  /** Own a local handoff: a release function, or null while another notifier holds it. */
+  [claimHandoff]?(id: string): Promise<(() => Promise<void>) | null>
   getDelivery(id: string): Promise<Delivery | null>
   updateDelivery(id: string, patch: Partial<Delivery>): Promise<void>
   listDeliveries(userId: string): Promise<Delivery[]>
@@ -404,16 +410,13 @@ export function kvNotifyStore(
     kv.set(key, JSON.stringify(v), ttlSeconds ? { ttlSeconds } : undefined)
   const ids = (u: string) => `${p}:dl:${u}`
   const deliveryKey = (id: string) => `${p}:d:${id}`
-  const completedKey = (id: string) => `${p}:dc:${id}`
-  type StoredDelivery = Delivery | { creating: true }
-  const readDelivery = async (id: string) => {
-    const key = deliveryKey(id)
-    const record = await json<StoredDelivery>(key)
-    if (record && !("creating" in record)) return { key, record }
-    const completed = completedKey(id)
-    return { key: completed, record: await json<Delivery>(completed) }
+  // `creating` marks a draft. The record stays at one key in the shape earlier
+  // releases read, so their workers can send it during a rolling deploy.
+  type StoredDelivery = Delivery & { creating?: true }
+  const getDelivery = async (id: string) => {
+    const record = await json<StoredDelivery>(deliveryKey(id))
+    return record?.creating ? null : record
   }
-  const getDelivery = async (id: string) => (await readDelivery(id)).record
   const indexDelivery = async (d: Delivery) => {
     const key = ids(d.userId)
     const list = (await json<string[]>(key)) ?? []
@@ -425,18 +428,17 @@ export function kvNotifyStore(
     creating.add(d.id)
     try {
       const record = await json<StoredDelivery>(key)
-      const completed = completedKey(d.id)
-      if ((record && !("creating" in record)) || (await kv.get(completed))) return false
+      if (record && !record.creating) return false
       // A persisted draft lets a retry finish indexing after a lost acknowledgement.
-      if (!record) await put(key, { creating: true }, historyTtl)
+      if (!record) await put(key, { ...d, creating: true }, historyTtl)
       await indexDelivery(d)
       try {
-        // This key records completed creation. Until an attempt is recorded,
-        // the notifier can resume the handoff even if this write rejects.
-        await put(completed, d, historyTtl)
+        // Completes creation. Until an attempt is recorded, the notifier can
+        // resume the handoff even if this write rejects.
+        await put(key, d, historyTtl)
       } catch (err) {
         // Losing the last acknowledgement is safe if the committed record is visible.
-        if ((await kv.get(completed).catch(() => null)) !== JSON.stringify(d)) throw err
+        if ((await kv.get(key).catch(() => null)) !== JSON.stringify(d)) throw err
       }
       return true
     } finally {
@@ -465,14 +467,29 @@ export function kvNotifyStore(
       }
       return true
     },
-    async [pendingHandoff](id) {
-      const { key, record } = await readDelivery(id)
-      return key === completedKey(id) && record?.attempts === 0 ? record : null
+    async [pendingHandoff](id, local) {
+      // With `incr` and a queue, a missing payload is left to the first caller.
+      if (kv.incr && !local) return null
+      const record = await getDelivery(id)
+      return record?.attempts === 0 ? record : null
+    },
+    async [claimHandoff](id) {
+      const key = `${p}:hand:${id}`
+      const release = () => kv.delete(key)
+      if (kv.incr) {
+        return (await kv.incr(key, HANDOFF_LEASE_SECONDS)) === 1 ? release : null
+      }
+      // ponytail: read-then-write lease; two retries in the same instant can both
+      // win on a store without `incr`. Use `incr` or a queue if that matters.
+      if (await kv.get(key)) return null
+      const owner = crypto.randomUUID()
+      await kv.set(key, owner, { ttlSeconds: HANDOFF_LEASE_SECONDS })
+      return (await kv.get(key)) === owner ? release : null
     },
     getDelivery,
     async updateDelivery(id, patch) {
-      const { key, record } = await readDelivery(id)
-      if (record) await put(key, { ...record, ...patch }, historyTtl)
+      const record = await getDelivery(id)
+      if (record) await put(deliveryKey(id), { ...record, ...patch }, historyTtl)
     },
     async listDeliveries(u) {
       const list = (await json<string[]>(ids(u))) ?? []
@@ -513,11 +530,7 @@ export function kvNotifyStore(
     async deleteUser(u) {
       const list = (await json<string[]>(ids(u))) ?? []
       await Promise.all([
-        ...list.flatMap((id) => [
-          kv.delete(deliveryKey(id)),
-          kv.delete(completedKey(id)),
-          kv.delete(`${p}:pl:${id}`),
-        ]),
+        ...list.flatMap((id) => [kv.delete(deliveryKey(id)), kv.delete(`${p}:pl:${id}`)]),
         kv.delete(ids(u)),
         kv.delete(`${p}:prefs:${u}`),
         kv.delete(`${p}:in:${u}`),
@@ -838,9 +851,13 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
     if (handingOff.has(id)) return false
     handingOff.add(id)
     let work: Promise<unknown> | undefined
+    let release: (() => Promise<void>) | null | undefined
     try {
+      // A queue deduplicates by delivery id; local delivery needs its own owner.
+      if (!enqueue) release = await store[claimHandoff]?.(id)
+      if (release === null) return false
       const created = await store.createDelivery(d)
-      const pending = created ? null : await store[pendingHandoff]?.(id)
+      const pending = created ? null : await store[pendingHandoff]?.(id, !enqueue)
       const prev = pending ?? (!created && enqueue ? await store.getDelivery(id) : null)
       const payloadFailed =
         prev?.status === "failed" && prev.attempts === 0 && prev.reason === "PAYLOAD_STORE_FAILED"
@@ -856,8 +873,10 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
         }
       } else if (!created) {
         if (prev?.status !== "queued" || prev.attempts > 0) return false
-        needsPayload = !(await store.getPayload(id))
-        if (needsPayload && !pending) return false
+        const staged = (await store.getPayload(id)) as Payload | null
+        if (!staged && !pending) return false
+        // Send only to the address this call checked: replace a stale one.
+        needsPayload = staged?.to !== payload.to
       }
       if (needsPayload) {
         try {
@@ -873,7 +892,7 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
           throw err
         }
       }
-      if (payloadFailed) {
+      if (!created && needsPayload) {
         await store.updateDelivery(id, {
           to: d.to,
           status: "queued",
@@ -888,7 +907,11 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
       defer(work.finally(() => handingOff.delete(id)))
       return true
     } finally {
-      if (!work) handingOff.delete(id)
+      // A started delivery keeps its lease until it expires.
+      if (!work) {
+        await release?.().catch(() => {})
+        handingOff.delete(id)
+      }
     }
   }
 
