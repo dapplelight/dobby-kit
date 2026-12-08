@@ -18,26 +18,14 @@ import type {
   Rendered,
   Sender,
   SendResult,
-  NotifyError as ServerNotifyError,
 } from "@dobbykit/server/notify/notifier"
 
-type NotifyErrorCtor = new (code: string, message: string, permanent?: boolean) => ServerNotifyError
-
-let notifyErrorCtor: NotifyErrorCtor | null | undefined
-
-async function ensureNotifyError(): Promise<NotifyErrorCtor | null> {
-  if (notifyErrorCtor !== undefined) return notifyErrorCtor
-  try {
-    const mod = await import("@dobbykit/server/notify/notifier")
-    notifyErrorCtor = mod.NotifyError
-  } catch {
-    notifyErrorCtor = null
-  }
-  return notifyErrorCtor
-}
+// Resolve the optional peer before callers can use the synchronous outbox.
+const NotifyError = (await import("@dobbykit/server/notify/notifier").catch(() => null))
+  ?.NotifyError
 
 function makeNotifyError(code: string, message: string, permanent: boolean): Error {
-  if (notifyErrorCtor) return new notifyErrorCtor(code, message, permanent)
+  if (NotifyError) return new NotifyError(code, message, permanent)
   const err = new Error(message) as Error & { code: string; permanent: boolean }
   err.name = "NotifyError"
   err.code = code
@@ -136,7 +124,6 @@ export function fakeSender<C extends SendChannel>(
   return {
     provider: options.provider ?? "fake",
     async send(to, rendered, ctx): Promise<SendResult> {
-      await ensureNotifyError()
       // Providers dedupe on the idempotency key: a retry gets the first answer.
       const seen = outbox.messages.find(
         (m) => m.channel === channel && m.idempotencyKey === ctx.idempotencyKey,

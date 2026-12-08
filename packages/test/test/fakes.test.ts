@@ -163,6 +163,49 @@ describe("outbox edge cases", () => {
 })
 
 describe("fakeNotifyStore", () => {
+  test("a permanent failure from a custom sender is final on delivery", async () => {
+    // Use a fresh module so another test's built-in sender cannot warm it up.
+    const moduleUrl = new URL("../src/notify.ts?custom-sender", import.meta.url)
+    const fakes: typeof import("../src/notify") = await import(moduleUrl.href)
+    const { createNotifier, defineTemplates } = await import("@dobbykit/server/notify/notifier")
+    const { z } = await import("zod")
+    const outbox = fakes.createOutbox()
+    const store = fakeNotifyStore()
+    const notifier = createNotifier({
+      channels: {
+        email: {
+          provider: "custom",
+          async send(to, rendered, { idempotencyKey }) {
+            const id = "custom-email"
+            outbox.record({ id, channel: "email", to, rendered, idempotencyKey })
+            return { id, status: "sent" }
+          },
+        },
+      },
+      store,
+      templates: defineTemplates({
+        welcome: {
+          category: "account",
+          data: z.object({}),
+          en: { email: { subject: () => "Welcome", html: () => "<p>Welcome</p>" } },
+        },
+      }),
+      recipients: async () => ({ email: "new@example.test" }),
+      enqueue: async () => {},
+    })
+
+    outbox.failNext("email", { code: "BOUNCED", permanent: true })
+    const [delivery] = await notifier.notify("u1", "welcome", {})
+    if (!delivery?.deliveryId) throw new Error("Expected a queued email delivery")
+
+    expect(await notifier.deliver(delivery.deliveryId)).toBe("failed")
+    expect(await store.getDelivery(delivery.deliveryId)).toMatchObject({
+      status: "failed",
+      reason: "BOUNCED",
+      attempts: 1,
+    })
+  })
+
   const setup = async () => {
     const { createNotifier, defineTemplates } = await import("@dobbykit/server/notify/notifier")
     const { z } = await import("zod")
