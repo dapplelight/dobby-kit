@@ -115,6 +115,16 @@ export const defaultLabels = {
   qrEmptyDescription: "Add a value to generate a QR code.",
   qrErrorTitle: "QR code unavailable",
   qrErrorDetail: "Content exceeds the maximum size for this error-correction level.",
+  mediaEmptyTitle: "No photos",
+  mediaEmptyDescription: "Photos will appear here when added.",
+  mediaImageUnavailable: "Image unavailable",
+  mediaSelectedCount: (n: number) => `${n} selected`,
+  mediaSelectAll: "Select all",
+  mediaSelectItem: (title: string) => `Select ${title}`,
+  mediaOpenItem: (title: string) => `Open ${title}`,
+  mediaPrevious: "Previous photo",
+  mediaNext: "Next photo",
+  mediaPosition: (current: number, total: number) => `${current} / ${total}`,
 }
 
 export type Labels = typeof defaultLabels
