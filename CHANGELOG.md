@@ -5,6 +5,10 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### test: preserve permanent failures from custom notification senders
+
+- With `@dobbykit/server` installed, a permanent failure queued on the outbox ends delivery on the first attempt, even when a custom sender records the message directly.
+
 ### ui: MediaGallery component and behavior
 
 - Added `@dobbykit/ui/components/media-gallery` (`MediaGallery`) and `@dobbykit/ui/behaviors/media-gallery` (`mediaGallery`): responsive photo grid with full-screen UI SDK `Dialog` lightbox, `ScreenTile` zoom and pan, optional multi-selection via `Checkbox` and floating capsule bars, keyboard navigation, focus restoration with removal fallback, and `LabelsProvider` defaults.
