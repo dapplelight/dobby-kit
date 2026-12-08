@@ -404,7 +404,10 @@ export function createServices({ db, kv }: Deps) { // @!auth
     // Each subscription event moves the subject's plan; subscription checkout
     // attaches userId in notes/metadata so webhooks resolve the subject.
     onEvent: async (event) => {
-      await entitlements.applyBillingEvent(event)
+      const result = await entitlements.applyBillingEvent(event)
+      if (!result.applied && (result.reason === "unknown_plan" || result.reason === "no_subject")) {
+        throw new Error(`Retryable billing event ${event.gateway}/${event.id}: ${result.reason}`)
+      }
       const userId = billingSubjectOf(event)
       if (userId) await kv.delete(`billing:checkout:${userId}:${event.gateway}`)
     },

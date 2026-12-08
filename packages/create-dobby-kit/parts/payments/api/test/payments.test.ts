@@ -348,3 +348,156 @@ test("startPaymentInbox schedules periodic processInbox retries", async () => {
   await Bun.sleep(60)
   expect(calls).toBe(afterStop)
 })
+
+test("retryable entitlement outcomes stay failed in the payment inbox until retried", async () => {
+  const gateway = defineGateway(
+    "razorpay",
+    { methods: ["card"], features: ["subscriptions", "webhooks"], currencies: ["INR"] },
+    {
+      async raw() {
+        return {}
+      },
+      async verifyWebhook(req) {
+        const body = (await req.json()) as {
+          id: string
+          type?: "subscription.activated" | "payment.captured"
+          userId?: string
+          subscriptionId?: string
+          productId?: string
+          occurredAt?: string
+        }
+        const type = body.type ?? "subscription.activated"
+        return {
+          id: body.id,
+          gateway: "razorpay",
+          type,
+          gatewayType: type,
+          occurredAt: new Date(body.occurredAt ?? "2026-12-08T12:00:00.000Z"),
+          ...(body.subscriptionId ? { subscriptionId: body.subscriptionId } : {}),
+          ...(body.productId ? { productId: body.productId } : {}),
+          raw: {
+            payload: {
+              subscription: {
+                entity: {
+                  ...(body.productId ? { plan_id: body.productId } : {}),
+                  ...(body.userId ? { notes: { userId: body.userId } } : {}),
+                },
+              },
+            },
+          },
+        }
+      },
+    },
+  )
+
+  const codes = new Map<string, string>()
+  const { db, query } = openDb(":memory:")
+  const kv = sqlKv(db.orm)
+  const sms = {
+    send: async (to: string, msg: string) => void codes.set(to, msg.match(/\d{6}/)?.[0] ?? ""),
+  }
+  const services = createServices({
+    db,
+    query,
+    kv,
+    sms,
+    gateways: [gateway],
+    billing: {
+      currency: "INR",
+      proMonthlyId: "plan_pro_monthly_v2",
+      proMonthlyAmount: 59900,
+    },
+  })
+  const liveApp = createApp({ db, query, kv }, services)
+  const send = (path: string, body: unknown, cookie = "") =>
+    liveApp.request(path, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, "x-forwarded-for": "10.1.0.3" },
+      body: JSON.stringify(body),
+    })
+
+  expect((await send("/api/auth/otp", { phone: "+919000000097" })).status).toBe(200)
+  const verifyRes = await send("/api/auth/verify", {
+    phone: "+919000000097",
+    code: codes.get("+919000000097"),
+  })
+  const cookie = (verifyRes.headers.get("set-cookie") ?? "").split(";")[0] ?? ""
+  const me = (await (await liveApp.request("/api/account/me", { headers: { cookie } })).json()) as {
+    user: { id: string }
+  }
+
+  // 1. Unknown gateway plan ID stays failed in the inbox instead of being marked processed.
+  const unknownPlanWebhook = await send("/api/webhooks/razorpay", {
+    id: "evt_unknown_plan",
+    userId: me.user.id,
+    subscriptionId: "sub_unmapped_1",
+    productId: "plan_pro_unmapped",
+  })
+  expect(unknownPlanWebhook.status).toBe(200)
+  const unknownPlanEvent = await services.payments.db?.getEvent("razorpay", "evt_unknown_plan")
+  expect(unknownPlanEvent?.status).toBe("failed")
+  expect(unknownPlanEvent?.error).toContain("unknown_plan")
+  expect((await services.entitlements.get(me.user.id)).plan).toBe("free")
+
+  // 2. Unresolved subject also stays failed in the inbox.
+  const noSubjectWebhook = await send("/api/webhooks/razorpay", {
+    id: "evt_no_subject",
+    subscriptionId: "sub_orphan_1",
+    productId: "plan_pro_monthly_v2",
+    occurredAt: "2026-12-08T12:05:00.000Z",
+  })
+  expect(noSubjectWebhook.status).toBe(200)
+  const noSubjectEvent = await services.payments.db?.getEvent("razorpay", "evt_no_subject")
+  expect(noSubjectEvent?.status).toBe("failed")
+  expect(noSubjectEvent?.error).toContain("no_subject")
+
+  // 3. Non-subscription events are not retryable and still complete as processed.
+  const nonSubWebhook = await send("/api/webhooks/razorpay", {
+    id: "evt_payment_only",
+    type: "payment.captured",
+  })
+  expect(nonSubWebhook.status).toBe(200)
+  const nonSubEvent = await services.payments.db?.getEvent("razorpay", "evt_payment_only")
+  expect(nonSubEvent?.status).toBe("processed")
+
+  // Once the operator adds the missing plan mapping, processInbox retries and applies the upgrade.
+  const servicesWithMapping = createServices({
+    db,
+    query,
+    kv,
+    sms,
+    gateways: [gateway],
+    billing: {
+      currency: "INR",
+      proMonthlyId: "plan_pro_monthly_v2",
+      proMonthlyAmount: 59900,
+      proLegacyIds: ["plan_pro_unmapped"],
+    },
+  })
+  const firstRetry = await servicesWithMapping.payments.processInbox()
+  expect(firstRetry).toEqual({ processed: 1, failed: 1 })
+  expect(
+    (await servicesWithMapping.payments.db?.getEvent("razorpay", "evt_unknown_plan"))?.status,
+  ).toBe("processed")
+  expect(
+    (await servicesWithMapping.payments.db?.getEvent("razorpay", "evt_no_subject"))?.status,
+  ).toBe("failed")
+  expect((await servicesWithMapping.entitlements.get(me.user.id)).plan).toBe("pro")
+
+  // Once the orphan subscription is linked to a subject, processInbox retries and processes it too.
+  await servicesWithMapping.entitlements.applySubscription(
+    {
+      gateway: "razorpay",
+      gatewayId: "sub_orphan_1",
+      status: "pending",
+      productId: "plan_pro_monthly_v2",
+      raw: {},
+    },
+    { subject: me.user.id },
+  )
+  const secondRetry = await servicesWithMapping.payments.processInbox()
+  expect(secondRetry).toEqual({ processed: 1, failed: 0 })
+  expect(
+    (await servicesWithMapping.payments.db?.getEvent("razorpay", "evt_no_subject"))?.status,
+  ).toBe("processed")
+})
