@@ -268,20 +268,21 @@ Dobby Kit design tokens. One theme file per design system; all themes satisfy CO
 
 Dobby Kit component kit — token-driven React primitives.
 
-`import { X } from "@dobbykit/ui/components/<name>"` — 69 components:
+`import { X } from "@dobbykit/ui/components/<name>"` — 70 components:
 
-`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `compare-slider` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `diff-view` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `log-view` · `logo-stack` · `markdown` · `metric-headline` · `pagination` · `pierre-diff` · `pill-group` · `pin-comment` · `popover` · `privacy-mask` · `progress` · `qr-code` · `radio-group` · `rich-text-editor` · `schema-form` · `screen-tile` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
+`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `compare-slider` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `diff-view` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `log-view` · `logo-stack` · `markdown` · `media-gallery` · `metric-headline` · `pagination` · `pierre-diff` · `pill-group` · `pin-comment` · `popover` · `privacy-mask` · `progress` · `qr-code` · `radio-group` · `rich-text-editor` · `schema-form` · `screen-tile` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
 
 Barrel import also works: `import { Button, Card } from "@dobbykit/ui"`.
 
 | Import | Exports | What |
 |---|---|---|
 | `@dobbykit/ui` | — |  |
-| `@dobbykit/ui/behaviors` | COMPARE_STEP, COMPARE_BIG_STEP, clampSplit, splitForKey, compareSlider, defineComponent, … | re-exports compare-slider, define, diff, hold, log-view, motion, screen-tile, trace-waterfall |
+| `@dobbykit/ui/behaviors` | COMPARE_STEP, COMPARE_BIG_STEP, clampSplit, splitForKey, compareSlider, defineComponent, … | re-exports compare-slider, define, diff, hold, log-view, media-gallery, motion, screen-tile, trace-waterfall |
 | `@dobbykit/ui/behaviors/compare-slider` | COMPARE_STEP, COMPARE_BIG_STEP, clampSplit, splitForKey, compareSlider |  |
 | `@dobbykit/ui/behaviors/diff` | parseDiff, pairLines, notesAt, splitPath, splitUnifiedDiffByFile, flattenDiffItems, … |  |
 | `@dobbykit/ui/behaviors/hold` | HOLD_MS, holdButton |  |
 | `@dobbykit/ui/behaviors/log-view` | NEAR_BOTTOM, toLine, queryRegex, splitMatches, countMatches, joinLines, … |  |
+| `@dobbykit/ui/behaviors/media-gallery` | normalizeSelectedIds, activeItemIndex, resolveFocusFallbackId, mediaGallery |  |
 | `@dobbykit/ui/behaviors/pin-comment` | clampUnit, pointToFraction, pinPercent, firstWords, PinPoint |  |
 | `@dobbykit/ui/behaviors/screen-tile` | MIN_ZOOM, MAX_ZOOM, ZOOM_STEP, clampZoom, zoomPercent, screenTile, … |  |
 | `@dobbykit/ui/behaviors/trace-waterfall` | FLOOR_MS, MIN_BAR, NICE_STEPS, buildTraceTree, formatTraceDuration, descendants, … |  |
