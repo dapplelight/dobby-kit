@@ -900,7 +900,7 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
       if (!created) {
         // The queue may have refused the first hand-off, or putPayload may have
         // failed before any send attempt. Recover on same-key retry.
-        const prev = enqueue ? await store.getDelivery(id) : null
+        const prev = await store.getDelivery(id)
         const recoverablePayloadFail =
           prev?.status === "failed" && prev.attempts === 0 && prev.reason === "PAYLOAD_STORE_FAILED"
         if (recoverablePayloadFail) {
@@ -933,6 +933,7 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
             recovering.delete(id)
           }
         } else if (
+          !enqueue ||
           prev?.status !== "queued" ||
           prev.attempts > 0 ||
           !(await store.getPayload(id))
