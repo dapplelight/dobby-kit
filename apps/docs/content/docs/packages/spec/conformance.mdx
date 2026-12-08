@@ -49,11 +49,11 @@ The envelope is described at [Error](/docs/packages/spec/error).
 
 1. Fetch [/spec/v1/index.json](/spec/v1/index.json). It lists every file under `/spec/v1/` with its URL and what it is.
 2. Validate request and response bodies with the schemas it lists, such as `error-envelope.schema.json`.
-3. Run `bun path/to/dobby-kit/packages/cli/src/index.ts conformance <url>` against your server (the CLI is not on npm yet; `path/to/dobby-kit` is your clone). It prints one line per case and exits 1 when any fails. See [CLI](/docs/packages/cli).
+3. Run `bunx @dobbykit/cli conformance <url>` against your server. It prints one line per case and exits 1 when any fails. See [CLI](/docs/packages/cli).
 4. Optionally run [Schemathesis](https://schemathesis.readthedocs.io) against `auth.openapi.json`.
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts conformance http://localhost:8000 --json-path /api/json
+bunx @dobbykit/cli conformance http://localhost:8000 --json-path /api/json
 ```
 
 ## API

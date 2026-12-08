@@ -16,7 +16,7 @@ It makes no LLM call. The template (`web`, `api` or `full`) comes from keywords 
 
 The same function without the CLI: [plan](/docs/packages/mcp/plan).
 
-A trimmed `PLAN.md`. The CLI is not on npm yet, so its commands run it from a clone of the repo, and `path/to/dobby-kit` is your clone ([run from source](/docs/packages/cli#run-from-source-today)).
+A trimmed `PLAN.md`.
 
 ````md
 # Plan: my-app
@@ -25,7 +25,7 @@ A trimmed `PLAN.md`. The CLI is not on npm yet, so its commands run it from a cl
 
 Template: web · Theme: dobby
 
-The Dobby Kit CLI is not on npm yet. In the commands below, replace `path/to/dobby-kit` with your clone of https://github.com/dapplelight/dobby-kit, after running `bun install` and `bun run --cwd packages/cli build` in it.
+Run the CLI directly with `bunx @dobbykit/cli <command>` (or `npx @dobbykit/cli <command>`).
 
 ## Pages
 
@@ -37,12 +37,12 @@ The Dobby Kit CLI is not on npm yet. In the commands below, replace `path/to/dob
 
 ## Build order
 
-1. add-data-editing: build `src/routes/add-data-editing.tsx` from its components, following the `add-data-editing` recipe, then `bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /add-data-editing`.
+1. add-data-editing: build `src/routes/add-data-editing.tsx` from its components, following the `add-data-editing` recipe, then `bunx @dobbykit/cli check --pages /add-data-editing`.
 
 ## After each page
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts check --pages /<page>
+bunx @dobbykit/cli check --pages /<page>
 npm run test
 ```
 ````
