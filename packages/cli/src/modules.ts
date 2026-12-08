@@ -219,11 +219,20 @@ export function wire(root: string, w: Wire): WireResult {
   // so the handler can be set on it. Any other shape is left to the user.
   if (w.scheduled) {
     const { handler, cron } = w.scheduled
-    const hint = "the Worker's scheduled handler"
+    // `upgrade` can run while the app's module is still an older or unmerged copy
+    // without the handler; importing it then would break the build.
+    const file = /["']\.\/(.+)["']/.exec(w.scheduled.import)?.[1] as string
+    const src = join(root, "src", file)
+    const ready =
+      existsSync(src) &&
+      new RegExp(`^export (async )?function ${handler}\\b`, "m").test(readFileSync(src, "utf8"))
+    const todo = ready ? "" : `, once src/${file} exports ${handler}: upgrade payments`
+    const hint = `the Worker's scheduled handler${todo}`
     edit(
       "src/index.ts",
       [`export default Object.assign(app, { scheduled: ${handler} })`],
       (out, line) => {
+        if (!ready) return false
         const open = out.findIndex((l) => /^export default createApp\b/.test(l))
         const close = open < 0 ? -1 : out.findIndex((l, i) => i > open && /^\}\)/.test(l))
         if (close < 0) return false
@@ -234,19 +243,20 @@ export function wire(root: string, w: Wire): WireResult {
       has,
       hint,
     )
-    edit("src/index.ts", [w.scheduled.import], addImport, has, hint)
+    const addReady = (out: string[], line: string) => ready && addImport(out, line)
+    edit("src/index.ts", [w.scheduled.import], addReady, has, hint)
     // A second "triggers" key would silently replace the app's own.
     edit(
       "wrangler.jsonc",
       [`"triggers": { "crons": ["${cron}"] },`],
       (out, line) => {
         const main = out.findIndex((l) => /^\s*"main"\s*:.*,\s*$/.test(l))
-        if (main < 0 || out.some((l) => /^\s*"triggers"/.test(l))) return false
+        if (!ready || main < 0 || out.some((l) => /^\s*"triggers"/.test(l))) return false
         out.splice(main + 1, 0, `  ${line}`)
         return true
       },
       has,
-      "a cron trigger",
+      `a cron trigger${todo}`,
     )
   }
 

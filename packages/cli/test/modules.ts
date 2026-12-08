@@ -190,6 +190,22 @@ try {
     ro.out,
   )
 
+  // ---- upgrading another item while payments.ts is still the copy without the cron
+  const stale = apiApp(join(TMP, "stale-payments"), "bun.lock")
+  cli(stale, "add", "auth", "payments", "--no-install")
+  const targets = join(TEMPLATE, "_targets/cloudflare")
+  for (const f of ["src/index.ts", "wrangler.jsonc"]) cpSync(join(targets, f), join(stale, f))
+  writeFileSync(join(stale, "src/server/payments.ts"), "export const paymentsRoutes = () => {}\n")
+  const rs = cli(stale, "upgrade", "auth")
+  ok(
+    "upgrade: no cron wiring until payments.ts exports paymentsCron",
+    rs.code === 0 &&
+      ["src/index.ts", "wrangler.jsonc"].every((f) => read(stale, f) === read(targets, f)) &&
+      rs.out.includes('import { paymentsCron } from "./server/payments.ts"') &&
+      rs.out.includes("upgrade payments"),
+    rs.out,
+  )
+
   // ---- edit, then upgrade: the 3-way merge applies to module files too
   const u = apiApp(join(TMP, "upgrade"), "bun.lock")
   cli(u, "add", "auth", "--no-install")
