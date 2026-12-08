@@ -484,7 +484,9 @@ export function kvNotifyStore(
       if (await kv.get(key)) return null
       const owner = crypto.randomUUID()
       await kv.set(key, owner, { ttlSeconds: HANDOFF_LEASE_SECONDS })
-      return (await kv.get(key)) === owner ? release : null
+      // A miss here is a stale read (Workers KV), not another owner.
+      const held = await kv.get(key)
+      return held && held !== owner ? null : release
     },
     getDelivery,
     async updateDelivery(id, patch) {

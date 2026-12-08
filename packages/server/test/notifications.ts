@@ -760,6 +760,23 @@ for (const atomic of [true, false]) {
   )
 }
 {
+  // Workers KV can keep returning a cached miss right after a write.
+  const { get, set, delete: remove } = memoryKv()
+  const stale = async (key: string) => (key.includes(":hand:") ? null : get(key))
+  const { n, sent } = setup({ store: kvNotifyStore({ get: stale, set, delete: remove }) })
+  const [first] = await n.notify(
+    "u1",
+    "order.shipped",
+    { orderId: "A", url: "u" },
+    { channels: ["email"], idempotencyKey: "stale" },
+  )
+  await flush()
+  ok(
+    "a first send goes out when the lease is not yet readable",
+    first?.status === "queued" && sent.length === 1,
+  )
+}
+{
   const { get, set, delete: remove } = memoryKv()
   let seen: { status?: string; creating?: boolean } = {}
   const { n } = setup({
