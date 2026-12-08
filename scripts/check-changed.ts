@@ -132,18 +132,20 @@ async function runStep(step: Step): Promise<StepResult> {
   }
 }
 
-async function runPool(steps: Step[], concurrency: number): Promise<StepResult[]> {
-  const results: StepResult[] = []
+/** Groups run in parallel; the steps inside one group run one after another. */
+async function runPool(groups: Step[][], concurrency: number): Promise<StepResult[]> {
+  const results: StepResult[][] = []
   let next = 0
   async function worker(): Promise<void> {
-    while (next < steps.length) {
+    while (next < groups.length) {
       const i = next++
-      const step = steps[i]
-      if (step) results[i] = await runStep(step)
+      const done: StepResult[] = []
+      results[i] = done
+      for (const step of groups[i] ?? []) done.push(await runStep(step))
     }
   }
-  await Promise.all(Array.from({ length: Math.min(concurrency, steps.length) }, worker))
-  return results
+  await Promise.all(Array.from({ length: Math.min(concurrency, groups.length) }, worker))
+  return results.flat()
 }
 
 function pkgScripts(relDir: string): Record<string, string> {
@@ -192,9 +194,12 @@ if (!doFormat && biomeFiles.length > 0) {
   })
 }
 
-const postBuildSteps: Step[] = []
+// One group per package: its test rebuilds dist, which its typecheck may read.
+const packageGroups: Step[][] = []
 for (const dir of [...affectedDirs].sort()) {
   const scripts = pkgScripts(dir)
+  const postBuildSteps: Step[] = []
+  packageGroups.push(postBuildSteps)
   if (scripts.typecheck) {
     postBuildSteps.push({
       name: `typecheck:${dir}`,
@@ -209,7 +214,7 @@ for (const dir of [...affectedDirs].sort()) {
 const allStepNames = [
   ...steps.map((s) => s.name),
   ...(needsBuild ? ["build:all"] : []),
-  ...postBuildSteps.map((s) => s.name),
+  ...packageGroups.flat().map((s) => s.name),
 ]
 if (allStepNames.length === 0) {
   console.log(`check:changed: ${files.length} changed file(s), no code checks needed`)
@@ -245,9 +250,9 @@ if (needsBuild) {
   }
 }
 
-const parallelSteps = [...steps, ...postBuildSteps]
-if (parallelSteps.length > 0) {
-  results.push(...(await runPool(parallelSteps, concurrency)))
+const groups = [...steps.map((s) => [s]), ...packageGroups]
+if (groups.length > 0) {
+  results.push(...(await runPool(groups, concurrency)))
 }
 
 const totalMs = Math.round(performance.now() - totalStart)
