@@ -174,17 +174,21 @@ for (const f of files) {
 }
 
 if (doFormat && biomeFiles.length > 0) {
-  execFileSync("bun", ["run", "biome", "check", "--write", ...biomeFiles], {
-    cwd: ROOT,
-    stdio: "inherit",
-  })
+  execFileSync(
+    "bun",
+    ["run", "biome", "check", "--write", "--no-errors-on-unmatched", ...biomeFiles],
+    {
+      cwd: ROOT,
+      stdio: "inherit",
+    },
+  )
 }
 
 const steps: Step[] = []
 if (!doFormat && biomeFiles.length > 0) {
   steps.push({
     name: `biome (${biomeFiles.length})`,
-    cmd: ["bun", "run", "biome", "check", ...biomeFiles],
+    cmd: ["bun", "run", "biome", "check", "--no-errors-on-unmatched", ...biomeFiles],
   })
 }
 
