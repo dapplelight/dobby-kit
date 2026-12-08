@@ -342,12 +342,15 @@ export type OptIn = { channel: Channel; at: string; source?: string }
 /** Why an address is blocked on a channel, e.g. "stop", "hard_bounce", "complaint". */
 export type Suppression = { reason: string; at: string }
 
+const pendingHandoff = Symbol("pendingHandoff")
+
 /** Everything notifications persist. `kvNotifyStore` is the default. */
 export type NotifyStore = {
   getPrefs(userId: string): Promise<Prefs | null>
   setPrefs(userId: string, prefs: Prefs): Promise<void>
   /** False when `id` already exists: the idempotency check. */
   createDelivery(d: Delivery): Promise<boolean>
+  [pendingHandoff]?(id: string): Promise<Delivery | null>
   getDelivery(id: string): Promise<Delivery | null>
   updateDelivery(id: string, patch: Partial<Delivery>): Promise<void>
   listDeliveries(userId: string): Promise<Delivery[]>
@@ -400,40 +403,80 @@ export function kvNotifyStore(
   const put = (key: string, v: unknown, ttlSeconds?: number) =>
     kv.set(key, JSON.stringify(v), ttlSeconds ? { ttlSeconds } : undefined)
   const ids = (u: string) => `${p}:dl:${u}`
+  const deliveryKey = (id: string) => `${p}:d:${id}`
+  const completedKey = (id: string) => `${p}:dc:${id}`
+  type StoredDelivery = Delivery | { creating: true }
+  const readDelivery = async (id: string) => {
+    const key = deliveryKey(id)
+    const record = await json<StoredDelivery>(key)
+    if (record && !("creating" in record)) return { key, record }
+    const completed = completedKey(id)
+    return { key: completed, record: await json<Delivery>(completed) }
+  }
+  const getDelivery = async (id: string) => (await readDelivery(id)).record
+  const indexDelivery = async (d: Delivery) => {
+    const key = ids(d.userId)
+    const list = (await json<string[]>(key)) ?? []
+    if (!list.includes(d.id)) await put(key, [d.id, ...list].slice(0, max), historyTtl)
+  }
+  const creating = new Set<string>()
+  const createWithoutClaim = async (d: Delivery, key: string): Promise<boolean> => {
+    if (creating.has(d.id)) return false
+    creating.add(d.id)
+    try {
+      const record = await json<StoredDelivery>(key)
+      const completed = completedKey(d.id)
+      if ((record && !("creating" in record)) || (await kv.get(completed))) return false
+      // A persisted draft lets a retry finish indexing after a lost acknowledgement.
+      if (!record) await put(key, { creating: true }, historyTtl)
+      await indexDelivery(d)
+      try {
+        // This key records completed creation. Until an attempt is recorded,
+        // the notifier can resume the handoff even if this write rejects.
+        await put(completed, d, historyTtl)
+      } catch (err) {
+        // Losing the last acknowledgement is safe if the committed record is visible.
+        if ((await kv.get(completed).catch(() => null)) !== JSON.stringify(d)) throw err
+      }
+      return true
+    } finally {
+      creating.delete(d.id)
+    }
+  }
   const supKey = async (ch: Channel, address: string) =>
     `${p}:sup:${ch}:${await sha256Hex(address.toLowerCase())}`
   return {
     getPrefs: (u) => json<Prefs>(`${p}:prefs:${u}`),
     setPrefs: (u, prefs) => put(`${p}:prefs:${u}`, prefs),
     async createDelivery(d) {
-      const key = `${p}:d:${d.id}`
+      const key = deliveryKey(d.id)
+      if (!kv.incr) return createWithoutClaim(d, key)
       const claimKey = `${p}:claim:${d.id}`
-      let claimed = false
-      if (kv.incr) {
-        if ((await kv.incr(claimKey, historyTtl)) !== 1) return false
-        claimed = true
-      } else if (await kv.get(key)) return false
+      if ((await kv.incr(claimKey, historyTtl)) !== 1) return false
       let wroteRecord = false
       try {
         await put(key, d, historyTtl)
         wroteRecord = true
-        const list = (await json<string[]>(ids(d.userId))) ?? []
-        await put(ids(d.userId), [d.id, ...list].slice(0, max), historyTtl)
+        await indexDelivery(d)
       } catch (err) {
         if (wroteRecord) await kv.delete(key).catch(() => {})
-        if (claimed) await kv.delete(claimKey).catch(() => {})
+        await kv.delete(claimKey).catch(() => {})
         throw err
       }
       return true
     },
-    getDelivery: (id) => json<Delivery>(`${p}:d:${id}`),
+    async [pendingHandoff](id) {
+      const { key, record } = await readDelivery(id)
+      return key === completedKey(id) && record?.attempts === 0 ? record : null
+    },
+    getDelivery,
     async updateDelivery(id, patch) {
-      const d = await json<Delivery>(`${p}:d:${id}`)
-      if (d) await put(`${p}:d:${id}`, { ...d, ...patch }, historyTtl)
+      const { key, record } = await readDelivery(id)
+      if (record) await put(key, { ...record, ...patch }, historyTtl)
     },
     async listDeliveries(u) {
       const list = (await json<string[]>(ids(u))) ?? []
-      const all = await Promise.all(list.map((id) => json<Delivery>(`${p}:d:${id}`)))
+      const all = await Promise.all(list.map(getDelivery))
       return all.filter((d): d is Delivery => d !== null)
     },
     putPayload: (id, payload, ttl) => put(`${p}:pl:${id}`, payload, ttl),
@@ -470,7 +513,11 @@ export function kvNotifyStore(
     async deleteUser(u) {
       const list = (await json<string[]>(ids(u))) ?? []
       await Promise.all([
-        ...list.flatMap((id) => [kv.delete(`${p}:d:${id}`), kv.delete(`${p}:pl:${id}`)]),
+        ...list.flatMap((id) => [
+          kv.delete(deliveryKey(id)),
+          kv.delete(completedKey(id)),
+          kv.delete(`${p}:pl:${id}`),
+        ]),
         kv.delete(ids(u)),
         kv.delete(`${p}:prefs:${u}`),
         kv.delete(`${p}:in:${u}`),
@@ -586,7 +633,7 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
   const required = new Set(o.required ?? DEFAULT_REQUIRED)
   const defer = o.defer ?? processDefer()
   const policy: RetryPolicy = { attempts: 3, backoff: "exponential", baseSeconds: 2, ...o.retry }
-  const recovering = new Set<string>()
+  const handingOff = new Set<string>()
   const emit = (e: string, d: Record<string, unknown>) => {
     try {
       o.onEvent?.(e, d)
@@ -786,6 +833,65 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
 
   let enqueue = o.enqueue
 
+  async function handoff(d: Delivery, payload: Payload, delay: number): Promise<boolean> {
+    const { id } = d
+    if (handingOff.has(id)) return false
+    handingOff.add(id)
+    let work: Promise<unknown> | undefined
+    try {
+      const created = await store.createDelivery(d)
+      const pending = created ? null : await store[pendingHandoff]?.(id)
+      const prev = pending ?? (!created && enqueue ? await store.getDelivery(id) : null)
+      const payloadFailed =
+        prev?.status === "failed" && prev.attempts === 0 && prev.reason === "PAYLOAD_STORE_FAILED"
+      let needsPayload = true
+      if (payloadFailed) {
+        const latest = await store.getDelivery(id)
+        if (
+          latest?.status !== "failed" ||
+          latest.attempts !== 0 ||
+          latest.reason !== "PAYLOAD_STORE_FAILED"
+        ) {
+          return false
+        }
+      } else if (!created) {
+        if (prev?.status !== "queued" || prev.attempts > 0) return false
+        needsPayload = !(await store.getPayload(id))
+        if (needsPayload && !pending) return false
+      }
+      if (needsPayload) {
+        try {
+          await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
+        } catch (err) {
+          await store
+            .updateDelivery(id, {
+              status: "failed",
+              reason: "PAYLOAD_STORE_FAILED",
+              updatedAt: iso(),
+            })
+            .catch(() => {})
+          throw err
+        }
+      }
+      if (payloadFailed) {
+        await store.updateDelivery(id, {
+          to: d.to,
+          status: "queued",
+          reason: undefined,
+          updatedAt: iso(),
+        })
+      }
+      emit("notify.queued", { id, event: d.event, channel: d.channel })
+      // The jobs runtime uses the delivery id as its enqueue key. For local
+      // delivery, hold the same id until the deferred work settles.
+      work = enqueue ? enqueue(id, delay || undefined) : deliverWithRetry(id)
+      defer(work.finally(() => handingOff.delete(id)))
+      return true
+    } finally {
+      if (!work) handingOff.delete(id)
+    }
+  }
+
   async function notify<K extends keyof T & string>(
     userId: string,
     event: K,
@@ -866,7 +972,7 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
       if (!rendered) continue
       const id = (await sha256Hex(`${userId}\n${event}\n${key}\n${channel}`)).slice(0, 32)
       const at = iso()
-      const created = await store.createDelivery({
+      const delivery: Delivery = {
         id,
         userId,
         event,
@@ -877,78 +983,17 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
         attempts: 0,
         createdAt: at,
         updatedAt: at,
-      })
-      const stagePayload = async () => {
-        const payload: Payload = { channel, to, rendered }
-        if (channel === "inApp") {
-          const r = rendered as RenderedInApp
-          payload.inbox = { id, event, category: t.category, ...r, createdAt: at }
-        }
-        try {
-          await store.putPayload(id, payload, (o.payloadTtlSeconds ?? 2 * 86400) + delay)
-        } catch (err) {
-          await store
-            .updateDelivery(id, {
-              status: "failed",
-              reason: "PAYLOAD_STORE_FAILED",
-              updatedAt: iso(),
-            })
-            .catch(() => {})
-          throw err
-        }
       }
-      if (!created) {
-        // The queue may have refused the first hand-off, or putPayload may have
-        // failed before any send attempt. Recover on same-key retry.
-        const prev = enqueue ? await store.getDelivery(id) : null
-        const recoverablePayloadFail =
-          prev?.status === "failed" && prev.attempts === 0 && prev.reason === "PAYLOAD_STORE_FAILED"
-        if (recoverablePayloadFail) {
-          if (recovering.has(id)) {
-            results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
-            continue
-          }
-          recovering.add(id)
-          try {
-            // Re-check latest state so a concurrent delivery cannot be reset to
-            // queued, and always overwrite any stale payload with the freshly
-            // validated recipient and rendered content.
-            const latest = await store.getDelivery(id)
-            if (
-              latest?.status !== "failed" ||
-              latest.attempts !== 0 ||
-              latest.reason !== "PAYLOAD_STORE_FAILED"
-            ) {
-              results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
-              continue
-            }
-            await stagePayload()
-            await store.updateDelivery(id, {
-              to: channel === "push" || channel === "inApp" ? channel : maskAddress(to),
-              status: "queued",
-              reason: undefined,
-              updatedAt: iso(),
-            })
-          } finally {
-            recovering.delete(id)
-          }
-        } else if (
-          prev?.status !== "queued" ||
-          prev.attempts > 0 ||
-          !(await store.getPayload(id))
-        ) {
-          results.push({ channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" })
-          continue
-        }
-      } else {
-        await stagePayload()
+      const payload: Payload = { channel, to, rendered }
+      if (channel === "inApp") {
+        const r = rendered as RenderedInApp
+        payload.inbox = { id, event, category: t.category, ...r, createdAt: at }
       }
-      emit("notify.queued", { id, event, channel })
-      if (enqueue) {
-        const q = enqueue
-        defer(q(id, delay || undefined))
-      } else defer(deliverWithRetry(id))
-      results.push({ channel, deliveryId: id, status: "queued" })
+      results.push(
+        (await handoff(delivery, payload, delay))
+          ? { channel, deliveryId: id, status: "queued" }
+          : { channel, deliveryId: id, status: "skipped", reason: "DUPLICATE" },
+      )
     }
     return results
   }

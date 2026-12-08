@@ -591,6 +591,118 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
   })
   return { n, sent, store, kv, events }
 }
+for (const write of [
+  "draft",
+  "history",
+  "commit",
+  "commit with failed read",
+  "job with failed read",
+] as const) {
+  const { get, set, delete: remove } = memoryKv()
+  const lostAck = new Error(`${write} write acknowledgement lost`)
+  const failConfirmation = write.endsWith("failed read")
+  let loseAck = true
+  let confirmationKey: string | undefined
+  const store = () =>
+    kvNotifyStore({
+      async get(key) {
+        if (key === confirmationKey) {
+          confirmationKey = undefined
+          throw new Error("confirmation read unavailable")
+        }
+        return get(key)
+      },
+      delete: remove,
+      async set(key, value, opts) {
+        await set(key, value, opts)
+        let step: typeof write | undefined
+        if (key.startsWith("dobbykit-notify:dl:")) step = "history"
+        if (key.startsWith("dobbykit-notify:d:")) step = "draft"
+        if (key.startsWith("dobbykit-notify:dc:")) {
+          step = failConfirmation ? write : "commit"
+        }
+        if (loseAck && step === write) {
+          loseAck = false
+          if (failConfirmation) confirmationKey = key
+          throw lostAck
+        }
+      },
+    })
+  const send = (notifier: ReturnType<typeof createNotifier>) =>
+    notifier.notify(
+      "u1",
+      "order.shipped",
+      { orderId: "A", url: "u" },
+      { channels: ["inApp"], idempotencyKey: "lost-ack" },
+    )
+  const deferred: Promise<unknown>[] = []
+  const messages: JobMessage[] = []
+  const notifier = () => {
+    const { n } = setup({ store: store(), defer: (work) => void deferred.push(work) })
+    const jobs =
+      write === "job with failed read"
+        ? createJobs({
+            jobs: [notifyJob(n, z)],
+            queue: { send: async (m) => void messages.push(m) },
+          })
+        : undefined
+    return { n, jobs }
+  }
+  const { n: first } = notifier()
+  const result = await send(first).catch((err: unknown) => err)
+  const { n: retry, jobs } = notifier()
+  if (write === "commit") {
+    ok(
+      "a confirmed commit queues delivery after its acknowledgement is lost",
+      Array.isArray(result) && result[0]?.status === "queued",
+    )
+  } else {
+    ok(`${write} write rejection reaches the caller`, result === lostAck)
+    if (!failConfirmation) {
+      ok(
+        `a draft left by a lost ${write} acknowledgement is hidden from history`,
+        (await retry.exportUser("u1")).deliveries.length === 0,
+      )
+    }
+    if (write === "commit with failed read") {
+      const results = (await Promise.all([send(retry), send(retry)])).flat()
+      ok(
+        "concurrent retries queue one local delivery after the failed confirmation read",
+        results.filter((r) => r.status === "queued").length === 1 && deferred.length === 1,
+      )
+    } else {
+      const [retried] = await send(retry)
+      ok(
+        `retry after a lost ${write} acknowledgement queues delivery`,
+        retried?.status === "queued",
+      )
+    }
+  }
+  await Promise.all(deferred)
+  if (jobs) {
+    await send(retry)
+    await Promise.all(deferred)
+    ok(
+      "a repeated handoff queues one job after the failed confirmation read",
+      messages.length === 1,
+    )
+    const [message] = messages
+    if (message) await jobs.handle(message)
+  }
+  const [duplicate] = await send(retry)
+  ok(
+    `delivery sends once after a lost ${write} acknowledgement`,
+    (await retry.inbox.list("u1")).items.length === 1,
+  )
+  ok(
+    `history contains one delivery after a lost ${write} acknowledgement`,
+    (await retry.exportUser("u1")).deliveries.length === 1,
+  )
+  ok(
+    `the same key still deduplicates after a lost ${write} acknowledgement`,
+    duplicate?.reason === "DUPLICATE",
+  )
+}
 {
   const { n, sent, events } = setup()
   const res = await n.notify("u1", "order.shipped", { orderId: "A1", url: "https://t/1" })
