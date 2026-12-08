@@ -276,7 +276,7 @@ describe("index.json", () => {
         .sort(),
     )
     for (const f of index.files)
-      expect(f.url).toBe(`https://signet.dapplelight.in/spec/${SPEC_VERSION}/${f.name}`)
+      expect(f.url).toBe(`https://dobbykit.dapplelight.in/spec/${SPEC_VERSION}/${f.name}`)
   })
 
   test("uses the descriptions in the docs table, word for word", () => {
