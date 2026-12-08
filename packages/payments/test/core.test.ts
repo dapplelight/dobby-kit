@@ -92,6 +92,52 @@ describe("money", () => {
     expect(fail(() => toMinor("10.155", "INR"))).resolves.toBe("BAD_INPUT")
     expect(fail(() => toMajor(10.5, "INR"))).resolves.toBe("BAD_INPUT")
   })
+
+  test("rejects amounts outside the safe integer range with BAD_INPUT", async () => {
+    expect(toMinor("90071992547409.91", "USD")).toBe(Number.MAX_SAFE_INTEGER)
+    expect(toMinor("-90071992547409.91", "USD")).toBe(Number.MIN_SAFE_INTEGER)
+    expect(toMinor("9007199254740991", "JPY")).toBe(Number.MAX_SAFE_INTEGER)
+    expect(toMinor("9007199254740.991", "BHD")).toBe(Number.MAX_SAFE_INTEGER)
+
+    await expect(fail(() => toMinor("90071992547409.93", "USD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("90071992547409.92", "USD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("-90071992547409.92", "USD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor(90071992547410, "USD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("9007199254740992", "JPY"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("9007199254740.992", "BHD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("999999999999999999999999999999", "USD"))).resolves.toBe(
+      "BAD_INPUT",
+    )
+  })
+
+  test("round-trips safe integer minor units through toMajor and toMinor", () => {
+    const currencies = ["JPY", "USD", "INR", "BHD"]
+    const samples = [
+      0,
+      1,
+      -1,
+      5,
+      -5,
+      29,
+      100,
+      1015,
+      -1015,
+      123456789,
+      -123456789,
+      Number.MAX_SAFE_INTEGER - 1,
+      Number.MAX_SAFE_INTEGER,
+      Number.MIN_SAFE_INTEGER + 1,
+      Number.MIN_SAFE_INTEGER,
+    ]
+    for (const currency of currencies) {
+      for (const amount of samples) {
+        const major = toMajor(amount, currency)
+        const back = toMinor(major, currency)
+        expect(Number.isSafeInteger(back)).toBe(true)
+        expect(back).toBe(amount)
+      }
+    }
+  })
 })
 
 describe("ledger", () => {
