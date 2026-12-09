@@ -38,6 +38,7 @@ import {
   type StarterName,
 } from "./compose.js"
 import { appId, DESKTOP_PKG } from "./desktop.js"
+import { honoCliNotes } from "./hono-cli-notes.js"
 import { MOBILE_PKG, MOBILE_PMS } from "./mobile.js"
 import {
   answer,
@@ -1073,13 +1074,3 @@ main().catch((err: unknown) => {
 })
 
 /** Hono CLI's AGENTS.md block, pointed at the app's CLI entry (run from `dir`). */
-function honoCliNotes(app: string, x: string, dir: string): string {
-  const from = dir ? ` From \`${dir}/\`:` : ""
-  return `<!-- hono-cli:start -->
-## Hono CLI
-
-- Verify API changes with Hono CLI instead of a browser, curl or a dev server.${from} \`${x} hono request /api/health ${app}\`, \`${x} hono batch - ${app}\` for flows. Run \`${x} hono --help\` first.
-- That entry runs the app over an in-memory store, so requests never touch real data.
-<!-- hono-cli:end -->
-`
-}
