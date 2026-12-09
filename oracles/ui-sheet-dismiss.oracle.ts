@@ -14,16 +14,14 @@
  *    on the sheet dismisses only when it is dismissible and released either past half its smallest
  *    snap extent or with a downward finger velocity of at least `minFlingVelocity`; a slow release
  *    past that half-way line always dismisses.
- * 3. `at rest only after the enter settle ends` (documents real behavior, see Limits): while the
- *    open spring runs the sheet is "settling" with no resting snap point; it rests only after
- *    `settled`, and a tap at rest does nothing. A tap DURING the open catches the sheet where the
- *    spring is and, released still, dismisses it whenever the caught extent is at most half the
- *    smallest snap extent. That is the class of bug behind the flaky phone e2e (ticket #3226):
- *    input that lands while the sheet is still springing in can close it.
- * 4. `a browser scroll at rest near the closed end dismisses` (documents real behavior): the scroll-snap
- *    driver reports `rest` when the viewport's scroll stops, and the reducer dismisses a dismissible
- *    sheet whenever that rest extent is under 1px, with no check that a finger caused the scroll. So
- *    Playwright's scroll-into-view (or any script scroll) of a sheet's viewport can dismiss it.
+ * 3. `a tap during the open never dismisses`: while the open spring runs the sheet is "settling"
+ *    with no resting snap point; it rests only after `settled`, and a tap at rest does nothing. A
+ *    still tap DURING the open catches the sheet wherever the spring is and lets it go on to the
+ *    snap point it was opening to; it never dismisses (upstream #2001, patched in).
+ * 4. `only a gesture's rest near closed dismisses`: the scroll-snap driver reports `rest` with
+ *    whether a finger or wheel drove the scroll. A dismissible sheet dismisses on a rest under 1px
+ *    only when a gesture drove it; a script scroll (Playwright scroll-into-view, focus) never
+ *    dismisses and keeps the snap point the sheet rested on (patches/@ui-sdk%2Fcore@0.1.0-beta.2.patch).
  *
  * Authority: `@ui-sdk/core` (dapplelight/ui-sdk) packages/core/src/foundation/motion/machine.ts and
  *   content-scroll.ts. The reducer is not in `@ui-sdk/core`'s public exports, so this deep-imports the
@@ -370,7 +368,7 @@ oracleProperty<DragHistory, DragHistory, { ok: true }>({
   ],
 })
 
-// ── Law 3: at rest only after the enter settle; a tap during it can dismiss ──
+// ── Law 3: a tap during the open lets it open; it never dismisses ─────────────
 
 type OpenHistory = { extents: number[]; target: number; tapAt: number }
 
@@ -397,18 +395,26 @@ function runOpen(h: OpenHistory) {
     ],
     cfg,
   )
-  return { opening, before, caught, tap }
+  const settle = tap.effects.filter((e) => e.type === "settle").at(-1)
+  return {
+    opening,
+    before,
+    caught,
+    tap,
+    targetExtent: h.extents[target],
+    settleTo: settle && settle.type === "settle" ? settle.to : null,
+  }
 }
 
 oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
-  id: "ui-sheet-dismiss/at rest only after the enter settle ends",
+  id: "ui-sheet-dismiss/a tap during the open never dismisses",
   owns: ["@ui-sdk/core/dist/foundation/motion/machine.js#next"],
   law: {
     statement:
-      "An opening sheet is settling with no resting snap point until `settled`; a tap at rest has no effect; a still tap during the open dismisses exactly when the caught extent is at most half the smallest snap extent.",
-    authority: "@ui-sdk/core motion/machine.ts#onDown,onSettled,onUp",
+      "An opening sheet is settling with no resting snap point until `settled`; a tap at rest has no effect; a still tap during the open never dismisses and settles on the snap point the open was heading to.",
+    authority: "@ui-sdk/core motion/machine.ts#onDown,onUp (resume, upstream #2001)",
     limits:
-      "Documents current behavior: the tap-during-open dismissal is a likely UX bug upstream (a tap is not a swipe). Pointer-driver model; the scroll-snap driver catches to the nearest snap point instead.",
+      "Pointer-driver model; the scroll-snap driver catches to the nearest snap point instead.",
   },
   histories: {
     arbitrary: fc.record({
@@ -416,7 +422,7 @@ oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
       target: fc.integer({ min: 0, max: 2 }),
       tapAt: fc.oneof(fc.constant(-1), fc.integer({ min: 0, max: 600 })),
     }),
-    states: ["tap-at-rest", "tap-while-opening-dismisses", "tap-while-opening-keeps"],
+    states: ["tap-at-rest", "tap-early-in-open", "tap-late-in-open"],
     measured: [],
     runs: 200,
     fixedSeeds: [20261209],
@@ -428,12 +434,12 @@ oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
       },
       {
         name: "tap at the first frame of the open",
-        enters: ["tap-while-opening-dismisses"],
+        enters: ["tap-early-in-open"],
         build: () => ({ extents: [680], target: 0, tapAt: 0 }),
       },
       {
         name: "tap near the end of the open",
-        enters: ["tap-while-opening-keeps"],
+        enters: ["tap-late-in-open"],
         build: () => ({ extents: [680], target: 0, tapAt: 500 }),
       },
     ],
@@ -442,9 +448,7 @@ oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
   model: () => ({ ok: true }),
   reached: (h) => {
     if (h.tapAt < 0) return ["tap-at-rest"]
-    return runOpen(h).tap.effects.some((e) => e.type === "dismiss")
-      ? ["tap-while-opening-dismisses"]
-      : ["tap-while-opening-keeps"]
+    return runOpen(h).caught <= h.extents[0] / 2 ? ["tap-early-in-open"] : ["tap-late-in-open"]
   },
   driver: (h, observe) => {
     const r = runOpen(h)
@@ -454,11 +458,13 @@ oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
       beforePhase: r.before.phase,
       beforeRest: r.before.restingIndex,
       caught: r.caught,
+      targetExtent: r.targetExtent,
+      settleTo: r.settleTo,
       effects: r.tap.effects.map((e) => e.type),
     })
   },
   check: (h, obs) => {
-    const law = "at rest only after the enter settle ends"
+    const law = "a tap during the open never dismisses"
     const r = obs.find((o) => o.checkpoint === "open")?.value as
       | {
           openingPhase: string
@@ -466,6 +472,8 @@ oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
           beforePhase: string
           beforeRest: number
           caught: number
+          targetExtent: number
+          settleTo: number | null
           effects: string[]
         }
       | undefined
@@ -481,16 +489,18 @@ oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
         ? pass
         : violation("open", `tap at rest emitted ${r.effects}`, law, r)
     }
-    const expectDismiss = r.caught <= h.extents[0] / 2
-    if (r.effects.includes("dismiss") !== expectDismiss) {
-      return violation("open", `caught at ${r.caught}px, effects ${r.effects}`, law, r)
+    if (r.effects.includes("dismiss")) {
+      return violation("open", `tap caught at ${r.caught}px dismissed the sheet`, law, r)
+    }
+    if (r.settleTo !== r.targetExtent) {
+      return violation("open", `tap settled to ${r.settleTo}, not the open target`, law, r)
     }
     return pass
   },
   calibrations: [
     {
       name: "a sheet reporting rest mid-open is caught",
-      law: "at rest only after the enter settle ends",
+      law: "a tap during the open never dismisses",
       history: { constructed: "tap near the end of the open" },
       corrupt: (t) =>
         t.map((o) =>
@@ -499,22 +509,46 @@ oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
             : o,
         ),
     },
+    {
+      name: "a tap during the open that dismisses is caught",
+      law: "a tap during the open never dismisses",
+      history: { constructed: "tap at the first frame of the open" },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "open"
+            ? {
+                ...o,
+                value: {
+                  ...(o.value as object),
+                  settleTo: 0,
+                  effects: ["move", "settle", "dismiss"],
+                },
+              }
+            : o,
+        ),
+    },
   ],
 })
 
-// ── Law 4: a browser scroll that rests near closed dismisses, finger or not ──
+// ── Law 4: only a gesture's rest near closed dismisses ───────────────────────
 
-type RestHistory = { extents: number[]; dismissible: boolean; restIndex: number; extent: number }
+type RestHistory = {
+  extents: number[]
+  dismissible: boolean
+  restIndex: number
+  extent: number
+  gesture: boolean
+}
 
 oracleProperty<RestHistory, RestHistory, { ok: true }>({
-  id: "ui-sheet-dismiss/a browser scroll at rest near the closed end dismisses",
+  id: "ui-sheet-dismiss/only a gesture's rest near closed dismisses",
   owns: ["@ui-sdk/core/dist/foundation/motion/machine.js#next"],
   law: {
     statement:
-      "For the scroll-snap driver's `rest` event, a dismissible sheet dismisses iff the rest extent is under 1px, whatever the prior state; otherwise it rests on the nearest snap point.",
+      "For the scroll-snap driver's `rest` event, a dismissible sheet dismisses iff a gesture drove the scroll and the rest extent is under 1px. A rest under 1px no gesture drove keeps the snap point it rested on; any other rest lands on the nearest snap point.",
     authority: "@ui-sdk/core motion/machine.ts#onRest + popups/sheet-scroll-snap.ts#onRest",
     limits:
-      "Documents current behavior: `rest` carries no record of whether a finger moved the viewport, so script scrolls (Playwright scroll-into-view) can dismiss a sheet.",
+      "Reducer only. The driver's own guards (upstream #2051: spring back on a script scroll, visibility needs a gesture) are patched in but need a DOM to check.",
   },
   histories: {
     arbitrary: fc.record({
@@ -525,53 +559,107 @@ oracleProperty<RestHistory, RestHistory, { ok: true }>({
         fc.double({ min: 0, max: 2, noNaN: true }),
         fc.double({ min: 0, max: 700, noNaN: true }),
       ),
+      gesture: fc.boolean(),
     }),
-    states: ["dismissed", "rested"],
+    states: ["dismissed", "kept", "rested"],
     measured: [],
     runs: 200,
     fixedSeeds: [20261209],
     constructed: [
       {
-        name: "script scroll to the top of the viewport",
+        name: "finger swipe to closed",
         enters: ["dismissed"],
-        build: () => ({ extents: [680], dismissible: true, restIndex: 0, extent: 0 }),
+        build: () => ({
+          extents: [680],
+          dismissible: true,
+          restIndex: 0,
+          extent: 0,
+          gesture: true,
+        }),
+      },
+      {
+        name: "script scroll to the top of the viewport",
+        enters: ["kept"],
+        build: () => ({
+          extents: [680],
+          dismissible: true,
+          restIndex: 0,
+          extent: 0,
+          gesture: false,
+        }),
       },
       {
         name: "rest on a snap point",
         enters: ["rested"],
-        build: () => ({ extents: [300, 680], dismissible: true, restIndex: 1, extent: 310 }),
+        build: () => ({
+          extents: [300, 680],
+          dismissible: true,
+          restIndex: 1,
+          extent: 310,
+          gesture: true,
+        }),
       },
     ],
   },
   resolve: (h) => h,
   model: () => ({ ok: true }),
-  reached: (h) => [h.dismissible && h.extent < 1 ? "dismissed" : "rested"],
+  reached: (h) => {
+    if (!h.dismissible || h.extent >= 1) return ["rested"]
+    return [h.gesture ? "dismissed" : "kept"]
+  },
   driver: (h, observe) => {
     const index = Math.min(h.restIndex, h.extents.length - 1)
     const cfg = config(h.extents, h.dismissible)
-    const r = next(initialState(h.extents[index], index), { type: "rest", extent: h.extent }, cfg)
+    const r = next(
+      initialState(h.extents[index], index),
+      { type: "rest", extent: h.extent, gesture: h.gesture },
+      cfg,
+    )
     observe("rest", { effects: r.effects.map((e) => e.type), restingIndex: r.state.restingIndex })
   },
   check: (h, obs) => {
-    const law = "rest near closed dismisses"
+    const law = "only a gesture's rest near closed dismisses"
     const r = obs.find((o) => o.checkpoint === "rest")?.value as
       | { effects: string[]; restingIndex: number }
       | undefined
     if (!r) return violation("rest", "missing observation", law)
-    const shouldDismiss = h.dismissible && h.extent < 1
+    const nearClosed = h.dismissible && h.extent < 1
+    const shouldDismiss = nearClosed && h.gesture
     if (r.effects.includes("dismiss") !== shouldDismiss) {
-      return violation("rest", `effects ${r.effects} at ${h.extent}px`, law, r)
+      return violation(
+        "rest",
+        `effects ${r.effects} at ${h.extent}px, gesture ${h.gesture}`,
+        law,
+        r,
+      )
     }
-    if (!shouldDismiss && r.restingIndex < 0) {
+    if (shouldDismiss) return pass
+    if (nearClosed) {
+      const index = Math.min(h.restIndex, h.extents.length - 1)
+      if (r.effects.length > 0 || r.restingIndex !== index) {
+        return violation("rest", "a script scroll moved the sheet off its snap point", law, r)
+      }
+      return pass
+    }
+    if (r.restingIndex < 0) {
       return violation("rest", "rested on no snap point", law, r)
     }
     return pass
   },
   calibrations: [
     {
-      name: "a rest at the top that keeps the sheet is caught",
-      law: "rest near closed dismisses",
+      name: "a script scroll that dismisses is caught",
+      law: "only a gesture's rest near closed dismisses",
       history: { constructed: "script scroll to the top of the viewport" },
+      corrupt: (t) =>
+        t.map((o) =>
+          o.checkpoint === "rest" ? { ...o, value: { effects: ["dismiss"], restingIndex: -1 } } : o,
+        ),
+    },
+    {
+      name: "a finger swipe to closed that keeps the sheet is caught",
+      law: "only a gesture's rest near closed dismisses",
+      history: { constructed: "finger swipe to closed" },
       corrupt: (t) =>
         t.map((o) =>
           o.checkpoint === "rest" ? { ...o, value: { effects: [], restingIndex: 0 } } : o,

@@ -38,5 +38,8 @@
     "typescript": "^7.0.2",
     "vitest": "^4.1",
     "zod": "^4.6.7"
+  },
+  "patchedDependencies": {
+    "@ui-sdk/core@0.1.0-beta.2": "patches/@ui-sdk%2Fcore@0.1.0-beta.2.patch"
   }
 }
