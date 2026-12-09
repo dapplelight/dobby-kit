@@ -75,7 +75,13 @@ async function tapWhenStill(page: Page, target: Locator) {
       page.evaluate(async () => {
         const running = document
           .getAnimations()
-          .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity)
+          // Time-based only: the sheet's scroll-driven effects (ScrollTimeline) stay "running" forever.
+          .filter(
+            (a) =>
+              a.timeline === document.timeline &&
+              a.playState === "running" &&
+              a.effect?.getTiming().iterations !== Infinity,
+          )
         await Promise.all(running.map((a) => a.finished.catch(() => {})))
         return running.length
       }),
