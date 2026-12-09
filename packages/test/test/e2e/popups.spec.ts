@@ -7,7 +7,7 @@ import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 
 const OUT = mkdtempSync(join(tmpdir(), "dobbykit-popups-"))
 const HTML = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/popups.css"></head><body><div id="root"></div><script type="module" src="/popups-page.js"></script></body></html>`
@@ -63,6 +63,29 @@ async function open(page: Page, query = "") {
   await page.goto(`${origin}/${query}`)
   await page.getByRole("button", { name: "Open dialog" }).click()
   await expect(dialog(page)).toBeVisible()
+}
+
+// Waits until no finite animation on the page is running (a cancelled one counts as done, and
+// one that starts while waiting is waited for too), then taps the element's centre without
+// Playwright's scroll-into-view.
+async function tapWhenStill(page: Page, target: Locator) {
+  await expect(target).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const running = document
+          .getAnimations()
+          .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity)
+        await Promise.all(running.map((a) => a.finished.catch(() => {})))
+        return running.length
+      }),
+    )
+    .toBe(0)
+  const box = await target.boundingBox()
+  if (!box) throw new Error("tap target has no box")
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? Infinity)
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
 }
 
 async function pickByClick(page: Page, combobox: string, item: string) {
@@ -129,18 +152,17 @@ test.describe("on a phone", () => {
   test("a combobox item inside a sheet dialog can be tapped", async ({ page }) => {
     await open(page, "?auto")
     await expect(dialog(page)).toHaveAttribute("data-presentation", "sheet")
-    // Wait for the sheet to come to rest: a tap on a moving one makes Playwright scroll it
-    // into view, and scrolling a sheet's viewport swipes it away.
     await expect
       .poll(async () => {
         const b = await dialog(page).boundingBox()
-        const field = await input(page, "Fruit").boundingBox()
-        if (!b || !field) return false
-        return Math.round(b.y + b.height) === 740 && field.y >= 0 && field.y + field.height <= 740
+        return b && Math.round(b.y + b.height)
       })
-      .toBe(true)
-    await input(page, "Fruit").tap()
-    await option(page, "Cherry").tap()
+      .toBe(740)
+    // Taps go to fixed points once nothing moves: locator.tap() on a sheet still springing in
+    // auto-scrolls the sheet's viewport, and the scroll-snap sheet reads that scroll as a swipe
+    // and dismisses itself (ticket #3226).
+    await tapWhenStill(page, input(page, "Fruit"))
+    await tapWhenStill(page, option(page, "Cherry"))
     await expect(picked(page, "Fruit")).toHaveText("Cherry")
     await expect(dialog(page)).toBeVisible()
   })
