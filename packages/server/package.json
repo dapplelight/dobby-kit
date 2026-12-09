@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/server",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "license": "MIT",
   "description": "Dobby Kit backend primitives. Auth first.",
   "keywords": [

@@ -21,6 +21,7 @@
 
 import { type Context, Hono, type MiddlewareHandler } from "hono"
 import { type ApiErrorStatus, ApiException } from "./errors.js"
+import { json } from "./json.js"
 
 /** The org fields these pieces read; kit-db's `Org`. */
 export type TenantOrg = {
@@ -322,7 +323,7 @@ export function orgRoutes<O extends TenantOrg>(opts: OrgRoutesOptions<O>) {
     throw e
   })
   return app
-    .get("/", async (c) => c.json({ orgs: await orgs.listForUser(await me(c)) }))
+    .get("/", async (c) => json(c, { orgs: await orgs.listForUser(await me(c)) }))
     .post("/", async (c) => {
       const b = await body(c)
       const org = await orgs.create({
@@ -330,7 +331,7 @@ export function orgRoutes<O extends TenantOrg>(opts: OrgRoutesOptions<O>) {
         ownerId: await me(c),
         ...(typeof b.slug === "string" && b.slug ? { slug: b.slug } : {}),
       })
-      return c.json({ org, role: "owner" }, 201)
+      return json(c, { org, role: "owner" }, 201)
     })
     .post("/switch", async (c) => {
       const userId = await me(c)
@@ -339,12 +340,12 @@ export function orgRoutes<O extends TenantOrg>(opts: OrgRoutesOptions<O>) {
       const org = m ? await orgs.get(orgId) : null
       if (!m || !org) throw new ApiException(404, "Organisation not found.", "NOT_FOUND")
       setOrgCookie(c, org.id)
-      return c.json({ org, role: m.role, permissions: m.permissions })
+      return json(c, { org, role: m.role, permissions: m.permissions })
     })
     .get("/current", guards.requireMember(), async (c) => {
       const org = currentTenant<O>(c)
       const m = currentMembership(c)
-      return c.json({
+      return json(c, {
         org,
         role: m.role,
         permissions: m.permissions,
@@ -366,12 +367,12 @@ export function orgRoutes<O extends TenantOrg>(opts: OrgRoutesOptions<O>) {
           .map((k) => [k, b[k]]),
       )
       const org = await orgs.update(currentTenant(c).id, pick, { by: await me(c) })
-      return c.json({ org })
+      return json(c, { org })
     })
     .get("/current/members", guards.requirePermission("members:read"), async (c) => {
       const list = await orgs.members(currentTenant(c).id)
       const users = opts.users ? await opts.users(list.map((m) => m.userId)) : {}
-      return c.json({
+      return json(c, {
         members: list.map((m) => ({ ...m, user: users[m.userId] ?? null })),
       })
     })
@@ -380,7 +381,7 @@ export function orgRoutes<O extends TenantOrg>(opts: OrgRoutesOptions<O>) {
       const member = await orgs.setRole(currentTenant(c).id, c.req.param("userId"), role, {
         by: await me(c),
       })
-      return c.json({ member })
+      return json(c, { member })
     })
     .delete("/current/members/:userId", guards.requireMember(), async (c) => {
       const target = c.req.param("userId")
@@ -388,10 +389,10 @@ export function orgRoutes<O extends TenantOrg>(opts: OrgRoutesOptions<O>) {
       if (target !== by && !grants(currentMembership(c).permissions, "members:manage"))
         throw new ApiException(403, "You do not have permission to do that.", "FORBIDDEN")
       await orgs.removeMember(currentTenant(c).id, target, { by })
-      return c.json({ removed: 1 })
+      return json(c, { removed: 1 })
     })
     .get("/current/invites", guards.requirePermission("members:invite"), async (c) =>
-      c.json({ invitations: await orgs.invitations(currentTenant(c).id, { pending: true }) }),
+      json(c, { invitations: await orgs.invitations(currentTenant(c).id, { pending: true }) }),
     )
     .post("/current/invites", guards.requirePermission("members:invite"), async (c) => {
       const b = await body(c)
@@ -403,20 +404,20 @@ export function orgRoutes<O extends TenantOrg>(opts: OrgRoutesOptions<O>) {
         ...(typeof b.email === "string" && b.email.trim() ? { email: b.email } : {}),
       })
       if (opts.onInvite) await opts.onInvite(c, { ...made, org })
-      return c.json(made, 201)
+      return json(c, made, 201)
     })
     .delete("/current/invites/:id", guards.requirePermission("members:invite"), async (c) => {
       const ok = await orgs.revokeInvite(currentTenant(c).id, c.req.param("id"), {
         by: await me(c),
       })
       if (!ok) throw new ApiException(404, "No such pending invite.", "NOT_FOUND")
-      return c.json({ revoked: 1 })
+      return json(c, { revoked: 1 })
     })
     .get("/invites/:token", async (c) => {
       const p = await orgs.previewInvite(c.req.param("token"))
       if (!p) throw new ApiException(404, "This invite link doesn't work.", "NOT_FOUND")
       const { invitation: i, org } = p
-      return c.json({
+      return json(c, {
         org: { id: org.id, name: org.name, slug: org.slug },
         role: i.role,
         email: i.email,
@@ -440,7 +441,7 @@ export function orgRoutes<O extends TenantOrg>(opts: OrgRoutesOptions<O>) {
           `INVITE_${r.reason.toUpperCase()}`,
         )
       setOrgCookie(c, r.org.id)
-      return c.json({ ok: true as const, org: r.org, role: r.membership.role, already: r.already })
+      return json(c, { ok: true as const, org: r.org, role: r.membership.role, already: r.already })
     })
 }
 
