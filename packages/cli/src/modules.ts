@@ -49,10 +49,15 @@ export const MODULES: Record<string, ModuleSpec> = {
   },
   payments: {
     files: ["server/payments.ts"],
-    npm: ["@dobbykit/payments", "hono"],
+    npm: ["@dobbykit/payments", "@dobbykit/server", "hono"],
     wire: {
       imports: ['import { paymentsRoutes } from "./server/payments.ts"'],
       routes: ['.route("/webhooks", paymentsRoutes())'],
+      scheduled: {
+        import: 'import { paymentsCron } from "./server/payments.ts"',
+        handler: "paymentsCron",
+        cron: "* * * * *",
+      },
       env: [
         "RAZORPAY_KEY_ID: z.string().min(1),",
         "RAZORPAY_KEY_SECRET: z.string().min(1),",
@@ -173,21 +178,15 @@ export function wire(root: string, w: Wire): WireResult {
   }
 
   // After the last import line (single or the closing line of a multi-line one).
-  edit(
-    "src/app.ts",
-    w.imports,
-    (out, line) => {
-      const rev = [...out]
-        .reverse()
-        .findIndex((l) => /^(import\s.*|\}) from\s+["'][^"']+["']/.test(l))
-      if (rev < 0) return false
-      const last = out.length - 1 - rev
-      out.splice(last + 1, 0, line)
-      return true
-    },
-    has,
-    "after the imports",
-  )
+  const addImport = (out: string[], line: string) => {
+    const rev = [...out]
+      .reverse()
+      .findIndex((l) => /^(import\s.*|\}) from\s+["'][^"']+["']/.test(l))
+    if (rev < 0) return false
+    out.splice(out.length - rev, 0, line)
+    return true
+  }
+  edit("src/app.ts", w.imports, addImport, has, "after the imports")
   // Into the Hono chain, just before `.onError(`, at its indent.
   edit(
     "src/app.ts",
@@ -215,6 +214,51 @@ export function wire(root: string, w: Wire): WireResult {
     (text, line) => new RegExp(`^\\s*${keyOf(line)}\\s*:`, "m").test(text),
     "inside envSchema",
   )
+
+  // The template's Workers entry, `export default createApp(...)`, gets a name
+  // so the handler can be set on it. Any other shape is left to the user.
+  if (w.scheduled) {
+    const { handler, cron } = w.scheduled
+    // `upgrade` can run while the app's module is still an older or unmerged copy
+    // without the handler; importing it then would break the build.
+    const file = /["']\.\/(.+)["']/.exec(w.scheduled.import)?.[1] as string
+    const src = join(root, "src", file)
+    const ready =
+      existsSync(src) &&
+      new RegExp(`^export (async )?function ${handler}\\b`, "m").test(readFileSync(src, "utf8"))
+    const todo = ready ? "" : `, once src/${file} exports ${handler}: upgrade payments`
+    const hint = `the Worker's scheduled handler${todo}`
+    edit(
+      "src/index.ts",
+      [`export default Object.assign(app, { scheduled: ${handler} })`],
+      (out, line) => {
+        if (!ready) return false
+        const open = out.findIndex((l) => /^export default createApp\b/.test(l))
+        const close = open < 0 ? -1 : out.findIndex((l, i) => i > open && /^\}\)/.test(l))
+        if (close < 0) return false
+        out[open] = (out[open] as string).replace("export default", "const app =")
+        out.splice(close + 1, 0, line)
+        return true
+      },
+      has,
+      hint,
+    )
+    const addReady = (out: string[], line: string) => ready && addImport(out, line)
+    edit("src/index.ts", [w.scheduled.import], addReady, has, hint)
+    // A second "triggers" key would silently replace the app's own.
+    edit(
+      "wrangler.jsonc",
+      [`"triggers": { "crons": ["${cron}"] },`],
+      (out, line) => {
+        const main = out.findIndex((l) => /^\s*"main"\s*:.*,\s*$/.test(l))
+        if (!ready || main < 0 || out.some((l) => /^\s*"triggers"/.test(l))) return false
+        out.splice(main + 1, 0, `  ${line}`)
+        return true
+      },
+      has,
+      `a cron trigger${todo}`,
+    )
+  }
 
   // .env.example needs no anchor: missing keys are appended, under their comments.
   if (w.example?.length) {
