@@ -31,7 +31,10 @@ import {
   type ServerEvent,
   type ServerEventBus,
 } from "@modelcontextprotocol/server"
-import type { Context, Handler, Hono, MiddlewareHandler } from "hono"
+import { type Context, type Handler, Hono, type MiddlewareHandler } from "hono"
+import { bodyLimit } from "hono/body-limit"
+import { verifySharedToken } from "../auth/bearer.js"
+import { timingSafeEqual } from "../auth/session.js"
 import type { VerifiedToken } from "../oauth-rs/verify.js"
 import { type ResolveMcpServerOptions, resolveMcpServer } from "./server.js"
 
@@ -158,4 +161,57 @@ export function mountMcp(
   // Registered one by one; Hono runs same-route handlers in registration order.
   for (const m of middleware) app.on(methods, path, m)
   app.on(methods, path, mcpHandler(rest as McpHandlerOptions))
+}
+
+/**
+ * A whole app that serves MCP at `path` (default `/mcp`) and nothing else, for
+ * a process whose only HTTP surface is MCP, like a CLI's `mcp --http`. Serve
+ * `app.fetch` with any adapter. Every request is guarded:
+ *
+ * - the shared `token` as a bearer, on loopback too (401 otherwise);
+ *   `tokenHeader` names a second header that may carry it, for older clients;
+ * - a browser `Origin` must be this server's own host and port (403 otherwise):
+ *   the DNS-rebinding guard the MCP transport spec asks of a local server.
+ *   A request with no Origin (any non-browser client) passes;
+ * - bodies over `maxBodyBytes` (default 1 MiB) get 413.
+ */
+export function mcpApp(
+  options: McpHandlerOptions & {
+    token: string
+    path?: string
+    maxBodyBytes?: number
+    tokenHeader?: string
+  },
+): Hono {
+  const { token, path = "/mcp", maxBodyBytes = 1024 * 1024, tokenHeader, ...rest } = options
+  const text = (status: number, body: string, headers: Record<string, string> = {}) =>
+    new Response(body, { status, headers: { "content-type": "text/plain", ...headers } })
+  const guard: MiddlewareHandler = async (c, next) => {
+    const h = c.req.raw.headers
+    const alt = tokenHeader ? (h.get(tokenHeader) ?? "") : ""
+    if (!verifySharedToken(h, token) && !(alt && timingSafeEqual(alt, token)))
+      return text(401, "token required: send Authorization: Bearer <token>", {
+        "www-authenticate": "Bearer",
+      })
+    const origin = h.get("origin")
+    if (origin !== null) {
+      let ours = false
+      try {
+        ours = new URL(origin).host === h.get("host")
+      } catch {}
+      if (!ours) return text(403, "forbidden origin")
+    }
+    await next()
+  }
+  const app = new Hono()
+  app.onError((e) => text(500, `mcp error: ${e.message}`))
+  mountMcp(app, path, {
+    ...(rest as McpHandlerOptions),
+    middleware: [
+      guard,
+      bodyLimit({ maxSize: maxBodyBytes, onError: () => text(413, "body too large") }),
+    ],
+  })
+  app.all("*", () => text(404, `not found: the only path is ${path}`))
+  return app
 }
