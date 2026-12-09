@@ -63,7 +63,7 @@ Five modules wire Dobby Kit's server packages into an app made with
 | `auth` | `src/server/auth.ts` | stored sessions: `signIn`, `requireAuth`, `/api/sessions`; `SESSION_SECRET` |
 | `db` | `src/server/db.ts`, `schema.ts` | kit-db on D1 (binding `DB`): `dbFor`, a table, the audit log |
 | `admin` | `src/server/admin.ts` | `/api/admin` over the schema, deny by default; adds `auth` and `db` |
-| `payments` | `src/server/payments.ts` | Razorpay and Stripe, the webhook inbox at `/webhooks/:gateway`; their keys |
+| `payments` | `src/server/payments.ts` | Razorpay and Stripe, the webhook inbox at `/webhooks/:gateway`, retried by a cron every minute; their keys |
 | `notify` | `src/server/notify.ts` | a notifier with one template, unsubscribe and Resend webhook at `/notify` (outside `/api`, so CSRF does not block one-click unsubscribe); `API_URL`, `EMAIL_FROM`, `NOTIFY_SECRET`, Resend keys |
 
 Each adds an import and a `.route(...)` line to `src/app.ts` (before
@@ -71,6 +71,11 @@ Each adds an import and a `.route(...)` line to `src/app.ts` (before
 `.env.example`. Running it again adds nothing twice. Where the anchor is
 missing (an app not made from the template), it prints the lines to add by
 hand.
+
+`payments` also makes `paymentsCron` the `scheduled` handler in the Workers
+entry (`src/index.ts`) and adds a cron trigger to `wrangler.jsonc`. Without it a
+webhook that failed to apply is never retried. If your Worker already has
+`triggers`, it prints the line instead: add a frequent cron to your list.
 
 It then installs the npm packages the module needs with the app's package
 manager, read from its lockfile (`bun.lock`, `pnpm-lock.yaml`,
