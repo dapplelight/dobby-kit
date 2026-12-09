@@ -19,6 +19,7 @@
 import { csrf as honoCsrf } from "hono/csrf"
 import { createMiddleware } from "hono/factory"
 import { HTTPException } from "hono/http-exception"
+import { matchedRoutes } from "hono/route"
 import { ApiException } from "../http/errors.js"
 import { isCookieFree } from "./cookie-free.js"
 import { allowedOrigins, type CorsOptions } from "./cors.js"
@@ -34,7 +35,7 @@ export function csrfMiddleware(opts: CsrfOptions = {}) {
     if (/^Bearer\s/i.test(c.req.header("authorization") ?? "")) return next()
     // "ALL" entries are middleware. Every handler for this method must be
     // marked, so an app's own route on the same path keeps the check.
-    const handlers = c.req.matchedRoutes.filter((r) => r.method !== "ALL")
+    const handlers = matchedRoutes(c).filter((r) => r.method !== "ALL")
     if (handlers.length && handlers.every((r) => isCookieFree(r.handler))) return next()
     try {
       return await guard(c, next)

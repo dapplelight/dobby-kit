@@ -56,7 +56,7 @@ function apiApp(root: string, lockfile?: string): string {
     join(root, "package.json"),
     JSON.stringify({
       name: "api",
-      dependencies: { "@dobbykit/server": "^0.4.0", hono: "^4.13.8", zod: "^4.6.5" },
+      dependencies: { "@dobbykit/server": "^0.4.0", hono: "^5.0.0", zod: "^4.6.5" },
     }),
   )
   if (lockfile) writeFileSync(join(root, lockfile), "")

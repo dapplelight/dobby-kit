@@ -186,7 +186,7 @@ const TEMPLATE_DIRS: Record<Platform, string> = {
 // validation and exact Durable Object rate limiting already wired.
 const API_DEPS = {
   "@dobbykit/server": "^1.0.0",
-  hono: "^4.13.8",
+  hono: "^5.0.0",
   zod: "^4.6.7",
 }
 
