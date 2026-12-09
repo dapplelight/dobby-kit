@@ -12,7 +12,7 @@
 
 import { existsSync } from "node:fs"
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
-import { basename, join, resolve } from "node:path"
+import { basename, join, relative, resolve } from "node:path"
 import {
   cancel,
   confirm,
@@ -185,7 +185,7 @@ const TEMPLATE_DIRS: Record<Platform, string> = {
 // The api template: a Hono Worker with Dobby Kit's request id, error envelope,
 // validation and exact Durable Object rate limiting already wired.
 const API_DEPS = {
-  "@dobbykit/server": "^1.0.0",
+  "@dobbykit/server": "^1.1.0",
   hono: "^5.0.0",
   zod: "^4.6.7",
 }
@@ -203,6 +203,9 @@ const MCP_DEPS = {
 function applyMcp(text: string, mcp: boolean): string {
   return applyBlocks(text, new Set(mcp ? ["mcp"] : []))
 }
+
+// Hono CLI: lets a coding agent call the app without starting a server (AGENTS.md).
+const HONO_CLI_DEV_DEPS = { "@hono/cli": "^1.0.0" }
 
 const API_DEV_DEPS = {
   "@biomejs/biome": "^2.5.14",
@@ -317,7 +320,7 @@ const BASE: BaseDeps = {
   },
   api: {
     deps: { ...API_DEPS, "@dobbykit/db": "^1.0.0", "drizzle-orm": "^0.45.4" },
-    devDeps: { ...API_DEV_DEPS, "drizzle-kit": "^0.31.11" },
+    devDeps: { ...API_DEV_DEPS, ...HONO_CLI_DEV_DEPS, "drizzle-kit": "^0.31.11" },
   },
 }
 
@@ -920,7 +923,7 @@ async function main() {
       template === "api" ? { ...API_DEPS, ...(mcp ? MCP_DEPS : {}) } : { ...DEPS, ...I18N_DEPS },
     devDependencies:
       template === "api"
-        ? { ...API_DEV_DEPS, ...API_TARGETS[target].devDeps }
+        ? { ...API_DEV_DEPS, ...HONO_CLI_DEV_DEPS, ...API_TARGETS[target].devDeps }
         : { ...DEV_DEPS, ...PWA_DEV_DEPS },
     ...(template === "api" && API_TARGETS[target].engines
       ? { engines: API_TARGETS[target].engines }
@@ -977,6 +980,22 @@ async function main() {
       renderPlan(appName, parsed.describe.sentence, described, runner),
     )
     await writeFile(join(dest, "AGENTS.md"), renderAgents(appName, described, runner))
+  }
+  // Every app with an API gets Hono CLI's notes, the block `hono agent-init` writes.
+  const honoEntry = ["src/hono-cli.ts", "api/hono-cli.ts"]
+    .map((f) => join(apiDir, f))
+    .find((f) => existsSync(f))
+  if (honoEntry) {
+    const agents = join(dest, "AGENTS.md")
+    const before = existsSync(agents) ? `${await readFile(agents, "utf8")}\n` : `# ${appName}\n\n`
+    const bun = (template === "api" ? target : runtime) === "bun"
+    // Hono CLI bundles the entry with esbuild, which leaves bun:sqlite unresolved.
+    const flags = bun ? ` --runtime bun${composed ? " -e bun:sqlite" : ""}` : ""
+    const dir = relative(dest, apiDir)
+    await writeFile(
+      agents,
+      before + honoCliNotes(relative(apiDir, honoEntry) + flags, PM[pm].x, dir),
+    )
   }
   const steps = `cd ${name}\n  ${install}\n  ${run} dev`
   // Closes the picker's frame; the next steps below are printed as they always were.
@@ -1052,3 +1071,15 @@ main().catch((err: unknown) => {
   console.error(`\n  ${err instanceof Error ? err.message : String(err)}\n`)
   process.exit(1)
 })
+
+/** Hono CLI's AGENTS.md block, pointed at the app's CLI entry (run from `dir`). */
+function honoCliNotes(app: string, x: string, dir: string): string {
+  const from = dir ? ` From \`${dir}/\`:` : ""
+  return `<!-- hono-cli:start -->
+## Hono CLI
+
+- Verify API changes with Hono CLI instead of a browser, curl or a dev server.${from} \`${x} hono request /api/health ${app}\`, \`${x} hono batch - ${app}\` for flows. Run \`${x} hono --help\` first.
+- That entry runs the app over an in-memory store, so requests never touch real data.
+<!-- hono-cli:end -->
+`
+}
