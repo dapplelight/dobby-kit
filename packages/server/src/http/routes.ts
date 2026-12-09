@@ -12,6 +12,7 @@
 
 import { type Context, Hono } from "hono"
 import { ApiException } from "./errors.js"
+import { json } from "./json.js"
 
 /**
  *   GET /        the plan, features, limits and overrides in effect now
@@ -22,8 +23,8 @@ export function entitlementRoutes<R, U>(opts: {
   subject: (c: Context) => string | Promise<string>
 }) {
   return new Hono()
-    .get("/", async (c) => c.json(await opts.entitlements.get(await opts.subject(c))))
-    .get("/usage", async (c) => c.json(await opts.entitlements.usage(await opts.subject(c))))
+    .get("/", async (c) => json(c, await opts.entitlements.get(await opts.subject(c))))
+    .get("/usage", async (c) => json(c, await opts.entitlements.usage(await opts.subject(c))))
 }
 
 /**
@@ -33,7 +34,7 @@ export function flagRoutes<S, R>(opts: {
   flags: { all(subject: S): Promise<R> }
   subject: (c: Context) => S | Promise<S>
 }) {
-  return new Hono().get("/", async (c) => c.json(await opts.flags.all(await opts.subject(c))))
+  return new Hono().get("/", async (c) => json(c, await opts.flags.all(await opts.subject(c))))
 }
 
 /** For `hc<EntitlementRoutes<Resolved<typeof plans>, Usage>>`, imported with `import type`. */
@@ -71,10 +72,10 @@ export function approvalRoutes<R extends { principal: string | null }>(opts: {
     const done = await approvals[to](id, sub)
     if (!done)
       throw new ApiException(409, "This approval was already decided or has expired", "CONFLICT")
-    return c.json(done)
+    return json(c, done)
   }
   return new Hono()
-    .get("/", async (c) => c.json(await approvals.listPending(await opts.subject(c))))
+    .get("/", async (c) => json(c, await approvals.listPending(await opts.subject(c))))
     .post("/:id/approve", decide("approve"))
     .post("/:id/deny", decide("deny"))
 }
