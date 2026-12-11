@@ -120,7 +120,7 @@
     },
     "packages/cli": {
       "name": "@dobbykit/cli",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "bin": {
         "dobby-kit": "./dist/index.js",
       },
@@ -145,7 +145,7 @@
     },
     "packages/create-dobby-kit": {
       "name": "create-dobby-kit",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "bin": {
         "create-dobby-kit": "./src/index.ts",
       },
@@ -208,7 +208,7 @@
     },
     "packages/mcp": {
       "name": "@dobbykit/mcp",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "bin": {
         "kit-mcp": "./dist/bin.js",
         "dobby-kit-mcp": "./dist/bin.js",
