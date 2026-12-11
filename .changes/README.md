@@ -24,3 +24,9 @@ write `(minor)` or `(major)` after a name for more, e.g.
 "## Unreleased" (file-name order), deletes them, regenerates API.md, and starts
 the release, which publishes the new versions. PRs merged together ship in one
 release.
+
+An entry that is already under "## Unreleased" (or in another fragment) is a
+repeat. CI fails a fragment that holds only repeats and names it. If one reaches
+main anyway, it is deleted without being added or bumping a version. The fold
+also drops identical blocks already under "## Unreleased", keeping the newest.
+Blocks count as identical only when the heading and the text both match.
