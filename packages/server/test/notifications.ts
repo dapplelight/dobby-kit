@@ -591,6 +591,207 @@ const setup = (over: Partial<Parameters<typeof createNotifier>[0]> = {}) => {
   })
   return { n, sent, store, kv, events }
 }
+for (const write of [
+  "draft",
+  "history",
+  "commit",
+  "commit with failed read",
+  "job with failed read",
+] as const) {
+  const { get, set, delete: remove } = memoryKv()
+  const lostAck = new Error(`${write} write acknowledgement lost`)
+  const failConfirmation = write.endsWith("failed read")
+  let loseAck = true
+  let confirmationKey: string | undefined
+  const store = () =>
+    kvNotifyStore({
+      async get(key) {
+        if (key === confirmationKey) {
+          confirmationKey = undefined
+          throw new Error("confirmation read unavailable")
+        }
+        return get(key)
+      },
+      delete: remove,
+      async set(key, value, opts) {
+        await set(key, value, opts)
+        let step: typeof write | undefined
+        if (key.startsWith("dobbykit-notify:dl:")) step = "history"
+        if (key.startsWith("dobbykit-notify:d:")) {
+          step = JSON.parse(value).creating ? "draft" : failConfirmation ? write : "commit"
+        }
+        if (loseAck && step === write) {
+          loseAck = false
+          if (failConfirmation) confirmationKey = key
+          throw lostAck
+        }
+      },
+    })
+  const send = (notifier: ReturnType<typeof createNotifier>) =>
+    notifier.notify(
+      "u1",
+      "order.shipped",
+      { orderId: "A", url: "u" },
+      { channels: ["inApp"], idempotencyKey: "lost-ack" },
+    )
+  const deferred: Promise<unknown>[] = []
+  const messages: JobMessage[] = []
+  const notifier = () => {
+    const { n } = setup({ store: store(), defer: (work) => void deferred.push(work) })
+    const jobs =
+      write === "job with failed read"
+        ? createJobs({
+            jobs: [notifyJob(n, z)],
+            queue: { send: async (m) => void messages.push(m) },
+          })
+        : undefined
+    return { n, jobs }
+  }
+  const { n: first } = notifier()
+  const result = await send(first).catch((err: unknown) => err)
+  const { n: retry, jobs } = notifier()
+  if (write === "commit") {
+    ok(
+      "a confirmed commit queues delivery after its acknowledgement is lost",
+      Array.isArray(result) && result[0]?.status === "queued",
+    )
+  } else {
+    ok(`${write} write rejection reaches the caller`, result === lostAck)
+    if (!failConfirmation) {
+      ok(
+        `a draft left by a lost ${write} acknowledgement is hidden from history`,
+        (await retry.exportUser("u1")).deliveries.length === 0,
+      )
+    }
+    if (write === "commit with failed read") {
+      const results = (await Promise.all([send(retry), send(retry)])).flat()
+      ok(
+        "concurrent retries queue one local delivery after the failed confirmation read",
+        results.filter((r) => r.status === "queued").length === 1 && deferred.length === 1,
+      )
+    } else {
+      const [retried] = await send(retry)
+      ok(
+        `retry after a lost ${write} acknowledgement queues delivery`,
+        retried?.status === "queued",
+      )
+    }
+  }
+  await Promise.all(deferred)
+  if (jobs) {
+    await send(retry)
+    await Promise.all(deferred)
+    ok(
+      "a repeated handoff queues one job after the failed confirmation read",
+      messages.length === 1,
+    )
+    const [message] = messages
+    if (message) await jobs.handle(message)
+  }
+  const [duplicate] = await send(retry)
+  ok(
+    `delivery sends once after a lost ${write} acknowledgement`,
+    (await retry.inbox.list("u1")).items.length === 1,
+  )
+  ok(
+    `history contains one delivery after a lost ${write} acknowledgement`,
+    (await retry.exportUser("u1")).deliveries.length === 1,
+  )
+  ok(
+    `the same key still deduplicates after a lost ${write} acknowledgement`,
+    duplicate?.reason === "DUPLICATE",
+  )
+}
+// The first notifier dies right after staging the payload: its handoff never resumes.
+for (const atomic of [true, false]) {
+  const name = atomic ? "with incr" : "without incr"
+  const shared = memoryKv()
+  const kv = atomic ? shared : { get: shared.get, set: shared.set, delete: shared.delete }
+  let staged: () => void = () => {}
+  const died = new Promise<void>((resolve) => {
+    staged = resolve
+  })
+  const dying = {
+    ...kv,
+    async set(key: string, value: string, opts?: { ttlSeconds?: number }) {
+      await kv.set(key, value, opts)
+      if (key.startsWith("dobbykit-notify:pl:")) {
+        staged()
+        await new Promise(() => {})
+      }
+    },
+  }
+  let email = "old@x.io"
+  const deferred: Promise<unknown>[] = []
+  const notifier = (store: ReturnType<typeof kvNotifyStore>) =>
+    setup({ store, recipients: async () => ({ email }), defer: (work) => void deferred.push(work) })
+  const send = (n: ReturnType<typeof createNotifier>) =>
+    n.notify(
+      "u1",
+      "order.shipped",
+      { orderId: "A", url: "u" },
+      { channels: ["email"], idempotencyKey: "crash" },
+    )
+  void send(notifier(kvNotifyStore(dying)).n)
+  await died
+  const store = kvNotifyStore(kv)
+  const retry = notifier(store)
+  email = "new@x.io"
+  await store.suppress("email", "old@x.io", "hard_bounce")
+  const [early] = await send(retry.n)
+  ok(
+    `a retry leaves a live handoff on another notifier alone (${name})`,
+    early?.reason === "DUPLICATE" && deferred.length === 0,
+  )
+  const realNow = Date.now
+  Date.now = () => realNow() + 61_000
+  const [late] = await send(retry.n)
+  await Promise.all(deferred)
+  Date.now = realNow
+  ok(`a retry recovers a handoff that crashed after staging (${name})`, late?.status === "queued")
+  ok(
+    `the recovered email goes once, to the checked address (${name})`,
+    retry.sent.length === 1 && retry.sent[0]?.to === "new@x.io",
+  )
+  const record = await store.getDelivery(late?.deliveryId ?? "")
+  ok(
+    `the delivery record names the recovered address (${name})`,
+    record?.status === "sent" && record.to !== undefined && record.to.startsWith("n"),
+  )
+}
+{
+  // Workers KV can keep returning a cached miss right after a write.
+  const { get, set, delete: remove } = memoryKv()
+  const stale = async (key: string) => (key.includes(":hand:") ? null : get(key))
+  const { n, sent } = setup({ store: kvNotifyStore({ get: stale, set, delete: remove }) })
+  const [first] = await n.notify(
+    "u1",
+    "order.shipped",
+    { orderId: "A", url: "u" },
+    { channels: ["email"], idempotencyKey: "stale" },
+  )
+  await flush()
+  ok(
+    "a first send goes out when the lease is not yet readable",
+    first?.status === "queued" && sent.length === 1,
+  )
+}
+{
+  const { get, set, delete: remove } = memoryKv()
+  let seen: { status?: string; creating?: boolean } = {}
+  const { n } = setup({
+    store: kvNotifyStore({ get, set, delete: remove }),
+    enqueue: async (id) => {
+      seen = JSON.parse((await get(`dobbykit-notify:d:${id}`)) ?? "{}")
+    },
+  })
+  await n.notify("u1", "order.shipped", { orderId: "A", url: "u" }, { channels: ["email"] })
+  await flush()
+  ok(
+    "a queued job finds its delivery at the original key, as earlier releases read it",
+    seen.status === "queued" && !seen.creating,
+  )
+}
 {
   const { n, sent, events } = setup()
   const res = await n.notify("u1", "order.shipped", { orderId: "A1", url: "https://t/1" })
