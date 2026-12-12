@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: recover notification creation after a lost write acknowledgement
+
+- Retrying with the same key can finish an incomplete notification on a KV store without atomic increment.
+- Without a queue, a retry takes over a notification whose process stopped before sending, once 60 seconds have passed.
+- A retry sends to the address it just checked, not to an older one saved by the first call.
+
 ### server: retrying a notification recovers a failed payload write without a queue
 
 On a notifier with no external queue, calling `notify` again with the same
