@@ -346,3 +346,61 @@ secrets signs with each, for rotation. `generateWebhookSecret()` makes a
 `whsec_` secret. Timestamps further than 5 minutes from now fail
 (`toleranceSeconds`). `headerPrefix: "svix"` verifies Svix and Resend.
 kit-db's `createWebhooks` sends with it.
+
+## Media: prepare and compare photos
+
+`@dobbykit/lib/media` runs in a browser window or worker. It needs
+`createImageBitmap` and `OffscreenCanvas`.
+
+```ts
+import { analyzePhoto, fingerprintDistance, preparePhoto } from "@dobbykit/lib/media"
+
+const { blob, width, height } = await preparePhoto(file, { type: "image/webp" })
+const a = await analyzePhoto(file)
+const b = await analyzePhoto(otherFile)
+fingerprintDistance(a.fingerprint, b.fingerprint) // 0 to 64; the app picks the threshold
+```
+
+`preparePhoto` defaults: `maxWidth` and `maxHeight` 2048, `type` `"image/jpeg"`,
+`quality` 0.85. Proportions are kept (to the nearest pixel) and nothing is
+upscaled.
+
+- Orientation: the EXIF rotation is applied to the pixels, so sizes are as the
+  photo is viewed. The output carries no EXIF (no location, no camera data).
+- Alpha: JPEG output and all analysis put transparent areas on white. WebP
+  output keeps alpha.
+- Animation: one still frame is used; the output is never animated.
+
+Errors are `MediaError` with a `code`:
+
+| code | when |
+|---|---|
+| `unsupported-format` | the file's type is not `image/*`, the output type is not JPEG or WebP, or this browser cannot encode it |
+| `decode-failed` | the browser cannot read the image: damaged, a format it lacks (HEIC in most browsers), or no `createImageBitmap` |
+| `encode-failed` | the canvas could not produce a file |
+
+Scores are computed on a copy at most 256 px on a side:
+
+- `fingerprint`: 64-bit difference hash, 16 hex characters. Good for resized or
+  re-saved copies and small exposure changes; crops and rotations change it.
+  Browsers scale differently, so compare fingerprints with a distance, not `===`.
+- `blur`: variance of the Laplacian. Lower is blurrier. It depends on the
+  subject, so compare similar shots only.
+- `brightness`: mean luma from 0 (black) to 1 (white).
+
+`analyzePixels`, `fingerprint`, `blurScore` and `brightnessScore` do the same
+work on raw RGBA pixels, with no browser APIs.
+
+### Screenshot hint
+
+Off by default. `analyzePhoto(file, { screenshotHint: true })` adds
+`screenshot: { likely, signals }`. `likely` needs at least two of:
+
+- `png`: the file is a PNG.
+- `flat-areas`: at least 60% of side-by-side pixels have the same brightness.
+- `screen-shape`: the long side is at least 1.6 times the short side.
+
+It can be wrong both ways: a PNG drawing, a document scan or a wide photo of a
+plain wall or sky can match; a screenshot of a photo or video, a tablet
+screenshot (4:3) or one saved as JPEG can miss. Do not delete or hide a photo
+on this alone.

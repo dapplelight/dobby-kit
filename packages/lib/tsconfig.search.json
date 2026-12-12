@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "types": ["bun"] },
-  "include": ["src/search", "test/search"]
+  "include": ["src/search", "test/search", "test/media.test.ts"]
 }
