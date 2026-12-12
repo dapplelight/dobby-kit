@@ -103,6 +103,29 @@ try {
   const OLD = "### signet-db, create-signet-app: old branch\n" // legacy-name
   frag("h.md", OLD)
   ok("names from before the rename still resolve", run("--check").status === 0)
+
+  for (const f of ["a", "b", "c", "d", "e", "g", "h"]) rmSync(join(tmp, ".changes", `${f}.md`))
+  writeFileSync(
+    join(tmp, "CHANGELOG.md"),
+    "# Changelog\n\n## Unreleased\n\n### kit-db: ledger\n\n- x\n",
+  )
+  frag("again.md", "### kit-db: ledger\n\n- x\n")
+  frag("new.md", "### kit-server: another fix\n\n- s\n")
+  git("add", "-A")
+  git("commit", "-q", "-m", "chore: release, fold changelog fragments, regenerate API.md [skip ci]")
+  const dbBefore = version("db")
+  const rerun = spawnSync("bun", [join(ROOT, "scripts/bump.ts")], {
+    env: {
+      ...process.env,
+      CHANGES_ROOT: tmp,
+      BUMP_PUBLISHED: JSON.stringify({ "@dobbykit/server": [version("server")] }),
+    },
+    encoding: "utf8",
+  })
+  ok(
+    "a repeated fragment bumps nothing, a new one still does",
+    rerun.status === 0 && version("db") === dbBefore && version("server") === "0.6.3",
+  )
 } finally {
   rmSync(tmp, { recursive: true, force: true })
 }
