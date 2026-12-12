@@ -5,6 +5,13 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: retrying a notification recovers a failed payload write without a queue
+
+On a notifier with no external queue, calling `notify` again with the same
+idempotency key now delivers a notification whose payload could not be saved
+the first time. Before, the retry was reported as `DUPLICATE` and nothing was
+sent. Only that failure is recovered, and only when no send was attempted.
+
 ### cli: the payments module retries failed webhooks
 
 - `add payments` now sets `paymentsCron` as the Worker's `scheduled` handler and adds a one-minute cron trigger to `wrangler.jsonc`. Before, a webhook that failed to apply was never retried.
@@ -549,18 +556,6 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
   `hsl()` colour. Optional tokens a theme does not set are still skipped.
 - The last declaration of a block is read even without a semicolon.
 
-### signet-ui: Checkbox runs on UI SDK
-
-- `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.
-
-### signet-ui: Popover runs on UI SDK
-
-- `Popover`, `PopoverTrigger`, `PopoverContent` and `PopoverAnchor` now use UI SDK's popover behaviour instead of `@radix-ui/react-popover`. Same exports, `asChild` on trigger and anchor, `open`, `defaultOpen`, `onOpenChange`, `align`, `side`, `sideOffset`, `data-state` (`open` / `closed`), `data-side`, and focus goes to the first tabbable thing inside (text fields get selected) like before. Not carried over: Radix-only content props (`onOpenAutoFocus`, `onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `forceMount`, `avoidCollisions`). The popover is positioned to a fraction of a pixel instead of a whole one.
-
-### signet-ui: Tooltip runs on UI SDK
-
-- `Tooltip`, `TooltipTrigger`, `TooltipContent` and `TooltipProvider` now use UI SDK's tooltip behaviour instead of `@radix-ui/react-tooltip`. Same exports, `asChild`, `delayDuration` (also from `TooltipProvider`), `side`, `align`, `sideOffset`, `open`, `defaultOpen` and `onOpenChange`; `data-state` is `delayed-open` or `closed`, `data-side` and `data-align` are kept. Not carried over: `skipDelayDuration` and `disableHoverableContent` on the provider. The closed tooltip stays in the page, hidden, so it can describe its trigger (query it by role, not by text). The content is positioned to a fraction of a pixel instead of a whole one.
-
 ### signet-server, signet-lib, signet-mcp and create-signet-app: examples no longer hardcode the client IP trust setting
 
 - The docs, READMEs, doc comments and the MCP rate-limit fix now pass one named `TRUST` value instead of `"cloudflare"`, with a comment on when to pick each option. It starts at `"none"`, which believes no header, so set it for your host. No code behaviour changes.
@@ -572,18 +567,6 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
 ### signet-tokens (minor): motion values in the theme contract
 
 - The contract now requires `--duration-fast`, `--duration-base`, `--duration-slow`, `--motion-distance` and `--motion-stagger` (83 required variables). Both bundled themes set them; a custom theme must add the two new ones. `./native` returns them as `motion`. The reduced-motion rule in `base.css` zeroes the distance and stagger.
-
-### signet-ui: Checkbox runs on UI SDK
-
-- `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.
-
-### signet-ui: Tooltip runs on UI SDK
-
-- `Tooltip`, `TooltipTrigger`, `TooltipContent` and `TooltipProvider` now use UI SDK's tooltip behaviour instead of `@radix-ui/react-tooltip`. Same exports, `asChild`, `delayDuration` (also from `TooltipProvider`), `side`, `align`, `sideOffset`, `open`, `defaultOpen` and `onOpenChange`; `data-state` is `delayed-open` or `closed`, `data-side` and `data-align` are kept. Not carried over: `skipDelayDuration` and `disableHoverableContent` on the provider. The closed tooltip stays in the page, hidden, so it can describe its trigger (query it by role, not by text). The content is positioned to a fraction of a pixel instead of a whole one.
-
-### signet-ui: Checkbox runs on UI SDK
-
-- `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.
 
 ### signet-ai: a call over its `maxCostUsd` cap is cached before it is refused
 
@@ -1566,27 +1549,6 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 - `./components/chart` now targets recharts 3 (peer `>=3.8 <4`, the release that added the `useXAxisScale` / `useYAxisScale` hooks the bar shape uses), matching shadcn's current chart. Tooltip and legend content props are typed from recharts 3's `DefaultTooltipContentProps` and `DefaultLegendContentProps`; `ChartContainer` passes an `initialDimension` to `ResponsiveContainer`.
 - Charts look exactly as on recharts 2 (before/after screenshots identical to the pixel in every theme, light and dark). `ChartContainer` gives each plain `<Bar>` a shape that keeps recharts 2's whole-pixel bar widths (recharts 3 rounds where 2 floored) and its full-precision corners, and styles recharts 3's axis tick labels with the theme's muted ink. Bars with their own `shape`, and charts with `barSize` / `maxBarSize`, are left to recharts.
 - Migrating: upgrade the app's `recharts` to 3. Custom tooltip content that read `payload` or `label` from `TooltipProps` should take `TooltipContentProps`.
-
-### signet-ui: admin screen from the schema
-
-- New `@dapplelight/signet-ui/screens/admin-screens`: `AdminScreen`, an admin
-  panel generated from signet-db's `defineAdmin` metadata, served by
-  signet-server's `adminRoutes`. Table list; server-side sort, typed filters
-  (`{ column: { op: value } }` chips), text search and cursor pages; a
-  soft-deleted toggle; a record panel whose form is built from the column
-  types (enum, boolean, number, money, date, JSON, text) with server field
-  errors on the fields; create, bulk delete, row actions with confirmation,
-  and the audit trail from an `auditLog()` table.
-- `createAdminApi({ baseUrl, fetch, headers })` implements `AdminApi` over
-  fetch; failures become `AdminApiError` with `fieldErrors`.
-- Parts are exported (`AdminPanel`, `AdminNav`, `AdminHeader`,
-  `AdminToolbar`, `AdminFilterButton`, `AdminTable`, `AdminRowActions`,
-  `AdminPager`, `AdminRecordSheet`, `AdminRecordForm`, `AdminAuditTrail`)
-  with `useAdmin()`; every string is in `DEFAULT_ADMIN_LABELS` and the
-  `labels` prop; `className` on every part, `classNames` on the screen,
-  `render` swaps part elements, `renderCell` / `renderField` replace cells and
-  fields; the open table and record are controlled or uncontrolled.
-- signet-mcp indexes `screens/` exports for `compose_component`.
 
 ### signet-test: new package (private until published)
 
