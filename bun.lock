@@ -120,7 +120,7 @@
     },
     "packages/cli": {
       "name": "@dobbykit/cli",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "bin": {
         "dobby-kit": "./dist/index.js",
       },
@@ -145,7 +145,7 @@
     },
     "packages/create-dobby-kit": {
       "name": "create-dobby-kit",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "bin": {
         "create-dobby-kit": "./src/index.ts",
       },
@@ -208,7 +208,7 @@
     },
     "packages/mcp": {
       "name": "@dobbykit/mcp",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "bin": {
         "kit-mcp": "./dist/bin.js",
         "dobby-kit-mcp": "./dist/bin.js",
@@ -264,7 +264,7 @@
     },
     "packages/server": {
       "name": "@dobbykit/server",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "bin": {
         "dobby-kit-doctor": "./dist/doctor/cli.js",
       },
@@ -273,14 +273,14 @@
         "@modelcontextprotocol/server": "^2.4.0",
         "@opentelemetry/api": "^1.10.0",
         "@types/node": "^26.6.6",
-        "hono": "^4.13.8",
+        "hono": "^5.0.0",
         "typescript": "^7.0.2",
         "zod": "^4.6.7",
       },
       "peerDependencies": {
         "@modelcontextprotocol/server": "^2.4.0",
         "@opentelemetry/api": "^1.9.0",
-        "hono": ">=4.0.0",
+        "hono": "^4.13.8 || ^5.0.0",
         "zod": "^4.6.7",
       },
       "optionalPeers": [
@@ -305,7 +305,7 @@
     },
     "packages/test": {
       "name": "@dobbykit/test",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "devDependencies": {
         "@dobbykit/db": "^1.0.0",
         "@dobbykit/payments": "^1.0.0",
@@ -442,6 +442,9 @@
         "zod",
       ],
     },
+  },
+  "patchedDependencies": {
+    "@ui-sdk/core@0.1.0-beta.2": "patches/@ui-sdk%2Fcore@0.1.0-beta.2.patch",
   },
   "packages": {
     "@ai-sdk/gateway": ["@ai-sdk/gateway@4.0.149", "", { "dependencies": { "@ai-sdk/provider": "4.0.39", "@ai-sdk/provider-utils": "5.0.82", "@vercel/oidc": "3.2.0" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-xUDEBEU/3I4+8vAKomK3qCIIYHlWv0YF23EWxO+Th6lVAGWYNcdVn5uj5cV5Zp6W1PGdBVT+MQqO9sNoY3fY/g=="],
@@ -1450,7 +1453,7 @@
 
     "hermes-compiler": ["hermes-compiler@260318099.0.5", "", {}, "sha512-4Gze+pGTGTUBRmnv6LtdOMo6ZzMMh3hEkvDiWzvuNL5LM0EO5YGhr8xh3fRjFaEqReUwEGjJGcGgEPFe9+E6Gw=="],
 
-    "hono": ["hono@4.13.8", "", {}, "sha512-/Gng7NfoykZl2pjukW5Z6+8Yxm3BPRf86GTbQnt0SbySkvax4fyL4H3HhY1cCpBGmiW9XDRFzRV+CXK2W8QudQ=="],
+    "hono": ["hono@5.0.0", "", {}, "sha512-+EP4+PFiq78pifh+iQKBQFkavoP37i+ZAPaV1cVdU+fpBRe25Sp1M2pwZb01Ixt5d3GL5Hndtv9V9pGHgw7hxw=="],
 
     "html-url-attributes": ["html-url-attributes@3.0.1", "", {}, "sha512-ol6UPyBWqsrO6EJySPz2O7ZSr856WDrEzM5zMqp+FJJLGMW35cLYmmZnl0vztAZxRUoNZJFTCohfjuIJ8I4QBQ=="],
 

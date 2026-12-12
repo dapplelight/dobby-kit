@@ -51,7 +51,7 @@ export async function parseBody<T>(c: Context, schema: z.ZodType<T>): Promise<T>
  */
 export function parseQuery<T>(c: Context, schema: z.ZodType<T>): T {
   const query = Object.fromEntries(
-    Object.entries(c.req.queries()).map(([k, v]) => [k, v.length === 1 ? v[0] : v]),
+    Object.entries(c.req.queries()).map(([k, v]) => [k, v?.length === 1 ? v[0] : v]),
   )
   const result = schema.safeParse(query)
   if (!result.success) fail(result)

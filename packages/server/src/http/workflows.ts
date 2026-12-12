@@ -28,6 +28,7 @@
 
 import { type Context, Hono } from "hono"
 import { ApiException } from "./errors.js"
+import { json } from "./json.js"
 
 type RunLike = { id: string; createdBy: string | null }
 type StepLike = { approvers: string[] | null }
@@ -110,7 +111,7 @@ export function workflowRoutes<Run extends RunLike, Step extends StepLike, Decis
       const done = await wf.decide(runId, stepId, { by: sub, approved, reason })
       if (!done)
         throw new ApiException(409, "This step was already decided or timed out", "CONFLICT")
-      return c.json(done)
+      return json(c, done)
     } catch (e) {
       if (dbError(e, "NOT_FOUND")) throw new ApiException(404, "No such approval step", "NOT_FOUND")
       if (dbError(e, "FORBIDDEN"))
@@ -129,8 +130,8 @@ export function workflowRoutes<Run extends RunLike, Step extends StepLike, Decis
         ...(q.before ? { before: q.before } : {}),
         ...(limit && Number.isFinite(limit) ? { limit } : {}),
       }
-      if (await isAdmin(c)) return c.json(await wf.list(filter))
-      return c.json(await wf.list({ ...filter, createdBy: await opts.subject(c) }))
+      if (await isAdmin(c)) return json(c, await wf.list(filter))
+      return json(c, await wf.list({ ...filter, createdBy: await opts.subject(c) }))
     })
     .post("/runs", async (c) => {
       const b = await body(c)
@@ -138,7 +139,8 @@ export function workflowRoutes<Run extends RunLike, Step extends StepLike, Decis
       const allowed = opts.canStart ? await opts.canStart(c, name) : await isAdmin(c)
       if (!allowed) throw new ApiException(403, "You may not start this workflow", "FORBIDDEN")
       try {
-        return c.json(
+        return json(
+          c,
           await wf.start(name, b.input ?? null, { createdBy: await opts.subject(c) }),
           201,
         )
@@ -149,7 +151,7 @@ export function workflowRoutes<Run extends RunLike, Step extends StepLike, Decis
     })
     .get("/runs/:id", async (c) => {
       const { run, steps } = await visible(c, c.req.param("id"))
-      return c.json({ run, steps })
+      return json(c, { run, steps })
     })
     .post("/runs/:id/cancel", async (c) => {
       const { run, sub } = await visible(c, c.req.param("id"))
@@ -157,7 +159,7 @@ export function workflowRoutes<Run extends RunLike, Step extends StepLike, Decis
         throw new ApiException(403, "Only the starter or an admin can cancel this run", "FORBIDDEN")
       if (!(await wf.cancel(run.id, { by: sub })))
         throw new ApiException(409, "This run has already ended", "CONFLICT")
-      return c.json({ cancelled: true })
+      return json(c, { cancelled: true })
     })
     .post("/runs/:id/steps/:step/approve", decide(true))
     .post("/runs/:id/steps/:step/reject", decide(false))
@@ -166,9 +168,9 @@ export function workflowRoutes<Run extends RunLike, Step extends StepLike, Decis
       const b = await body(c)
       const name = str(b.name, "name", true) as string
       const runId = str(b.runId, "runId")
-      return c.json(await wf.sendEvent(name, b.payload, runId ? { runId } : {}))
+      return json(c, await wf.sendEvent(name, b.payload, runId ? { runId } : {}))
     })
-    .get("/approvals", async (c) => c.json(await wf.pendingApprovals(await opts.subject(c))))
+    .get("/approvals", async (c) => json(c, await wf.pendingApprovals(await opts.subject(c))))
 }
 
 /** For `hc<WorkflowRoutes<WorkflowRun, WorkflowStep, ApprovalDecision, PendingWorkflowApproval>>` with kit-db's types, imported with `import type`. */

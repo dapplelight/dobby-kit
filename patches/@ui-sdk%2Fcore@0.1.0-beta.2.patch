@@ -1,0 +1,190 @@
+diff --git a/dist/foundation/motion/machine.d.ts b/dist/foundation/motion/machine.d.ts
+index a17e12ea510e483ba447cfeaed923ebe56c3c556..9c1519991da772dac26cb27220f0ae45d59c2622 100644
+--- a/dist/foundation/motion/machine.d.ts
++++ b/dist/foundation/motion/machine.d.ts
+@@ -48,6 +48,8 @@ type SheetEvent = {
+  | {
+     type: "rest";
+     extent: number;
++    /** Whether a finger or a wheel drove the scroll. */
++    gesture: boolean;
+ }
+ /** Settle on a snap point, like a handle press, a controller or new geometry. `reason` comes back on the snap effect. */
+  | {
+diff --git a/dist/foundation/motion/machine.js b/dist/foundation/motion/machine.js
+index abb4bc816797d6df21584faf986d15a6bccf5c42..daf290c0024e4633f1e5965e42b6d6a72ab9f887 100644
+--- a/dist/foundation/motion/machine.js
++++ b/dist/foundation/motion/machine.js
+@@ -74,7 +74,8 @@ function onDown(state, event, config) {
+     anchorY: event.y,
+     anchorExtent: unconstrainExtent(extent, config),
+     lastY: event.y,
+-    isScrollingContent: false
++    isScrollingContent: false,
++    resume: state.targetIndex >= 0 ? { index: state.targetIndex, x: event.x, y: event.y, slop } : void 0
+   };
+   return {
+     state: dragging,
+@@ -133,7 +134,9 @@ function startDragging(state, y) {
+     isScrollingContent: false
+   };
+ }
+-function drag(state, event, config) {
++function drag(from, event, config) {
++  const { resume } = from;
++  const state = resume && Math.max(Math.abs(event.x - resume.x), Math.abs(event.y - resume.y)) >= resume.slop ? { ...from, resume: void 0 } : from;
+   const delta = state.lastY - event.y;
+   const anchor = state.isScrollingContent ? { anchorY: state.lastY, anchorExtent: state.extent } : state;
+   const fingerExtent = anchor.anchorExtent + (anchor.anchorY - event.y);
+@@ -171,6 +174,14 @@ function onUp(state, event, config) {
+   if (state.phase !== "dragging") {
+     return { state, effects: none };
+   }
++  if (state.resume) {
++    return settleTo({ ...state, restingIndex: state.resume.index }, config, {
++      targetIndex: state.resume.index,
++      motion: { extent: state.extent, velocity: 0 },
++      time: event.time,
++      reason: "imperative"
++    });
++  }
+   const released = config.contentScroll?.release(state, event, config);
+   if (released) {
+     return released;
+@@ -228,10 +239,14 @@ function onSettled(state) {
+ }
+ function onRest(state, event, config) {
+   if (event.extent < 1 && config.dismissible) {
+-    return {
+-      state: initialState(0, -1),
+-      effects: [{ type: "dismiss", reason: "swipe" }]
+-    };
++    if (event.gesture) {
++      return {
++        state: initialState(0, -1),
++        effects: [{ type: "dismiss", reason: "swipe" }]
++      };
++    }
++    const index = state.restingIndex;
++    return { state: initialState(index < 0 ? 0 : config.snapPoints[index].extent, index), effects: none };
+   }
+   const index = nearestIndex(snapExtents(config), event.extent);
+   const effects = index === state.restingIndex ? [] : [{ type: "snap", id: config.snapPoints[index].id, reason: "swipe" }];
+diff --git a/dist/foundation/popups/sheet-pointer.js b/dist/foundation/popups/sheet-pointer.js
+index 0e84758fcf75f459156d6b087061b65f2910df68..ea1a7c3c11a9d935d363f3e5242fd330550ce8d0 100644
+--- a/dist/foundation/popups/sheet-pointer.js
++++ b/dist/foundation/popups/sheet-pointer.js
+@@ -271,7 +271,7 @@ function createPointerDriver(options) {
+     return context && { atStart: context.atStart, atEnd: context.atEnd };
+   }
+   function onTouchStart(event) {
+-    if (touch || event.touches.length > 1 || closing) {
++    if (touch || event.touches.length > 1 || closing || fade) {
+       return;
+     }
+     if (!options.owns(event.target) || isIgnored(event.target)) {
+@@ -374,7 +374,7 @@ function createPointerDriver(options) {
+     return null;
+   }
+   function onPointerDown(event) {
+-    if (event.pointerType === "touch" || event.button !== 0 || pointerId !== null || closing) {
++    if (event.pointerType === "touch" || event.button !== 0 || pointerId !== null || closing || fade) {
+       return;
+     }
+     const target = event.target;
+diff --git a/dist/foundation/popups/sheet-scroll-snap.js b/dist/foundation/popups/sheet-scroll-snap.js
+index 8c25173613dcc2ec0bbd774a1c80aac0686ae848..dff014a1c22717d4207af89fb7825fbf2dee46a2 100644
+--- a/dist/foundation/popups/sheet-scroll-snap.js
++++ b/dist/foundation/popups/sheet-scroll-snap.js
+@@ -23,6 +23,9 @@ function createScrollSnapDriver(options) {
+   let markers = [];
+   let flip = null;
+   let touching = false;
++  let scrolledByGesture = false;
++  let gesture = false;
++  let gestureTimer = 0;
+   let restMissed = false;
+   let dragging = false;
+   let closing = null;
+@@ -64,7 +67,9 @@ function createScrollSnapDriver(options) {
+       { passive: true }
+     ),
+     on(host, "touchend", onTouchEnd, { passive: true }),
+-    on(host, "touchcancel", onTouchEnd, { passive: true })
++    on(host, "touchcancel", onTouchEnd, { passive: true }),
++    on(host, "touchmove", onGesture, { passive: true }),
++    on(host, "wheel", onGesture, { passive: true })
+   ];
+   const visibility = new IntersectionObserver(onVisibility, {
+     root: host,
+@@ -100,6 +105,9 @@ function createScrollSnapDriver(options) {
+     if (flip || closing) {
+       return;
+     }
++    if (touching || gesture) {
++      scrolledByGesture = true;
++    }
+     if (caught && touching && Math.abs(host.scrollTop - caught.offsetTop) > 1) {
+       releaseCatch();
+     }
+@@ -114,12 +122,22 @@ function createScrollSnapDriver(options) {
+       restTimer = view.setTimeout(onRest, restTimeout);
+     }
+   }
++  function onGesture() {
++    gesture = true;
++    view.clearTimeout(gestureTimer);
++    if (!touching) {
++      gestureTimer = view.setTimeout(() => gesture = false, restTimeout);
++    }
++  }
+   function followScroll() {
+     frame = 0;
+     options.onFrame(scrollExtent());
+   }
+   function onTouchEnd() {
+     touching = false;
++    if (gesture) {
++      onGesture();
++    }
+     setDragging(false);
+     if (caught) {
+       releaseCatch();
+@@ -154,7 +172,11 @@ function createScrollSnapDriver(options) {
+       return;
+     }
+     const config = options.config();
+-    const result = next(state, { type: "rest", extent: scrollExtent() }, config);
++    const resting = config.snapPoints.find((point) => point.id === targetId);
++    if (!scrolledByGesture && resting && scrollExtent() < config.snapPoints[0].extent - 1) {
++      return animateTo(resting.extent, scrollExtent(), performance.now(), () => settle(resting.id));
++    }
++    const result = next(state, { type: "rest", extent: scrollExtent(), gesture: scrolledByGesture }, config);
+     state = result.state;
+     for (const effect of result.effects) {
+       if (effect.type === "snap") {
+@@ -168,7 +190,7 @@ function createScrollSnapDriver(options) {
+   }
+   function onVisibility(entries) {
+     const entry = entries[entries.length - 1];
+-    if (entry.isIntersecting || flip || closing || targetId === null || !options.config().dismissible) {
++    if (entry.isIntersecting || !scrolledByGesture || flip || closing || targetId === null || !options.config().dismissible) {
+       return;
+     }
+     closing = "swipe";
+@@ -233,6 +255,7 @@ function createScrollSnapDriver(options) {
+     const index = config.snapPoints.findIndex((point) => point.id === id);
+     state = initialState(config.snapPoints[index].extent, index);
+     targetId = id;
++    scrolledByGesture = false;
+     host.style.pointerEvents = options.isInteractive(id) ? "none" : "auto";
+     const atLargest = index === config.snapPoints.length - 1;
+     for (const area of scrollAreas) {
+@@ -351,6 +374,7 @@ function createScrollSnapDriver(options) {
+       stopFlip();
+       releaseCatch();
+       view.clearTimeout(restTimer);
++      view.clearTimeout(gestureTimer);
+       if (frame) {
+         view.cancelAnimationFrame(frame);
+       }

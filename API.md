@@ -190,7 +190,7 @@ Dobby Kit backend primitives. Auth first.
 | `@dobbykit/server/jobs` | parseCron, cronMatches, defineSchedule, runDueSchedules, cloudflareScheduled, startScheduler, … | re-exports cron, jobs, runtimes, tools |
 | `@dobbykit/server/mcp` | toolResult, toMcpTool, defineTool, createMcpServer, resolveMcpServer, ToolAnnotations, … | re-exports server |
 | `@dobbykit/server/mcp/client` | McpClientError, createMcpClient, McpClientOptions, McpToolInfo, McpCallResult, McpClient | Call a remote MCP server's tools over streamable HTTP with a bearer token: list tools, call one, get a typed result |
-| `@dobbykit/server/mcp/hono` | createMcpChanges, mcpHandler, mountMcp, McpChanges, McpHandlerOptions | Serve MCP over streamable HTTP from a Hono route |
+| `@dobbykit/server/mcp/hono` | createMcpChanges, mcpHandler, mountMcp, mcpApp, McpChanges, McpHandlerOptions | Serve MCP over streamable HTTP from a Hono route |
 | `@dobbykit/server/middleware` | allowedOrigins, corsMiddleware, CorsOptions, csrfMiddleware, CsrfOptions, maintenanceMode, … | re-exports cors, csrf, maintenance, rate-limit, request-id, secure-headers |
 | `@dobbykit/server/middleware/cors` | allowedOrigins, corsMiddleware, CorsOptions | CORS |
 | `@dobbykit/server/middleware/csrf` | csrfMiddleware, CsrfOptions | CSRF guard for cookie-authenticated APIs |

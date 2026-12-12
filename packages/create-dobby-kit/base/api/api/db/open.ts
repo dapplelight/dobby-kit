@@ -22,7 +22,7 @@ const MIGRATIONS = join(import.meta.dirname, "../../drizzle")
  * Open (or create) the database and bring it up to date. `query` runs raw SQL
  * with `?` placeholders, for kit-payments' store.
  */
-export function openDb(path: string): {
+export function openDb(path: string, migrationsFolder = MIGRATIONS): {
   db: Db
   query: (sql: string, params: unknown[]) => Record<string, unknown>[]
 } {
@@ -44,7 +44,7 @@ export function openDb(path: string): {
   })
   // !bun:end
   // Your tables: the migrations drizzle-kit writes from api/db/schema.ts.
-  migrate(db.orm, { migrationsFolder: MIGRATIONS })
+  migrate(db.orm, { migrationsFolder })
   // payments:begin
   // kit-payments' webhook inbox, payment records and ledger: its own
   // CREATE TABLE IF NOT EXISTS statements, versioned with the package.

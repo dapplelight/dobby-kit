@@ -7,7 +7,7 @@
     "dev": "bun run sync && next dev",
     "build": "bun run sync && next build",
     "start": "serve out",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "bun run sync && next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@autoform/react": "5.0.0",
