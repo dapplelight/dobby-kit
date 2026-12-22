@@ -5,6 +5,10 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### db (minor): SQLite migrations and busy retries
+
+- Added `migrateSqlite` and `retrySqliteBusy` to `@dobbykit/db/sqlite` for Bun apps that share a database between processes.
+
 ### server: recover notification creation after a lost write acknowledgement
 
 - Retrying with the same key can finish an incomplete notification on a KV store without atomic increment.
