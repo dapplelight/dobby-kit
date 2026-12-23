@@ -26,7 +26,7 @@
         "@autoform/zod": "6.0.0",
         "@dobbykit/tokens": "workspace:*",
         "@dobbykit/ui": "workspace:*",
-        "@tanstack/react-hotkeys": "0.27.0",
+        "@tanstack/react-hotkeys": "^1.1.0",
         "@tanstack/react-table": "^9.3.1",
         "@tiptap/extension-link": "3.34.0",
         "@tiptap/extension-mention": "3.34.0",
@@ -160,7 +160,7 @@
     },
     "packages/db": {
       "name": "@dobbykit/db",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "bin": {
         "dobby-kit-db-check": "./dist/migrations/cli.js",
       },
@@ -264,7 +264,7 @@
     },
     "packages/server": {
       "name": "@dobbykit/server",
-      "version": "1.1.0",
+      "version": "1.1.2",
       "bin": {
         "dobby-kit-doctor": "./dist/doctor/cli.js",
       },
@@ -367,7 +367,7 @@
         "@legendapp/list": "^3.9.3",
         "@pierre/diffs": "^1.7.2",
         "@tanstack/react-form": "^1.33.5",
-        "@tanstack/react-hotkeys": "0.27.0",
+        "@tanstack/react-hotkeys": "^1.1.0",
         "@tanstack/react-table": "^9.3.1",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
@@ -398,7 +398,7 @@
         "@legendapp/list": "^3.9.3",
         "@pierre/diffs": "^1.7.2",
         "@tanstack/react-form": "^1.0.0",
-        "@tanstack/react-hotkeys": ">=0.27.0 <0.28.0",
+        "@tanstack/react-hotkeys": ">=1.0.0 <2.0.0",
         "@tanstack/react-table": ">=9.0.0",
         "@tiptap/extension-link": ">=3.34.0 <4",
         "@tiptap/extension-mention": ">=3.34.0 <4",
@@ -895,7 +895,7 @@
 
     "@tanstack/form-core": ["@tanstack/form-core@1.33.5", "", { "dependencies": { "@tanstack/devtools-event-client": "^0.4.1", "@tanstack/pacer-lite": "^0.1.1", "@tanstack/store": "^0.11.0" } }, "sha512-3dfx9MBP0aq5sXKteikG629X9oviptrQj0IFRk9YGcb+lB7Kv5x8S17oOSk1wUWgjQZ4xVJEMbKwOAODymocgA=="],
 
-    "@tanstack/hotkeys": ["@tanstack/hotkeys@0.32.0", "", {}, "sha512-RofohKwXpAtnySoa/sXCWjkA3fyWn8AKcxXO6/Uc/r+ufNiMAyYSmwpVmT7L9hzRNta9ai10Y2soKKfmK5tL8Q=="],
+    "@tanstack/hotkeys": ["@tanstack/hotkeys@1.1.0", "", {}, "sha512-p3/D+XIgHS3x3JVD6zD14z13INQsBoPAzIMkB8byrp1uLKxg5PIy2dLthC2foq6ZXTWHv3gRI6TTfVewJQA9Gw=="],
 
     "@tanstack/oracles": ["@tanstack/oracles@0.0.1", "", { "dependencies": { "typescript-for-tanstack-oracles": "npm:typescript@^5.9.2" }, "peerDependencies": { "fast-check": "^4.0.0", "vitest": "^4.1.0 || ^5.0.0" }, "bin": { "oracle-gaps": "./oracle-gaps/index.mjs" } }, "sha512-oXfwt6sh9jbdlacoOJQ0lEyvwuIGXparZ9YBwwvIjsAIu9eNpBImGb4TI/kO7MwEJaFrqwHgHuKiPtqRCNFXCw=="],
 
@@ -905,7 +905,7 @@
 
     "@tanstack/react-form": ["@tanstack/react-form@1.33.5", "", { "dependencies": { "@tanstack/form-core": "1.33.5", "@tanstack/react-store": "^0.11.0" }, "peerDependencies": { "@tanstack/react-start": "*", "react": "^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@tanstack/react-start"] }, "sha512-LlRB28qJwO/QCGaHvWnbdh4haBgTFiZVmzA2uzxSBS3YA7/IqrQ6HOBK70CkFQ+DbflZ7NawsmSln13h5iIdTA=="],
 
-    "@tanstack/react-hotkeys": ["@tanstack/react-hotkeys@0.27.0", "", { "dependencies": { "@tanstack/hotkeys": "0.32.0" }, "peerDependencies": { "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-R+XKpXHWIXiQbP4gCogDdqc2uEiHQtZ63rqILZySI595rEHGtFqEkyqrtTkENtu7J8QGan/13xCx18XVdOQuRA=="],
+    "@tanstack/react-hotkeys": ["@tanstack/react-hotkeys@1.1.0", "", { "dependencies": { "@tanstack/hotkeys": "1.1.0" }, "peerDependencies": { "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-jG1hB+4OCkh/um9PKasiJH2YxCX/nSSKeN7LXISSNzcLQ/D2dFzcDsKaUGhZdSBRAxOUrAbTKiMXRlN4lcBUvQ=="],
 
     "@tanstack/react-query": ["@tanstack/react-query@5.108.0", "", { "dependencies": { "@tanstack/query-core": "5.108.0" }, "peerDependencies": { "@types/react": "^18 || ^19", "react": "^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-DpMbB8pVorEZcsHRa0Z13KQGfmndqvJbuLy9h+xfP8XpuEZBOxzq+QfXGonQ0fAgRSWhc+QsfoRETSTWxAEAVw=="],
 

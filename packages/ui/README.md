@@ -62,7 +62,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
 | Package | Range | Needed by |
 |---|---|---|
 | `recharts` | `>=3.8.0 <4` | `chart`, `screens/cost-dashboard`, `screens/subscription-charts` |
-| `@tanstack/react-hotkeys` | `>=0.27.0 <0.28.0` | `shortcuts` |
+| `@tanstack/react-hotkeys` | `>=1.0.0 <2.0.0` | `shortcuts` |
 | `react-markdown`, `remark-gfm`, `remark-parse`, `unified`, `github-slugger` | `>=10.0.0`, `>=4.0.0`, `>=11.0.0`, `>=11.0.0`, `>=2.0.0` | `markdown`, `fold` |
 | `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-mention`, `@tiptap/extension-link` | `>=3.34.0 <4` | `rich-text-editor` |
 | `@autoform/react`, `@autoform/zod`, `@tanstack/react-form`, `zod` | `^5.0.0`, `^6.0.0`, `^1.0.0`, `^4.6.7` | `schema-form` |
