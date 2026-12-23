@@ -457,21 +457,66 @@ describe("MoneyInput", () => {
     expect(changes.at(-1)?.minor).toBeNull()
   })
 
-  test("keeps the locale decimal separator in the draft after blur (de-DE)", () => {
-    const commits: Array<bigint | null> = []
-    render(
+  test("keeps the locale decimal separator in the draft after blur (de-DE, en-IN, en-US)", () => {
+    const deCommits: Array<bigint | null> = []
+    const { unmount: unmountDe } = render(
       <MoneyInput
         aria-label="Betrag"
         locale="de-DE"
         currency="EUR"
-        onCommit={(m) => commits.push(m)}
+        onCommit={(m) => deCommits.push(m)}
       />,
     )
-    const input = screen.getByLabelText("Betrag") as HTMLInputElement
-    fireEvent.change(input, { target: { value: "12,50" } })
-    fireEvent.blur(input)
-    expect(commits.at(-1)).toBe(1250n)
-    expect(input.value).toBe("12,50")
+    const deInput = screen.getByLabelText("Betrag") as HTMLInputElement
+    fireEvent.change(deInput, { target: { value: "12," } })
+    expect(deInput.value).toBe("12,")
+    expect(deInput.getAttribute("aria-invalid")).toBeNull()
+
+    fireEvent.change(deInput, { target: { value: "12,50" } })
+    expect(deInput.value).toBe("12,50")
+    fireEvent.blur(deInput)
+    expect(deCommits.at(-1)).toBe(1250n)
+    expect(deInput.value).toBe("12,50")
+
+    fireEvent.change(deInput, { target: { value: "1200,50" } })
+    expect(deInput.value).toBe("1.200,50")
+    fireEvent.blur(deInput)
+    expect(deCommits.at(-1)).toBe(120_050n)
+    expect(deInput.value).toBe("1.200,50")
+    unmountDe()
+
+    const inCommits: Array<bigint | null> = []
+    const { unmount: unmountIn } = render(
+      <MoneyInput
+        aria-label="INR amount"
+        locale="en-IN"
+        currency="INR"
+        onCommit={(m) => inCommits.push(m)}
+      />,
+    )
+    const inInput = screen.getByLabelText("INR amount") as HTMLInputElement
+    fireEvent.change(inInput, { target: { value: "1200000.50" } })
+    expect(inInput.value).toBe("12,00,000.50")
+    fireEvent.blur(inInput)
+    expect(inCommits.at(-1)).toBe(120_000_050n)
+    expect(inInput.value).toBe("12,00,000.50")
+    unmountIn()
+
+    const usCommits: Array<bigint | null> = []
+    render(
+      <MoneyInput
+        aria-label="USD amount"
+        locale="en-US"
+        currency="USD"
+        onCommit={(m) => usCommits.push(m)}
+      />,
+    )
+    const usInput = screen.getByLabelText("USD amount") as HTMLInputElement
+    fireEvent.change(usInput, { target: { value: "1200.50" } })
+    expect(usInput.value).toBe("1,200.50")
+    fireEvent.blur(usInput)
+    expect(usCommits.at(-1)).toBe(120_050n)
+    expect(usInput.value).toBe("1,200.50")
   })
 
   test("rejects negative input when allowNegative is false", () => {
