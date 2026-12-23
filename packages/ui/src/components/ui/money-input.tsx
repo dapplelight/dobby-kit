@@ -164,7 +164,7 @@ function MoneyInput({
       minorUnits: true,
     })
     if (parsed.ok) {
-      const normalized = formatMoneyDraft(parsed.decimal, { locale, grouping })
+      const normalized = minorUnitsToDraft(parsed.minor, { locale, fractionDigits, grouping })
       setDraft(normalized)
       setInternalError(null)
       onCommit?.(parsed.minor)

@@ -457,6 +457,23 @@ describe("MoneyInput", () => {
     expect(changes.at(-1)?.minor).toBeNull()
   })
 
+  test("keeps the locale decimal separator in the draft after blur (de-DE)", () => {
+    const commits: Array<bigint | null> = []
+    render(
+      <MoneyInput
+        aria-label="Betrag"
+        locale="de-DE"
+        currency="EUR"
+        onCommit={(m) => commits.push(m)}
+      />,
+    )
+    const input = screen.getByLabelText("Betrag") as HTMLInputElement
+    fireEvent.change(input, { target: { value: "12,50" } })
+    fireEvent.blur(input)
+    expect(commits.at(-1)).toBe(1250n)
+    expect(input.value).toBe("12,50")
+  })
+
   test("rejects negative input when allowNegative is false", () => {
     render(<MoneyInput aria-label="Deposit" allowNegative={false} />)
     const input = screen.getByLabelText("Deposit") as HTMLInputElement
