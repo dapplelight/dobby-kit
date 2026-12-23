@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### lib (minor), ui (minor), native (minor): P0 finance and control-center primitives
+
+- `@dobbykit/lib/format`: added `parseMoney`, `formatMoneyDraft`, and `getCurrencySymbol` for exact decimal/minor-unit parsing, live Indian/standard draft grouping, incomplete editing state preservation, and explicit invalid/precision rejection.
+- `@dobbykit/ui`: added `InspectorPanel`, `FieldCompare`, `FilterChipBar`, `SyncStatus`, and `MoneyInput` (with subpath and barrel exports) built on generic `dobby.css` tokens, and extended `Amount` with `"refund"` (`↩` indicator), `"neutral"`, and `smallerDecimals`.
+- `@dobbykit/native`: added `MoneyAmount`, `SyncStatus`, and `FilterChipBar` using `@dobbykit/tokens/native` `dobby` tokens.
+
 ### ui (minor): @tanstack/react-hotkeys 1.x
 
 - The optional peer `@tanstack/react-hotkeys` moves from `>=0.27.0 <0.28.0` to `>=1.0.0 <2.0.0`. Apps that use `components/shortcuts` need to upgrade it too. In your own `useHotkey` calls, write the symbol Shift types (`?`, not `Shift+/`), and type a stored key in `{ key }` as `LogicalKey`.
