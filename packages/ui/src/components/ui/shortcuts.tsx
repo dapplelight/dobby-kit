@@ -15,7 +15,7 @@
  */
 
 import {
-  getHotkeyManager,
+  type LogicalKey,
   useFormatForDisplay,
   useHotkey,
   useHotkeyRegistrations,
@@ -43,18 +43,14 @@ export function useShortcutList(): Array<[group: string, entries: Entry[]]> {
   const entries: Entry[] = []
   const seen = new Set<string>()
   const add = (
-    id: string,
-    options: {
-      enabled?: boolean
-      meta?: { name?: string; description?: string; group?: string }
-    },
+    { id, status, options }: (typeof registrations)[number],
     steps: string[][],
     run?: () => void,
   ) => {
     const meta = options.meta
     const label = meta?.name ?? meta?.description
-    // A key switched off (enabled: false) does nothing when pressed, so it is not listed.
-    if (!label || options.enabled === false) return
+    // A key switched off (`enabled` false, or a getter returning it) does nothing when pressed, so it is not listed.
+    if (!label || status === "disabled") return
     const key = `${label}\u0000${steps.map((s) => s.join("+")).join(" ")}`
     if (seen.has(key)) return // the same key mounted twice (two lists on screen)
     seen.add(key)
@@ -69,18 +65,11 @@ export function useShortcutList(): Array<[group: string, entries: Entry[]]> {
   }
   for (const r of registrations) {
     if (r.kind === "sequence") {
-      add(r.id, r.options, format(r.hotkey, { parts: true }))
+      add(r, format(r.hotkey, { parts: true }))
       continue
     }
-    add(r.id, r.options, [format(r.hotkey, { parts: true })], () => {
-      // The live registration holds the handler; the list above is a read-only view.
-      const reg = getHotkeyManager().registrations.state.get(r.id)
-      if (reg?.kind !== "chord") return
-      reg.callback(new KeyboardEvent("keydown"), {
-        kind: "chord",
-        hotkey: reg.hotkey,
-        parsedChord: reg.parsedChord,
-      })
+    add(r, [format(r.hotkey, { parts: true })], () => {
+      r.trigger()
     })
   }
   const groups = new Map<string, Entry[]>()
@@ -111,7 +100,8 @@ export function ShortcutsHelp({
     onOpenChange?.(o)
   }
   // "?" is Shift+/ on most layouts; the raw-key form matches the typed character.
-  useHotkey(helpKey ? { key: helpKey } : { key: "?" }, () => setOpen(true), {
+  // `helpKey` is any string, so the cast; a key no keyboard types never fires.
+  useHotkey({ key: (helpKey || "?") as LogicalKey }, () => setOpen(true), {
     enabled: helpKey !== false,
     meta: { name: "Show keyboard shortcuts", group: "General" },
   })

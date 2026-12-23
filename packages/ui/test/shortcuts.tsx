@@ -210,6 +210,10 @@ await t("palette", async () => {
       enabled: false,
       meta: { name: "Print", group: "File" },
     })
+    useHotkey("Mod+E", () => fired.push("off"), {
+      enabled: () => false,
+      meta: { name: "Export", group: "File" },
+    })
     useHotkey(["G", "I"], () => fired.push("inbox"), {
       meta: { name: "Go to inbox", group: "Go to" },
     })
@@ -226,6 +230,10 @@ await t("palette", async () => {
   const save = await screen.findByRole("option", { name: /Save/ })
   ok("palette: a described key is an item", !!save)
   ok("palette: a switched-off key is not listed", !screen.queryByRole("option", { name: /Print/ }))
+  ok(
+    "palette: a key switched off by a getter is not listed",
+    !screen.queryByRole("option", { name: /Export/ }),
+  )
   ok("palette: sequences stay out", !screen.queryByRole("option", { name: /inbox/ }))
   ok("palette: its group is the heading", !!screen.getByText("File"))
   await userEvent.click(save)

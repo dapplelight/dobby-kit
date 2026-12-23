@@ -14,7 +14,7 @@
     "@autoform/zod": "6.0.0",
     "@dobbykit/tokens": "workspace:*",
     "@dobbykit/ui": "workspace:*",
-    "@tanstack/react-hotkeys": "0.27.0",
+    "@tanstack/react-hotkeys": "^1.1.0",
     "@tanstack/react-table": "^9.3.1",
     "@tiptap/extension-link": "3.34.0",
     "@tiptap/extension-mention": "3.34.0",
