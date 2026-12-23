@@ -5,7 +5,9 @@ import {
   createDateShortFormatter,
   createDateTimeFormatter,
   createRelativeTimeFormatter,
+  formatMoneyDraft,
   formatPercent,
+  parseMoney,
 } from "../src/format"
 
 let pass = 0,
@@ -168,6 +170,166 @@ ok("relative invalid -> empty", rel("junk", now) === "")
   } finally {
     ;(Intl as any).RelativeTimeFormat = real
   }
+}
+
+// --- parseMoney & formatMoneyDraft ---
+{
+  // Indian grouping tiers: ₹0, ₹99,999, ₹12,00,000, ₹1,25,00,000
+  const z = parseMoney("₹0")
+  ok("parseMoney ₹0", z.ok && z.decimal === "0" && z.minor === 0n && z.value === 0)
+
+  const k99 = parseMoney("₹99,999")
+  ok("parseMoney ₹99,999", k99.ok && k99.decimal === "99999" && k99.minor === 9_999_900n)
+
+  const l12 = parseMoney("₹12,00,000")
+  ok("parseMoney ₹12,00,000", l12.ok && l12.decimal === "1200000" && l12.minor === 120_000_000n)
+
+  const cr125 = parseMoney("₹1,25,00,000")
+  ok(
+    "parseMoney ₹1,25,00,000",
+    cr125.ok && cr125.decimal === "12500000" && cr125.minor === 1_250_000_000n,
+  )
+
+  // Pasted currency string with spaces and decimals
+  const pasted = parseMoney("₹ 12,00,000.50")
+  ok(
+    "parseMoney pasted ₹ 12,00,000.50",
+    pasted.ok &&
+      pasted.decimal === "1200000.50" &&
+      pasted.value === 1200000.5 &&
+      pasted.minor === 120_000_050n,
+  )
+  const pastedMinor = parseMoney("₹ 12,00,000.50", { minorUnits: true })
+  ok(
+    "parseMoney minorUnits returns minor value",
+    pastedMinor.ok && pastedMinor.value === 120_000_050 && pastedMinor.minor === 120_000_050n,
+  )
+  const rsPrefix = parseMoney("Rs. 1,25,000.25")
+  ok("parseMoney strips Rs. prefix", rsPrefix.ok && rsPrefix.minor === 12_500_025n)
+
+  // Exact minor-unit math without float drift (19.99 * 100 in float is 1998.9999999999998)
+  const exactFloatTrap = parseMoney("19.99", { minorUnits: true })
+  ok("parseMoney avoids float drift on 19.99", exactFloatTrap.ok && exactFloatTrap.minor === 1999n)
+
+  // Negative values (ASCII minus, unicode minus, sign before or after symbol)
+  const neg1 = parseMoney("-₹12,00,000.50")
+  ok("parseMoney -₹12,00,000.50", neg1.ok && neg1.negative && neg1.minor === -120_000_050n)
+  const neg2 = parseMoney("₹ -99,999")
+  ok("parseMoney ₹ -99,999", neg2.ok && neg2.negative && neg2.minor === -9_999_900n)
+  const neg3 = parseMoney("−1,25,00,000")
+  ok("parseMoney unicode minus", neg3.ok && neg3.negative && neg3.minor === -1_250_000_000n)
+  const negZero = parseMoney("-0.00")
+  ok(
+    "parseMoney -0.00 normalizes to non-negative zero",
+    negZero.ok && !negZero.negative && negZero.minor === 0n,
+  )
+
+  // Disallowed negatives
+  const noNeg = parseMoney("-500", { allowNegative: false })
+  ok(
+    "parseMoney rejects negative when allowNegative=false",
+    !noNeg.ok && !noNeg.incomplete && noNeg.reason === "negative-not-allowed",
+  )
+  const noNegDraft = parseMoney("-", { allowNegative: false })
+  ok(
+    "parseMoney rejects bare minus when allowNegative=false",
+    !noNegDraft.ok && !noNegDraft.incomplete && noNegDraft.reason === "negative-not-allowed",
+  )
+
+  // Incomplete editing drafts (NOT errors, NOT coerced to 0)
+  for (const [label, sample, expectedDraft] of [
+    ["empty", "", ""],
+    ["bare minus", "-", "-"],
+    ["trailing decimal", "12.", "12."],
+    ["negative trailing decimal", "-12.", "-12."],
+    ["leading decimal only", ".", "."],
+  ] as const) {
+    const r = parseMoney(sample)
+    ok(
+      `parseMoney incomplete: ${label}`,
+      !r.ok &&
+        r.status === "incomplete" &&
+        r.incomplete &&
+        r.minor === null &&
+        r.draft === expectedDraft,
+      JSON.stringify(r),
+    )
+  }
+
+  // Partial fractional digit is valid and preserves exactness
+  const half = parseMoney("1,20,000.5")
+  ok("parseMoney 1,20,000.5", half.ok && half.decimal === "120000.5" && half.minor === 12_000_050n)
+
+  // Precision rejection (NEVER silently rounds or truncates)
+  const tooMany = parseMoney("12.345")
+  ok(
+    "parseMoney rejects >2 decimals for INR",
+    !tooMany.ok && !tooMany.incomplete && tooMany.reason === "too-many-decimals",
+  )
+  const allow3 = parseMoney("12.345", { maxFractionDigits: 3 })
+  ok("parseMoney respects maxFractionDigits=3", allow3.ok && allow3.minor === 12345n)
+  const noDec = parseMoney("12.5", { maxFractionDigits: 0 })
+  ok(
+    "parseMoney rejects decimals when maxFractionDigits=0",
+    !noDec.ok && !noDec.incomplete && noDec.reason === "too-many-decimals",
+  )
+  const noDecTrailing = parseMoney("12.", { maxFractionDigits: 0 })
+  ok(
+    "parseMoney rejects trailing decimal when maxFractionDigits=0",
+    !noDecTrailing.ok && !noDecTrailing.incomplete && noDecTrailing.reason === "too-many-decimals",
+  )
+
+  // Garbage rejection (NEVER silently converts to 0)
+  for (const bad of ["abc", "12abc", "12.3.4", "12,,000", ",100", "100,", "--5", "12.3,4"]) {
+    const r = parseMoney(bad)
+    ok(
+      `parseMoney rejects garbage "${bad}"`,
+      !r.ok && r.status === "invalid" && r.reason === "invalid-format" && r.value === null,
+      JSON.stringify(r),
+    )
+  }
+
+  // formatMoneyDraft: Indian & standard grouping while preserving incomplete states
+  ok("formatMoneyDraft empty", formatMoneyDraft("") === "")
+  ok("formatMoneyDraft minus", formatMoneyDraft("-") === "-")
+  ok("formatMoneyDraft ₹0", formatMoneyDraft("0", { currency: "INR" }) === "₹0")
+  ok("formatMoneyDraft ₹99,999", formatMoneyDraft("99999", { currency: "INR" }) === "₹99,999")
+  ok(
+    "formatMoneyDraft ₹12,00,000",
+    formatMoneyDraft("1200000", { currency: "INR" }) === "₹12,00,000",
+  )
+  ok(
+    "formatMoneyDraft ₹1,25,00,000",
+    formatMoneyDraft("12500000", { currency: "INR" }) === "₹1,25,00,000",
+  )
+  ok(
+    "formatMoneyDraft negative with currency",
+    formatMoneyDraft("-12500000", { currency: "INR" }) === "-₹1,25,00,000",
+  )
+  ok("formatMoneyDraft preserves trailing decimal", formatMoneyDraft("12.") === "12.")
+  ok(
+    "formatMoneyDraft groups before trailing decimal",
+    formatMoneyDraft("1200000.") === "12,00,000.",
+  )
+  ok("formatMoneyDraft preserves trailing zero", formatMoneyDraft("12.0") === "12.0")
+  ok("formatMoneyDraft preserves two trailing zeros", formatMoneyDraft("12.00") === "12.00")
+  ok(
+    "formatMoneyDraft preserves single decimal digit",
+    formatMoneyDraft("1,20,000.5") === "1,20,000.5",
+  )
+  ok(
+    "formatMoneyDraft pasted ₹ 12,00,000.50",
+    formatMoneyDraft("₹ 12,00,000.50") === "12,00,000.50",
+  )
+  ok(
+    "formatMoneyDraft standard en-US grouping",
+    formatMoneyDraft("12500000.50", { locale: "en-US" }) === "12,500,000.50",
+  )
+  ok(
+    "formatMoneyDraft grouping=false",
+    formatMoneyDraft("12,50,000.50", { grouping: false }) === "1250000.50",
+  )
+  ok("formatMoneyDraft leaves invalid garbage intact", formatMoneyDraft("abc") === "abc")
 }
 
 console.log(`\n${pass} passed, ${fail} failed`)

@@ -35,6 +35,21 @@ export {
   DiffView,
   type DiffViewProps,
 } from "./diff-view"
+export {
+  type ActiveFilter,
+  FilterChipBar,
+  type FilterChipBarProps,
+  MoneyAmount,
+  type MoneyAmountProps,
+  type MoneyAmountSize,
+  type MoneyAmountTone,
+  type MoneyAmountValue,
+  type NativeFinanceThemeProps,
+  type SyncState,
+  SyncStatus,
+  type SyncStatusProps,
+  type SyncTone,
+} from "./finance"
 export { HoldButton, type HoldButtonProps } from "./hold-button"
 export { type LogRowState, LogView, type LogViewProps } from "./log-view"
 export {
