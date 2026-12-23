@@ -4,7 +4,7 @@
 valid Dobby Kit theme — that is the whole mechanism by which one component kit serves
 products with different design systems.
 
-**83 required, 16 optional.** `bun run test` counts the code blocks in this file
+**83 required, 44 optional.** `bun run test` counts the code blocks in this file
 and fails if either number here, or the one in the repo's `CLAUDE.md`, drifts.
 
 Define them inside `@theme inline { ... }` (Tailwind v4) so the class names resolve.
@@ -133,6 +133,19 @@ Domain — **`finance.css` only**, never a base theme (see the domain rule in
 the repo's `CLAUDE.md`):
 ```
 --color-money-credit --color-money-debit --color-money-transfer
+--color-money-refund --color-money-refund-subtle
+--color-status-ok --color-status-ok-subtle
+--color-status-warn --color-status-warn-subtle
+--color-status-danger --color-status-danger-subtle
+--color-status-offline --color-status-offline-subtle
+--color-surface-inset --color-surface-hover
+--color-surface-selected --color-surface-editing
+--color-border-grid --color-border-selected
+--color-chart-positive --color-chart-negative
+--color-chart-projected --color-chart-reference
+--color-chart-grid --color-chart-crosshair
+--color-heatmap-0 --color-heatmap-1 --color-heatmap-2
+--color-heatmap-3 --color-heatmap-4 --color-heatmap-5
 ```
 
 | Slot | Default in `finance.css` |
@@ -140,6 +153,15 @@ the repo's `CLAUDE.md`):
 | `--money-credit` | `var(--accent-green)` |
 | `--money-debit` | `var(--text-primary)` — spending is the normal case; not red |
 | `--money-transfer` | `var(--text-muted)` |
+| `--money-refund` / `-subtle` | `#0e6b73` light / `#5cd1db` dark, 10% / 12% subtle |
+| `--status-ok` / `-subtle` | `var(--accent-green)`, 10% / 12% subtle |
+| `--status-warn` / `-subtle` | `var(--accent-amber)`, 10% / 12% subtle |
+| `--status-danger` / `-subtle` | `var(--accent-red)`, 10% / 12% subtle |
+| `--status-offline` / `-subtle` | `var(--text-muted)`, 10% / 12% subtle |
+| `--surface-inset`, `-hover`, `-selected`, `-editing` | ledger cell/row states |
+| `--border-grid`, `--border-selected` | ledger gridline and active selection border |
+| `--chart-positive`, `-negative`, `-projected`, `-reference`, `-grid`, `-crosshair` | financial chart semantic colours |
+| `--heatmap-0` … `--heatmap-5` | 6-step fern intensity scale |
 
 `bun run test` checks every slot a theme defines: the runtime variable is set in
 both modes, `--color-X` maps to it, the utility compiles to `var(--X)` with

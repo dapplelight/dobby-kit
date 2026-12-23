@@ -27,6 +27,7 @@
     },
     "./base.css": "./dist/base.css",
     "./dobby.css": "./dist/themes/dobby.css",
+    "./finance.css": "./dist/themes/finance.css",
     "./native": {
       "types": "./dist/native.d.ts",
       "import": "./dist/native.js",

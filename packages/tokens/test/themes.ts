@@ -15,7 +15,8 @@ import { THEME_OPTIONAL, THEME_REQUIRED, validateTheme } from "../src/theme"
 
 const ROOT = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "")
 const TMP = `${ROOT}/.themebuild`
-const THEMES = ["dobby"] as const
+const THEMES = ["dobby", "finance"] as const
+const BASE_THEMES = ["dobby"] as const
 /** Stock Tailwind shades an app might use directly; a theme must not repaint them. */
 const STOCK = [
   "red-500",
@@ -246,10 +247,12 @@ for (const t of THEMES) {
   ok(`${t} provides the generic optional slots`, absent.length === 0, absent.join(" "))
 }
 // Domain slots stay out of base themes — the same rule as --cat-*.
-for (const t of THEMES) {
+for (const t of BASE_THEMES) {
   const leaked = OPTIONAL_DOMAIN.filter((v) => defines(source(t), v) || css[t].includes(v))
   ok(`${t} carries no domain optional slots`, leaked.length === 0, leaked.join(" "))
 }
+const absentDomain = OPTIONAL_DOMAIN.filter((v) => !defines(source("finance"), v))
+ok("finance provides the domain optional slots", absentDomain.length === 0, absentDomain.join(" "))
 
 // --- validateTheme: names the holes Tailwind drops without a word ---
 const same = (a: readonly string[], b: readonly string[]) => a.join() === b.join()

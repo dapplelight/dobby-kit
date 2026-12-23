@@ -1,0 +1,475 @@
+/*
+ * @dobbykit/tokens — "Finance" theme
+ *
+ * Calm fern-tinted off-white (deep forest-black in dark), hairline separation,
+ * tabular numeric typography, and finance domain slots (money, status, surfaces,
+ * charts, heatmap).
+ * Satisfies CONTRACT.md.
+ *
+ * Usage in consuming app:
+ *   @import "tailwindcss";
+ *   @import "@dobbykit/tokens/finance.css";
+ *   @import "@dobbykit/tokens/base.css";
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ═══════════════════════════════════════════════════════════
+   RAW VALUES — semantic vars reference these
+   ═══════════════════════════════════════════════════════════ */
+
+@layer base {
+  /* ── Light mode ──────────────────────────────────────────── */
+  :root {
+    /* ── Surfaces ─────────────────────────────────────── */
+    --bg-base: #f3f5f2;
+    --bg-surface: #ffffff;
+    --bg-elevated: #e9ede9;
+    --bg-overlay: rgba(15, 21, 18, 0.42);
+
+    /* ── Borders ─────────────────────────────────────── */
+    --border-default: #d6dcd6;
+    --border-subtle: #e4e9e4;
+    --border-strong: #747f78;
+
+    /* ── Status ──────────────────────────────────────── */
+    --accent-green: #0a7254;
+    --accent-blue: #2b5c8f;
+    --accent-amber: #9e4a08;
+    --accent-red: #b42318;
+    --accent-green-subtle: color-mix(in srgb, var(--accent-green) 10%, transparent);
+    --accent-red-subtle: color-mix(in srgb, var(--accent-red) 10%, transparent);
+    --accent-amber-subtle: color-mix(in srgb, var(--accent-amber) 10%, transparent);
+    --accent-blue-subtle: color-mix(in srgb, var(--accent-blue) 10%, transparent);
+
+    /* ── Text ────────────────────────────────────────── */
+    --text-primary: #0f1512;
+    --text-secondary: #3d4842;
+    --text-muted: #55615a;
+    --text-hint: #5e6a63;
+    --text-disabled: #9ea8a1;
+    --text-inverse: #f3f5f2;
+
+    /* ── ShadCN bridge ───────────────────────────────── */
+    --background: #f3f5f2;
+    --foreground: #0f1512;
+    --card: #ffffff;
+    --card-fg: #0f1512;
+    --popover: #ffffff;
+    --popover-fg: #0f1512;
+    --primary: #0a7254; /* calibrated so 10–12% fern pill text passes AA 4.70:1 on --bg-base */
+    --primary-fg: #ffffff;
+    --secondary: #e9ede9;
+    --secondary-fg: #0f1512;
+    --muted: #e9ede9;
+    --muted-fg: #55615a;
+    --accent: #e9ede9;
+    --accent-fg: #0f1512;
+    --destructive: #b42318;
+    --border: #d6dcd6;
+    --input: #747f78;
+    --ring: #0a7254;
+
+    /* ── Optional slots (CONTRACT.md) — generic ──────── */
+    --chart-1: #0a7254;
+    --chart-2: #16687a;
+    --chart-3: #3d6b59;
+    --chart-4: #5b7347;
+    --chart-5: #4b5e54;
+    --chart-6: #68756e;
+    --focus-ring: #0a7254;
+    --focus-ring-offset: var(--bg-base);
+    --accent-primary: var(--primary);
+    --accent-primary-fg: var(--primary-fg);
+    --accent-primary-subtle: color-mix(in srgb, var(--primary) 10%, transparent);
+    --accent-red-fg: #ffffff;
+
+    /* ── Optional slots (CONTRACT.md) — domain (finance.css only) ── */
+    --money-credit: var(--accent-green);
+    --money-debit: var(--text-primary);
+    --money-transfer: var(--text-muted);
+    --money-refund: #0e6b73;
+    --money-refund-subtle: color-mix(in srgb, var(--money-refund) 10%, transparent);
+
+    --status-ok: var(--accent-green);
+    --status-ok-subtle: color-mix(in srgb, var(--status-ok) 10%, transparent);
+    --status-warn: var(--accent-amber);
+    --status-warn-subtle: color-mix(in srgb, var(--status-warn) 10%, transparent);
+    --status-danger: var(--accent-red);
+    --status-danger-subtle: color-mix(in srgb, var(--status-danger) 10%, transparent);
+    --status-offline: var(--text-muted);
+    --status-offline-subtle: color-mix(in srgb, var(--status-offline) 10%, transparent);
+
+    --surface-inset: #ecefe9;
+    --surface-hover: #eef2ee;
+    --surface-selected: #e4f2ec;
+    --surface-editing: #ffffff;
+
+    --border-grid: #e6ebe6;
+    --border-selected: #0a7254;
+
+    --chart-positive: #0a7254;
+    --chart-negative: #b42318;
+    --chart-projected: #529179;
+    --chart-reference: #3d4842;
+    --chart-grid: #e4e9e4;
+    --chart-crosshair: #747f78;
+
+    --heatmap-0: #ecefe9;
+    --heatmap-1: #cfe9dd;
+    --heatmap-2: #98d4ba;
+    --heatmap-3: #54b28e;
+    --heatmap-4: #1e8e68;
+    --heatmap-5: #0a6147;
+
+    /* ── Scoped ledger density vars (does not mutate global --spacing) ── */
+    --ledger-row-height: 36px;
+    --ledger-control-height: 32px;
+    --ledger-gutter: 24px;
+    --ledger-rail-width: 320px;
+    --ledger-inspector-width: 380px;
+    --ledger-conflict-width: 640px;
+
+    /* ── Shadows: hairlines separate regions; only floating layers cast one ── */
+    --shadow-xs: 0 0 #0000;
+    --shadow-sm: 0 0 #0000;
+    --shadow-md: 0 2px 8px rgba(15, 21, 18, 0.08), 0 1px 3px rgba(15, 21, 18, 0.05);
+    --shadow-lg: 0 6px 20px rgba(15, 21, 18, 0.1), 0 2px 6px rgba(15, 21, 18, 0.06);
+    --shadow-xl: 0 12px 36px rgba(15, 21, 18, 0.14), 0 4px 12px rgba(15, 21, 18, 0.08);
+  }
+
+  [data-density="comfortable"] {
+    --ledger-row-height: 44px;
+    --ledger-control-height: 36px;
+  }
+
+  /* ── Dark mode ───────────────────────────────────────────── */
+  /* Applied via .dark class OR [data-theme="finance"] for scoped use */
+  .dark,
+  [data-theme="finance"] {
+    /* ── Surfaces ─────────────────────────────────────── */
+    --bg-base: #0a0f0c;
+    --bg-surface: #131a16;
+    --bg-elevated: #1c2520;
+    --bg-overlay: rgba(0, 0, 0, 0.58);
+
+    /* ── Borders ─────────────────────────────────────── */
+    --border-default: #26312b;
+    --border-subtle: #1d2621;
+    --border-strong: #6f7d75;
+
+    /* ── Status ──────────────────────────────────────── */
+    --accent-green: #3ddc9f;
+    --accent-blue: #7ab3f0;
+    --accent-amber: #f4b740;
+    --accent-red: #ff7a6b;
+    --accent-green-subtle: color-mix(in srgb, var(--accent-green) 12%, transparent);
+    --accent-red-subtle: color-mix(in srgb, var(--accent-red) 12%, transparent);
+    --accent-amber-subtle: color-mix(in srgb, var(--accent-amber) 12%, transparent);
+    --accent-blue-subtle: color-mix(in srgb, var(--accent-blue) 12%, transparent);
+
+    /* ── Text ────────────────────────────────────────── */
+    --text-primary: #f1f5f2;
+    --text-secondary: #b9c4bd;
+    --text-muted: #8f9c94;
+    --text-hint: #829088;
+    --text-disabled: #4c5951;
+    --text-inverse: #0a0f0c;
+
+    /* ── ShadCN bridge ───────────────────────────────── */
+    --background: #0a0f0c;
+    --foreground: #f1f5f2;
+    --card: #131a16;
+    --card-fg: #f1f5f2;
+    --popover: #131a16;
+    --popover-fg: #f1f5f2;
+    --primary: #3ddc9f;
+    --primary-fg: #06231a;
+    --secondary: #1c2520;
+    --secondary-fg: #f1f5f2;
+    --muted: #1c2520;
+    --muted-fg: #8f9c94;
+    --accent: #1c2520;
+    --accent-fg: #f1f5f2;
+    --destructive: #ff7a6b;
+    --border: #26312b;
+    --input: #6f7d75;
+    --ring: #3ddc9f;
+
+    /* ── Optional slots (CONTRACT.md) — generic ──────── */
+    --chart-1: #3ddc9f;
+    --chart-2: #5cd1db;
+    --chart-3: #75c98e;
+    --chart-4: #a3c97a;
+    --chart-5: #8fa89b;
+    --chart-6: #6f877b;
+    --focus-ring: #3ddc9f;
+    --focus-ring-offset: var(--bg-base);
+    --accent-primary: var(--primary);
+    --accent-primary-fg: var(--primary-fg);
+    --accent-primary-subtle: color-mix(in srgb, var(--primary) 12%, transparent);
+    --accent-red-fg: #240906;
+
+    /* ── Optional slots (CONTRACT.md) — domain (finance.css only) ── */
+    --money-credit: var(--accent-green);
+    --money-debit: var(--text-primary);
+    --money-transfer: var(--text-muted);
+    --money-refund: #5cd1db;
+    --money-refund-subtle: color-mix(in srgb, var(--money-refund) 12%, transparent);
+
+    --status-ok: var(--accent-green);
+    --status-ok-subtle: color-mix(in srgb, var(--status-ok) 12%, transparent);
+    --status-warn: var(--accent-amber);
+    --status-warn-subtle: color-mix(in srgb, var(--status-warn) 12%, transparent);
+    --status-danger: var(--accent-red);
+    --status-danger-subtle: color-mix(in srgb, var(--status-danger) 12%, transparent);
+    --status-offline: var(--text-muted);
+    --status-offline-subtle: color-mix(in srgb, var(--status-offline) 12%, transparent);
+
+    --surface-inset: #0f1512;
+    --surface-hover: #18211c;
+    --surface-selected: #142c22;
+    --surface-editing: #18231d;
+
+    --border-grid: #1e2822;
+    --border-selected: #3ddc9f;
+
+    --chart-positive: #3ddc9f;
+    --chart-negative: #ff7a6b;
+    --chart-projected: #358266;
+    --chart-reference: #b9c4bd;
+    --chart-grid: #1d2621;
+    --chart-crosshair: #6f7d75;
+
+    --heatmap-0: #161f1a;
+    --heatmap-1: #163327;
+    --heatmap-2: #1c523c;
+    --heatmap-3: #247a58;
+    --heatmap-4: #2eb07d;
+    --heatmap-5: #3ddc9f;
+
+    /* ── Shadows: hairlines separate regions; only floating layers cast one ── */
+    --shadow-xs: 0 0 #0000;
+    --shadow-sm: 0 0 #0000;
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.32);
+    --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.36);
+    --shadow-xl: 0 12px 36px rgba(0, 0, 0, 0.58), 0 4px 12px rgba(0, 0, 0, 0.42);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TAILWIND THEME — maps CSS vars → utility classes
+   ═══════════════════════════════════════════════════════════ */
+
+@theme inline {
+  /* ── Semantic colors ─────────────────────────────────── */
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+
+  --color-border-default: var(--border-default);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent-green: var(--accent-green);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-red: var(--accent-red);
+  --color-accent-green-subtle: var(--accent-green-subtle);
+  --color-accent-red-subtle: var(--accent-red-subtle);
+  --color-accent-amber-subtle: var(--accent-amber-subtle);
+  --color-accent-blue-subtle: var(--accent-blue-subtle);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-hint: var(--text-hint);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-inverse: var(--text-inverse);
+
+  /* ShadCN */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-fg);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-fg);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-fg);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-fg);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* ── Optional slots (CONTRACT.md) — generic ──────────── */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-focus-ring: var(--focus-ring);
+  --color-focus-ring-offset: var(--focus-ring-offset);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-primary-fg: var(--accent-primary-fg);
+  --color-accent-primary-subtle: var(--accent-primary-subtle);
+  --color-accent-red-fg: var(--accent-red-fg);
+
+  /* ── Optional slots (CONTRACT.md) — domain (finance.css only) ── */
+  --color-money-credit: var(--money-credit);
+  --color-money-debit: var(--money-debit);
+  --color-money-transfer: var(--money-transfer);
+  --color-money-refund: var(--money-refund);
+  --color-money-refund-subtle: var(--money-refund-subtle);
+
+  --color-status-ok: var(--status-ok);
+  --color-status-ok-subtle: var(--status-ok-subtle);
+  --color-status-warn: var(--status-warn);
+  --color-status-warn-subtle: var(--status-warn-subtle);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-subtle: var(--status-danger-subtle);
+  --color-status-offline: var(--status-offline);
+  --color-status-offline-subtle: var(--status-offline-subtle);
+
+  --color-surface-inset: var(--surface-inset);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-editing: var(--surface-editing);
+
+  --color-border-grid: var(--border-grid);
+  --color-border-selected: var(--border-selected);
+
+  --color-chart-positive: var(--chart-positive);
+  --color-chart-negative: var(--chart-negative);
+  --color-chart-projected: var(--chart-projected);
+  --color-chart-reference: var(--chart-reference);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-crosshair: var(--chart-crosshair);
+
+  --color-heatmap-0: var(--heatmap-0);
+  --color-heatmap-1: var(--heatmap-1);
+  --color-heatmap-2: var(--heatmap-2);
+  --color-heatmap-3: var(--heatmap-3);
+  --color-heatmap-4: var(--heatmap-4);
+  --color-heatmap-5: var(--heatmap-5);
+
+  /* ── Typography ──────────────────────────────────────
+     The fonts are the app's to load; system fonts otherwise. */
+  --font-sans: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --font-numeric: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+
+  /* Tailwind's size scale, which the components use */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px — body */
+  --text-base: 0.875rem; /* 14px */
+  --text-lg: 0.9375rem; /* 15px */
+  --text-xl: 1.0625rem; /* 17px */
+
+  /* Semantic sizes, for apps */
+  --text-label: 0.6875rem; /* 11px */
+  --text-caption: 0.75rem; /* 12px */
+  --text-body: 0.8125rem; /* 13px */
+  --text-callout: 0.875rem; /* 14px */
+  --text-subhead: 0.9375rem; /* 15px */
+  --text-title: 1.0625rem; /* 17px */
+  --text-headline: 1.375rem; /* 22px */
+  --text-stat: 1.6875rem; /* 27px */
+  --text-display: 2.5rem; /* 40px */
+  --text-hero: 3rem; /* 48px */
+
+  /* Finance amount scale */
+  --text-amount-hero: 3rem; /* 48px */
+  --text-amount-stat: 1.75rem; /* 28px */
+  --text-amount-lg: 1.125rem; /* 18px */
+  --text-amount-md: 0.875rem; /* 14px */
+  --text-amount-sm: 0.8125rem; /* 13px */
+  --text-amount-decimal: 0.72em;
+
+  /* Weights */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line heights */
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+  --leading-display: 1.08; /* optional slot — text-display / text-hero */
+
+  /* Letter spacing */
+  --tracking-tighter: -0.03em;
+  --tracking-tight: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+
+  /* Base spacing unit; the density multipliers default to 1 (CONTRACT.md). */
+  --spacing: calc(0.25rem * var(--density, 1) * var(--density-component, 1));
+
+  /* ── Layout ──────────────────────────────────────── */
+  --space-sidebar: 240px;
+  --space-sidebar-sm: 56px;
+  --space-header: 52px;
+  --space-panel: 320px;
+  --space-content-max: 1280px;
+  --space-gutter: 1.5rem;
+  --space-section: 2rem;
+  --space-card-gap: 1rem;
+  --space-card-padding: 1.25rem;
+
+  /* ── Radius ──────────────────────────────────────── */
+  --radius: 0.5rem; /* 8px */
+  --radius-sm: 0.25rem; /* 4px  — keys */
+  --radius-md: 0.5rem; /* 8px  — buttons, rows */
+  --radius-lg: 0.625rem; /* 10px — cards, popovers */
+  --radius-xl: 0.75rem; /* 12px — dialogs */
+  --radius-2xl: 1rem;
+  --radius-4xl: 1.75rem; /* badge */
+  --radius-full: 9999px;
+
+  /* ── Shadows ─────────────────────────────────────── */
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+
+  /* ── Z-index ─────────────────────────────────────── */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* ── Motion ──────────────────────────────────────── */
+  --duration-instant: 0ms;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
+  --duration-slower: 400ms;
+  --motion-distance: 6px;
+  --motion-stagger: 16ms;
+
+  --ease-default: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --transition-fast: var(--duration-fast) var(--ease-default);
+  --transition-base: var(--duration-base) var(--ease-default);
+  --transition-slow: var(--duration-slow) var(--ease-default);
+}

@@ -82,6 +82,45 @@ ok(
   NATIVE_THEMES.dobby.light.accentPrimarySubtle === "rgba(13, 123, 67, 0.1)",
   NATIVE_THEMES.dobby.light.accentPrimarySubtle,
 )
+ok(
+  "dobby omits finance-only numeric/density",
+  !nativeTheme("dobby", "light").numeric && !nativeTheme("dobby", "light").density,
+)
+
+const finLight = nativeTheme("finance", "light")
+const finDark = nativeTheme("finance", "dark")
+ok("finance light background", finLight.colors.background === "#f3f5f2")
+ok("finance dark background", finDark.colors.background === "#0a0f0c")
+ok("finance light moneyCredit", finLight.colors.moneyCredit === "#0a7254")
+ok("finance light moneyDebit is text-primary (not red)", finLight.colors.moneyDebit === "#0f1512")
+ok("finance dark moneyRefund", finDark.colors.moneyRefund === "#5cd1db")
+ok(
+  "finance numeric scale & tabular",
+  finLight.numeric?.tabular.fontVariant[0] === "tabular-nums" &&
+    finLight.numeric?.decimalScale === 0.72 &&
+    finLight.numeric?.sizes.hero === 48 &&
+    finLight.numeric?.sizes.stat === 28 &&
+    finLight.numeric?.sizes.lg === 18 &&
+    finLight.numeric?.sizes.md === 14 &&
+    finLight.numeric?.sizes.sm === 13,
+  JSON.stringify(finLight.numeric),
+)
+ok(
+  "finance density presets (touch & compact)",
+  finLight.density?.touch.rowMin === 56 &&
+    finLight.density?.touch.touchMin === 48 &&
+    finLight.density?.touch.keypadKey === 56 &&
+    finLight.density?.touch.gutter === 20 &&
+    finLight.density?.touch.cardPad === 16 &&
+    finLight.density?.touch.rowGap === 10 &&
+    finLight.density?.compact.rowMin === 48 &&
+    finLight.density?.compact.touchMin === 48 &&
+    finLight.density?.compact.keypadKey === 56 &&
+    finLight.density?.compact.gutter === 16 &&
+    finLight.density?.compact.cardPad === 12 &&
+    finLight.density?.compact.rowGap === 6,
+  JSON.stringify(finLight.density),
+)
 
 ok("nearest256 pure red", nearest256("#ff0000") === 196)
 ok("nearest256 white", nearest256("#ffffff") === 231)

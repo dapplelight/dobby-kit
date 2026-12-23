@@ -135,8 +135,41 @@ export const PAIRS: [fg: string, bg: string, min: number][] = [
   ["--money-credit", "--card", TEXT],
   ["--money-debit", "--bg-base", TEXT],
   ["--money-debit", "--card", TEXT],
+  ["--money-transfer", "--bg-base", TEXT],
+  ["--money-transfer", "--card", TEXT],
+  ["--money-refund", "--bg-base", TEXT],
+  ["--money-refund", "--card", TEXT],
   ["--ring", "--bg-base", 3],
   ["--input", "--bg-base", 1.3],
+]
+
+/** Domain contrast pairs for finance.css (status, chart, selection, red-fg). */
+export const FINANCE_PAIRS: [fg: string, bg: string, min: number][] = [
+  ["--accent-red-fg", "--accent-red", TEXT],
+  ["--status-ok", "--bg-base", TEXT],
+  ["--status-ok", "--card", TEXT],
+  ["--status-warn", "--bg-base", TEXT],
+  ["--status-warn", "--card", TEXT],
+  ["--status-danger", "--bg-base", TEXT],
+  ["--status-danger", "--card", TEXT],
+  ["--status-offline", "--bg-base", TEXT],
+  ["--status-offline", "--card", TEXT],
+  ["--focus-ring", "--bg-base", 3],
+  ["--border-selected", "--bg-base", 3],
+  ["--chart-positive", "--bg-base", 3],
+  ["--chart-positive", "--card", 3],
+  ["--chart-negative", "--bg-base", 3],
+  ["--chart-negative", "--card", 3],
+  ["--chart-projected", "--bg-base", 3],
+  ["--chart-projected", "--card", 3],
+  ["--chart-reference", "--bg-base", 3],
+  ["--chart-reference", "--card", 3],
+  ["--chart-1", "--bg-base", 3],
+  ["--chart-2", "--bg-base", 3],
+  ["--chart-3", "--bg-base", 3],
+  ["--chart-4", "--bg-base", 3],
+  ["--chart-5", "--bg-base", 3],
+  ["--chart-6", "--bg-base", 3],
 ]
 
 /**
@@ -209,6 +242,7 @@ function check() {
   const TINTED = tinted()
   for (const [file, darkSel, base] of [
     ["dobby.css", /\.dark,\s*\[data-theme="dobby"\]\s*\{/],
+    ["finance.css", /\.dark,\s*\[data-theme="finance"\]\s*\{/],
   ] as readonly [string, RegExp, string?][]) {
     const css = readFileSync(new URL(file, dir), "utf8")
     const baseCss = base ? readFileSync(new URL(base, dir), "utf8") : ""
@@ -218,7 +252,7 @@ function check() {
       ["dark", { ...light, ...block(baseCss, darkSel), ...block(css, darkSel) }],
     ]
     for (const [mode, vars] of modes) {
-      for (const [fg, bg, min] of PAIRS) {
+      for (const [fg, bg, min] of file === "finance.css" ? [...PAIRS, ...FINANCE_PAIRS] : PAIRS) {
         const a = resolve(vars, vars[fg] ?? "")
         const b = resolve(vars, vars[bg] ?? "")
         if (!a || !b) continue // an optional slot this theme does not set
@@ -260,6 +294,18 @@ function check() {
             `${a} on ${bg} = ${r?.toFixed(2) ?? "unreadable colour"}`,
           )
         }
+      if (file === "finance.css") {
+        const pillAlpha = mode === "light" ? 0.1 : 0.12
+        const primaryHex = resolve(vars, vars["--primary"] ?? "")
+        const baseHex = resolve(vars, vars["--bg-base"] ?? "")
+        const pillBg = over(primaryHex, baseHex, pillAlpha)
+        const r = ratio(primaryHex, pillBg)
+        ok(
+          `${file} ${mode} --primary on ${pillAlpha * 100}% pill over --bg-base >= ${TEXT}`,
+          r !== null && r >= TEXT,
+          `${primaryHex} on ${pillBg} = ${r?.toFixed(2) ?? "unreadable colour"}`,
+        )
+      }
     }
   }
 

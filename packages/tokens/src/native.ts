@@ -18,6 +18,23 @@ export type Mode = "light" | "dark"
 /** Contract colour names in camelCase (`--color-card-foreground` -> `cardForeground`). */
 export type NativeColors = Record<keyof (typeof data)["dobby"]["light"], string> &
   Record<string, string>
+export type NativeNumeric = {
+  tabular: { fontVariant: "tabular-nums"[] }
+  decimalScale: number
+  sizes: { hero: number; stat: number; lg: number; md: number; sm: number }
+}
+export type NativeDensityPreset = {
+  rowMin: number
+  touchMin: number
+  keypadKey: number
+  gutter: number
+  cardPad: number
+  rowGap: number
+}
+export type NativeDensity = {
+  touch: NativeDensityPreset
+  compact: NativeDensityPreset
+}
 export type NativeTokens = {
   light: NativeColors
   dark: NativeColors
@@ -40,9 +57,11 @@ export type NativeTokens = {
     stagger: number
   }
   fontSize: { xs: number; sm: number; base: number; lg: number; xl: number }
+  numeric?: NativeNumeric
+  density?: NativeDensity
 }
 
-export const NATIVE_THEMES = data as Record<ThemeName, NativeTokens>
+export const NATIVE_THEMES = data as unknown as Record<ThemeName, NativeTokens>
 export const THEME_NAMES = Object.keys(data) as ThemeName[]
 
 /**
@@ -60,5 +79,7 @@ export function nativeTheme(name: ThemeName, scheme?: Mode | "unspecified" | nul
     spacing: t.spacing,
     motion: t.motion,
     fontSize: t.fontSize,
+    ...(t.numeric ? { numeric: t.numeric } : {}),
+    ...(t.density ? { density: t.density } : {}),
   }
 }

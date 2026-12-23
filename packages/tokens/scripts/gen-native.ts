@@ -97,9 +97,35 @@ function ms(value: string | undefined, name: string): number {
   return Number(m[1])
 }
 
+/** `0.72em` -> 0.72. */
+function em(value: string | undefined, name: string): number {
+  const m = /^([\d.]+)em$/.exec(value ?? "")
+  if (!m) throw new Error(`no em scalar for ${name}: ${value}`)
+  return Number(m[1])
+}
+
 const MOTION_DURATIONS = ["fast", "base", "slow"]
 const RADII = ["", "sm", "md", "lg", "xl", "2xl", "4xl", "full"]
 const FONT_SIZES = ["xs", "sm", "base", "lg", "xl"]
+const AMOUNT_SIZES = ["hero", "stat", "lg", "md", "sm"]
+const NATIVE_DENSITY_PRESETS = {
+  touch: {
+    rowMin: 56,
+    touchMin: 48,
+    keypadKey: 56,
+    gutter: 20,
+    cardPad: 16,
+    rowGap: 10,
+  },
+  compact: {
+    rowMin: 48,
+    touchMin: 48,
+    keypadKey: 56,
+    gutter: 16,
+    cardPad: 12,
+    rowGap: 6,
+  },
+}
 
 export function themeNames(): string[] {
   return readdirSync(THEMES_DIR)
@@ -140,6 +166,23 @@ export function nativeThemes() {
           fontSize: Object.fromEntries(
             FONT_SIZES.map((s) => [s, px(b.theme[`--text-${s}`], `--text-${s}`)]),
           ),
+          ...(b.theme["--text-amount-hero"]
+            ? {
+                numeric: {
+                  tabular: {
+                    fontVariant: ["tabular-nums"],
+                  },
+                  decimalScale: em(b.theme["--text-amount-decimal"], "--text-amount-decimal"),
+                  sizes: Object.fromEntries(
+                    AMOUNT_SIZES.map((s) => [
+                      s,
+                      px(b.theme[`--text-amount-${s}`], `--text-amount-${s}`),
+                    ]),
+                  ),
+                },
+              }
+            : {}),
+          ...(b.light["--ledger-row-height"] ? { density: NATIVE_DENSITY_PRESETS } : {}),
         },
       ]
     }),
@@ -149,6 +192,7 @@ export function nativeThemes() {
 /** TypeScript source in Biome's format: bare keys where legal, trailing commas. */
 function literal(v: unknown, indent = ""): string {
   if (typeof v !== "object" || v === null) return JSON.stringify(v)
+  if (Array.isArray(v)) return `[${v.map((x) => literal(x, indent)).join(", ")}]`
   const inner = `${indent}  `
   const rows = Object.entries(v).map(
     ([k, x]) =>
