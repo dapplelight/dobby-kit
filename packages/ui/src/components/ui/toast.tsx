@@ -183,7 +183,7 @@ function Toaster({
             "group/toast absolute inset-x-0 flex h-(--toast-height) items-start gap-3 overflow-hidden rounded-lg border border-border bg-popover p-4 text-sm text-popover-foreground shadow-lg select-none outline-none focus-visible:ring-3 focus-visible:ring-ring",
             "group-data-[side=bottom]/toaster:bottom-0 group-data-[side=top]/toaster:top-0",
             "z-[calc(100-var(--toast-index))] [--y:calc(var(--toast-index)*0.75rem*var(--dir))] [scale:calc(1-var(--toast-index)*0.05)] [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))]",
-            "transition-[translate,scale,opacity,height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity",
+            "transition-[translate,scale,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity",
             "[&:not([data-front]):not([data-expanded])]:h-(--toast-front-height)",
             "data-expanded:[--y:calc(var(--dir)*(var(--toast-offset)+var(--toast-index)*0.5rem))] data-expanded:[scale:1]",
             "data-starting-style:transition-none data-starting-style:data-front:[--y:calc(-100%*var(--dir))]",
