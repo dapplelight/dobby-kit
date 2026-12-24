@@ -1392,7 +1392,7 @@ const RECIPES: RecipeSpec[] = [
       "customise",
       "fork component",
     ],
-    // kit-cli is `private: true` (not on npm yet); these are what every copy imports.
+    // The CLI runs through bunx, so it is not installed; these are what every copy imports.
     install: ["@dobbykit/tokens", "clsx", "tailwind-merge"],
     refs: [
       ["cli", "Add a component"],
@@ -1400,8 +1400,8 @@ const RECIPES: RecipeSpec[] = [
       ["cli", "Upgrade"],
     ],
     verify: [
-      "bun path/to/dobby-kit/packages/cli/src/index.ts list shows the item as added (the CLI is not on npm: path/to/dobby-kit is your clone); bun run typecheck passes with the copies",
-      "after bun path/to/dobby-kit/packages/cli/src/index.ts upgrade: no <<<<<<< markers left (grep), then bun run lint, typecheck and test",
+      "bunx @dobbykit/cli list shows the item as added; bun run typecheck passes with the copies",
+      "after bunx @dobbykit/cli upgrade: no <<<<<<< markers left (grep), then bun run lint, typecheck and test",
     ],
   },
   {
@@ -1458,7 +1458,7 @@ const RECIPES: RecipeSpec[] = [
     ],
     verify: [
       "src/app.ts has the module's .route(...) once and src/env.ts its keys; bun run typecheck passes",
-      "bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run shows codemod diffs before they are applied (the CLI is not on npm: path/to/dobby-kit is your clone)",
+      "bunx @dobbykit/cli upgrade --dry-run shows codemod diffs before they are applied",
     ],
   },
   {

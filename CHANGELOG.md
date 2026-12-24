@@ -7,6 +7,8 @@ a package at the version it had when the repository was opened to the public.
 
 ### ui (minor): UI SDK beta.26, and Textarea and SearchInput join a surrounding Field
 
+Released in ui 1.4.0.
+
 - `@ui-sdk/core` and `@ui-sdk/react` move from `0.1.0-beta.2` to `0.1.0-beta.26`. The local patch to `@ui-sdk/core` is gone. Beta.26 decides in the scroll-snap driver whether a script scroll may dismiss a sheet, so the reducer no longer needs the patch's `gesture` flag.
 - `Textarea` and `SearchInput` inside a `Field` now take its `id`, `name`, `disabled` and `aria-*` without a `FieldControl`, as UI SDK's own inputs do. `FieldControl` still works and wires the control once.
 - A closing dialog now stays mounted until its exit finishes, so code that checks for it straight after a close should wait for it.
@@ -14,11 +16,15 @@ a package at the version it had when the repository was opened to the public.
 
 ### ui: DatePicker and TimePicker components
 
+Released in ui 1.3.1.
+
 - Added `@dobbykit/ui/components/date-picker` (`DatePicker`, `formatDate`): a field button that shows the date in words and opens a UI SDK month calendar (keyboard grid, min/max, today marker, bottom sheet on small touch screens). Value is an ISO date string or null, like a native date input.
 - Added `@dobbykit/ui/components/time-picker` (`TimePicker`, `formatTime`, `timeSlots`): UI SDK hour, minute and AM/PM segments plus a clock button listing times every `step` minutes. Value is a 24-hour `"HH:mm"` string or null.
 - Both expose `data-value` and `data-slot` for styling and tests; new `pickDate` and `chooseTime` labels in `LabelsProvider`.
 
 ### lib (minor): backups that are safe to keep anywhere
+
+Released in lib 1.3.0.
 
 - `@dobbykit/lib/devices` adds `sealBackup`, `openBackup` and `readBackupInfo`: one encrypted text file,
   made for `replica.snapshot()`. A file that was cut short, edited or mixed with another never opens in
@@ -26,6 +32,8 @@ a package at the version it had when the repository was opened to the public.
 - `packRows` and `unpackRows` shrink a snapshot for the file by writing each edit time once.
 
 ### lib (minor) and server (minor): sync a user's devices without accounts or a readable server
+
+Released in lib 1.2.0, server 1.2.0.
 
 - New `@dobbykit/lib/devices`. `createDeviceGroup` joins devices with an invite link and a member's
   approval, then passes sealed messages between them; `createReplica` keeps an app's own tables the
@@ -39,11 +47,15 @@ a package at the version it had when the repository was opened to the public.
 
 ### lib (minor), ui (minor), native (minor): P0 finance and control-center primitives
 
+Released in lib 1.1.0, ui 1.3.0, native 1.2.0.
+
 - `@dobbykit/lib/format`: added `parseMoney`, `formatMoneyDraft`, and `getCurrencySymbol` for exact decimal/minor-unit parsing, live Indian/standard draft grouping, incomplete editing state preservation, and explicit invalid/precision rejection.
 - `@dobbykit/ui`: added `InspectorPanel`, `FieldCompare`, `FilterChipBar`, `SyncStatus`, and `MoneyInput` (with subpath and barrel exports) built on generic `dobby.css` tokens, and extended `Amount` with `"refund"` (`↩` indicator), `"neutral"`, and `smallerDecimals`.
 - `@dobbykit/native`: added `MoneyAmount`, `SyncStatus`, and `FilterChipBar` using `@dobbykit/tokens/native` `dobby` tokens.
 
 ### ui (minor): @tanstack/react-hotkeys 1.x
+
+Released in ui 1.2.0.
 
 - The optional peer `@tanstack/react-hotkeys` moves from `>=0.27.0 <0.28.0` to `>=1.0.0 <2.0.0`. Apps that use `components/shortcuts` need to upgrade it too. In your own `useHotkey` calls, write the symbol Shift types (`?`, not `Shift+/`), and type a stored key in `{ key }` as `LogicalKey`.
 - `ShortcutsHelp` and `ShortcutCommands` leave out a shortcut whose `enabled` is a function returning false.
@@ -51,15 +63,21 @@ a package at the version it had when the repository was opened to the public.
 
 ### db (minor): SQLite migrations and busy retries
 
+Released in db 1.1.0.
+
 - Added `migrateSqlite` and `retrySqliteBusy` to `@dobbykit/db/sqlite` for Bun apps that share a database between processes.
 
 ### server: recover notification creation after a lost write acknowledgement
+
+Released in server 1.1.2.
 
 - Retrying with the same key can finish an incomplete notification on a KV store without atomic increment.
 - Without a queue, a retry takes over a notification whose process stopped before sending, once 60 seconds have passed.
 - A retry sends to the address it just checked, not to an older one saved by the first call.
 
 ### server: retrying a notification recovers a failed payload write without a queue
+
+Released in server 1.1.1.
 
 On a notifier with no external queue, calling `notify` again with the same
 idempotency key now delivers a notification whose payload could not be saved
@@ -68,37 +86,53 @@ sent. Only that failure is recovered, and only when no send was attempted.
 
 ### cli: the payments module retries failed webhooks
 
+Released in cli 1.0.1.
+
 - `add payments` now sets `paymentsCron` as the Worker's `scheduled` handler and adds a one-minute cron trigger to `wrangler.jsonc`. Before, a webhook that failed to apply was never retried.
 - If you already added `payments`, run `dobby-kit upgrade` to get the handler and the trigger, then deploy. Lines it cannot place are printed for you to add by hand.
 
 ### test: preserve permanent failures from custom notification senders
 
+Released in test 1.0.1.
+
 - With `@dobbykit/server` installed, a permanent failure queued on the outbox ends delivery on the first attempt, even when a custom sender records the message directly.
 
 ### ui: MediaGallery component and behavior
+
+Released in ui 1.1.2.
 
 - Added `@dobbykit/ui/components/media-gallery` (`MediaGallery`) and `@dobbykit/ui/behaviors/media-gallery` (`mediaGallery`): responsive photo grid with full-screen UI SDK `Dialog` lightbox, `ScreenTile` zoom and pan, optional multi-selection via `Checkbox` and floating capsule bars, keyboard navigation, focus restoration with removal fallback, and `LabelsProvider` defaults.
 
 ### create-dobby-kit: Preserve pending checkouts during webhook replay
 
+Released in create-dobby-kit 1.0.1.
+
 - Replaying an older subscription event leaves a newer checkout available for the customer to finish.
 
 ### ui: QrCode component and standalone SVG export
 
+Released in ui 1.1.1.
+
 - Added `@dobbykit/ui/components/qr-code` (`QrCode`, `encodeQr`, `renderQrSvg`, `qrMatrixToPath`, `QrCapacityError`, `QR_CAPACITY_BYTES`, `QR_QUIET_ZONE`) with all four ISO/IEC 18004 error-correction levels (defaulting to `medium`), a built-in four-module quiet zone, responsive mobile/tablet/desktop and `@media print` styling, loading/empty/capacity-error states, `LabelsProvider` copy defaults, and an optional standalone `#000000`-on-`#ffffff` SVG download control.
 
 ### server: stream stored files as a ZIP download
+
+Released in server 1.0.2.
 
 - `@dobbykit/server/adapters`: added optional `BlobStore.getStream` (and `StreamingBlobStore`) implemented over native streams in `fsBlobStore`, `r2BlobStore`, `s3BlobStore` and `supabaseBlobStore`.
 - `@dobbykit/server/storage`: exported `streamZip(store, entries, opts?)`, `ZipError`, `ZipEntry`, `StreamZipOptions`, and classic ZIP limit constants to stream multiple stored objects as an uncompressed (STORE) UTF-8 ZIP archive with incremental CRC-32 and bounded working memory.
 
 ### payments, ai, server: oracle-discovered bug fixes
 
+Released in payments 1.0.1, ai 1.0.1, server 1.0.1.
+
 - `@dobbykit/payments`: reject digitless strings (`""`, `"."`, `"-"`, `"-."`) with `PaymentsError("BAD_INPUT")` in `toMinor()` and normalize `-0` to `0`.
 - `@dobbykit/ai`: walk Zod 4 `element`, `options`, `items`, and `keyType`/`valueType` in `fingerprintSchema()` to prevent cache-key collisions, and catch synchronous throws in `analyticsUsage()` and `spendUsage()`.
 - `@dobbykit/server`: preserve explicit `200` responses in `openApiSpec()` and guard `isGone()` against nullish/non-object errors so `createPusher.sendTo()` never throws.
 
 ### db: harden webhook SSRF host/IPv6 checks and add Wave 2 TanStack Oracles
+
+Released in db 1.0.1.
 
 - **@dobbykit/db**: stripped trailing dots from `u.hostname` in `assertWebhookUrl()` so trailing-dot FQDNs like `https://localhost./hook` and `https://service.internal./hook` cannot bypass SSRF protection; rejected malformed IPv6 addresses containing multiple `::` compressions in `isPrivateAddress()`.
 - Added 6 new TanStack Oracle suites (`db-webhooks-ssrf`, `db-migrations`, `mcp-migrations`, `server-doctor`, `native-toast`, `ai-extract-failover`), bringing total local coverage to 24 oracle suites (760 tests).
@@ -114,6 +148,8 @@ First stable `1.0.0` release across all 14 public `@dobbykit/*` packages and `cr
 
 ### cli, create-dobby-kit, ui: deep TanStack Oracles and setup bug fixes
 
+Released in cli 1.0.0, create-dobby-kit 0.9.14, ui 0.14.1.
+
 - **@dobbykit/cli**: replaced `Bun.which`/`Bun.spawnSync` in `merge3`/`upgrade` with `node:child_process` `spawnSync` so `npx dobby-kit upgrade` works under Node.js; added `yarn.lock` detection in `packageManager()`; added dependency-cycle detection in `resolve()`; cleared `res.refused` when `add(..., { force: true })` overwrites files; wrapped malformed `dobbykit.json` parse errors in `DobbyKitCliError`; ignored `undefined` keys in `add(..., { config })`.
 - **create-dobby-kit**: enforced matching begin/end marker names in `applyBlocks()` and sanitized generated `package.json` `name` to a valid lowercase npm slug.
 - **@dobbykit/ui**: guarded `clampZoom`, `clampSplit`, and `clampUnit` against `NaN` inputs.
@@ -121,22 +157,32 @@ First stable `1.0.0` release across all 14 public `@dobbykit/*` packages and `cr
 
 ### native (minor): publish @dobbykit/native publicly using @dobbykit/ui-sdk-react-native
 
+Released in native 1.0.0.
+
 - Removed the vendored UI SDK copy and local `.tgz` tarball in favor of the published `@dobbykit/ui-sdk-core` and `@dobbykit/ui-sdk-react-native` packages.
 - Removed `"private": true`, enabled `dist/` compilation and exports, and wired `@dobbykit/native` into CI, `build:all`, `verify:publish`, and `release`.
 
 ### native: add dist build and publish metadata
 
+Released in native 1.0.0.
+
 - Added `tsconfig.build.json`, `build` / `prepublishOnly` scripts, `dist/` exports, and `publishConfig` to `@dobbykit/native` and wired it into `build:all`.
 
 ### test: stabilize mobile sheet dialog Playwright test
+
+Released in test 1.0.0.
 
 - Waited for running sheet animations to settle before tapping the combobox inside a sheet dialog in `test/e2e/popups.spec.ts`.
 
 ### create-dobby-kit: update @dobbykit/ui dependency range to ^0.14.0
 
+Released in create-dobby-kit 1.0.0.
+
 - Kept scaffolded apps aligned with the latest `@dobbykit/ui` release.
 
 ### db, server, ai, cli, mcp, lib, ui, test (minor): BREAKING — rename remaining Signet APIs, wire names, tables, and prefixes to DobbyKit
+
+Released in db 0.3.7, server 0.7.13, ai 0.6.11, cli 1.0.0, mcp 0.1.17, lib 0.4.15, ui 0.14.0, test 1.0.0.
 
 - **db:** renamed `SignetDb`, `SignetDbError`, `SignetDbErrorCode`, and `isSignetDbError` to `DobbyKitDb`, `DobbyKitDbError`, `DobbyKitDbErrorCode`, and `isDobbyKitDbError`; renamed `signet_*` SQL tables and `signet-*` prefixes to `dobbykit_*` / `dobbykit-*`; dropped the legacy `signet-db-check` bin alias (use `dobby-kit-db-check`).
 - **server:** renamed `x-signet-*` / `X-Signet-*` headers, `Signet-Webhooks`, `signet-*` KV/job/session/upload prefixes, `SignetMcpOptions`/`createSignetMcpServer`/`signetMcpFetch`/`signetTools`/`signetResources`/`signetPrompts`, and `signetTrace` to `dobbykit` / `DobbyKit` equivalents; dropped the legacy `signet-doctor` bin alias (use `dobby-kit-doctor`).
@@ -149,10 +195,14 @@ First stable `1.0.0` release across all 14 public `@dobbykit/*` packages and `cr
 
 ### ui (minor): BREAKING — rename SignetMention and signet-* storage keys to DobbyKit
 
+Released in ui 0.14.0.
+
 - Renamed `SignetMention` to `DobbyKitMention` and default localStorage keys (`signet-theme`, `signet-privacy-mask`, `signet:local-storage`) to `dobbykit-*` / `dobbykit:*`.
 - Removed page block exports (`./blocks/analytics-dashboard`, `./blocks/list-detail`, `./blocks/settings`, `./blocks/auth-page`, `./blocks/onboarding`, `./blocks/pricing`, `./blocks/checkout-summary`, `./blocks/empty-page`, `./blocks/error-page`); compose from `@dobbykit/ui/screens/*` and primitives instead.
 
 ### ui (minor), cli, mcp, create-dobby-kit: remove page blocks before v1.0
+
+Released in ui 0.13.0, cli 1.0.0, mcp 0.1.16, create-dobby-kit 0.9.13.
 
 - **Breaking (`@dobbykit/ui`)**: Removed the 9 page-level block exports: `./blocks/analytics-dashboard`, `./blocks/auth-page`, `./blocks/checkout-summary`, `./blocks/empty-page`, `./blocks/error-page`, `./blocks/list-detail`, `./blocks/onboarding`, `./blocks/pricing`, and `./blocks/settings`. All 63 components and 19 `screens/*` remain unchanged.
 - **`@dobbykit/cli`**: Removed `add block` and block registry metadata; component and backend module copy-in are unchanged.
@@ -161,50 +211,74 @@ First stable `1.0.0` release across all 14 public `@dobbykit/*` packages and `cr
 
 ### ui: CompareSlider draws a shared behaviour
 
+Released in ui 0.12.4.
+
 - New `./behaviors/compare-slider`: `compareSlider` (the split position) plus `clampSplit` and `splitForKey`, for renderers that are not the web CompareSlider. `CompareSlider`'s props, classes and markup are unchanged.
 
 ### ui: DiffView draws a shared behaviour
+
+Released in ui 0.12.4.
 
 - New `./behaviors/diff`: `parseDiff`, `pairLines`, `notesAt`, `splitPath` and `diffView` (which files are open, plus `onFileToggle`), for renderers that are not the web DiffView. `DiffView`'s props, classes and markup are unchanged.
 
 ### ui: DiffView
 
+Released in ui 0.12.4.
+
 New `DiffView` (`@dobby-ai/kit-ui/components/diff-view`, also in the barrel): a unified diff, file by file, parsed in-house (`parseDiff`). Files open and close from their header (Enter and Space work), rows are tinted with a strong gutter strip, long lines scroll inside the file, and `annotations` put a toned note with the app's own buttons under any line. `layout` is `unified`, `split` or `auto` (two columns at 834px and up; phones always one). New labels: `diffSummary`, `diffLineCounts`, `diffStatus`, `diffAdded`, `diffRemoved`, `diffNoNewline`, `copyPath`, `copied`.
 
 ### ui: LogView draws a shared behaviour
+
+Released in ui 0.12.4.
 
 - New `./behaviors/log-view`: `logView` (search query, at-bottom and follow state) plus `queryRegex`, `splitMatches`, `countMatches`, `joinLines`, `isFollowing`, for renderers that are not the web LogView. `LogView`'s props, classes and markup are unchanged.
 
 ### native: badge, toast, empty state, bottom sheet
 
+Released in native 1.0.0.
+
 Add token-themed Badge, Toast/Toaster with toast show and dismiss helpers, EmptyState and BottomSheet. Each exposes labels, style slots and render props. Share the existing PinComment sheet surface without changing its default appearance. Improve selected tabs in dark mode and require React Native >=0.86.
 
 ### native: customise the first five parts
 
+Released in native 1.0.0.
+
 - `HoldButton`, `LogView`, `DiffView`, `TraceWaterfall` and `ScreenTile` take render props for their visual pieces (`renderLabel`, `renderRow`, `renderLine`, `renderFileHeader`, `renderBar`, `renderCaption`, `renderViewerControls`), inner style props (`labelStyle`, `fillStyle`, `headerStyle`, `rowStyle`, `bodyStyle`, `fileStyle`, `lineStyle`, `trackStyle`, `barStyle`, `detailStyle`, `cardStyle`, `captionStyle`, `controlsStyle`) and a `labels` object for the text. Defaults draw exactly as before.
 
 ### native: use UI SDK phone primitives
+
+Released in native 1.0.0.
 
 - `@dobbykit/native` now draws `Button`, `Switch`, `Tabs`, `TextField`, `ListRow`, `ProgressBar` and `MeterBar` from the UI SDK React Native primitives, with Dobby Kit native tokens for colour, radius and type. The unstyled primitives are also exported from `@dobbykit/native/primitives`.
 - The renderer is vendored unchanged under `src/vendor/ui-sdk` (Apache-2.0, source commit in `SOURCE.md`) because it is not on npm yet. It runs on `@ui-sdk/core` 0.1.0-beta.19; the web components keep their own pin.
 
 ### ui: PinComment draws a shared behaviour
 
+Released in ui 0.12.4.
+
 - New `./behaviors/pin-comment`: `pointToFraction`, `pinPercent`, `firstWords` and `clampUnit`, for renderers that are not the web PinComment. `PinComment`'s props, classes and markup are unchanged, and it still exports `pointToFraction`.
 
 ### ui: ScreenTile draws a shared behaviour
+
+Released in ui 0.12.4.
 
 - New `./behaviors/screen-tile`: `screenTile` (zoom level and pan) plus `clampZoom`, `zoomPercent` and the zoom limits, for renderers that are not the web ScreenTile. `ScreenTile`'s props, classes and markup are unchanged.
 
 ### ui: TraceWaterfall draws a shared behaviour
 
+Released in ui 0.12.4.
+
 - New `./behaviors/trace-waterfall`: `traceWaterfall` (collapsed parents, open step, focus) plus `buildTraceTree`, `visibleRows`, `traceTiming`, `formatTraceDuration`, `descendants`, for renderers that are not the web TraceWaterfall. `TraceWaterfall`'s props, classes and markup are unchanged.
 
 ### ui: TraceWaterfall
 
+Released in ui 0.12.4.
+
 New `TraceWaterfall` (`@dobby-ai/kit-ui/domain/trace-waterfall`, not in the barrel): a run's steps on one time axis. Takes plain spans (`{ id, parentId?, name, start, end?, status: "running" | "done" | "failed", meta?, detail? }`). From 768px up it draws bars with fixed status, name and duration columns; nested steps indent under a chevron with a child count, and a collapsed parent is one line whose bar marks each hidden step. Below 768px it is a list with a thin duration bar per row, and tapping a row opens its `detail` inline. Durations under 0.1s read "< 0.1s" and keep a minimum bar width. Running bars grow with `now` and pulse; finished bars draw in once; nothing moves under reduced motion. Keyboard: Up/Down move, Left/Right collapse and expand, Enter calls `onSelect`. Also exports `buildTraceTree` and `formatTraceDuration`. New labels: `traceLabel`, `traceStep`, `traceDuration`, `traceStarted`, `traceMeta`, `traceRunning`, `traceDone`, `traceFailed`, `traceUnderFloor`, `traceHidden`, `traceEmpty`.
 
 ### cli, test, create-dobby-kit: prepare `@dobbykit/cli` and `@dobbykit/test` for public npm publishing
+
+Released in cli 1.0.0, test 1.0.0, create-dobby-kit 0.9.12.
 
 - Remove `"private": true` from `@dobbykit/cli` and `@dobbykit/test`.
 - Compile `@dobbykit/cli` to `dist/index.js`, point `bin["dobby-kit"]` at `./dist/index.js`, ship `dist/` only, and import `@dobbykit/tokens/theme` instead of a monorepo-relative path.
@@ -212,25 +286,35 @@ New `TraceWaterfall` (`@dobby-ai/kit-ui/domain/trace-waterfall`, not in the barr
 
 ### db, server, mcp, create-dobby-kit: use Dobby Kit command names
 
+Released in db 0.3.6, server 0.7.12, mcp 0.1.15, create-dobby-kit 0.9.11.
+
 Use `dobby-kit-db-check`, `dobby-kit-doctor`, and `dobby-kit-mcp` as the documented commands. Fresh scaffolds use the new database command. Existing installations can still use the previous executable names during migration.
 
 ### create-dobby-kit: wire real payment checkout and schedule webhook inbox retries
+
+Released in create-dobby-kit 0.9.10.
 
 - `POST /api/billing/checkout` in the `payments` part now calls `payments.checkout(...)` and returns the gateway checkout session when `BILLING` is `razorpay` or `stripe` (while keeping `BILLING=fake` and free plans switching immediately), exempts `/api/webhooks/*` from CSRF, and wires `subjectOf` for Razorpay and Stripe subscription webhooks (#3117).
 - `api/server.ts` now schedules `startPaymentInbox(services.payments)` to run `payments.processInbox()` on startup and every minute so pending or failed webhook inbox events are retried automatically (#3134).
 
 ### tokens, test, create-dobby-kit, mcp: ship only `dobby` theme for now
 
+Released in tokens 0.4.6, test 1.0.0, create-dobby-kit 0.9.10, mcp 0.1.14.
+
 - Removed `./editorial.css`, `./cinematic.css`, and `./finance.css` exports and stylesheets from `@dobbykit/tokens` (keeping `./dobby.css` and `./base.css` until launch themes are added for v1.0).
 - Updated `@dobbykit/tokens/native`, `@dobbykit/tokens/theme` (`Base = "dobby"`), `@dobbykit/test/playwright` (`THEMES = ["dobby"]`), `create-dobby-kit` (`--theme dobby`), and `@dobbykit/mcp` (`build_theme`, `check_app`) to ship only `dobby`.
 
 ### ui: harden Drawer focus trap, nested parent state, and trigger accessibility
+
+Released in ui 0.12.3.
 
 - Keep `Tab` trapped inside `DrawerContent` when a sheet has no visible tabbable controls or ends with `[hidden]` controls.
 - Preserve `data-slot` and `data-nested-drawer-open` when a custom `render` prop is passed to `DrawerContent` or `DrawerOverlay`.
 - Add regression tests for empty/hidden focus-trap edge cases, nested drawer parent markers, and `DrawerTrigger` `aria-expanded` / `aria-controls` / `aria-haspopup` state.
 
 ### server, lib, ai, db, create-dobby-kit: TanStack Oracles suite and v1 stability fixes
+
+Released in server 0.7.11, lib 0.4.14, ai 0.6.10, db 0.3.5, create-dobby-kit 0.9.9.
 
 - Added `@tanstack/oracles` + `fast-check` + `vitest` (`bun run test:oracles`) and CI job with 11 oracle suites (289 tests).
 - `server`: rolled back `kvNotifyStore.createDelivery` claim and record on KV write failures (#3015); marked deliveries `failed` (`PAYLOAD_STORE_FAILED`) when `putPayload` fails (#3011).
@@ -240,6 +324,8 @@ Use `dobby-kit-db-check`, `dobby-kit-doctor`, and `dobby-kit-mcp` as the documen
 
 ### db: a billing event cannot step back from a newer one at the same time
 
+Released in db 0.3.4.
+
 - Two events with the same time (Stripe counts whole seconds) applied in
   whatever order they arrived, so a retried `incomplete` could replace
   `active` and drop a paying customer to the default plan. At an equal time,
@@ -247,6 +333,8 @@ Use `dobby-kit-db-check`, `dobby-kit-doctor`, and `dobby-kit-mcp` as the documen
   replaces `cancelled` or `expired`. Such an event returns `reason: "stale"`.
 
 ### payments: processInbox retries failed webhook events
+
+Released in payments 0.1.3.
 
 - A webhook whose apply failed (an `onEvent` that threw once, say) stayed
   `failed` for good: the gateway had its 200, a redelivery counted as a
@@ -260,23 +348,33 @@ Use `dobby-kit-db-check`, `dobby-kit-doctor`, and `dobby-kit-mcp` as the documen
 
 ### signet-lib: relative time for plain dates
 
+Released in lib 0.4.13.
+
 - `createRelativeTimeFormatter` counts a date-only "YYYY-MM-DD" string in
   calendar days. At 8pm, yesterday's date showed as "2 days ago" and today's as
   "20 hours ago"; they now show as "yesterday" and "today".
 
 ### ui: npm scope is now @dobbykit
 
+Released in ui 0.12.2.
+
 All Dobby Kit packages publish as `@dobbykit/<name>`, for example `@dobbykit/ui` (the `@dobby-ai` scope on npm belongs to another company). Replace `@dobby-ai/kit-` with `@dobbykit/` in imports and package.json.
 
 ### create-dobby-kit: new apps typecheck again
+
+Released in create-dobby-kit 0.9.11.
 
 The generated `kit-labels.tsx` no longer fails `tsc` with a type conversion error.
 
 ### ui: LogView
 
+Released in ui 0.12.1.
+
 New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a live log that stays at the bottom as `lines` grow and stops following once the reader scrolls up, with a "Jump to latest" button to go back (`follow`, default true). Search marks every match and shows a count (`/` focuses it, Esc clears), copy takes the whole log, and lines can carry a dim `time` and a `level` bar. Long lines wrap inside the view. New labels: `logLabel`, `logSearch`, `logMatches`, `logLive`, `logPaused`, `logEmpty`, `copyLog`, `logCopied`, `jumpToLatest`.
 
 ### signet-ui (minor): BREAKING, Button, Input, Tabs, Slider, Combobox and Drawer run on UI SDK; Base UI is gone
+
+Released in ui 0.12.0.
 
 - `Button`, `Input`, `Tabs`, `Slider`, `Combobox` and `Drawer` now run on UI SDK, as `Dialog`
   and `Select` do. kit-ui no longer imports Base UI, and `@base-ui/react` is not a peer
@@ -296,16 +394,22 @@ New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a li
 
 ### kit-ui (minor): HoldButton and motion behaviours
 
+Released in ui 0.11.0.
+
 - New `./components/hold-button`: `HoldButton`, hold to confirm without a dialog. Fills over `holdMs` (default 1200), drains on early release, pops a check when done; Space / Enter hold too. Tones `danger` and `default`, sizes `sm`, `md`, `lg`, an `icon` slot. Reduced motion keeps the fill and turns the pop and drain off.
 - `./behaviors` adds `usePrefersReducedMotion`, `useRowSlide` (FLIP), `NumberRoll`, `useReorder` (handle drag, Alt+Up/Down, long press on touch), `useSwipeActions` and `usePresence`, built on UI SDK. All stop moving under reduced motion.
 
 ### kit-ui (minor): EmptyState sizes, done tone and filtered bar
+
+Released in ui 0.10.0.
 
 - `EmptyState` takes `size` (`page`, `section`, `inline`), `tone="done"` (a check that draws itself once), `secondaryAction`, `hint` and `filtered` (hidden count + Clear filters). `title` and `description` accept any node.
 - New parts: `EmptyStateRoot`, `EmptyStateIcon`, `EmptyStateTitle`, `EmptyStateDescription`, `EmptyStateActions`, `EmptyStateHint`, `EmptyStateFilterBar`.
 - Fades in on mount; reduced motion turns the fade and the draw off.
 
 ### signet-ai: schema transforms run once with `aiSdkProvider`
+
+Released in ai 0.6.9.
 
 - `aiSdkProvider` (and `workersAiProvider`) now returns the model's JSON as
   written, and `extract` does the only Zod parse. Before, a schema such as
@@ -319,9 +423,13 @@ New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a li
 
 ### create-dobby-kit, mcp, tokens, ui, lib: commands you can run while the CLI is not on npm
 
+Released in create-dobby-kit 0.9.7, mcp 0.1.13, tokens 0.4.5, ui 0.9.1, lib 0.4.12.
+
 `PLAN.md` and the `plan_page` tool printed `npx @dobby-ai/kit-cli`, and the `recipe` tool, theme output and docs showed a bare `dobby-kit` command, but the CLI is not on npm, so none of them ran. They now show the run-from-source form, `bun path/to/dobby-kit/packages/cli/src/index.ts`, and say that `path/to/dobby-kit` is your clone of the repo.
 
 ### signet-ui (minor): Dialog, Popover, Select and Menu open as a bottom sheet on a phone
+
+Released in ui 0.9.0.
 
 - `Dialog`, `Popover`, `Select` and `DropdownMenu` take `presentation="auto"`: a bottom
   sheet on a small touch screen (640px wide or narrower with a coarse pointer), the usual
@@ -347,6 +455,8 @@ New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a li
 
 ### ai: a cached answer must still fit the current schema
 
+Released in ai 0.6.8.
+
 - `extract` checks every cached answer, and every answer shared between
   overlapping calls, against the caller's schema. One that no longer passes (a
   changed field inside a list, a tighter number limit) is treated as not cached
@@ -360,11 +470,15 @@ New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a li
 
 ### signet-server: a page on another origin can read the wait time
 
+Released in server 0.7.10.
+
 - `corsMiddleware` now sends `Access-Control-Expose-Headers: Retry-After`. Before,
   a browser hid the header from a website on a different address than its API, so
   `ApiError.retryAfter` was undefined on a 429 or 503.
 
 ### kit-server: command-line and extension sign-in behind `csrfMiddleware`
+
+Released in server 0.7.9.
 
 - `csrfMiddleware` no longer refuses form posts to `/token`, `/device/code` and
   `/revoke` of `clientLoginRoutes`. These routes never read a cookie, and a CLI
@@ -373,10 +487,14 @@ New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a li
 
 ### signet-test: peer range accepts signet-ui 0.8
 
+Released in test 1.0.0.
+
 - The `signet-ui` peer dependency now includes `^0.8.0`, so installing the test
   package next to signet-ui 0.8 no longer reports a peer conflict (ERESOLVE).
 
 ### signet-server: a refused hand-off no longer leaves a notification stuck
+
+Released in server 0.7.8.
 
 - `jobs.enqueue(input, { key })` frees the key when `queue.send` throws, so the
   same key can be enqueued again instead of answering `enqueued: false`.
@@ -388,6 +506,8 @@ New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a li
 
 ### create-dobby-kit: notification settings show only channels that can send
 
+Released in create-dobby-kit 0.9.7.
+
 - A new app's notification settings no longer show Email and SMS switches when
   nothing sends email or SMS. `GET /api/notifications/prefs` now returns
   `offered`, the channels each category has both a sender and a message for, and
@@ -395,6 +515,8 @@ New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a li
   and add its sender to `senders` in `api/services.ts`.
 
 ### kit-server and kit-test: blocked channels can be turned back on
+
+Released in server 0.7.7, test 1.0.0.
 
 - An inbound START now lifts a block that STOP made (Twilio: also YES, UNSTOP and
   `OptOutType=START`; WhatsApp: START). It never lifts a bounce or complaint.
@@ -405,6 +527,8 @@ New `LogView` (`@dobby-ai/kit-ui/components/log-view`, also in the barrel): a li
   `fakeNotifyStore` implement them. Add both to a custom store to use the above.
 
 ### kit-tokens, create-dobby-kit (minor), kit-test (minor), kit-ui, kit-server, kit-mcp, kit-cli: Dobby is the default theme
+
+Released in tokens 0.4.4, create-dobby-kit 0.9.7, test 1.0.0, ui 0.8.4, server 0.7.6, mcp 0.1.12, cli 1.0.0.
 
 - New theme `@dobby-ai/kit-tokens/dobby.css`: warm off-white (`#f6f5f1`), near-black
   in dark (`#0a0a09`), neutral chrome and focus ring, Dobby green (`#0d7b43`,
@@ -433,6 +557,8 @@ theme file.
 
 ### kit-tokens, kit-ui, kit-lib, kit-server, kit-ai, kit-db, kit-payments, kit-spec, kit-config, kit-mcp, kit-cli, kit-test and create-dobby-kit: Signet is renamed to Dobby Kit
 
+Released in tokens 0.4.3, ui 0.8.3, lib 0.4.11, server 0.7.5, ai 0.6.7, db 0.3.3, payments 0.1.2, spec 1.0.0, config 1.0.0, mcp 0.1.11, cli 1.0.0, test 1.0.0, create-dobby-kit 0.9.7.
+
 - **Breaking:** every package has a new name. `@dapplelight/signet-*` is now
   `@dobby-ai/kit-*` and `create-signet-app` is now `create-dobby-kit`. The
   `signet` command is now `dobby-kit`, and the repository is
@@ -445,6 +571,8 @@ theme file.
 
 ### create-signet-app and signet-db: CI fails when a migration is missing
 
+Released in create-dobby-kit 0.9.7, db 0.3.2.
+
 - A signet-db update can add a column, such as `experiment` on `placements`.
   An app without the migration could pass its tests and still read that column
   wrong, or fail on the next write. The CI of a new app with a database now
@@ -454,6 +582,8 @@ theme file.
   `bun run db:generate 2>&1 | tee db-generate.log && grep "No schema changes" db-generate.log`
 
 ### signet-server: jobs no longer lose waits or approvals under load
+
+Released in server 0.7.4.
 
 - Runs that started waiting on the same event, or asked for approval, at the
   same moment could overwrite each other: only one was woken or listed. Those
@@ -465,6 +595,8 @@ theme file.
 
 ### ui: textarea and search input run on UI SDK
 
+Released in ui 0.8.2.
+
 - `Textarea` and the field in `SearchInput` now run on UI SDK's textarea and input behaviour. Exports, props and looks are the same, and neither starts taking attributes from a surrounding `Field`: use `FieldControl` for that, as before.
 - Both fields gain the state attributes `data-filled`, `data-disabled`, `data-readonly` and `data-required`.
 - Both files are now client components (`"use client"`). Server components can still render them.
@@ -472,10 +604,14 @@ theme file.
 
 ### signet-ui: the combobox chip's remove button has a name
 
+Released in ui 0.8.1.
+
 - The remove button on a `ComboboxChip` had no accessible name, so screen readers announced an unnamed button. It is now called "Remove"; pass `removeLabel` to change or translate it. Nothing looks different.
 - `Combobox` and `Drawer` stay on Base UI for now: UI SDK cannot match the combobox's keyboard, or the drawer's motion, dimming and mouse text selection (see `BEHAVIOURS.md`).
 
 ### signet-ui (minor): BREAKING, Switch and Progress now run on UI SDK; slider stays on Base UI
+
+Released in ui 0.8.0.
 
 `Switch` and `Progress` (with `ProgressTrack`, `ProgressIndicator`, `ProgressLabel` and `ProgressValue`) are built on UI SDK. Exports, `data-slot` values, class strings, sizes, the `data-checked`, `data-unchecked`, `data-disabled`, `data-size` and progress state attributes, form data, `onCheckedChange` and `ProgressValue`'s `(formattedValue, value)` render function are the same, and the parity tests in `test/controls-parity.tsx` pin them. `Slider` stays on Base UI: UI SDK's slider stops a dragged range thumb at its neighbour and has no `thumbCollisionBehavior`, so it cannot match (see `BEHAVIOURS.md`).
 
@@ -502,6 +638,8 @@ Not a change: a screen reader still hears `aria-valuetext` (`"indeterminate prog
 
 ### ui: Badge and the ready-made screens no longer use Base UI's render helpers
 
+Released in ui 0.7.1.
+
 `Badge` and the screen parts that take a `render` prop now build on UI SDK.
 Exports, props, markup, `data-*` state attributes and handler order are the
 same.
@@ -513,6 +651,8 @@ link that should not mark the item read), remove the call, which would now
 throw. The part's handler always runs.
 
 ### signet-ui (minor): BREAKING, options removed by the move to UI SDK, with upgrade steps
+
+Released in ui 0.7.0.
 
 No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `Tooltip` (0.5.11), `Popover` and `DropdownMenu` (up to 0.6.0): comparing their props with 0.5.9, the last version on Radix, shows that more was removed than those notes said, and some of it in patch releases. TypeScript rejects each option below.
 
@@ -561,12 +701,16 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
 
 ### signet-server: key rotation on routes that also accept API tokens
 
+Released in server 0.7.3.
+
 - `requireAuth` now re-sends a cookie signed with one of `previousSecrets`,
   signed with the current secret, as `requireSession` already did. Before, the
   old cookie was accepted but never replaced, so its holder was signed out once
   the old key was dropped.
 
 ### signet-server: one-item list filters
+
+Released in server 0.7.2.
 
 - New `./http/query-list`: `queryList(item)` declares a list field in a query
   schema. `?tag=a` and `?tag=a&tag=b` both parse as a list, with `parseQuery`
@@ -575,9 +719,13 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
 
 ### signet-ui: Checkbox runs on UI SDK
 
+Released in ui 0.5.10.
+
 - `Checkbox` now uses UI SDK's checkbox behaviour instead of `@radix-ui/react-checkbox`. Props, `data-state` (`checked`, `unchecked`, `indeterminate`), keyboard and form behaviour are unchanged. Not carried over: Radix's `asChild`.
 
 ### signet-ui (minor), create-signet-app, signet-test: DropdownMenu runs on UI SDK; Radix peers removed
+
+Released in ui 0.6.0, create-dobby-kit 0.9.6, test 1.0.0.
 
 - The `DropdownMenu` family now uses UI SDK's menu behaviour instead of `@radix-ui/react-dropdown-menu`. Same exports, `asChild` on the trigger and items, `inset`, `onSelect(event)` (call `preventDefault()` to keep it open), `onCheckedChange`, `onValueChange`, `data-state` (`open` / `closed` / `checked` / `unchecked`), `data-side`, `data-highlighted`, `data-disabled`. Same keyboard: arrows, Home/End, type-ahead, Right/Left for submenus, Escape; disabled items are skipped; no wrap-around. Checkbox and radio items close the menu when chosen. Differences: a submenu given `defaultOpen` now shows open; `DropdownMenuPortal` is a pass-through; Radix-only props (`modal`, `dir`, `loop` on the content, `onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `avoidCollisions`, `textValue`, `forceMount`) are not carried over. `DropdownMenuLabel` is plain text. The menu is positioned to a fraction of a pixel.
 - With checkbox, popover, dropdown-menu and tooltip all on UI SDK, the four `@radix-ui/react-*` peer dependencies are removed. Apps can uninstall them.
@@ -585,13 +733,19 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
 
 ### signet-ui: Popover runs on UI SDK
 
+Released in ui 0.5.13.
+
 - `Popover`, `PopoverTrigger`, `PopoverContent` and `PopoverAnchor` now use UI SDK's popover behaviour instead of `@radix-ui/react-popover`. Same exports, `asChild` on trigger and anchor, `open`, `defaultOpen`, `onOpenChange`, `align`, `side`, `sideOffset`, `data-state` (`open` / `closed`), `data-side`, and focus goes to the first tabbable thing inside (text fields get selected) like before. Not carried over: Radix-only content props (`onOpenAutoFocus`, `onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `forceMount`, `avoidCollisions`). The popover is positioned to a fraction of a pixel instead of a whole one.
 
 ### signet-ui: Tooltip runs on UI SDK
 
+Released in ui 0.5.11.
+
 - `Tooltip`, `TooltipTrigger`, `TooltipContent` and `TooltipProvider` now use UI SDK's tooltip behaviour instead of `@radix-ui/react-tooltip`. Same exports, `asChild`, `delayDuration` (also from `TooltipProvider`), `side`, `align`, `sideOffset`, `open`, `defaultOpen` and `onOpenChange`; `data-state` is `delayed-open` or `closed`, `data-side` and `data-align` are kept. Not carried over: `skipDelayDuration` and `disableHoverableContent` on the provider. The closed tooltip stays in the page, hidden, so it can describe its trigger (query it by role, not by text). The content is positioned to a fraction of a pixel instead of a whole one.
 
 ### signet-ui: README covers every component
+
+Released in ui 0.5.14.
 
 - The README has a usage example each for `ActionRow`, `StageRail`,
   `DecisionCallout`, `Fold` and `LogoStack`, names every component file, and
@@ -600,6 +754,8 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
   and `zod`, and says `metric-headline` is imported from its own path.
 
 ### signet-mcp: `check_theme` no longer skips colours it cannot read
+
+Released in mcp 0.1.10.
 
 - A theme written in `oklch()`, `hsl()` or `#rgb` passed the contrast check
   without being checked. Those colours are now converted and measured.
@@ -612,41 +768,61 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
 
 ### signet-server, signet-lib, signet-mcp and create-signet-app: examples no longer hardcode the client IP trust setting
 
+Released in server 0.7.1, lib 0.4.10, mcp 0.1.9, create-dobby-kit 0.9.5.
+
 - The docs, READMEs, doc comments and the MCP rate-limit fix now pass one named `TRUST` value instead of `"cloudflare"`, with a comment on when to pick each option. It starts at `"none"`, which believes no header, so set it for your host. No code behaviour changes.
 
 ### signet-ui: defineComponent
+
+Released in ui 0.5.12.
 
 - New `defineComponent` in `./behaviors`: define a component's state, api and parts with Signet's own types (UI SDK runs it underneath). An instance reads a part's presence, attributes and press handler with `part(slot)`, and takes new controlled options with `setOptions(options)`.
 
 ### signet-tokens (minor): motion values in the theme contract
 
+Released in tokens 0.4.3.
+
 - The contract now requires `--duration-fast`, `--duration-base`, `--duration-slow`, `--motion-distance` and `--motion-stagger` (83 required variables). Both bundled themes set them; a custom theme must add the two new ones. `./native` returns them as `motion`. The reduced-motion rule in `base.css` zeroes the distance and stagger.
 
 ### signet-ai: a call over its `maxCostUsd` cap is cached before it is refused
+
+Released in ai 0.6.6.
 
 - `extract` still throws `BUDGET_EXCEEDED` when a call's real cost passes `budget.maxCostUsd`, but a valid answer is now cached first. Before, the call was paid for and the answer thrown away, so every retry paid again. The repeat is served from the cache (it is a hit, costing 0), including for a caller whose cap is the same. No migration; callers that catch `BUDGET_EXCEEDED` see no change.
 
 ### signet-ai: cache key follows enum values
 
+Released in ai 0.6.5.
+
 - `fingerprintSchema` now includes a Zod enum's allowed values, so changing `["a","b"]` to `["a","c"]` is a cache miss instead of serving an old `"b"`. Existing cached entries for schemas with enums are keyed differently and will be re-fetched once. Min/max limits are still not part of the key.
 
 ### signet-ai: identical overlapping extract() calls share one provider call
+
+Released in ai 0.6.4.
 
 - `createExtractor().extract()` now runs one call per cache key at a time. Identical calls that overlap (same schema, instructions, input and provider chain, with a cache set) wait for the first and return its result as a cache hit instead of each paying for the model. `cache: false` calls are never shared, and each caller applies its own `fallback`.
 
 ### signet-ui: logo stack
 
+Released in ui 0.5.9.
+
 - New `./components/logo-stack`: `LogoStack` shows up to 4 overlapping square project marks (5px corners, a 2px ring in the page colour) and then a "+N" mark. Each mark is `{ src, alt }`; `lightTile` puts a light tile behind a dark mark on a dark page. Built on `Avatar`, so the initials show while an image loads or if it fails. Parts (`LogoStackRoot`, `LogoStackMark`, `LogoStackMore`), `size`, `max`, `classNames` and `data-*` hooks; `signet add logo-stack` copies it in.
 
 ### signet-ui: Fold
+
+Released in ui 0.5.8.
 
 - New `./components/fold`: `Fold` shows one row (a title, a muted detail and a Show more / Show less link) that opens long Markdown text in place. Keyboard and screen reader friendly, text capped near 66 characters wide. Parts `FoldRoot`, `FoldHeader`, `FoldTitle`, `FoldDetail`, `FoldToggle` and `FoldBody`; words through `showMoreLabel` / `showLessLabel` or the new `showMore` / `showLess` labels.
 
 ### signet-ui: pace chart
 
+Released in ui 0.5.7.
+
 - New `PaceChart` in `./components/chart`: usage against an even pace and a limit, with a dashed on-pace line, the solid used line, a dashed amber projection from Now to the limit, a Now marker, a limit point, a slot in the header for a Day / Week / Month selector, and one screen-reader sentence per part. Label, colour, className and hide per part. `ChartContainer` and the existing charts are unchanged.
 
 ### ui: StageRail and DecisionCallout
+
+Released in ui 0.5.6.
 
 - `StageRail` (from `stage-rail`): a row of equal segments, one per stage of a run. Done stages are filled, the current one is filled and pulses (not under reduced motion), later ones are empty. Each segment has screen-reader text ("Verify: in progress"). Takes `stages`, `current`, a required `aria-label` and `classNames` (`segment`, `label`).
 - `DecisionCallout`, `DecisionCalloutTitle`, `DecisionCalloutReason` (from `decision-callout`): a tinted box for a timeline step, with one bold line for what was decided and one quieter line for why. A plain div, not an Alert, so it is not announced.
@@ -654,13 +830,19 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
 
 ### create-signet-app: locale keys for StageRail
 
+Released in create-dobby-kit 0.9.5.
+
 `src/locales/en.json` gains the `signet` keys `stageDone`, `stageCurrent` and `stageUpcoming`. Needs the new `@dapplelight/signet-ui`.
 
 ### signet-ui: action row
 
+Released in ui 0.5.5.
+
 - New `./components/action-row`: `ActionRow` shows one item that waits on the user: an icon, a title, one sentence and a button group. On narrow screens the buttons move under the text, full width and at least 44px tall. `tone` is `neutral`, `ask` or `warn` (amber, never red). Parts (`ActionRowRoot`, `ActionRowIcon`, `ActionRowBody`, `ActionRowTitle`, `ActionRowDescription`, `ActionRowActions`), `classNames` and `data-*` hooks; `signet add action-row` copies it in.
 
 ### signet-server (minor): trust "cloudflare" is believed only on Cloudflare Workers
+
+Released in server 0.7.0.
 
 - **Breaking for apps that run `trust: "cloudflare"` off Workers.** `clientIp(c, "cloudflare")`, `rateLimit({ trust: "cloudflare" })`, `requireCaptcha` and `clientLoginRoutes` now read `cf-connecting-ip` only when `navigator.userAgent` is `"Cloudflare-Workers"`. On Node, Bun or Deno the origin can be reached directly, where a client sets that header itself and picks its own rate-limit bucket; there the header is ignored and the client has no IP, so `onNoIp` applies (default `"bucket"`: one shared bucket per limiter).
 - New `trust: { cloudflare: { originLocked: true } }` reads `cf-connecting-ip` on any runtime. Use it only when the origin accepts connections solely from Cloudflare's IP ranges (firewall, Authenticated Origin Pulls or a tunnel); otherwise it is as spoofable as before.
@@ -668,15 +850,21 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
 
 ### create-signet-app: notifications screen shows loading and error states
 
+Released in create-dobby-kit 0.9.4.
+
 - The scaffolded notifications route no longer says "You're all caught up" while loading or after a failed load. It shows skeletons while loading and an error with a retry button when the inbox or the settings fail to load, each section independently.
 - Failed mark read, mark all read, archive, load more and preference changes now show a toast with the server's message.
 
 ### create-signet-app: Vercel API target shares its rate limit through Upstash
 
+Released in create-dobby-kit 0.9.3.
+
 - The `vercel` API target now uses `upstashRateLimitStore` once `KV_REST_API_URL` and `KV_REST_API_TOKEN` are set (Upstash Redis from the Vercel Marketplace sets them), so the 60/min limit holds across function instances. Without them it falls back to the per-instance `memoryStore`, as before. Existing apps are untouched; to adopt it, copy the `store` function from the new `index.ts`.
 - The `bun`, `deno` and `node` entries and the README now say `memoryStore` counts per process, and name `upstashRateLimitStore` for more than one instance.
 
 ### signet-tokens: validateTheme lists missing and extra theme variables
+
+Released in tokens 0.4.2.
 
 - New `validateTheme(css)` in `@dapplelight/signet-tokens/theme`. Tailwind drops
   a utility whose variable is undefined without a word, so a theme with a hole
@@ -687,58 +875,86 @@ No code changes in this entry. It corrects the notes for `Checkbox` (0.5.10), `T
 
 ### signet-server: Sentry backs off after a 429
 
+Released in server 0.6.9.
+
 - `createSentry().captureException` now stops sending when Sentry answers 429, until the `Retry-After` window (60 s if the header is missing) has passed. The window is kept per isolate, so a client built per request still respects it. During the window `captureException` resolves `false` without a fetch. Before, an error storm kept posting into the rate limit and Sentry dropped more events.
 
 ### signet-lib: telemetry only accepts own declared names
+
+Released in lib 0.4.9.
 
 - `./telemetry` no longer treats inherited object keys (`constructor`, `toString`, `__proto__`) as declared events or fields. Before, an event with one of those names was accepted with empty props, and a field with one of those names threw inside `track()` (which caught it). Now both are dropped like any undeclared name.
 
 ### signet-lib: telemetry
 
+Released in lib 0.4.8.
+
 - New `./telemetry`: opt-in usage stats for CLIs and desktop apps. The app declares every event, field and allowed value up front, and anything else is dropped before it is written or sent. Off until the person says yes (`optIn()`); `DO_NOT_TRACK`, `<APP>_TELEMETRY=off` and `CI` force it off. Everything that leaves is appended to a local log first, and it never throws, never retries and gives up after `timeoutMs`. Its own import path, so browser bundles never see `node:fs`; web pages use `./analytics`.
 
 ### signet-lib: `telemetry` (opt-in usage stats for CLIs and desktop apps)
+
+Released in lib 0.4.8.
 
 - New Node/Bun-only import path `@dapplelight/signet-lib/telemetry` (`createTelemetry`). The app declares every event and field it may send (a list of allowed strings, `"boolean"` or `"int"`); anything else is dropped before it is written or sent. Off until `optIn()`; `DO_NOT_TRACK`, `<APP>_TELEMETRY=off` and `CI` force it off. A random install id, a local sent log written before each send, one try with a timeout, never throws. The body fits `registerIngest`. Nothing changes for existing users.
 
 ### signet-server: MCP `maxToolInputElements`
 
+Released in server 0.6.8.
+
 - `createMcpServer`, `resolveMcpServer` and `mountMcp` take an optional `maxToolInputElements`: the most array elements and object members one `tools/call` may carry in its `arguments`, counted together. A bigger call is refused before the tool's schema or handler run, so a huge nested argument cannot burn CPU or memory. Default: no limit, so nothing changes unless you set it.
 
 ### signet-server: MCP skills option
+
+Released in server 0.6.8.
 
 - `createMcpServer`, `resolveMcpServer` and `mountMcp` take a `skills` option: a catalog from the SDK's `@modelcontextprotocol/server/ext/skills` (Skills over MCP, SEP-2640), attached to every server they build. Clients then list and read the skills with `skills/list`, `skills/get` and `resources/read`, and the server declares the `io.modelcontextprotocol/skills` extension. The catalog is the same for every caller, and skill reads skip `scopes`, `rateLimit` and `onToolCall`.
 
 ### signet-server: MCP Tasks extension
 
+Released in server 0.6.8.
+
 - MCP tools can run as tasks (extension `io.modelcontextprotocol/tasks`, SEP-2663). Pass `tasks: { store }` to `createMcpServer`, `resolveMcpServer` or `mountMcp` and mark a tool `task: true` (or `{ ttlMs, pollIntervalMs }`). A 2026-07-28 client that declares the extension gets a task handle at once and polls `tasks/get` for the result; any other client gets the ordinary result. The server declares the extension and serves `tasks/get`, `tasks/update` and `tasks/cancel`; every task is private to the principal that made it, and a client that did not declare the extension gets -32021. New exports from `./mcp`: `memoryTaskStore`, `TaskStore` (implement it on shared storage for Workers or several instances) and the task types. Tasks never wait on client input, there are no `notifications/tasks`, and `confirm` is not available inside a task tool.
 
 ### signet-server: tool `_meta`
+
+Released in server 0.6.7.
 
 - MCP tools take an optional `_meta` (`defineTool` and `PlainTool`), sent with the tool in `tools/list`. Use it to link an MCP Apps view: `_meta: { ui: { resourceUri: "ui://…" } }`.
 
 ### signet-ui: Table `scrollX` prop
 
+Released in ui 0.5.4.
+
 - `Table` takes an opt-in `scrollX` prop (default `false`). When true, the wrapper gets `overflow-x-auto` so wide tables scroll sideways on phones. It is off by default because an `overflow` wrapper stops `position: sticky` headers from sticking to the page; default output is unchanged.
 
 ### signet-ui: FieldError lists every error
+
+Released in ui 0.5.3.
 
 - `FieldError` without children now lists all of the field's `errors` when there is more than one, so users see every problem at once. A single error renders exactly as before.
 
 ### signet-server: MCP tool validation errors name the nested field
 
+Released in server 0.6.6.
+
 - A zod error thrown from an MCP tool handler now keys `details.fieldErrors` by the full dotted path (`address.city`, `guests.2.name`), like `zValidator` does over HTTP. Before, it was keyed by the first segment only (`address`), so an agent could not tell which nested field was wrong. A client that read the first-segment key for a nested field must read the dotted key.
 
 ### signet-lib: a server error no longer blocks the form after the field is edited
+
+Released in lib 0.4.7.
 
 - `applyServerErrors` now clears a field's server error the first time that field's value changes. TanStack only dropped it when a validator ran, so a field without validators stayed blocked on "Already taken" even after the user fixed it.
 - `clearServerErrors` accepts the server's dotted paths (`guests.2.name`), as `applyServerErrors` already did.
 
 ### signet-ui: DataTable loading and error states
 
+Released in ui 0.5.2.
+
 - `DataTable` takes an opt-in `loading` prop (placeholder rows, `aria-busy`) and `error` prop (`true`, or `{ message, onRetry }`, rendered as an `ErrorState` in the body), so a slow or failed fetch no longer reads as "No data". Without them, rendering is unchanged.
 
 ### signet-lib, signet-ui: amount strings that are not plain numbers show 0, not their first digits
+
+Released in lib 0.4.6, ui 0.5.1.
 
 A string amount such as `"1,234.50"` or `"12abc"` used to be read up to the first
 character that was not part of a number, so it formatted as ₹1 or ₹12. `format`
@@ -749,27 +965,39 @@ display-formatted strings, strip the separators first.
 
 ### signet-lib: createApiClient timeoutMs
 
+Released in lib 0.4.5.
+
 - `createApiClient({ timeoutMs })` aborts a request whose response headers have not arrived in time and throws `TimeoutError` (408, code `TIMEOUT`). Default none: unset, nothing changes. A caller's own `signal` that aborts stays an abort.
 - A 2xx JSON response whose body does not parse now throws `ApiError("Response was not valid JSON")` instead of a raw `SyntaxError`.
 
 ### signet-lib: compact currency with 0 decimals
+
+Released in lib 0.4.4.
 
 - `createCompactCurrencyFormatter` with `decimals = 0` no longer prints 10 lakh as `₹1L` or 10 crore as `₹1Cr`; trailing zeros are trimmed only after a decimal point.
 - Amounts that round up to the next tier now roll over: 99.96 lakh with 0 decimals is `₹1Cr` (not `₹100L`), and 99,999.6 is `₹1L`.
 
 ### signet-db: AI spend caps hold the estimate before a call
 
+Released in db 0.3.1.
+
 - `createAiSpend` gains `reserve(subject, units)` and `ledger.reserve(estimateUsd, at, key)`. signet-ai's extractor uses it when a call passes `budget.maxCostUsd`, so parallel calls can no longer all pass a cap that has room for one. Without `maxCostUsd` nothing is held and calls can still overshoot by their own cost.
 
 ### create-signet-app: the AI summary route sets maxCostUsd
+
+Released in create-dobby-kit 0.9.3.
 
 - `POST /api/ai/summary` passes `budget.maxCostUsd`, and a test fires 20 parallel calls at a cap with room for one. In an app you already scaffolded, add `maxCostUsd` (the most one call can cost) to your `extract` calls' `budget`, and update signet-db.
 
 ### signet-ai: budget Durable Object skips idle writes
 
+Released in ai 0.6.3.
+
 - `BudgetCounter` now writes to Durable Object storage only when a call recorded spend or pruned an expired bucket. A plain budget check (`spent`, `oldestAt`, a refused `reserve`) no longer writes.
 
 ### signet-ai: parallel calls near the budget cap no longer all get through
+
+Released in ai 0.6.2.
 
 - Twenty parallel `extract` calls at a ledger one call short of its cap used to all pass the check and run the bill 19 calls' cost over. `extract` now holds `budget.maxCostUsd` with the new `ledger.reserve(estimateUsd, now?, key?)` before calling the model and settles it to the real cost afterwards (a failed call releases its hold). The memory store and the Durable Object store (`BudgetCounter`) let exactly one through; `BudgetStore` gains an optional atomic `reserve`, and `record` accepts a negative amount to release a hold.
 - `kvBudgetStore` has no atomic check-and-add, so it stays best-effort and is documented as such.
@@ -778,17 +1006,25 @@ display-formatted strings, strip the separators first.
 
 ### server: phone OTP no longer locks out every user when the client IP is unknown
 
+Released in server 0.6.5.
+
 - `requestPhoneOtp` used to count every request with a null `ip` in one shared bucket limited to 10 an hour, so a missing client IP (for example a wrong trust setting) blocked all users. Those requests now count against the new `PhoneOtpOptions.perUnknownIp` (`{ max, windowSeconds }`, default 200 per hour). The per-phone limit is unchanged, and requests with a real IP still use `perIp`.
 
 ### signet-ai: a full budget window refuses the next call
+
+Released in ai 0.6.1.
 
 - `canSpend` now refuses once spent reaches the cap (global or per key), even with a 0 estimate. Before, a call without `budget.maxCostUsd` got through a window that was exactly full. The cap only holds tightly when calls set `budget.maxCostUsd`; this is now documented.
 
 ### signet-server: choose what `rateLimit` does with a request that has no client IP
 
+Released in server 0.6.4.
+
 - New `onNoIp: "allow" | "reject" | "bucket"` on `rateLimit`. The default, `"bucket"`, is the old behaviour: every request without a usable IP shares one `no-ip` bucket, so once it fills (for example a proxy stops sending `cf-connecting-ip`) everyone without an IP gets 429. `"allow"` lets them through unlimited; `"reject"` answers 400 `BAD_REQUEST` without touching the store. Ignored when `keyFor` is given.
 
 ### signet-ai (minor) and signet-db (minor): canSpend says which limit fired
+
+Released in ai 0.6.0, db 0.3.0.
 
 - Breaking: `ledger.canSpend` returns `{ ok: true }` or `{ ok: false, limit: "global" | "key", retryAfterSeconds }` instead of a boolean. Migration: replace `if (await ledger.canSpend(...))` with `if ((await ledger.canSpend(...)).ok)`.
 - Upgrade signet-ai (0.6.0) and signet-db (0.3.0) together. The new object is always truthy, so signet-ai 0.5.x checking `if (!room)` against the new signet-db ledger would allow every call and caps would never refuse.
@@ -798,22 +1034,32 @@ display-formatted strings, strip the separators first.
 
 ### signet-ai: invalid model output now counts toward the budget
 
+Released in ai 0.5.1.
+
 - `extract` records cost, `onUsage` and the budget ledger before validating the output. A call whose output fails the schema is still billed by the provider, so it now counts toward the window cap instead of being invisible. No migration needed.
 
 ### create-signet-app: the mobile app names itself in the Devices list
 
+Released in create-dobby-kit 0.9.2.
+
 - The mobile starter's API client sends a User-Agent like `my-app/0.1.0 (Android 16; SM-E556B)`, so the Devices tab shows "Android" or "iOS" instead of "okhttp".
 
 ### create-signet-app: the mobile starter opens in Expo Go
+
+Released in create-dobby-kit 0.9.1.
 
 - `start`, `android` and `ios` pass `--go`: `expo-dev-client` is installed, so a plain `expo start` stopped with "No development build installed" on a first run. `start:dev` opens the development build.
 - The crypto polyfill no longer imports `expo-crypto` at the top: in an Expo Go build without the `ExpoCrypto` native module the app crashed at launch. It falls back to a Math.random id, used only for outbox and analytics ids.
 
 ### signet-lib: relative time works without Intl.RelativeTimeFormat
 
+Released in lib 0.4.3.
+
 - `createRelativeTimeFormatter` no longer throws where `Intl.RelativeTimeFormat` is missing (Hermes on Android, which crashed the mobile starter at launch). It falls back to plain English: "3 days ago", "in 2 hours", "now".
 
 ### signet-server: Expo push sender and client sign-in
+
+Released in server 0.6.3.
 
 - New `expoPushSender` in `./notify/channels`: a `push` channel sender that
   sends through Expo's push service in batches of 100, with an optional access
@@ -824,6 +1070,8 @@ display-formatted strings, strip the separators first.
   without the device-code flow.
 
 ### create-signet-app (minor): mobile starter
+
+Released in create-dobby-kit 0.9.0.
 
 - New `--starter mobile` (and "Mobile app" in the picker): an Expo Router app
   for iOS and Android in `mobile/` and its Bun API in `server/`. Phone sign-in
@@ -840,14 +1088,20 @@ display-formatted strings, strip the separators first.
 
 ### signet-tokens: `./native` resolves under require
 
+Released in tokens 0.4.1.
+
 - The `./native` export has a `default` condition, so Jest and other CommonJS
   resolvers find it (React Native test setups failed to resolve it).
 
 ### create-signet-app: PNG icons in the PWA part, shorter picker command
 
+Released in create-dobby-kit 0.8.4.
+
 The pwa part now ships 192px, 512px and maskable 512px PNG icons next to the SVG, listed in the manifest and the service worker's precache, so phones that ignore SVG home-screen icons get one. Scaffolding skips PNGs when resolving markers and placeholders, so they are copied byte for byte. The picker's equivalent command lists only the parts you chose, not ones added because another part needs them; it resolves to the same app.
 
 ### signet-server: realtime reducers, deadlines and rooms
+
+Released in server 0.6.2.
 
 - `createRealtime({ actions })`: a reducer per channel or prefix (`"room:*"`). Clients send `{ type: "action", channel, action, ref? }`; an accepted action updates the channel's value and broadcasts an `action` event with the usual seq, a rejected one (`throw new ActionRejected(message, code?)`) answers only the sender and changes nothing. `set` is refused on these channels. `joined` carries the channel's `value`.
 - Deadlines: `ctx.schedule(name, at, action)` in a reducer, or `hub.schedule` / `hub.unschedule`, dispatch a server action (`who` null) later. New hub methods `act`, `value`, `schedule`, `unschedule`; new options `timers` and `storage`.
@@ -856,17 +1110,25 @@ The pwa part now ships 192px, 512px and maskable 512px PNG icons next to the SVG
 
 ### signet-payments: ledger posts can carry a balance floor
 
+Released in payments 0.1.1.
+
 `post(store, tx, { floor: { "wallet:u1": 0 } })` writes nothing and throws `INSUFFICIENT_BALANCE` if the post would take that account below its floor. It holds when many posts race, on the memory store, SQLite/D1 and Postgres. On Postgres the SQL client needs the new optional `transaction` hook. A repeated `txId` is still a no-op. New guide: Add In-App Currency.
 
 ### create-signet-app: the web header fits on phones
+
+Released in create-dobby-kit 0.8.3.
 
 On narrow screens the top bar of web starters without a sidebar now keeps the name and actions on one row and puts the nav on a row below, wrapping onto more rows when there are many links. Before, the links stacked and "Sign out" wrapped onto its own line, worst with the PWA "Install app" button.
 
 ### create-signet-app: the picker keeps --mcp, --no-mcp and --theme
 
+Released in create-dobby-kit 0.8.2.
+
 Given on a terminal, these flags now skip their question instead of being overwritten by the answer.
 
 ### create-signet-app: the picker asks in plain steps
+
+Released in create-dobby-kit 0.8.1.
 
 - On a terminal, a missing project name is asked for (default `my-app`)
   instead of being an error. Off a terminal it is still an error.
@@ -890,9 +1152,13 @@ Given on a terminal, these flags now skip their question instead of being overwr
 
 ### signet-mcp: scaffold_app's api starter is api-billing
 
+Released in mcp 0.1.8.
+
 - `scaffold_app` lists create-signet-app's `api-billing` starter (formerly `api`).
 
 ### create-signet-app (minor): arrow-key picker, api starter renamed api-billing
+
+Released in create-dobby-kit 0.8.0.
 
 - Run with no flags on a terminal for an arrow-key picker (`@clack/prompts`):
   platforms and starters as two labeled groups, web by default, each hint kept
@@ -903,13 +1169,19 @@ Given on a terminal, these flags now skip their question instead of being overwr
 
 ### signet-db: `aiSpend().caps()` returns the same order on every database
 
+Released in db 0.2.3.
+
 It sorted with `ORDER BY id`, and a Postgres server using a locale collation put `user:a:day` before `user:*:day`. It now sorts by plain string order on every backend.
 
 ### signet-mcp: dashboard and pwa starters
 
+Released in mcp 0.1.7.
+
 - `scaffold_app` lists and takes the new `dashboard` and `pwa` starters.
 
 ### create-signet-app (minor): dashboard and pwa starters
+
+Released in create-dobby-kit 0.7.0.
 
 - New `dashboard` part and starter: the shell's nav moves into signet-ui's `Sidebar`
   (a drawer on phones) and home becomes an overview of stat tiles, a bar chart
@@ -923,6 +1195,8 @@ It sorted with `ORDER BY id`, and a Postgres server using a locale collation put
 
 ### signet-db: outbox drains rows enqueued in the same millisecond
 
+Released in db 0.2.2.
+
 - `drainOutbox` on a Postgres server skipped a message enqueued in the same
   millisecond as the drain: `next_attempt_at` defaults to the database's
   `now()`, kept to the microsecond, while the drain compared it with a
@@ -931,9 +1205,13 @@ It sorted with `ORDER BY id`, and a Postgres server using a locale collation put
 
 ### signet-mcp: scaffold_app takes a starter
 
+Released in mcp 0.1.6.
+
 - `scaffold_app` accepts `starter` (saas, launch, api, ...) and returns the `--starter` command. The starter list and descriptions come from create-signet-app at build time.
 
 ### create-signet-app (minor): seven new starters and a picker
+
+Released in create-dobby-kit 0.6.0.
 
 - New `--starter` mixes: `saas`, `launch`, `internal-tool`, `api` (API half only), `ai-app`, `paywall`, `automation`. Each is a named set of parts; `--with` and `--without` still adjust it.
 - Run with no flags on a terminal to pick a platform or starter from a numbered list. Scripts and CI (no terminal) get the web platform, as before.
@@ -941,14 +1219,20 @@ It sorted with `ORDER BY id`, and a Postgres server using a locale collation put
 
 ### signet-ui, signet-test: happy-dom 21
 
+Released in ui 0.5.0, test 1.0.0.
+
 - Dev dependency `@happy-dom/global-registrator` (and `happy-dom`) 20.14 to 21.0.4. Test-only: no runtime or published API change. happy-dom 21 turns off CSS file and iframe page loading by default (SSRF hardening); none of the DOM tests load either.
 
 ### signet-ui (minor): @tanstack/react-hotkeys 0.27
+
+Released in ui 0.5.0.
 
 - The optional peer `@tanstack/react-hotkeys` moves from `>=0.12.0 <0.13.0` to `>=0.27.0 <0.28.0`. Apps that use `components/shortcuts` need to upgrade it too, and `useHotkeySequence(["G", "I"], …)` becomes `useHotkey(["G", "I"], …)`: TanStack folded sequences into `useHotkey` in 0.14.
 - `useShortcutList`, `ShortcutsHelp` and `ShortcutCommands` read the single registration list that `useHotkeyRegistrations()` now returns. Key labels now come from `useFormatForDisplay()`, so they follow the platform and, where the browser reports it, the user's keyboard layout.
 
 ### create-signet-app: `ai`, `paywalls` and `workflows` parts
+
+Released in create-dobby-kit 0.6.0.
 
 Three new parts for composed apps, in the `full` starter too:
 
@@ -960,13 +1244,19 @@ Their tables come in one new migration. Migration pruning now keeps a table two 
 
 ### signet-db: 0.2.1 publishes the AI spend ledger
 
+Released in db 0.2.1.
+
 `aiSpendLedger()` and `createAiSpend`'s `tables.aiSpendLedger` (dated spend per UTC day, model and scope, for `series`, `byModel` and `topSpenders`) landed after 0.2.0 was published without a version bump, so they were never on npm. 0.2.1 ships them.
 
 ### create-signet-app: apps install the current Signet releases
 
+Released in create-dobby-kit 0.5.0.
+
 Scaffolded apps asked for `@dapplelight/signet-server` `^0.5.0` and `@dapplelight/signet-ui` `^0.3.5`; on 0.x a caret keeps the minor, so they installed the old releases and failed to typecheck against the 0.6 server modules the API imports. They now ask for `^0.6.1` and `^0.4.0`, and the scaffold test fails when a range misses the current release.
 
 ### create-signet-app: compose apps from parts
+
+Released in create-dobby-kit 0.5.0.
 
 - A web app and its API are now composed from parts: `auth`, `account`,
   `orgs`, `admin`, `notifications`, `privacy`, `payments`, `growth` (waitlist,
@@ -995,39 +1285,57 @@ Scaffolded apps asked for `@dapplelight/signet-server` `^0.5.0` and `@dappleligh
 
 ### all packages: dependencies on their latest minor and patch versions
 
+Released in ui 0.5.0, lib 0.4.3, server 0.6.1, native 1.0.0, db 0.2.1, mcp 0.1.6, create-dobby-kit 0.4.8, cli 1.0.0, test 1.0.0, ai 0.5.1, payments 0.1.1, config 1.0.0, spec 1.0.0, tokens 0.4.1.
+
 - React 19.3.1, the AI SDK (`ai` 7.0.176, `@ai-sdk/react` 4.0.180), the MCP SDK 2.4.0, OpenTelemetry API 1.10, Radix (checkbox, dropdown menu, popover, tooltip), TanStack Query 5.108 and Table 9.3, Tailwind 4.3.5, lucide-react 1.74, react-day-picker 10.0.2, Fumadocs 16.19.4 and dev tooling. Scaffolded apps get the same versions.
 - Held back because they broke here: recharts 3.11 (chart types), Biome 2.6 (reformats code, new rule), Hono 4.13.19 (server declaration types too large to emit). Majors (postgres 4, happy-dom 21, @tanstack/react-hotkeys 0.27, @ui-sdk beta.6) are separate.
 
 ### all packages: one zod 4 range
 
+Released in ui 0.5.0, lib 0.4.3, server 0.6.1, native 1.0.0, db 0.2.1, mcp 0.1.6, create-dobby-kit 0.4.8, cli 1.0.0, test 1.0.0, ai 0.5.1, payments 0.1.1, config 1.0.0, spec 1.0.0, tokens 0.4.1.
+
 - Every package's zod peer and dev range is now `^4.6.7` (was a mix of `>=4.0.0`, `>=4.2.0`, `^4.0.0` and `^4.6.5`), and scaffolded apps ask for the same. `>=4` no longer admits a future zod 5. A test in `signet-config` fails if any range drifts or the lockfile resolves more than one zod.
 
 ### create-signet-app: quieter first install and lint
+
+Released in create-dobby-kit 0.4.8.
 
 - Generated `biome.json` points `$schema` at the installed Biome's own schema, so `lint` no longer asks you to run `biome migrate` when a newer Biome 2.x installs.
 - With `--pm npm`, the generated `package.json` allows esbuild's install script (`allowScripts`), so npm 11 no longer warns about it, and a future npm that blocks unreviewed scripts still builds.
 
 ### signet-server: `./mcp` loads without hono
 
+Released in server 0.6.1.
+
 - `@dapplelight/signet-server/mcp` no longer imports `./http/validate` at runtime, so it loads when the optional `hono` peer is absent. This fixes `npx @dapplelight/signet-mcp` and `bunx @dapplelight/signet-mcp`, which crashed on start with "Cannot find package 'hono'".
 
 ### create-signet-app: one quickstart
+
+Released in create-dobby-kit 0.4.8.
 
 - The README and the docs now use one quickstart everywhere: `create-signet-app my-app --template full`, then install and `run dev`, at `http://localhost:5173`. The docs gain a Getting started path (Installation, Project structure, First component, First API route, Deploy).
 
 ### signet-ai: 0.5.0 publishes ./otel
 
+Released in ai 0.5.0.
+
 - `./otel` (AI usage to OpenTelemetry spans) was added without a version bump, so npm did not have it. 0.5.0 publishes it. No breaking change.
 
 ### signet-server: 0.6.0 publishes the observability exports
+
+Released in server 0.6.0.
 
 - `./http/observability`, `./observability/trace`, `./observability/request-log` and `./observability/health` were added without a version bump, so npm did not have them. 0.6.0 publishes them. No breaking change; `@dapplelight/signet-mcp` now depends on `^0.6.0`.
 
 ### signet-ui: 0.4.0 publishes blocks and the cost dashboard
 
+Released in ui 0.4.0.
+
 - `./blocks/*` (nine page-level blocks, copied in with `signet add block <name>`) and `./screens/cost-dashboard` were added without a version bump, so npm did not have them. 0.4.0 publishes them. No breaking change.
 
 ### create-signet-app: --describe, a whole-app plan from one sentence
+
+Released in create-dobby-kit 0.4.8.
 
 - New `--describe "<sentence>"`: picks the template (`web`, `api` or `full`) and theme from the sentence, scaffolds, then writes `PLAN.md` (pages with their block commands, components, modules and data; data models; recipes; build order; the `signet check` to run after each page) and `AGENTS.md` (follow the plan one page at a time). No LLM call: the same sentence gives the same files. An explicit `--template` or `--theme` wins. Without `--describe` nothing changes.
 - create-signet-app now depends on `@dapplelight/signet-mcp`, for `plan_page` and the blocks index.
@@ -1035,63 +1343,91 @@ Scaffolded apps asked for `@dapplelight/signet-server` `^0.5.0` and `@dappleligh
 
 ### signet-cli: signet check
 
+Released in cli 1.0.0.
+
 - New `signet check`: the verify loop for agent-written code. It runs `tsc --noEmit`, Biome and Signet's conventions (`env-module-scope`, `error-handler`, `raw-colour`), then the conformance suite with `--api <url>` and screenshots plus axe at 390 and 1280 px with `--pages <path...>`. It prints a summary or, with `--json`, a findings list (`file`, `line`, `rule`, `level`, `message`, `fix`) and exits 1 on any error.
 
 ### mcp: plan_page tool
 
+Released in mcp 0.1.5.
+
 - New `plan_page({ description, target? })`: describe a page in words and get a file plan. It returns the block to add (with its `signet add block` command), the components it uses, server modules, the matching recipe, the data the page needs and the files to create, each with a one-line purpose. `target` is `web` (default), `api` or `full`. It ranks the blocks, recipes and server exports by words only: no LLM call, and the same description gives the same plan.
 
 ### create-signet-app: observability in the full template
+
+Released in create-dobby-kit 0.4.8.
 
 - The full template can turn on request logs, a span per request and `/health/live` and `/health/ready` with `OBSERVABILITY=on` (`traceMiddleware`, `requestLog`, `healthRoutes` and the logger `mixin`, wired through `createApp`'s new `observability` option). It is off by default: with the variable unset, the routes and log output are unchanged and there is no `/health`.
 - New guide "Trace a Request Across Logs, Sentry and Spans", linking logs, Sentry and spans by `traceId`, Workers tracing (otel-cf-workers and Cloudflare native), AI cost, health and what is never recorded. The observability package pages now point to it, and the `skipPaths` examples use `/health/live` and `/health/ready`.
 
 ### server: observability/health routes
 
+Released in server 0.6.0.
+
 - New `./observability/health` with `healthRoutes({ checks, timeoutMs? })`, a Hono app for load balancer probes. `GET /live` always returns 200. `GET /ready` runs every check in parallel with a per-check timeout (default 2000 ms) and returns 503 when any check returns false, throws or times out. The body holds only `ok` and one boolean per check, never error text. Takes config and never reads env. Nothing existing changes.
 
 ### signet-cli: conformance command
+
+Released in cli 1.0.0.
 
 - New `signet conformance <baseUrl>` runs the Signet wire-contract cases against a live backend, prints one `pass` or `fail` line per case and exits 1 when any fails. Flags: `--auth-prefix`, `--ingest`, `--sessions`, `--json-path`, `--json`.
 - signet-spec: `/spec/v1/index.json` lists every file under `/spec/v1/` with its URL and description. `bun run gen` writes it.
 
 ### signet-ui: CostDashboard screen
 
+Released in ui 0.4.0.
+
 - New `./screens/cost-dashboard` with `CostDashboard`, `DEFAULT_COST_LABELS` and types, for the data of signet-server's `observabilityAdminRoutes` cost endpoints: a spend-over-time chart with cache savings, spend by model, top spenders (hashes as given), global cap usage bars (primary under 80%, amber from 80%, red at 100%) and tiles for spend, cache saved and top model. Give it `data` or a `fetcher(days)` (which also drives Retry); text comes from `labels`, and rows carry `data-slot` plus `data-model`, `data-subject` or `data-period`. Needs the optional peer `recharts`, so it is not in the barrel. Nothing existing changes.
 
 ### signet-ui: auth, onboarding, pricing, checkout and error page blocks
 
+Released in ui 0.4.0.
+
 - New `./blocks/auth-page`, `./blocks/onboarding`, `./blocks/pricing`, `./blocks/checkout-summary`, `./blocks/empty-page` and `./blocks/error-page`: whole pages with `labels`, `classNames`, `data-block` / `data-slot` hooks and `ready` / `loading` / `error` states. Back-end calls come in as callbacks (`onRequestCode`, `onVerify`, `onPay`), so a block holds no provider logic. `signet add block <name>` copies them.
 
 ### spec: conformance cases and runner
+
+Released in spec 0.1.0.
 
 - New `conformance/cases.json` (also served at `/spec/v1/conformance-cases.json`): language-neutral request and expected-response cases for the error envelope, analytics ingest, client login and session routes.
 - New `./conformance` export: `runConformance({ baseUrl, authPrefix, ingestPath, jsonPath, fetch? })` runs them with `fetch` alone and returns `{ passed, failed, results }`.
 
 ### signet-db and signet-server: AI spend ledger and cost admin routes
 
+Released in db 0.2.1, server 0.6.0.
+
 - signet-db `./ai-spend`: `createAiSpend` keeps an optional dated ledger. New `aiSpendLedger()` table (SQLite and Postgres) with one row per UTC day, model, scope and subject (`units`, `calls`, `cacheSavedUnits`), passed as `tables.aiSpendLedger`. `record(subject, units, at?, { model?, cacheSavedUnits? })` upserts the day rows, and `onUsage` keeps the report's `model` and `savedUsd`. New `series`, `byModel`, `topSpenders` and `prune`; `retentionDays` (default 400) prunes old rows. Raw user and org ids are never stored: the subject is `hashSubject(id)`, SHA-256 hex by default. Migration: create the new table only; past spend is not backfilled. The caps API is unchanged, and the ledger is off without the table.
 - signet-server: new `./http/observability` with `observabilityAdminRoutes({ spend, authorize, actor? })`: admin-only `GET /cost/series`, `/cost/by-model`, `/cost/top` and `/cost/cache-savings`, in the same error envelope as `aiSpendAdminRoutes`. Subjects appear only as their hash.
 
 ### signet-spec: machine-readable theme contract
 
+Released in spec 0.1.0.
+
 - New `schemas/contract.json` (also at `/spec/v1/contract.json`): the 78 required and 16 optional theme CSS variables from `signet-tokens`' CONTRACT.md as `{ version, required, optional }`, each entry `{ name, group }`. Generated by `bun run gen`; a test fails when it drifts from CONTRACT.md.
 
 ### spec: OpenAPI document for the auth routes
 
+Released in spec 0.1.0.
+
 - New `@dapplelight/signet-spec/openapi/auth.openapi.json` (also served at `/spec/v1/auth.openapi.json`): OpenAPI 3.1 for `sessionRoutes` and `clientLoginRoutes`, including the PKCE, token, device-flow and revoke routes and their OAuth error shape. A test checks every response of the real routes against it.
 
 ### signet-ai: usage to spans and spend
+
+Released in ai 0.5.0.
 
 - New `./otel`: `otelUsage()` puts `gen_ai.*` token attributes, `signet.cost_usd`, `signet.cache_hit` and `signet.saved_usd` on the active OpenTelemetry span (the budget key only with `includeKey`). `onUsageAll(...hooks)` runs several `onUsage` hooks, each isolated. `spendUsage({ spend, subject })` records each call's cost per user or org in the spend ledger.
 - `@opentelemetry/api` is an optional peer; without an SDK registered `otelUsage` does nothing. No exporter is included. If you bundle `./otel` (esbuild, wrangler, Vite), install `@opentelemetry/api` or mark it external, since the bundler resolves it at build time.
 
 ### signet-ui: page blocks
 
+Released in ui 0.4.0.
+
 - New `./blocks/analytics-dashboard`, `./blocks/list-detail` and `./blocks/settings`: whole pages built from signet-ui components, with `labels`, `classNames`, `data-block` / `data-slot` hooks and `ready` / `loading` / `error` states. Each folder has a `block.json` (name, description, files, deps).
 - `signet add block <name>` (signet-cli) copies a block and the components it uses into an app. The registry build fails when a `block.json` does not match what the block imports.
 
 ### spec: analytics ingest and webhook delivery schemas
+
+Released in spec 0.1.0.
 
 - New `./analytics`: `analyticsIngestRequestSchema`, `analyticsIngestResponseSchema`, `analyticsIngestErrorSchema` and `trackedEventSchema`, with the limits of the ingest route (50 events, 64-character names, 20 props, id pattern `^[A-Za-z0-9_.:-]{1,64}$`).
 - New `./webhooks`: `webhookBodySchema`, `webhookHeadersSchema`, `webhookOutboxMessageSchema` and `webhookDeliverySchema`.
@@ -1099,10 +1435,14 @@ Scaffolded apps asked for `@dapplelight/signet-server` `^0.5.0` and `@dappleligh
 
 ### signet-spec: new package with the error envelope and error-code schemas
 
+Released in spec 0.1.0.
+
 - New `@dapplelight/signet-spec` (peer: `zod`). `./error` has `errorEnvelopeSchema`, `ERROR_CODE_STATUS` (every `ERROR_CODES` entry from signet-lib mapped to its default HTTP status), `ErrorCode` and `errorCodeSchema`. `./schemas/*.json` ships `error-envelope.schema.json` (JSON Schema 2020-12) and `error-codes.json`, both generated from the Zod source with `"specVersion": "v1"` and served at `/spec/v1/` on the docs site.
 - signet-server's `ERROR_ENVELOPE_SCHEMA` is unchanged; a test now fails if it disagrees with the spec package's schema.
 
 ### server: request tracing and request logs
+
+Released in server 0.6.0.
 
 - New `./observability/trace`: `traceMiddleware` starts one OpenTelemetry server span per request (method, route pattern, status, errors recorded and rethrown, incoming `traceparent` honoured), with `withSpan` and `traceContext`. It uses only `@opentelemetry/api`, now an optional peer, and is a no-op without it or without an SDK.
 - New `./observability/request-log`: `requestLog` logs `request.started`, `request.completed` and `request.failed` with method, route, status, `durationMs`, `reqId` and `traceId`, and marks slow requests with `slow: true`.
@@ -1111,23 +1451,35 @@ Scaffolded apps asked for `@dapplelight/signet-server` `^0.5.0` and `@dappleligh
 
 ### signet-mcp: recipes install signet-db
 
+Released in mcp 0.1.5.
+
 - Recipes that use `@dapplelight/signet-db` (collaboration, webhooks, monetisation, AI spend, experiments, store admin, checkout funnels) now list it in their install line; it is published, the old comments saying it was private were stale.
 
 ### mcp: component examples are no longer cut off
+
+Released in mcp 0.1.5.
 
 `get_component` examples stopped after 16 lines, so longer ones (Chart, Alert Dialog and others) ended mid-component. They now run to the closing tag.
 
 ### ui: SkipLink
 
+Released in ui 0.3.5.
+
 - `SkipLink` (from `skip-link`): a "Skip to content" link, hidden until focused with Tab, that jumps to `#main` (or `target`). Label comes from `useLabels().skipToContent`.
 
 ### create-signet-app: skip link in the web template, missing label keys
+
+Released in create-dobby-kit 0.4.7.
 
 The root layout renders `SkipLink` first and gives `<main>` `id="main"`. `src/locales/en.json` gains the `signet` keys SchemaForm and SkipLink use (`submit`, `addItem`, `removeItem`, `chooseOption`, `skipToContent`). Needs `@dapplelight/signet-ui` ^0.3.5.
 
 ### mcp: scaffold_files includes the template's skip link
 
+Released in mcp 0.1.5.
+
 ### ui: SchemaForm, a form drawn from a zod schema
+
+Released in ui 0.3.5.
 
 `@dapplelight/signet-ui/components/schema-form`: `<SchemaForm schema={Expense} onSubmit={save} />` renders every field with Signet's own controls (text, textarea, number, date, switch, select, nested objects and lists), wires labels, descriptions and errors through `Field`, and validates with the schema. Built on AutoForm's TanStack Form adapter.
 
@@ -1138,29 +1490,43 @@ The root layout renders `SkipLink` first and gives `<main>` `id="main"`. `src/lo
 
 ### ui: shortcuts in the command palette, and a phone sheet for CommandDialog
 
+Released in ui 0.3.3.
+
 - `ShortcutCommands` (from `shortcuts`): every described single-key shortcut becomes a palette item, one group per `meta.group`, with its keys shown; choosing one runs it. Drop it inside a `CommandList`. Sequences ("G then I") stay in the `?` overlay.
 - Shortcuts registered with `enabled: false` are no longer listed in the `?` overlay.
 - `CommandDialog` opens as a bottom sheet on phones (85% height, list fills it). Desktop is unchanged.
 
 ### create-signet-app: Signet's built-in component text goes through i18n
 
+Released in create-dobby-kit 0.4.6.
+
 The web template wraps the app in `SignetLabels` (`src/components/signet-labels.tsx`), which feeds ui's `LabelsProvider` from `t()`. Every word Signet's components say by themselves ("Close", "Search…", table headers, aria labels) is now in `src/locales/en.json` under `signet`, next to the app's own text. Needs `@dapplelight/signet-ui` ^0.3.2.
 
 ### mcp: scaffold_files includes the template's SignetLabels
 
+Released in mcp 0.1.5.
+
 ### mcp: scaffold_files includes the web template's PWA and i18n dependencies
+
+Released in mcp 0.1.5.
 
 `scaffold_files` for the web template now lists the same dependencies as `create-signet-app`, so its `package.json` matches a real scaffold again.
 
 ### create-signet-app: web template ships i18n (i18next)
 
+Released in create-dobby-kit 0.4.5.
+
 New web apps keep every string in `src/locales/en.json` and read it with `useTranslation()` (`i18next` + `react-i18next`, app dependencies; Signet's own packages stay library-free). The browser language picks the file, English is the fallback, and `?pseudo=1` in dev shows accented, padded text so missed strings and cut-off text stand out in review screenshots. A new language is a new JSON file plus one line in `src/lib/i18n.ts`.
 
 ### create-signet-app: PWA update applies only when every tab is hidden
 
+Released in create-dobby-kit 0.4.5.
+
 Activating a new service worker reloads every open tab, so a background tab applying the update reloaded the one in use. A hidden tab now asks the worker, which applies the update only when no window of the app is visible; the last tab to go to the background applies it.
 
 ### ui: LabelsProvider, so apps can translate the words components say by themselves
+
+Released in ui 0.3.2.
 
 Text that Signet's components show without being passed it ("Close", "Something went wrong", "Search…", table headers, aria labels…) now comes from `useLabels()`, English by default. Wrap the app once to swap them with any i18n library:
 
@@ -1172,11 +1538,15 @@ Unset keys stay English, nested providers merge, and a component prop for the sa
 
 ### lib: offline outbox, sync conflict rules, IndexedDB storage
 
+Released in lib 0.4.2.
+
 - `@dapplelight/signet-lib/offline`: `createOutbox<T>({ storage })` saves work done offline and `flush(send)` sends it on reconnect, keeping failures. Runs on any `StorageAdapter`. Where `navigator.locks` exists, tabs and the service worker sharing a key take turns, so an item is sent once per flush; `send` should still be safe to repeat for the same `id`.
 - `@dapplelight/signet-lib/sync`: hybrid logical clock (`tick`, `receive`, `compareHlc`) and `apply(row, change, { guarded })`: per-field last-write-wins, guarded fields (amounts, dates) keep every edit on the row and `conflictOf(row, field)` gives the same open `Conflict` (`shown` plus `others`) in any arrival order. A person's pick is a `set` with `resolve` listing the values they saw (an older edit they never saw stays in the conflict). Retries, however late, change nothing. Edit-after-delete is flagged (`deletedButEdited`). Tested over 2000 random two-device sessions and every order of three.
 - `indexedDbStorage()` in `/storage`: larger than localStorage and reachable from a service worker. Adds its store to an existing database (if another open connection blocks that upgrade it rejects with a clear error rather than hanging, and the next call retries), and writes resolve only once the transaction commits (a full disk rejects). No new dependency.
 
 ### create-signet-app: web template is an installable PWA
+
+Released in create-dobby-kit 0.4.5.
 
 The web template now builds a service worker with `vite-plugin-pwa` (injectManifest) and Workbox, added as template dev dependencies only:
 
@@ -1189,9 +1559,13 @@ Nothing runs under `bun run dev`; only built or previewed apps register the work
 
 ### tokens: finance theme drops product category colours
 
+Released in tokens 0.4.0.
+
 `finance.css` no longer defines `--cat-needs`, `--cat-wants`, `--cat-investments`, `--cat-income`, `--cat-transfer` or their `--color-cat-*` utilities. Those are an app's budgeting vocabulary, and Signet carries no business logic: define them in your app's CSS. The theme keeps the optional money slots (`--money-credit`, `--money-debit`, `--money-transfer`). Breaking for apps that used `bg-cat-*` / `text-cat-*`, hence 0.4.0.
 
 ### create-signet-app: desktop template (Tauri v2)
+
+Released in create-dobby-kit 0.4.2.
 
 - New `--template desktop`: a Tauri v2 desktop and menu-bar app. React + Vite webview with Signet's UI and tokens (`--theme`, dark mode), a tray icon that toggles a small window, and a main window that hides to the tray.
 - Sign-in is authorization code + PKCE (S256) through the system browser and a one-shot loopback listener in Rust, against signet-server's `clientLoginRoutes`. Tokens go through `createSession` with `tauriStorage` over the official store plugin; the API client is bearer-only (`credentials: "omit"`) with `tokenEndpointRefresh`.
@@ -1199,6 +1573,8 @@ Nothing runs under `bun run dev`; only built or previewed apps register the work
 - The template ships its own CI workflow that lints, typechecks and tests, then builds installers on macOS, Windows and Linux. The Rust is verified there; Signet's tests cover the webview, config and capabilities, not cargo.
 
 ### create-signet-app: `--template extension` scaffolds a Chrome MV3 extension
+
+Released in create-dobby-kit 0.4.2.
 
 `create-signet-app my-ext --template extension` writes a Manifest V3 extension:
 a popup, an options page (React, `signet-ui`, a `signet-tokens` theme with dark
@@ -1211,10 +1587,14 @@ the client id and `https://<extension-id>.chromiumapp.org/` redirect URI on the 
 
 ### signet-lib: `StorageAdapter.watch`, so a session follows other windows and workers
 
+Released in lib 0.4.2.
+
 - `StorageAdapter` gains an optional `watch(key, cb)` returning an unsubscribe. `chromeStorage` implements it with `chrome.storage` `onChanged`, `webStorage` with the window `storage` event (other tabs), and `tauriStorage` with the injected store's `onKeyChange` when it has one. Memory and file storage have none.
 - `createSession` uses it: a sign-in, refresh or sign-out in another context (an extension's service worker, a second window) updates `get()`, `token()` and `subscribe()` listeners. Echoes of its own writes are ignored.
 
 ### signet-lib: storage adapters, bearer sessions, platform-free imports
+
+Released in lib 0.4.2.
 
 - New `./storage`: `StorageAdapter` (async `get`/`set`/`remove` of strings) with `memoryStorage()`, `webStorage()` (localStorage), `chromeStorage()` (MV3 `chrome.storage.local`, typed by shape) and `tauriStorage(store)` (an injected plugin-store `Store`). No backend is looked up until first use.
 - New `./storage/file`: `fileStorage(path)`, a 0600 JSON file for Node/Bun CLIs, on its own path so browser bundles never pull in `fs`.
@@ -1224,22 +1604,32 @@ the client id and `https://<extension-id>.chromiumapp.org/` redirect URI on the 
 
 ### server: publish Phase 2 and 3 exports
 
+Released in server 0.6.0.
+
 signet-server 0.5.0, signet-ui 0.3.0, signet-lib 0.4.0, signet-tokens 0.3.0, signet-ai 0.4.1 and signet-db 0.2.0 (needs signet-lib 0.4 for ./webhooks) publish the export paths that landed on main without a version bump. create-signet-app 0.4.1 points its templates at these versions; 0.4.0 scaffolded apps that imported `signet-server/auth/otp` and other paths missing from npm. CI now fails when a package's export paths differ from npm for the same version.
 
 ### signet-server: bearer sign-in for extensions, desktop apps and CLIs
+
+Released in server 0.6.0.
 
 - New `./auth/client-login`: authorization code with PKCE (S256 only) for extensions and desktop apps, and the RFC 8628 device code flow (`authorization_pending`, `slow_down`, `expired_token`) for CLIs. Both issue a short-lived access token (a stored-session token, 15 minutes by default) and an opaque refresh token that is single use, rotated on every refresh, and revokes the session when a used one comes back. Each sign-in is a stored session, so it shows in "your devices" and can be revoked there. Codes are hashed at rest, single use, short-lived and compared in constant time; device starts are rate-limited per IP and approvals per user. Redirect URIs are matched exactly, except that a portless loopback entry matches any port (RFC 8252).
 - `./auth/hono`: `clientLoginRoutes({ trust, ... })` (which proxy to believe for client IPs, as in `rateLimit`; it throws at setup without one, and `"none"` makes every caller share one device-start limit) mounts `GET /authorize`, `POST /token`, `POST /device/code`, `POST /device/approve` and `POST /revoke`. `requireStoredSession({ bearer: true })` also accepts `Authorization: Bearer <access token>`, so one route serves the web cookie and every other client.
 
 ### create-signet-app: `--template cli`
 
+Released in create-dobby-kit 0.4.2.
+
 - New `cli` template: a Bun CLI that signs in through signet-server's device code flow (`login`, `logout`, `whoami`), keeps tokens in a 0600 file under the OS config dir via `createSession` and `fileStorage`, and compiles to one binary with `bun build --compile`. Ships a CI matrix that builds a binary per OS on tags, and a unit-tested poll loop that honours `interval`, `slow_down`, `authorization_pending` and `expired_token`. Colour comes from `@dapplelight/signet-tokens/ansi` and respects `NO_COLOR` and pipes. No CLI framework: `node:util` `parseArgs` only.
 
 ### signet-tokens: React Native guide, `nativeTheme` takes `useColorScheme()` as is
 
+Released in tokens 0.4.0.
+
 - `nativeTheme(name, scheme)` now accepts `null` and `"unspecified"` (anything but `"dark"` is light), so `nativeTheme("editorial", useColorScheme())` typechecks. The README has an Expo / React Native section.
 
 ### signet-tokens: `./native` and `./ansi`
+
+Released in tokens 0.4.0.
 
 - New `./native`: every theme's tokens as plain JS for React Native (`nativeTheme(name, mode)`, `NATIVE_THEMES`, `THEME_NAMES`), with colours as `#rrggbb` or `rgba()` strings and radii, spacing and font sizes as numbers. Generated from the theme CSS by `bun run gen:native`; the test fails when the committed data drifts from the stylesheets or a theme leaves a CONTRACT.md colour unresolved.
 - New `./ansi`: `ansi(name, { mode, depth })` gives `fg`/`bg` painters per token in truecolor or the nearest xterm 256 colour, with translucent tokens flattened onto the background. `nearest256`, `ansiCode` and `RESET` are exported too.
@@ -1253,6 +1643,8 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 `npm trust` before the first version instead of a hand publish.
 
 ### signet-db: pricing experiments on placements
+
+Released in db 0.1.0.
 
 - `createOfferings(db, { ..., experiments })`: a placement can run a pricing
   experiment (`setPlacement(p, { ..., experiment })`) whose variants serve
@@ -1272,6 +1664,8 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-server: pricing experiment routes
 
+Released in server 0.5.0.
+
 - `monetisationRoutes`: `GET /offerings/:placement` (and the impression and
   redeem routes) pass the subject so a placement's pricing experiment assigns
   and records the exposure.
@@ -1280,6 +1674,8 @@ whose full template installs them. PUBLISHING.md's first-release steps use
   default; `PUT /placements/:placement` takes `experiment`.
 
 ### signet-ui: experiment form, pricing readout and status admin
+
+Released in ui 0.3.0.
 
 - `screens/experiment-screens`: `ExperimentForm` (key, variants and weights,
   JSON value or offering picker, goal event, audience, start and stop) and
@@ -1294,11 +1690,15 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-ui: RichTextEditor on Tiptap
 
+Released in ui 0.3.0.
+
 - `./components/rich-text-editor` is now built on Tiptap v3 instead of `document.execCommand`. New optional peer dependencies (all MIT): `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-mention`, `@tiptap/extension-link` (`>=3.34.0 <4`). Install them to use the editor.
 - The props, the markdown value, the `@[Name](user:<id>)` mention tokens, the toolbar's ARIA, `labels`, `icons`, `className`/`classNames` and the `data-slot` parts are unchanged. Mentions now use Tiptap's suggestion API; pasted HTML is cleaned by the same allowlist as the value.
 - `RichTextEditor` and its helpers leave the main barrel (like `chart`, an optional-peer component): import them from `@dapplelight/signet-ui/components/rich-text-editor`.
 
 ### signet-ui, signet-db, signet-server: data editing
+
+Released in ui 0.3.0, db 0.1.0, server 0.5.0.
 
 - signet-ui `./domain/csv-import`: `CsvImport`, a CSV import flow (file or paste, RFC 4180 parsing with quotes, escaped quotes, CRLF and BOM, column mapping with auto-match, zod validation per row, errors per cell, import of the valid rows, server errors per row from the import report). Exports `parseCsv`, `toCsv`, `autoMatch` and `validateRows`.
 - signet-ui `./components/data-grid`: `DataGrid`, an editable grid on react-table and the Table parts: text, number, select, date and checkbox cells, keyboard navigation with one tab stop, range copy and paste as TSV, row selection, sort and resize, optimistic saves with an error per cell, virtualised rows. Also in the barrel.
@@ -1308,6 +1708,8 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 - signet-mcp: an `add-data-editing` recipe.
 
 ### signet-db, signet-server, signet-ui: experiments, status page and maintenance mode
+
+Released in db 0.1.0, server 0.5.0, ui 0.3.0.
 
 - signet-db `./experiments`: `createExperiments` runs A/B/n tests on top of
   feature flags. Weighted variants with sticky assignment from the flags'
@@ -1335,26 +1737,38 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-db: web-to-app funnels
 
+Released in db 0.1.0.
+
 - New `./funnels`: `createFunnels(db, { tables, funnels, discounts, offerings, customers, entitlements, checkout, track?, grant?, onPaid? })`. A funnel is optional questions, a plan picker from an offering placement's priced web products, and the gateway's checkout. `start` prices the product and any discount on the server, creates a new anonymous customer and asks the gateway for exactly that amount under the session id. `applyEvent` grants the plan only on a verified `payment.captured` for the priced amount and currency, once; `refund.processed` ends the access. `redeem(sessionId, userId)` claims the session for one account (race-safe, idempotent for the same account) and merges the buyer in with `customers.merge`. URL discounts (`percentOff` or `amountOff`, `expiresAt`, `maxRedemptions` held atomically and given back for checkouts abandoned longer than `discountHoldMs`, default 1 hour, `plans`) are charged as a price override and recorded on the customer timeline as kind `discount`. Step views, purchase and redemption are analytics events `funnel:<key>:<step>`; `funnelSteps(def)` gives the drop-off steps.
 - `funnelTables()` in `./columns/sqlite` and `./columns/pg`. `TimelineKind` gains `discount`.
 
 ### signet-server: funnel routes and redemption tokens
 
+Released in server 0.5.0.
+
 - New `./http/funnels`: `funnelRoutes` serves the hosted checkout page (questions, plan picker, Stripe Express Checkout for Apple Pay and Google Pay plus the Payment Element with Stripe.js loaded at runtime, Razorpay Checkout, redirect or form gateways; nonce'd script and strict CSP), its config, step events and checkout API, the session status with a redemption link once paid (only to the browser that started the checkout, by an HttpOnly cookie), and `POST /redeem` for the signed-in app user. `redemptionToken`, `readRedemptionToken` and `redemptionLink` sign expiring, purpose-bound tokens with key rotation.
 
 ### signet-lib: funnel error codes
+
+Released in lib 0.4.0.
 
 - `ERROR_CODES` and `DEFAULT_ERROR_COPY` gain `BAD_TOKEN` and `REDEEM_REFUSED`.
 
 ### signet-ui: funnel screens
 
+Released in ui 0.3.0.
+
 - New `./screens/funnel-screens`: `WebFunnel` (questions, `RemotePaywall` with the URL discount priced in, email and code), `ExpressCheckout` (Stripe's Express Checkout and Payment Elements, Stripe.js loaded at runtime), `FunnelRedemption` (waits for payment, then the app link and the code), `discountedOffering` and `loadScript`.
 
 ### signet-mcp: add-funnels recipe
 
+Released in mcp 0.1.5.
+
 - New `add-funnels` recipe: funnels and checkout, URL discounts, redemption, funnel analytics and routes, cut from the db and server READMEs.
 
 ### signet-db: subscription charts, offers, promotional entitlements, Apple refund requests
+
+Released in db 0.1.0.
 
 - New `./charts`: `createCharts(db, { tables: { customerEvents, chartAudiences?, offerings? }, products?, fx?, trialDays?, attributionDays? })`. `metrics({ from, to, store?, plan?, country?, offering?, audience? })` gives per UTC day and in total: MRR per currency (normalised to a month; a total in `fx.base` only with a rate for every currency), active subscribers and trials, new versus renewal revenue, refunds, new subscriptions, trials started and converted, churn, paywall impressions and conversions, plus `trialConversion`, `churnRate` and `paywallConversion`. One GROUP BY on SQLite, D1 or Postgres buckets the timeline by day; results with App Store prices say `approximate`. Saved filters: `saveAudience`, `audiences`, `removeAudience`. CSV: `csv(query)` or `chartsCsv(result)`.
 - `monetisationTables()` adds `chartAudiences`, and `customerEvents` gains nullable `country` and `offering` columns and an `occurred_at` index. Add them in your next migration.
@@ -1365,27 +1779,39 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-payments: answer App Store CONSUMPTION_REQUEST
 
+Released in payments 0.1.0.
+
 - `appstore(...).sendConsumptionInfo(transactionId, body)` PUTs Send Consumption Information v2 (`/inApps/v2/transactions/consumption/{id}`). `checkConsumptionRequest` refuses a body Apple would reject: `customerConsented` other than true, an unknown `deliveryStatus`, a percentage outside 0 to 100000, a non-zero percentage when not delivered, or a percentage with `GRANT_PRORATED`. New types `ConsumptionRequest` and `ConsumptionDeliveryStatus`.
 
 ### signet-server: charts, offers and promotional grants in the monetisation routes
+
+Released in server 0.5.0.
 
 - `monetisationRoutes`: `GET /offerings/:placement` returns only the offers this customer may see (`customers.withOffers`); new `POST /offerings/:placement/impression` (204) and `POST /offerings/:placement/redeem` (`{ offerId }`, 409 `OFFER_REFUSED` with the reason).
 - `monetisationAdminRoutes({ charts })`, deny by default like the rest: `GET /charts` and `GET /charts/csv` (`?from=&to=&store=&plan=&country=&offering=&audience=`, default the last 30 days), `GET/POST /audiences`, `DELETE /audiences/:id`, `POST /customers/:subject/promotional` and `DELETE /customers/:subject/promotional/:id`. `GET /requests?kind=offer` is accepted. New type `ChartStore`.
 
 ### signet-ui: subscription charts screen, offers on the paywall
 
+Released in ui 0.3.0.
+
 - New `./screens/subscription-charts`: `SubscriptionCharts` draws signet-db's chart result on the recharts chart parts. It shows summary tiles, then MRR per currency with the converted total, subscribers and trials, new and renewal revenue with refunds, churn and trial conversions, and paywall views against conversions. Filters for store, plan, country and offering, the audience picker, save as audience and the CSV link go out as callbacks. recharts is an optional peer, so the screen is not in the barrel.
 - `RemotePaywall` shows the customer's first offer (`RemoteOffer`) in place of the static trial text and passes it to `onPurchase` as a fourth argument. New `onImpression` is called once per offering version. New `PromotionalGrantForm`. The timeline labels `trial`, `promotional` and `refund_request`.
 
 ### signet-mcp: add-subscription-charts recipe
 
+Released in mcp 0.1.5.
+
 - New recipe covering charts, offers, promotional entitlements and CONSUMPTION_REQUEST, cut from the db and server READMEs, with end-to-end checks.
 
 ### signet-lib: OFFER_REFUSED error code
 
+Released in lib 0.4.0.
+
 - `ERROR_CODES` and `DEFAULT_ERROR_COPY` gain `OFFER_REFUSED` (signet-server's offer claim, 409, with the reason in `details`).
 
 ### signet-server: abuse kit (bot checks, disposable email, AI spend routes)
+
+Released in server 0.5.0.
 
 - New `./abuse/captcha`: `captchaVerifier` for Cloudflare Turnstile and hCaptcha (plain `fetch` to siteverify, optional hostname and action checks) with a test mode that passes `CAPTCHA_TEST_PASS`, and `requireCaptcha` middleware for chosen routes. Refusals are 400 `CAPTCHA_REQUIRED`, 403 `CAPTCHA_FAILED`, 503 `CAPTCHA_UNAVAILABLE` (fails closed).
 - New `./abuse/email`: `isDisposableEmail`, `disposableEmailChecker({ add, allow })`, `normalizeEmail` (plus-address and Gmail dots) and `blockDisposableEmail` middleware (400 `DISPOSABLE_EMAIL`). Subdomains of listed domains are blocked. Bundles a CC0 list of about 10,000 domains, regenerated by `scripts/disposable-domains.ts`.
@@ -1394,17 +1820,25 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-db: AI spend caps
 
+Released in db 0.1.0.
+
 - New `./ai-spend`: `createAiSpend` with per-user, per-org and global caps per UTC day and month in cost units (micro-USD), counted in `usageCounters`. `spend.ledger` plugs into signet-ai's `createExtractor`; `spend.onUsage` records stream and chat spend. Admin caps live in the new `aiSpendCaps()` table (SQLite and Postgres) and win over the defaults.
 
 ### signet-ui: abuse screens
+
+Released in ui 0.3.0.
 
 - New `./screens/abuse-screens`: `CaptchaWidget` (loads Turnstile or hCaptcha, reports the token; test mode loads nothing) and `AiSpendAdmin` (spend against caps, top users and orgs, set and remove caps).
 
 ### signet-mcp: add-abuse-protection recipe
 
+Released in mcp 0.1.5.
+
 - New recipe covering bot checks, disposable-email blocking and AI spend caps.
 
 ### signet-lib: error codes for the abuse kit
+
+Released in lib 0.4.0.
 
 - `ERROR_CODES` and `DEFAULT_ERROR_COPY` add `CAPTCHA_REQUIRED`, `CAPTCHA_FAILED`, `CAPTCHA_UNAVAILABLE`, `DISPOSABLE_EMAIL`, `AI_SPEND_CAP_EXCEEDED` and `AI_SPEND_UNAVAILABLE`.
 
@@ -1414,22 +1848,32 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-db: comments, mentions, activity timeline and version history
 
+Released in db 0.1.0.
+
 - New `./collab`: `createCollab(db, { tables: { comments }, records, orgs, people?, notify?, access?, describe? })` with `collabTables()` (`comments`, `recordVersions`) in `./columns/sqlite` and `./columns/pg`. Comment threads on any org record with replies, edit (`editedAt` marker) and soft delete; `@[Name](user:<id>)` mentions (`parseMentions`, `mentionToken`) kept only for org members and notified once per person per comment, however often it is edited; `mentionable(who, query)` for a picker; `timeline(who, ref)` merges the audit log and comments, newest first and cursor-paginated, each item with field `changes` and a `summary` ("Asha changed status to Done", `describeItem`); `versions`, `diff`, `restore` (a new version plus a `restore` audit entry) and `undo` (409 when `expected` is stale or the record changed outside its history). Deny by default: only tables in `records`, another org's record or a non-member is 404; restore and undo need `<record>:write`.
 - `DbConfig.versions: { table, track }` turns on version snapshots per table: every `scoped`/`audited` insert, update and delete on a tracked table writes the next version of the row.
 
 ### signet-server: collab routes
 
+Released in server 0.5.0.
+
 - New `./http/collab`: `collabRoutes({ collab, userId })` mounts comments, the mention picker, the timeline, versions, diff, restore and undo in the request's tenant; 401 signed out, 404 across orgs. `mentionTemplates({ url })` is a `comment.mention` template (email and in-app, `mentions` category for preferences) and `notifyMentions(notifier)` sends it keyed by the mention, so nobody is told twice.
 
 ### signet-ui: collab screens
+
+Released in ui 0.3.0.
 
 - New `./screens/collab-screens`: `CommentThreads`, `MentionTextarea` (an `@` member picker that stores mentions by id), `ActivityFeed` with Load more, and `VersionHistory` with `VersionDiff`, Restore and Undo. Showcase page `screens-collab.html`.
 
 ### signet-mcp: add-collab recipe
 
+Released in mcp 0.1.5.
+
 - `recipe("add-collab")`: comments, mentions, timeline and version history from the db and server READMEs.
 
 ### signet-server: real-time channels
+
+Released in server 0.5.0.
 
 - New `./realtime`: `createRealtime({ authorize, limits, heartbeatMs, timeoutMs, typingMs, idleMs })`, one hub for every runtime. Channels per resource live under the connection's org (from `authenticate`, never the client), so one org never receives another's events; `authorize` denies by default. Presence (one entry per user with a tab count, `joined` / `left`, `typing` that clears itself, `editing`), heartbeat timeouts, resume after reconnect from a per-channel history (`since` with epoch and seq, `reset` when the gap is too old), a last-writer-wins shared state per channel with versions and a `conflict` notice to a writer that replaced a newer write, inbound size and rate limits and a slow-consumer close for backpressure. `hub.publish`, `hub.disconnect`, `hub.sweep`, `hub.presence`, `hub.state`.
 - `realtimeOutbox(publisher)` delivers signet-db outbox rows on `REALTIME_TOPIC` as change events, with the row id as the event id. `sessionAuth({ verify, cookieName, orgs })` authenticates from the session cookie plus org membership; `admit` checks the handshake's `Origin` (same host unless listed in `origins`).
@@ -1437,14 +1881,20 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-ui: real-time hooks and components
 
+Released in ui 0.3.0.
+
 - New `./hooks/use-channel`: `createRealtimeClient` (reconnect with backoff and resume, heartbeat, duplicate-event drop, versioned state), `useChannel`, `usePresence`, `useRecordChanges`.
 - New `./screens/realtime-screens`: `AvatarStack`, `EditingBadge`, `TypingIndicator` and `RecordChangedBanner`, with `DEFAULT_REALTIME_LABELS`. Showcase page `screens-realtime.html`.
 
 ### signet-mcp: add-realtime recipe
 
+Released in mcp 0.1.5.
+
 - New `add-realtime` recipe: transports, tenancy, outbox live updates, presence, shared state and the React hooks, cut from the server and ui READMEs.
 
 ### signet-db: offerings, customer timeline, identity merge and Customer Center
+
+Released in db 0.1.0.
 
 - New `./offerings`: `createOfferings(db, { tables, plans })`. Offerings are store and web products mapped to plans plus a remote paywall (title, subtitle, plans shown, highlighted plan, badge, trial text, button text); `publish` writes an immutable version (`key@version`, safe under concurrent publishes). Placements (`setPlacement`) serve an offering's latest or a pinned version, with audience overrides on country, platform and attributes (first match wins); `current(placement, audience)` resolves it. `plansFromProducts` builds entitlements' `billing.plans` from the products.
 - New `./customers`: `createCustomers(db, { tables, entitlements, payments?, notify?, cancel?, retention? })`. `record(event)` puts signet-payments events on a per-customer timeline once (purchase, renewal, refund, cancellation, billing issue, grace period, expiration...); `timeline(subject)` adds the customer's payments and ledger totals. `anonymousId()` and `merge({ anonymousId, userId, orgId })` move an anonymous buyer's subscriptions, grants, payments, timeline and requests to the account once, refusing repeats into another account, other orgs, non-anonymous ids and non-members; `resolve(id)` follows merges. Customer Center: `overview` (plan, renewal date, manage link, retention offer), `cancel` (web gateways directly, stores by deep link), `acceptRetention` (once per customer), `requestRefund` (own payments only, once per payment) and `contactSupport`, both sent to the team through `notify`; `requests` and `setRequestStatus` for admins.
@@ -1452,21 +1902,31 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-payments: reassign a user's payments
 
+Released in payments 0.1.0.
+
 - `PaymentsStore.reassignUser(from, to)` (optional on the type; implemented by `memoryStore` and `sqlStore`) moves every payment of one user to another, for identity merges.
 
 ### signet-server: monetisation routes
+
+Released in server 0.5.0.
 
 - New `./http/monetisation`: `monetisationRoutes` (offering per placement and audience, anonymous ids, merge into the signed-in user, Customer Center: overview, timeline, cancel, retention, refund request, support) and `monetisationAdminRoutes` (publish offerings, set placements, any customer's overview and timeline, list and close requests; deny by default).
 
 ### signet-ui: monetisation screens
 
+Released in ui 0.3.0.
+
 - New `./screens/monetisation-screens`: `RemotePaywall` renders a server offering on the `Paywall` parts and hands the matching store or web product to your checkout (`plansFromOffering`); `CustomerCenter` (plan and renewal date, retention offer before cancel, store manage links, refund request, contact support); `CustomerTimeline` (admin history across App Store, Google Play and web, with ledger totals).
 
 ### signet-mcp: add-monetisation recipe
 
+Released in mcp 0.1.5.
+
 - New `add-monetisation` recipe: offerings and remote paywalls, customer timeline, identity merge, Customer Center and routes, cut from the db and server READMEs.
 
 ### signet-server: public API toolkit
+
+Released in server 0.5.0.
 
 - New `./http/openapi`: `openApiSpec(app, options)` builds OpenAPI 3.1 from the app's routes and their `zValidator` schemas (zod's `toJSONSchema`), with the error envelope as `#/components/responses/Error` on 400/401/default and `sessionCookie` / `apiKey` security schemes. `apiDoc({ summary, tags, response, responses, security })` adds per-route detail, `apiDoc(false)` hides a route. `serveOpenApi(app, options)` adds `GET /openapi.json` and `GET /docs` (`apiDocsHtml`: plain HTML, escaped, no script, no dependency).
 - New `./http/cache`: `httpCache({ maxAge, private, vary, ... })` sets Cache-Control and Vary, adds an ETag and answers If-None-Match with a 304 that keeps the cache headers; `cachedResponse(c, { kv, freshSeconds, staleSeconds, varyBy }, render)` is a stale-while-revalidate response cache on any `KeyValue`; `cacheControlValue`, `mergeVary`, `etagMatches`.
@@ -1474,30 +1934,44 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-db: outbound webhooks
 
+Released in db 0.1.0.
+
 - New `./webhooks`: `createWebhooks(db, { endpoints, deliveries })` with `webhookTables()` in `./columns/sqlite` and `./columns/pg`. Endpoints per user or org with their own secret (encrypted at rest with a db cipher), Standard Webhooks signatures, one outbox row per delivery so `drainOutbox` retries with backoff, a delivery log (status, attempts, response), `redeliver` with the same event id, and endpoints switched off after `disableAfter` failed attempts in a row. Endpoint urls must be https on a public host unless `allowPrivateUrls`; before each attempt the host is resolved (`node:dns/promises`, or a `resolveHost` override) and private, loopback, link-local, CGNAT, unique-local and IPv4-mapped addresses are refused. Redirects are never followed. `isPrivateAddress` is exported.
 
 ### signet-lib: webhook signatures
+
+Released in lib 0.4.0.
 
 - New `./webhooks`: `signWebhook`, `verifyWebhook` and `generateWebhookSecret` for Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`), Web Crypto only; secret rotation and Svix headers supported.
 
 ### signet-ui: API screens
 
+Released in ui 0.3.0.
+
 - New `./screens/api-screens`: `ApiReference` renders an OpenAPI document's endpoints on Signet tokens; `WebhookDeliveryLog` shows deliveries with status filter, response details and redeliver.
 
 ### signet-mcp: publish-an-api recipe
 
+Released in mcp 0.1.5.
+
 - New `publish-an-api` recipe: OpenAPI and docs, outbound webhooks, signatures and HTTP caching, cut from the server, db and lib READMEs.
 
 ### signet-server: org settings no longer take a custom domain
+
+Released in server 0.5.0.
 
 - `PATCH /current` in `orgRoutes` now answers 400 when the body has `domain`, instead of dropping it and returning 200. `tenant()` matches the custom domain first, so a member who could set any host would decide the tenant for every request to it. Set it with `orgs.update` from an operator or verified-DNS flow.
 - signet-ui `OrgSettings`: the custom domain field is gone, along with `domain` in `OrgSettingsValue` and the `domain`, `domainHint` and `invalidDomain` labels. Migration: stop passing those labels and stop sending `domain` from `onSave`.
 
 ### signet-db: audit trail for org writes
 
+Released in db 0.1.0.
+
 - `createOrgs` writes an `auditLog()` entry for org create and settings changes, member add, role change, remove and leave, custom role create, change and delete, and invite create, accept and revoke: actor, action, and before/after snapshots carrying the `orgId`. Never the invite token or its hash. Skipped when the db has no audit table.
 
 ### signet-db: organisations and tenant scope
+
+Released in db 0.1.0.
 
 - New `./orgs`: `createOrgs` for organisations (slug, custom domain, theme, brand colour), memberships with roles, role → permission sets with per-org custom roles, invites with expiring single-use tokens, and no-escalation and last-owner checks. `DEFAULT_ORG_ROLES`, `ORG_PERMISSIONS`, `defineRoles`, `hasPermission`, `canGrant`, `OrgError`.
 - `orgTables()` in `./columns/sqlite` and `./columns/pg`: `organizations`, `memberships`, `invitations`, `orgRoles`.
@@ -1506,18 +1980,26 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-server: organisations and tenants
 
+Released in server 0.5.0.
+
 - New `./http/orgs`: `tenant()` middleware resolves the org from the custom domain, subdomain, route param, `x-org` header or switch cookie; `orgGuards()` gives `requireMember`, `requireRole` and `requirePermission` (401 / 404 for outsiders / 403); `orgRoutes()` mounts org switching, settings, members and invites on signet-db's `createOrgs`. `currentTenant`, `currentMembership`, `grants`, `orgCookie`.
 
 ### create-signet-app: organisations in the full template
+
+Released in create-dobby-kit 0.4.0.
 
 - Sign-up creates a personal org (owner). `tenant()` resolves the org from the switch cookie or `x-org` header, and from a custom domain or `<slug>.ORG_ROOT_DOMAIN` (new optional env). An org switcher in the app shell; `/org` settings and `/org/members` with roles and invite links; `/invite/$token` to accept (signed-out visitors sign in and come back). `/admin` stays the platform operator's view. Migration `0001_orgs`. API and browser tests cover a second org, an accepted invite, and 404 for another org.
 
 ### signet-ui: org screens
 
+Released in ui 0.3.0.
+
 - New `./screens/org-screens`: `OrgSwitcher`, `MembersList`, `InviteDialog`, `AcceptInvitePage` and `OrgSettings` (name, custom domain, theme, brand colour with a live `buildTheme` preview), shaped like signet-server's `orgRoutes`. Showcase demo: `screens-orgs.html`.
 - `InviteDialog` takes `askEmail={false}` for apps with no verified email to bind an invite to.
 
 ### signet-db: durable workflows
+
+Released in db 0.1.0.
 
 - New `./workflows`: `defineWorkflow(name, async (step, input) => ...)` and `createWorkflows(db, { tables, workflows })`. Steps: `step.run` (memoised, retries with backoff), `step.sleep` / `step.sleepUntil`, `step.waitForEvent(name, { timeout })`, `step.approval({ approvers, timeout })`. Engine: `start`, `tick` (lease-claimed, safe across concurrent runners), `poll`, `get`, `list`, `sendEvent`, `approve` / `reject`, `pendingApprovals`, `cancel`, `prune`. Runs resume from the database after a restart.
 - New `workflowTables()` in `./columns/sqlite` and `./columns/pg`.
@@ -1525,21 +2007,31 @@ whose full template installs them. PUBLISHING.md's first-release steps use
 
 ### signet-server: workflow routes
 
+Released in server 0.5.0.
+
 - New `./http/workflows`: `workflowRoutes({ workflows, subject, isAdmin?, canStart? })` for signet-db's durable workflows: start, run status and step history, send event, approve/reject an approval step, cancel, an admin list of runs and the caller's approval inbox. Takes the engine structurally; no signet-db dependency.
 
 ### signet-ui: workflow screens
+
+Released in ui 0.3.0.
 
 - New `./screens/workflow-screens`: `WorkflowRunTimeline` (status, what the run waits on, steps in order with retries and approval decisions, cancel) and `ApprovalInboxCard` (approve or reject with an optional reason), shaped like signet-db's workflow results. Demo: `screens-ops.html?screen=workflows` in the showcase.
 
 ### signet-mcp: workflows recipe
 
+Released in mcp 0.1.5.
+
 - New `add-workflows` recipe, cut from signet-db's "Workflows" and signet-server's "Workflow routes" sections.
 
 ### create-signet-app: full template uses the real admin and billing screens
 
+Released in create-dobby-kit 0.4.0.
+
 The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolbar with search and filters, server-driven table, pager, record sheet) over the template's `/api/admin`, and its Billing page is `BillingScreen` with `plansFromEntitlements(plans, PLAN_DISPLAY)`. Plans move to `api/plans.ts`, shared by the API and the page; `GET /api/billing` now returns `{ subscription, usage }`. The Playwright smoke test checks that the admin table loads and that the plan picker marks the current plan before and after checkout.
 
 ### signet-ui: admin screen from the schema
+
+Released in ui 0.3.0.
 
 - New `@dapplelight/signet-ui/screens/admin-screens`: `AdminScreen`, an admin
   panel generated from signet-db's `defineAdmin` metadata, served by
@@ -1561,6 +2053,8 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 - signet-mcp indexes `screens/` exports for `compose_component`.
 
 ### signet-ui: billing and growth screens
+
+Released in ui 0.3.0.
 
 - New `@dapplelight/signet-ui/screens/billing-screens`: `BillingScreen` and
   `Paywall`, plus `PlanPicker` (plan cards as one radio group, monthly /
@@ -1584,6 +2078,8 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 
 ### create-signet-app: full-stack template, `--pm`, finance theme
 
+Released in create-dobby-kit 0.4.0.
+
 - `--template full`: a web app and its Bun + Hono API in one project. Typed
   client (`createRpcClient(hc<AppType>)`), SQLite through signet-db with
   drizzle-kit migrations (users and roles, audit log, entitlements, growth,
@@ -1600,11 +2096,15 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 
 ### signet-ui: chart on recharts 3
 
+Released in ui 0.3.0.
+
 - `./components/chart` now targets recharts 3 (peer `>=3.8 <4`, the release that added the `useXAxisScale` / `useYAxisScale` hooks the bar shape uses), matching shadcn's current chart. Tooltip and legend content props are typed from recharts 3's `DefaultTooltipContentProps` and `DefaultLegendContentProps`; `ChartContainer` passes an `initialDimension` to `ResponsiveContainer`.
 - Charts look exactly as on recharts 2 (before/after screenshots identical to the pixel in every theme, light and dark). `ChartContainer` gives each plain `<Bar>` a shape that keeps recharts 2's whole-pixel bar widths (recharts 3 rounds where 2 floored) and its full-precision corners, and styles recharts 3's axis tick labels with the theme's muted ink. Bars with their own `shape`, and charts with `barSize` / `maxBarSize`, are left to recharts.
 - Migrating: upgrade the app's `recharts` to 3. Custom tooltip content that read `payload` or `label` from `TooltipProps` should take `TooltipContentProps`.
 
 ### signet-test: new package (private until published)
+
+Released in test 1.0.0.
 
 - New `@dapplelight/signet-test`: fake providers with the real interfaces,
   each recording its calls. Nothing reaches the network.
@@ -1643,11 +2143,15 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 
 ### signet-tokens: green, amber and primary text reach 4.5:1 on cards
 
+Released in tokens 0.3.0.
+
 - Light `--accent-green` is a shade darker: editorial (and finance) `#12833c` → `#117e3a`, cinematic `#0c847a` → `#0b7e75`. Green text on cards (`stat-strip` deltas, `trend-chip`, `amount`'s credit tone through `--money-credit`) measured 4.19–4.25:1 on `--bg-surface`; it is now 4.53:1. Dark themes are unchanged.
 - The contrast test now checks `--accent-green` on `--bg-surface` and `--card`, so it fails if green text drops below 4.5:1 again.
 - Light `--accent-amber` is a shade darker too: editorial `#986908` → `#926508`, cinematic `#b16105` → `#aa5d05` (4.21–4.23 → 4.51:1). Editorial `--primary` and `--ring` go from `#12833c` to `#117e3a`, so `text-primary` on cards passes (4.53:1); buttons and the focus ring shift by the same shade, and white on primary is 5.16:1. The contrast test checks amber and primary on `--bg-surface` and `--card` as well.
 
 ### signet-ui: amount, kanban and four hooks
+
+Released in ui 0.3.0.
 
 - New `./domain/amount`: `Amount` and `formatAmount`. Money in the locale's grouping (lakh/crore in Indian locales), the currency's own decimals, `minorUnits` (bigint-exact), `notation` "standard" | "whole" | "compact" (₹12.5L, ₹1.2Cr, $1.3M), Intl `signDisplay`, and `tone` "credit" | "debit" | "transfer" | "auto" from the theme's `--money-*` slots with status-accent fallbacks. A span with `data-part` and a `classNames` entry per part; `data-tone`, `data-sign`; `render` swaps the `<data>` element.
 - New `./domain/kanban`: `Kanban`, `KanbanColumn`, `KanbanColumnHeader`, `KanbanColumnTitle`, `KanbanList`, `KanbanItem`, plus `moveItem` and `findItem`. Cards move between columns by native drag and drop or by keyboard (Space or Enter picks up, arrows move, Space or Enter drops, Escape cancels), each step announced in a live region with overridable `messages`. Controlled (`value` + `onValueChange`) or uncontrolled (`defaultValue`, children as a function of the board); `onItemMove` reports the single move. `data-over`, `data-lifted`, `data-dragging` for styling.
@@ -1655,25 +2159,35 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 
 ### signet-tokens: theme builder and per-component density
 
+Released in tokens 0.3.0.
+
 - New `./theme` export: `buildTheme({ brand, base?, mode?, density? })` derives every colour token (primary, surfaces, text, borders, status accents, charts, focus, and money on `finance`) for light and dark from one brand colour, in OKLCH. Text tokens are guaranteed WCAG 4.5:1 on the surfaces they sit on (focus and charts 3:1); any token moved to get there is listed in `adjustments`.
 - `toCss(theme)` writes a theme file that imports its base and overrides its colours; `toDesignTokens` / `fromDesignTokens` write and read W3C Design Tokens (DTCG 2025.10) JSON; `toFigmaVariables` gives the Figma Variables API body.
 - Density: `data-density="compact" | "comfortable" | "spacious"` on any element, and `--density-<slot>` tokens (button, input, textarea, select-trigger, badge, card, tabs-list, dialog-content, sidebar) for one component everywhere. The themes' `--spacing` now carries two multipliers that default to 1, so every shipped theme looks exactly as before.
 
 ### signet-mcp: build_theme
 
+Released in mcp 0.1.5.
+
 - New `build_theme` tool: a theme from a brand colour as CSS, Design Tokens or Figma Variables, with its adjustments and a contrast re-check.
 
 ### signet-cli: signet theme
 
+Released in cli 1.0.0.
+
 - `signet theme <hex> [--base] [--mode] [--density] [--format css|tokens|figma] [--out]`, and `--import tokens.json` to turn a token file back into CSS.
 
 ### signet-cli: backend modules and codemods
+
+Released in cli 1.0.0.
 
 - `signet add auth | db | payments | notify | admin` copies a backend module into `src/server/` of an app made with `create-signet-app --template api`, adds its import and `.route(...)` to `src/app.ts`, its keys to `envSchema` in `src/env.ts` and to `.env.example` (once; lines without an anchor are printed), and installs its npm packages with the app's package manager (from the lockfile; `--no-install` prints the command). Module files upgrade and diff like any item.
 - `signet upgrade` runs versioned codemods once per app: signet-ai 0.4 rewrites `generateObject` to `generateText` with `Output.object` and bumps `ai` to 7; signet-db `setPlan` and signet-server `registerIngest` call sites are listed with what changed. `--dry-run` prints the diffs. Needs `typescript` in the app.
 - signet-mcp: new `add-backend-module` recipe.
 
 ### signet-lib, signet-server, signet-db, signet-ui: analytics sessions, identify, stored events, queries and answers
+
+Released in lib 0.4.0, server 0.5.0, db 0.1.0, ui 0.3.0.
 
 - signet-lib `./analytics`: events carry a random `anonymousId` and a `sessionId` (new after 30 minutes idle, `sessionTimeoutMs`). New `identify(userId, traits)` (sends only `traitKeys`, default none), `reset()`, `context`, `headers()`, `requireConsent` (nothing tracked before `optIn()`), `continueSession`, `ANALYTICS_HEADERS`. `optOut()` also forgets the ids; `optIn()` now stores "0".
 - signet-server `./analytics`: `TrackedEvent` gains `anonymousId`, `sessionId`, `userId`. `registerIngest` keeps the visit ids, drops a client-sent `userId` unless given a `userId` resolver (or `trustClientUserId`). New `./analytics/session`: `analyticsContext(headers)`, `serverTracker(sink, ctx)` with `track` and `identify`. The Analytics Engine writer puts the ids first as `aid`/`sid`/`uid` blob pairs.
@@ -1682,6 +2196,8 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 - signet-mcp: the `add-analytics` recipe covers sessions, stored events, queries and the headline.
 
 ### signet-server: MCP on by default — routes as tools, per-user tools, pending approvals
+
+Released in server 0.5.0.
 
 - `appTools(app)` (`./mcp`): every route validated with `zValidator` becomes an
   MCP tool — name from the method and path, description from `asTool` or the
@@ -1709,9 +2225,13 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 
 ### signet-lib: `APPROVAL_PENDING` error code
 
+Released in lib 0.4.0.
+
 - New code in `ERROR_CODES`, with default copy.
 
 ### create-signet-app: MCP for agents, chosen at scaffold time
+
+Released in create-dobby-kit 0.4.0.
 
 - The api template asks "Add MCP for agents?" (default yes); `--mcp` /
   `--no-mcp` decide without a terminal (default `--mcp`). With MCP, `/mcp`
@@ -1722,12 +2242,16 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 
 ### signet-lib: typed client timeouts and streaming
 
+Released in lib 0.4.0.
+
 - `createRpcClient` takes `timeoutMs`: each attempt's wait for response headers is bounded, and the request is aborted through its `AbortSignal` (raced too, so a custom `fetch` that ignores the signal still times out). `timeout(ms, init?)` passed as hc's `init` replaces it for one call; `timeout(0)` turns it off.
 - New `TimeoutError` (and `isTimeoutError`): an `ApiError` with status 408 and code `TIMEOUT`, carrying `timeoutMs` and the request id. A timed-out GET or HEAD counts toward `retries`; other methods are never retried. A caller's own abort stays an abort.
 - `ApiError.name` is now typed `string` rather than the literal `"ApiError"`, so subclasses can name themselves.
 - New streaming readers in `./api`: `readText`, `readNdjson<T>`, `readSse` and `readSseJson<T>`, async iterators over any `Response`. `readSseJson` stops at `[DONE]` and reads signet-ai's `streamChat` response directly. Breaking out of a loop cancels the body.
 
 ### signet-ai: persistent caches and cost saved
+
+Released in ai 0.4.1.
 
 - The cache key now covers the model: `createExtractor` adds its provider chain (`name/model` of each provider, in order) to the schema, instructions and input. `cacheKey` takes an optional fourth `model` argument; without it the key is unchanged. Existing cached entries miss once after upgrading.
 - `kvCache` also takes a Cloudflare Workers KV namespace directly (`kvCache(env.AI_CACHE)`), writing with `expirationTtl` floored at KV's 60-second minimum; expiry is still checked on read.
@@ -1736,13 +2260,19 @@ The full-stack template's Admin page is now signet-ui's `AdminPanel` (nav, toolb
 
 ### signet-db: AI answer cache
 
+Released in db 0.1.0.
+
 - New `aiCache()` table in `./columns/sqlite` and `./columns/pg`, and `dbCache(db, table)` plus `pruneAiCache(db, table)` in the core: a persistent `Cache` for signet-ai's `createExtractor` on SQLite, D1 or Postgres. Expired or unreadable rows are misses; with a cipher on the db the entry is stored encrypted.
 
 ### signet-mcp: recipes
 
+Released in mcp 0.1.5.
+
 - The `add-api-client` recipe is found by "timeout", "streaming", "sse" and "ndjson"; `add-ai-extraction` includes signet-ai's "Persistent caches" section and `add-db` the "AI answer cache" section.
 
 ### signet-ui: user-facing screens (auth, account, notifications, privacy)
+
+Released in ui 0.3.0.
 
 Ready screens under `@dapplelight/signet-ui/screens/*`, kept out of the main
 barrel. Each takes plain data and callbacks shaped like the backend modules,
@@ -1775,6 +2305,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-ui, signet-tokens: inactive tabs and destructive tints reach 4.5:1
 
+Released in ui 0.3.0, tokens 0.3.0.
+
 - `TabsTrigger`: inactive text is `text-text-primary/65` (was `/60`) in light
   and `text-text-primary/55` (was `text-text-muted`) in dark. It measured
   4.3:1 on the tab list in editorial and finance light, editorial dark and
@@ -1788,6 +2320,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-cli: `signet add` and `signet upgrade` (own the code)
 
+Released in cli 1.0.0.
+
 - New private package `@dapplelight/signet-cli` with a `signet` bin. `signet add <name>` copies a signet-ui item and the items it imports into the app as editable source (default `src/components/signet`), rewrites relative imports to the app's alias, records each copy's base hash in `signet.json` and prints the npm packages it still needs.
 - `signet upgrade [name]` merges upstream changes into the copies: unedited files are replaced, edited ones get a 3-way `git merge-file`, and clashing lines keep conflict markers. `--dry-run` writes nothing. `signet diff <name>` shows what changed upstream since the copy; `signet list` shows every item and what is added, edited or out of date.
 - `add` refuses to overwrite a file you edited when signet-ui also changed it, unless `--force`.
@@ -1795,6 +2329,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 - signet-mcp: new `add-component-source` recipe.
 
 ### signet-server, signet-lib: typed client
+
+Released in server 0.5.0, lib 0.4.0.
 
 - signet-server `./http/validate`: `zValidator(target, schema)` for `json`,
   `query`, `param`, `header`, `cookie` and `form`. Hono's own validator on a Zod
@@ -1809,6 +2345,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
   Sends `x-request-id`, throws `AuthError` on 401 and `ApiError` from the
   envelope on any other failure, so `.json()` is the success type.
 ### signet-server: notifications
+
+Released in server 0.5.0.
 
 - New `./notify/notifier`: `createNotifier` with `notify(userId, event, data)`
   over zod-typed, per-locale, per-channel templates (`defineTemplates`);
@@ -1832,6 +2370,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-ui (unreleased)
 
+Released in ui 0.3.0.
+
 - New components on UI SDK behaviours, styled with theme tokens: `toast`
   (`<Toaster />` and a sonner-compatible `toast()`), `alert-dialog`, `field`
   (takes TanStack Form `errors`), `avatar` (with `initials()`), `radio-group`,
@@ -1845,12 +2385,16 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-mcp (unreleased)
 
+Released in mcp 0.1.5.
+
 - New `compose_component` tool: from a need in words, the matching components
   with their behaviour recipe (each component's `// Recipe:` line), parts,
   token classes and example, plus the behaviours and the build guide.
   `get_component` now returns `summary` and `recipe`.
 
 ### Store purchases to plans (signet-db, signet-payments)
+
+Released in db 0.1.0, payments 0.1.0.
 
 - signet-db `/entitlements`: `subject_plans` now holds one row per source
   (id `${gateway}|${subscriptionId}`; `manual` for `setPlan`), with a new
@@ -1879,6 +2423,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-payments: UPI intents and GST invoices
 
+Released in payments 0.1.0.
+
 - New `./upi`: `upiIntent` builds `upi://pay` links from NPCI's linking
   parameters (amounts in paise), `isVpa`. No QR encoder ships.
 - New `./gst`: `isValidGstin`/`parseGstin` (check character), `gstInvoice`
@@ -1890,6 +2436,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-db: DPDP consent and data requests, sequences
 
+Released in db 0.1.0.
+
 - New `./privacy`: `createPrivacy` on `privacyTables()` (both dialects):
   append-only consent records per purpose and notice version, withdrawal,
   export and erasure requests fulfilled with `exportUser`/`deleteUser`,
@@ -1898,6 +2446,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 - `nextSequence(db, sequences(), key)`: concurrent-safe named counters.
 
 ### signet-db: growth basics (waitlist, invites, referrals, onboarding, changelog, feedback)
+
+Released in db 0.1.0.
 
 - New `./growth`: `createGrowth(db, { tables })` on `growthTables()` (both
   dialects). Waitlist with idempotent join and position; invites whose token
@@ -1931,6 +2481,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-server: auth backend (sessions, key rotation, phone OTP, API keys)
 
+Released in server 0.5.0.
+
 - New `./auth/sessions`: opt-in stored sessions. `SessionStore` (create, get,
   touch, list by user, revoke, revoke all with an optional exception) and
   `kvSessionStore` over any `KeyValue` (memory, Workers KV, Upstash).
@@ -1958,10 +2510,14 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-lib: error codes for phone codes
 
+Released in lib 0.4.0.
+
 - `ERROR_CODES` and `DEFAULT_ERROR_COPY` gain `INVALID_PHONE`, `INVALID_CODE`,
   `CODE_EXPIRED` and `TOO_MANY_ATTEMPTS`.
 
 ### signet-db: plans, entitlements and feature flags
+
+Released in db 0.1.0.
 
 - New `@dapplelight/signet-db/entitlements`: `definePlans` (plans in code;
   `can`, `limit`, `consume` and `setPlan` only accept declared keys) and
@@ -1993,6 +2549,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-server: Phase 1 portability
 
+Released in server 0.5.0.
+
 - `cloudflareQueue(binding)` in `./adapters/cloudflare`: a Queues producer as a
   `Queue<T>`, delays rounded up to whole seconds, plus `sendBatch` split into
   Cloudflare's 100-message calls. `cloudflareConsumer` in `./jobs` is the other
@@ -2010,6 +2568,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
   and 24.
 
 ### create-signet-app: `--target`
+
+Released in create-dobby-kit 0.4.0.
 
 - `--template api --target cloudflare|bun|node|vercel` (default `cloudflare`).
   Shared `src/app.ts`, env, tests and CI; only the chosen target's entry and
@@ -2101,6 +2661,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
   required `idempotencyKey`: retry with the same key and it refunds once.
 
 ### signet-server: jobs and storage
+
+Released in server 0.5.0.
 
 - New `@dapplelight/signet-server/jobs`: `defineJob({ name, input, retry, timeoutSeconds, run })`
   with `job.enqueue(input, { delaySeconds, key, actor })` (zod-checked at
@@ -2194,6 +2756,8 @@ indexes `./screens/*`). Files import only signet-ui parts, so they copy in.
 
 ### signet-server: MCP for apps inside agents
 
+Released in server 0.5.0.
+
 All additive; existing `createMcpServer` / `mountMcp` calls behave as before.
 
 - **Per-user lists.** `tools`, `resources` and `prompts` may be
@@ -2243,10 +2807,14 @@ All additive; existing `createMcpServer` / `mountMcp` calls behave as before.
 
 ### signet-tokens
 
+Released in tokens 0.3.0.
+
 - `test/contrast.ts` exports `block`, `resolve` and `PAIRS` beside `ratio`, so
   signet-mcp's `check_theme` reuses them. No change to the package.
 
 ### signet-server: portability adapters
+
+Released in server 0.5.0.
 
 - New `@dapplelight/signet-server/adapters` with `KeyValue`, `Queue<T>`,
   `BlobStore` and `Defer` interfaces, plus `memoryKv`, `memoryQueue`,
@@ -2263,11 +2831,15 @@ All additive; existing `createMcpServer` / `mountMcp` calls behave as before.
 
 ### signet-ai
 
+Released in ai 0.4.0.
+
 - `kvCache(kv)`: the `Cache` interface over a shared key-value store.
 - `kvBudgetStore` also accepts a `KeyValueLike` (`set` with `ttlSeconds`), so an
   Upstash store fits as well as a raw Workers KV namespace.
 
 ### create-signet-app
+
+Released in create-dobby-kit 0.4.0.
 
 - The api template runs off Cloudflare too: `src/server.ts` serves the same app
   with `Bun.serve` (`bun run start`), and a `Dockerfile` on `oven/bun` runs it.
@@ -2410,15 +2982,3 @@ All additive; existing `createMcpServer` / `mountMcp` calls behave as before.
 - npm pages: every package lists homepage, repository, issues and keywords; `ui` and
   `tokens` get their own README; `create-signet-app` runs from npm (`bunx`).
 - Docs site at https://signet.dapplelight.in; package homepages point there.
-
-## Current versions
-
-| Package | Version |
-|---|---|
-| `@dapplelight/signet-ai` | 0.3.1 |
-| `@dapplelight/signet-config` | 0.2.2 |
-| `@dapplelight/signet-lib` | 0.3.0 |
-| `@dapplelight/signet-server` | 0.4.0 |
-| `@dapplelight/signet-tokens` | 0.2.2 |
-| `@dapplelight/signet-ui` | 0.2.2 |
-| `create-signet-app` | 0.3.0 |

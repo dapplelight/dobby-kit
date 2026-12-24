@@ -1,20 +1,15 @@
 ---
 title: "CLI"
 description: "Copy components and backend modules into your app as source, then merge upstream changes."
-maturity: "source-only"
+maturity: "beta"
 ---
 
-`@dobbykit/cli` is not on npm (`npm view @dobbykit/cli` is a 404). Run it from a clone of the repo.
+Run it with `bunx` from your app's root. It needs [Bun](https://bun.sh).
 
-## Run from source (today)
+## Quickstart
 
 ```bash
-git clone https://github.com/dapplelight/dobby-kit.git
-cd dobby-kit
-bun install
-bun run --cwd packages/cli build   # writes dist/registry.json
-cd ../my-app                       # your app, next to the clone
-bun ../dobby-kit/packages/cli/src/index.ts add dialog
+bunx @dobbykit/cli add dialog
 ```
 
 ```text
@@ -34,16 +29,7 @@ Then import from your copy:
 import { Dialog } from "@/components/dobbykit/components/ui/dialog"
 ```
 
-Run any command with `bunx @dobbykit/cli <command>` (or install `@dobbykit/cli` globally). Below, a command name such as `add` or `upgrade` is what follows `bunx @dobbykit/cli`.
-
-## After 1.0
-
-Not available yet. Once the package is published:
-
-```bash
-npx @dobbykit/cli add dialog   # not available yet
-dobby-kit add dialog                        # after installing it; not available yet
-```
+Run any command with `bunx @dobbykit/cli <command>`. Below, a command name such as `add` or `upgrade` is what follows it. The CLI copies the `@dobbykit/ui` it was built with, so use `bunx @dobbykit/cli@latest` when you want the newest components.
 
 ## Commands
 

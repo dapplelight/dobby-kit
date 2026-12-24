@@ -207,7 +207,20 @@ export function packageKey(name: string): string {
 // CHANGELOG headings written before the rename use the old names.
 const NAMED = "create-(?:dobbykit-app|dobby-kit)|(?<![\\w-])(?:signet|kit)-[a-z]+" // legacy-name
 
+/** Version of every package when this server was built, by short name. */
+const BUILT = new Map(INDEX.packages.map((p) => [packageKey(p.name), p.version]))
+
 type Entry = { heading: string; packages: string[]; versions: Record<string, string>; body: string }
+
+/** The packages before the colon, as scripts/bump.ts reads them: `ui (minor), lib: title`. */
+function named(heading: string): string[] {
+  const names = heading.slice(0, Math.max(0, heading.indexOf(":"))).split(/,|\band\b/)
+  return names.flatMap((raw) => {
+    const name = raw.replace(/\(.*?\)/g, "").trim()
+    if (name === "all packages") return [...BUILT.keys()]
+    return BUILT.has(packageKey(name)) ? [packageKey(name)] : []
+  })
+}
 
 function changelogEntries(): Entry[] {
   const out: Entry[] = []
@@ -216,29 +229,53 @@ function changelogEntries(): Entry[] {
     const versions: Record<string, string> = {}
     for (const m of s.heading.matchAll(new RegExp(`(${NAMED})\\s+(\\d+\\.\\d+\\.\\d+)`, "g")))
       versions[packageKey(m[1] as string)] ??= m[2] as string
+    const body = s.text.split("\n").slice(1).join("\n").trim()
+    // Written by scripts/changes.ts --stamp when the entry was released.
+    const stamp = /^Released in (.+)\.(?:\n|$)/.exec(body)
+    for (const m of stamp?.[1]?.matchAll(/([a-z-]+) (\d+\.\d+\.\d+)/g) ?? [])
+      versions[m[1] as string] ??= m[2] as string
+    // Old headings without a colon name their packages anywhere; after a colon it is only a mention.
+    const legacy = s.heading.includes(":") ? [] : [...s.heading.matchAll(new RegExp(NAMED, "g"))]
     const packages = [
-      ...new Set([...s.heading.matchAll(new RegExp(NAMED, "g"))].map((m) => packageKey(m[0]))),
+      ...new Set([
+        ...named(s.heading),
+        ...legacy.map((m) => packageKey(m[0])),
+        ...Object.keys(versions),
+      ]),
     ]
+    // Notes about the repo itself name no package.
+    if (!packages.length) continue
     out.push({
       heading: s.heading,
       packages,
       versions,
-      body: s.text.split("\n").slice(1).join("\n").trim(),
+      body: stamp ? body.slice(stamp[0].length).trim() : body,
     })
   }
   return out
 }
 
-/** Bullets that call out a break or a migration step. */
-function breaking(body: string): string[] {
+/** Bullets that call out a break or a migration step; the heading when only it says so. */
+function breaking({ heading, body }: Entry): string[] {
   const bullets = body.split(/\n(?=- )/).map((b) => b.trim())
-  return bullets.filter((b) => /\*\*Breaking|Migration:|Behaviour change/i.test(b))
+  const found = bullets.filter((b) => /\*\*Breaking|Migration:|Behaviour change/i.test(b))
+  return !found.length && /BREAKING|\(major\)/.test(heading) ? [heading] : found
+}
+
+/** Why an answer may be incomplete: this server only knows what existed when it was built. */
+function gap(to: string, key?: string): string | undefined {
+  if (!key) return
+  const built = BUILT.get(key)
+  if (!built) return `No package "${key}". Packages: ${[...BUILT.keys()].join(", ")}.`
+  if (to !== "unreleased" && cmp(parse(to), parse(built)) > 0)
+    return `This server was built when ${key} was ${built}, so changes after that are missing here. Restart it from @dobbykit/mcp@latest and ask again.`
 }
 
 /**
  * What changed for a package between two versions: CHANGELOG entries in
  * (from, to], unversioned (Unreleased) entries when `to` is "unreleased",
  * and any "Migrating from x.y" section in the package's README in range.
+ * `warning` says when the answer cannot be complete.
  */
 export function migration(from: string, to: string, pkg?: string) {
   const key = pkg ? packageKey(pkg) : undefined
@@ -247,8 +284,8 @@ export function migration(from: string, to: string, pkg?: string) {
   const inRange = (v: string) => cmp(parse(v), lo) > 0 && cmp(parse(v), hi) <= 0
   const entries = changelogEntries().filter((e) => {
     if (key && !e.packages.includes(key)) return false
-    const v = key ? e.versions[key] : Object.values(e.versions)[0]
-    return v ? inRange(v) : to === "unreleased"
+    const vs = key ? [e.versions[key]].filter((v) => v !== undefined) : Object.values(e.versions)
+    return vs.length ? vs.some(inRange) : to === "unreleased"
   })
   const notes: { title: string; ref: string; markdown: string }[] = []
   const readme = key ? doc(key) : undefined
@@ -263,7 +300,9 @@ export function migration(from: string, to: string, pkg?: string) {
       })
   }
   const current = Object.fromEntries(INDEX.packages.map((p) => [p.name, p.version]))
+  const warning = gap(to, key)
   return {
+    ...(warning ? { warning } : {}),
     package: key ?? "all",
     from,
     to,
@@ -272,8 +311,10 @@ export function migration(from: string, to: string, pkg?: string) {
       heading: e.heading,
       version: key
         ? (e.versions[key] ?? "unreleased")
-        : (Object.values(e.versions)[0] ?? "unreleased"),
-      breaking: breaking(e.body),
+        : Object.entries(e.versions)
+            .map(([k, v]) => `${k} ${v}`)
+            .join(", ") || "unreleased",
+      breaking: breaking(e),
       body: e.body,
     })),
     migrationNotes: notes,

@@ -1,5 +1,6 @@
 # After each push to main: bump every package a pending .changes/*.md names
-# (scripts/bump.ts), fold the fragments into CHANGELOG.md and regenerate API.md,
+# (scripts/bump.ts), fold the fragments into CHANGELOG.md with the versions they
+# ship in and regenerate API.md,
 # so PRs never edit versions, CHANGELOG.md or API.md and never conflict on them.
 # Commits only when something changed; when a version moved, starts release.yml,
 # so every merge with a fragment publishes.
@@ -53,7 +54,7 @@ jobs:
             git fetch -q origin main
             git reset -q --hard origin/main
             bun run scripts/bump.ts
-            bun run changes
+            bun run changes --stamp
             bun run gen:api
             git add -A CHANGELOG.md API.md .changes packages/*/package.json
             git diff --cached --quiet && { echo "nothing to commit"; exit 0; }

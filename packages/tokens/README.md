@@ -6,7 +6,7 @@ Themes for [Dobby Kit](https://github.com/dapplelight/dobby-kit) as plain CSS
 variables: colour, radius, type, shadow and motion. A theme is one CSS file
 that defines the variables in the
 [theme contract](https://github.com/dapplelight/dobby-kit/blob/main/packages/tokens/CONTRACT.md).
-Docs: https://signet.dapplelight.in/
+Docs: https://dobbykit.dapplelight.in/
 
 ## Themes
 
@@ -68,8 +68,7 @@ toDesignTokens(theme)   // W3C Design Tokens JSON; fromDesignTokens(json) reads 
 toFigmaVariables(theme) // body for Figma's POST /v1/files/:key/variables
 ```
 
-Or run `bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base dobby > src/brand.css`
-(the CLI is not on npm yet, so `path/to/dobby-kit` is your clone of the repo),
+Or run `bunx @dobbykit/cli theme "#e11d48" --base dobby > src/brand.css`
 and import that file in place of the base theme. Every text token is checked against every
 surface it sits on, so a pale brand comes back darker in light mode, with the
 change listed.

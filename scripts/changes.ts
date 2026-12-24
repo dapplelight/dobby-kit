@@ -8,17 +8,20 @@
  * in file-name order among themselves. An entry already under Unreleased is not
  * added again, and repeated blocks there are dropped, keeping the newest.
  *
- *   bun run changes           fold and delete (the post-merge workflow)
+ *   bun run changes --stamp   fold and delete, and write under each heading the
+ *                             versions it ships in (post-merge, after bump.ts)
+ *   bun run changes           the same without versions
  *   bun run changes --check   only validate the fragments, repeats fail (CI on PRs)
  *
- * release.yml also runs it (without committing) before building, so the
+ * release.yml also runs it (without committing or stamping: what is still
+ * pending there has not been bumped) before building, so the
  * kit-mcp index it publishes carries the folded changelog even when the
  * release commit lands before the post-merge fold. Tested by changes.test.ts.
  */
 
 import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { blocks, entryKey, pending, UNRELEASED } from "./bump.ts"
+import { blocks, entryKey, packages, pending, stamp, UNRELEASED } from "./bump.ts"
 
 const ROOT = process.env.CHANGES_ROOT ?? new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 const DIR = join(ROOT, ".changes")
@@ -57,7 +60,14 @@ const rest = blocks(log.slice(cut)).filter((b) => {
   if (!unreleased || !b.startsWith("### ")) return true
   return !seen.has(entryKey(b)) && !!seen.add(entryKey(b))
 })
-const entries = frags.flatMap((f) => f.fresh)
+const known = process.argv.includes("--stamp") ? packages(ROOT) : null
+const entries = frags
+  .flatMap((f) => f.fresh)
+  .map((b) => {
+    const [heading = "", ...body] = b.split("\n")
+    const line = known && stamp(heading, known)
+    return line ? `${heading}\n\n${line}\n\n${body.join("\n").trim()}`.trim() : b
+  })
 const out = `${log.slice(0, cut)}${[...entries, rest.join("")].join("\n\n")}`
 writeFileSync(LOG, out.replace(/\n+$/, "\n"))
 for (const { file } of frags) rmSync(join(DIR, file))

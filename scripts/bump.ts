@@ -15,6 +15,9 @@
  * packages are never bumped, and neither is anything for a repeated fragment
  * (every entry already under Unreleased).
  *
+ * mcp and cli are built from the other packages (docs index, component source),
+ * so any bump also patches them; otherwise npm serves agents an old copy.
+ *
  *   bun run scripts/bump.ts          bump (post-merge, on main)
  *   bun run scripts/bump.ts --check  every fragment names known packages (CI)
  *
@@ -33,6 +36,8 @@ export type Level = "patch" | "minor" | "major"
 export type Pkg = { dir: string; name: string; version: string; private: boolean }
 
 const RANK: Record<Level, number> = { patch: 0, minor: 1, major: 2 }
+/** Packages whose build embeds the others: released with every release. */
+const EMBEDS_OTHERS = ["mcp", "cli"]
 // Old names still appear in CHANGELOG headings, open branches and unmigrated apps.
 export const short = (name: string) =>
   name
@@ -78,8 +83,13 @@ export function blocks(text: string): string[] {
   return out.filter(Boolean)
 }
 
-/** Two entries are the same when only line endings or trailing space differ. */
-export const entryKey = (block: string) => block.replace(/[ \t\r]+$/gm, "").trim()
+/** Two entries are the same when only line endings, trailing space or the release stamp differ. */
+export const entryKey = (block: string) =>
+  block
+    .replace(/[ \t\r]+$/gm, "")
+    .trim()
+    .replace(/^(### .*\n+)Released in .+\.(?:\n+|$)/, "$1")
+    .trim()
 
 /**
  * Pending fragments, each with its `fresh` entries: those neither under
@@ -121,6 +131,17 @@ export function named(heading: string, known: Map<string, Pkg>) {
     else unknown.push(name)
   }
   return { pkgs, unknown }
+}
+
+/**
+ * "Released in ui 1.4.0, lib 1.2.0." for the public packages a heading names,
+ * at their current versions; "" for none. dobby-kit-mcp's `migration` reads it.
+ */
+export function stamp(heading: string, known: Map<string, Pkg>): string {
+  const names = [...named(heading, known).pkgs.keys()].filter((k) => !known.get(k)?.private)
+  return names.length
+    ? `Released in ${names.map((k) => `${k} ${known.get(k)?.version}`).join(", ")}.`
+    : ""
 }
 
 export function next(version: string, level: Level): string {
@@ -194,6 +215,8 @@ if (import.meta.main) {
     console.log(`  PASS fragments name ${wanted.size} package(s)`)
     process.exit(0)
   }
+  if ([...wanted.keys()].some((k) => !known.get(k)?.private))
+    for (const k of EMBEDS_OTHERS) if (known.has(k) && !wanted.has(k)) wanted.set(k, "patch")
   for (const [k, level] of wanted) {
     const p = known.get(k) as Pkg
     if (p.private) continue

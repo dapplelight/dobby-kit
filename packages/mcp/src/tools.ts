@@ -540,7 +540,7 @@ export function dobbyKitTools(options: ToolOptions = {}): McpTool[] {
     defineTool({
       name: "migration",
       description:
-        "What changed between two versions, from CHANGELOG.md (with the breaking and migration bullets pulled out) plus any 'Migrating from' section in the package's README. Gives current versions too.",
+        "What changed between two versions, from CHANGELOG.md (with the breaking and migration bullets pulled out) plus any 'Migrating from' section in the package's README. Gives current versions too, and a `warning` when this server is older than the target version.",
       annotations: { title: "Migration notes", ...READ },
       input: z.object({
         from: z.string().regex(VERSION).describe("The version you are on, e.g. 0.3.0"),
