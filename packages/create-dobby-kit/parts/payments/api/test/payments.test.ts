@@ -370,7 +370,9 @@ test("replaying a legacy cancellation preserves a newer pending checkout", async
           occurredAt: new Date("2026-12-08T12:00:00.000Z"),
           subscriptionId: "sub_legacy",
           productId: legacyPlan,
-          raw: { payload: { subscription: { entity: { plan_id: legacyPlan, notes: { userId } } } } },
+          raw: {
+            payload: { subscription: { entity: { plan_id: legacyPlan, notes: { userId } } } },
+          },
         }
       },
     },

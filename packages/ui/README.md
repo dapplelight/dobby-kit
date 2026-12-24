@@ -82,7 +82,9 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   one-tap "hide values" display setting, not a security boundary).
 - Run traces and review rows: `action-row`, `stage-rail`, `decision-callout`,
   `fold`, `log-view` and `logo-stack`, see
-  [Run traces and review rows](#run-traces-and-review-rows).
+  [Run traces and review rows](#run-traces-and-review-rows). `log-view` needs
+  `@legendapp/list` (optional peer), so it is not in the barrel: import it from
+  `@dobbykit/ui/components/log-view`.
 - Extras: a virtualised `data-table`, `combobox`, `stat-strip`,
   `markdown` (safe by default), `emoji-picker`. `markdown`
   and `emoji-picker` are not in the barrel: import them from
