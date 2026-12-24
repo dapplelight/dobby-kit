@@ -5,6 +5,13 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### lib (minor): backups that are safe to keep anywhere
+
+- `@dobbykit/lib/devices` adds `sealBackup`, `openBackup` and `readBackupInfo`: one encrypted text file,
+  made for `replica.snapshot()`. A file that was cut short, edited or mixed with another never opens in
+  part; `BackupError` says whether it is the wrong key, damaged, too new or not a backup.
+- `packRows` and `unpackRows` shrink a snapshot for the file by writing each edit time once.
+
 ### lib (minor) and server (minor): sync a user's devices without accounts or a readable server
 
 - New `@dobbykit/lib/devices`. `createDeviceGroup` joins devices with an invite link and a member's
