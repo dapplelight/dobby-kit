@@ -5,18 +5,14 @@ edit. `upgrade` brings later kit-ui changes into those copies with a 3-way
 merge, so your edits survive. This is the last customisation level: when
 tokens, props, `className` and parts are not enough, own the code.
 
-Not on npm yet, so run it from a clone of the repo. In the commands below,
-`path/to/dobby-kit` is your clone, after `bun install` and
-`bun run --cwd packages/cli build` in it. Run them from your app's root.
+Run it with `bunx @dobbykit/cli` from your app's root; it needs
+[Bun](https://bun.sh). It copies the kit-ui it was built with, so use
+`bunx @dobbykit/cli@latest` when you want the newest components.
 
 ## Add a component
 
-The CLI is not on npm yet: `path/to/dobby-kit` is your clone of
-https://github.com/dapplelight/dobby-kit, after `bun install` and
-`bun run --cwd packages/cli build` in it.
-
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add dialog
+bunx @dobbykit/cli add dialog
 ```
 
 This copies `dialog` and what it imports from kit-ui (`button`, `utils`)
@@ -36,7 +32,7 @@ import { Dialog } from "@/components/dobbykit/components/ui/dialog"
 
 It prints the npm packages the copies need that your `package.json` lacks, as
 a `bun add` line. For every item name, run
-`bun path/to/dobby-kit/packages/cli/src/index.ts list`; any subpath of
+`bunx @dobbykit/cli list`; any subpath of
 kit-ui's exports map is an item (`button`, `data-table`, `utils`,
 `behaviors`, `trend-chip`).
 
@@ -47,12 +43,8 @@ left alone.
 
 ## Add a backend module
 
-The CLI is not on npm yet: `path/to/dobby-kit` is your clone of
-https://github.com/dapplelight/dobby-kit, after `bun install` and
-`bun run --cwd packages/cli build` in it.
-
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add auth payments
+bunx @dobbykit/cli add auth payments
 ```
 
 Five modules wire Dobby Kit's server packages into an app made with
@@ -127,15 +119,13 @@ against them, so commit both `dobbykit.json` and `.dobbykit/`.
 
 ## Upgrade
 
-The CLI is not on npm yet: `path/to/dobby-kit` is your clone of the repo.
-
 ```bash
 # what changed in kit-ui since you copied it
-bun path/to/dobby-kit/packages/cli/src/index.ts diff dialog
+bunx @dobbykit/cli diff dialog
 # what an upgrade would do, writing nothing
-bun path/to/dobby-kit/packages/cli/src/index.ts upgrade --dry-run
+bunx @dobbykit/cli upgrade --dry-run
 # upgrade one item, or with no name every added item
-bun path/to/dobby-kit/packages/cli/src/index.ts upgrade dialog
+bunx @dobbykit/cli upgrade dialog
 ```
 
 Per file: a copy you never edited is replaced; one only you changed is kept; one
@@ -153,7 +143,7 @@ copied in on upgrade.
 ## Check: the verify loop
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts check --api http://localhost:8787 --pages /dashboard
+bunx @dobbykit/cli check --api http://localhost:8787 --pages /dashboard
 ```
 
 Run it from the app root, after you or an agent changed code. It runs five steps
@@ -187,7 +177,7 @@ or Biome is missing.
 ## Conformance
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts conformance http://localhost:3000 --json-path /api/json
+bunx @dobbykit/cli conformance http://localhost:3000 --json-path /api/json
 ```
 
 Runs the cases from kit-spec against a live backend: one line per case,
@@ -204,7 +194,7 @@ registry or app directory.
 ## Theme
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts theme "#e11d48" --base dobby --out src/brand.css
+bunx @dobbykit/cli theme "#e11d48" --base dobby --out src/brand.css
 ```
 
 `theme <hex> [--base dobby] [--out <file>]`
@@ -212,7 +202,7 @@ generates a whole theme from one brand colour; `theme --help` lists the rest.
 
 ## Commands
 
-Each line follows `bun path/to/dobby-kit/packages/cli/src/index.ts`:
+Each line follows `bunx @dobbykit/cli`:
 
 ```
 add <name...>      [--force] [--dir <path>] [--alias <prefix>] [--no-install]

@@ -334,6 +334,34 @@ ok(
   "migration: an out-of-range window is empty",
   migration("0.4.0", "0.4.0", "server").entries.length === 0,
 )
+const ui = migration("1.0.0", "1.3.1", "ui")
+const uiVersions = [...new Set(ui.entries.map((e) => e.version))].sort()
+ok(
+  "migration: headings that say `ui`, not `kit-ui`, are found with the version that shipped them",
+  uiVersions.join() === "1.1.1,1.1.2,1.2.0,1.3.0,1.3.1" &&
+    !ui.entries.some((e) => e.body.startsWith("Released in")),
+  uiVersions,
+)
+ok(
+  "migration: an entry for several packages has each one's own version",
+  migration("1.0.0", "1.1.0", "lib").entries.some((e) => e.heading.includes("P0 finance")),
+)
+ok(
+  "migration: a heading that says BREAKING is flagged",
+  migration("0.13.0", "0.14.0", "ui").entries.every((e) => e.breaking.length > 0),
+)
+ok(
+  "migration: a complete answer has no warning",
+  !("warning" in ui) && !("warning" in migration("1.0.0", "unreleased", "ui")),
+)
+ok(
+  "migration: a target newer than this build says so instead of looking empty",
+  migration("1.0.0", "99.0.0", "ui").warning?.includes("@dobbykit/mcp@latest") === true,
+)
+ok(
+  "migration: an unknown package is named, not silently empty",
+  migration("1.0.0", "1.1.0", "button").warning?.startsWith('No package "button"') === true,
+)
 
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

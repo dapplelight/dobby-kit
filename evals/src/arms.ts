@@ -5,7 +5,7 @@ import type { Arm, ArmId, Task } from "./types"
 export const ROOT = resolve(import.meta.dir, "../..")
 /** The built MCP server. dist is gitignored, so `bun run build:all` must have run. */
 export const MCP_BIN = join(ROOT, "packages/mcp/dist/bin.js")
-const LLMS_TXT = "https://signet.dapplelight.in/llms.txt"
+const LLMS_TXT = "https://dobbykit.dapplelight.in/llms.txt"
 
 /** The same prompt goes to every arm. What differs is the folder, the tools and the notes the agent finds there. */
 export const ARMS: Record<ArmId, Arm> = {

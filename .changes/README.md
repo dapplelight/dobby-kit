@@ -21,7 +21,7 @@ Name the packages before the colon, short or full: `signet-db`, `db, ui`,
 After merge, the `post-merge` workflow bumps every named package once (patch;
 write `(minor)` or `(major)` after a name for more, e.g.
 `### signet-ui (minor): ...`), folds every fragment into CHANGELOG.md under
-"## Unreleased" (file-name order), deletes them, regenerates API.md, and starts
+"## Unreleased" (file-name order) with a "Released in ui 1.4.0." line, deletes them, regenerates API.md, and starts
 the release, which publishes the new versions. PRs merged together ship in one
 release.
 

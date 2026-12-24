@@ -126,6 +126,20 @@ try {
     "a repeated fragment bumps nothing, a new one still does",
     rerun.status === 0 && version("db") === dbBefore && version("server") === "0.6.3",
   )
+
+  // mcp and cli carry the other packages inside them.
+  pkg("mcp", "@dobbykit/mcp", "1.0.1")
+  pkg("cli", "@dobbykit/cli", "1.0.1")
+  for (const f of ["again", "new"]) rmSync(join(tmp, ".changes", `${f}.md`))
+  git("add", "-A")
+  git("commit", "-q", "-m", "chore: release, fold changelog fragments, regenerate API.md [skip ci]")
+  frag("i.md", "### test: only a private package\n\n- p\n")
+  run()
+  ok("a release of nothing public leaves mcp alone", version("mcp") === "1.0.1")
+  frag("i.md", "### db, cli (minor): a fix\n\n- q\n")
+  run()
+  ok("any release also patches mcp", version("mcp") === "1.0.2")
+  ok("a level asked for by name wins over the patch", version("cli") === "1.1.0")
 } finally {
   rmSync(tmp, { recursive: true, force: true })
 }

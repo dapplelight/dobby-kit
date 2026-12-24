@@ -7,7 +7,7 @@
 Swap the theme file and every component changes; no component is edited.
 
 Part of [Dobby Kit](https://github.com/dapplelight/dobby-kit). Docs:
-https://signet.dapplelight.in/
+https://dobbykit.dapplelight.in/
 
 ## Install
 
@@ -276,9 +276,8 @@ Three pieces for editing data in a product, all on theme tokens, with
 `DEFAULT_*_LABELS` + `labels` for every string, `className` plus
 `classNames` per part, `data-slot` and state attributes on every part, and
 copy-in with
-`bun path/to/dobby-kit/packages/cli/src/index.ts add data-grid` (or
-`rich-text-editor`, `csv-import`; the CLI is not on npm yet, so
-`path/to/dobby-kit` is your clone of the repo).
+`bunx @dobbykit/cli add data-grid` (or
+`rich-text-editor`, `csv-import`).
 
 - `domain/csv-import`: `CsvImport` takes a file or pasted text, parses it
   (RFC 4180: quoted fields, `""`, line breaks inside quotes, CRLF, a BOM; the

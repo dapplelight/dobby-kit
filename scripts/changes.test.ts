@@ -85,8 +85,39 @@ ok(
   log() ===
     `# Changelog\n\n## Unreleased\n\n### g: new\n\n- g\n\n${one}${fence}${other}${released}\n`,
 )
+
+// --stamp writes the versions bump.ts just set, for public packages only.
+const pkg = (dir: string, version: string, priv = false) => {
+  mkdirSync(join(tmp, "packages", dir), { recursive: true })
+  writeFileSync(
+    join(tmp, "packages", dir, "package.json"),
+    JSON.stringify({ name: `@dobbykit/${dir}`, version, private: priv }),
+  )
+}
+pkg("ui", "1.4.0")
+pkg("lib", "1.2.0")
+pkg("test", "0.1.0", true)
+const START = "# Changelog\n\n## Unreleased\n\n### old: entry\n\n- x\n"
+writeFileSync(join(tmp, "CHANGELOG.md"), START)
+const FRAG = "### ui (minor), lib and test: new\n\n- n\n"
+writeFileSync(join(tmp, ".changes/h.md"), FRAG)
+run("--stamp")
+const stamped = START.replace(
+  "### old",
+  "### ui (minor), lib and test: new\n\nReleased in ui 1.4.0, lib 1.2.0.\n\n- n\n\n### old",
+)
+ok("--stamp writes the versions under the heading", log() === stamped)
+writeFileSync(join(tmp, ".changes/h.md"), FRAG)
+ok("a stamped entry brought back is still a repeat", run("--check").status === 1)
+run("--stamp")
+ok("and folds to nothing", log() === stamped)
 rmSync(tmp, { recursive: true, force: true })
 
+const post = readFileSync(join(ROOT, ".github/workflows/post-merge.yml"), "utf8")
+ok(
+  "post-merge.yml bumps, then folds with the new versions",
+  /bun run scripts\/bump\.ts\n\s*bun run changes --stamp\n/.test(post),
+)
 const release = readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8")
 const at = (s: string) => release.indexOf(s)
 ok(

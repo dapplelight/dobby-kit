@@ -395,10 +395,10 @@ try {
     push.json?.id,
   )
   const own = await call("recipe", { task: "copy a component into my app and own the code" })
-  const cli = "bun path/to/dobby-kit/packages/cli/src/index.ts"
+  const cli = "bunx @dobbykit/cli"
   const bare = /dobby-kit (add|upgrade|list|diff|check|theme|conformance)\b/
   ok(
-    "recipe: add-component-source is cut from the cli README and runs add / upgrade from source",
+    "recipe: add-component-source is cut from the cli README and runs add / upgrade through bunx",
     own.json?.id === "add-component-source" &&
       own.json.steps.some((st: any) => st.markdown.includes(`${cli} add dialog`)) &&
       own.json.steps.some((st: any) => st.markdown.includes(`${cli} upgrade`)) &&
