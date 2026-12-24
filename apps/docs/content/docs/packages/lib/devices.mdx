@@ -1,0 +1,171 @@
+---
+title: "Devices"
+description: "Sync one person's devices with an invite link, no accounts, and a server that cannot read the data."
+---
+
+## Usage
+
+```ts
+import { createDeviceGroup, createReplica, type RowOp, type SyncDb } from "@dobbykit/lib/devices"
+import { db } from "./db" // SyncDb: { exec(query, ...params), transaction(run) }
+import { store } from "./store" // RowStore: reads and writes your tables
+
+const group = await createDeviceGroup({
+  db: db as SyncDb,
+  onMessage: (ops) => replica.merge(ops as RowOp[]),
+  snapshot: () => replica.snapshot(),
+})
+const replica = createReplica({
+  db,
+  store,
+  tables: [{ name: "expense", fields: ["amount", "note"], guarded: ["amount"] }],
+  node: () => group.id() ?? "",
+})
+
+// First device: start the group and invite.
+await group.create({
+  name: "Laptop",
+  mailboxes: [{ id: "cloud", urls: ["https://sync.example.com"] }],
+})
+const { link } = await group.invite() // send it, or show it as a QR code
+
+// On a timer, after local writes, and when the app opens.
+export async function sync() {
+  for (const ops of await replica.collect()) await group.send(ops)
+  await replica.retry()
+  return group.sync()
+}
+```
+
+`createDeviceGroup` passes sealed messages between devices. `createReplica` turns your tables into those messages, with the conflict rules in [Sync](/docs/packages/lib/sync). Use the group alone to send any JSON.
+
+Messages go through a [mailbox](/docs/packages/server/mailbox) you run. It never has a key.
+
+### Join from another device
+
+```ts
+import type { DeviceGroup } from "@dobbykit/lib/devices"
+
+// New device: ask, and show the code.
+export async function ask(group: DeviceGroup, link: string) {
+  const { code } = await group.join(link, { name: "Phone" })
+  return code
+}
+
+// New device, polling: "pending", "approved" or "rejected".
+export const answered = (group: DeviceGroup) => group.checkJoin()
+
+// A member: show each request's code, and approve only when both screens match.
+export async function letIn(group: DeviceGroup, codeOnTheirScreen: string) {
+  for (const ask of await group.pendingJoins())
+    if (ask.code === codeOnTheirScreen) await group.approve(ask.device)
+}
+```
+
+After `"approved"`, call `sync()`: the new device receives a full copy.
+
+### Back up to a file
+
+```ts
+import {
+  openBackup,
+  type PackedRows,
+  packRows,
+  type Replica,
+  sealBackup,
+  unpackRows,
+} from "@dobbykit/lib/devices"
+
+export const backup = (replica: Replica, key: Uint8Array) =>
+  sealBackup({ app: "notes", key, parts: replica.snapshot().map(packRows) })
+
+export async function restore(replica: Replica, key: Uint8Array, file: string) {
+  const { parts } = await openBackup(file, { app: "notes", key })
+  for (const part of parts) await replica.merge(unpackRows(part as PackedRows))
+}
+```
+
+`key` is at least 16 random bytes. It is not stretched, so never pass a password a person chose. Without the key, the file shows only the app's name and when it was made.
+
+## API
+
+| Export | What it does |
+| --- | --- |
+| `createDeviceGroup(options)` | Joins devices and passes sealed messages between them. |
+| `createReplica(options)` | Keeps your own tables the same on every device. |
+| `sealBackup({ app, key, parts, at? })` | One encrypted text file. |
+| `openBackup(file, { app, key })` | `{ app, at, parts }`, exactly as sealed, or throws `BackupError`. |
+| `readBackupInfo(file)` | `{ app, at }` without the key. Unproven until the file is opened. |
+| `packRows(ops)`, `unpackRows(packed)` | Make a snapshot smaller for a file, and back. |
+| `checkUrl(url)` | Returns a mailbox address, or throws when it is plain HTTP outside a private network. |
+| `randomId(bytes?)` | A URL-safe random id. |
+| `MAX_PAYLOAD` | `180_000`, the size limit for one message. |
+| `DeviceGroupError`, `BackupError` | Errors with a `code`. |
+| `DeviceGroup`, `DeviceGroupOptions`, `Device`, `MailboxInfo`, `PendingJoin`, `SyncResult`, `Replica`, `ReplicaTable`, `RowStore`, `ScannedRow`, `RowOp`, `Fields`, `SyncDb`, `SqlValue`, `BackupInfo`, `PackedRows` | Types. |
+
+### createDeviceGroup(options)
+
+| Option | Type | Default | |
+| --- | --- | --- | --- |
+| `db` | `SyncDb` | required | SQLite for the group's keys, outbox and members. |
+| `onMessage` | `(payload, from) => void` | required | Throw to keep a message and try it again on the next sync. |
+| `snapshot` | `() => unknown[]` | required | Everything this device holds, as messages, for a device that is new or far behind. |
+| `local` | `(mailbox) => handler \| undefined` | none | Answers for a mailbox this computer hosts, without the network. |
+| `fetch`, `now`, `timeoutMs` | | platform | For tests and custom networking. |
+
+### The group
+
+| Method | What it does |
+| --- | --- |
+| `create({ name, mailboxes, meta?, group? })` | Starts a group with this device as its first member. |
+| `invite({ ttlMs?, meta? })` | A single-use `{ id, link, expires }`. Lasts a day by default. |
+| `cancelInvite(id)` | Withdraws an invite. |
+| `join(link, { name })`, `checkJoin()`, `cancelJoin()` | Ask to join, check for the answer, stop waiting. |
+| `pendingJoins()`, `approve(id, meta?)`, `reject(id)` | See and answer requests. |
+| `send(payload)` | Queues JSON for every other device. `sync` delivers it. |
+| `sync()` | Sends and receives. Returns `{ received, sent, unreachable, joins, removed }`. |
+| `remove(id)` | Puts a device out and changes the key, so it cannot read anything sent afterwards. |
+| `setMailbox(info)`, `dropMailbox(id)` | Add, move or drop a mailbox for the whole group. |
+| `status()`, `id()` | State, members, mailboxes and unsent count; this device's id. |
+| `leave()` | Forgets the group on this device. Others list it until one removes it. |
+
+An invite link holds a secret. In a web address put it after `#`, which browsers do not send to the server.
+
+| `DeviceGroupError` code | Meaning |
+| --- | --- |
+| `no_group`, `already_in_group` | The device is not in a group, or already is. |
+| `bad_link` | The link is not an invite, or an address needs HTTPS. |
+| `unreachable` | No mailbox answered. Try again later. |
+| `invite_gone` | The invite was used, expired or withdrawn. |
+| `refused` | The mailbox or the group said no; `detail` says why. |
+| `not_found` | No such device or request. |
+| `too_large` | A message is over `MAX_PAYLOAD`. |
+
+### createReplica(options)
+
+| Option | Type | |
+| --- | --- | --- |
+| `db` | `SyncDb` | Holds what was last synced. |
+| `tables` | `ReplicaTable[]` | `name`, `fields`, `guarded?` (fields a person settles when devices disagree) and `refs?` (fields that hold another row's id). |
+| `store` | `RowStore` | Your side: `scan`, `check`, `put`, `remove`, and optionally `match` and `conflict`. |
+| `node` | `() => string` | This device's id. |
+
+| Method | What it does |
+| --- | --- |
+| `collect()` | What changed here since the last scan, as batches ready to `send`. |
+| `merge(ops)` | Applies another device's rows. Rows that point at one not here yet wait. |
+| `retry()` | Tries waiting rows again. |
+| `waiting()` | How many are waiting. |
+| `snapshot()` | Every row with its history. |
+| `reset()` | Forgets what was synced. Your tables are not touched. |
+
+`match` joins rows two devices made separately for the same thing, such as a default category. Guarded fields are not for tables that use it.
+
+### BackupError
+
+| Code | Meaning |
+| --- | --- |
+| `not_a_backup` | Not a backup file, or made by another app. |
+| `too_new` | Made by a newer version of the app. |
+| `wrong_key` | Another key, or an edited header. |
+| `damaged` | Cut short, edited, or mixed with another file. Nothing is returned. |

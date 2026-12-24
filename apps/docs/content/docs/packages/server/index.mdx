@@ -53,8 +53,10 @@ app.post("/api/orders", zValidator("json", z.object({ sku: z.string() })), (c) =
   <Card title="Env" href="/docs/packages/server/env" description="Workers-safe, lazily validated environment." />
   <Card title="HTTP" href="/docs/packages/server/http" description="Error envelope, validation, OpenAPI, caching and route groups." />
   <Card title="Jobs" href="/docs/packages/server/jobs" description="Background jobs, retries, schedules and durable steps." />
+  <Card title="Mailbox" href="/docs/packages/server/mailbox" description="Sealed messages between a person's devices, on Cloudflare or at home." />
   <Card title="MCP" href="/docs/packages/server/mcp" description="Typed tools, resources, prompts and approvals for agents." />
   <Card title="Middleware" href="/docs/packages/server/middleware" description="CORS, CSRF, rate limits, headers, maintenance mode." />
+  <Card title="Net" href="/docs/packages/server/net" description="Reach a computer at home through Tailscale." />
   <Card title="Notify" href="/docs/packages/server/notify" description="Email, SMS, WhatsApp, push, Telegram and an inbox." />
   <Card title="OAuth Resource Server" href="/docs/packages/server/oauth-rs" description="Verify access tokens issued elsewhere." />
   <Card title="Observability" href="/docs/packages/server/observability" description="JSON logger and Sentry reporting." />
