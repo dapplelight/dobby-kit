@@ -135,7 +135,8 @@ export function sweepMailbox(db: MailboxDb, now: number, keepMs = MAILBOX_LIMITS
       setMeta(db, "expired", Math.max(meta(db, "expired"), old.seq))
     }
     db.exec("DELETE FROM mb_invites WHERE expires < ?", now)
-    db.exec("DELETE FROM mb_joins WHERE expires < ?", now)
+    // An approval waits for its device however long that takes: it holds the only way in.
+    db.exec("DELETE FROM mb_joins WHERE expires < ? AND status != 'approved'", now)
   })
 }
 
@@ -361,6 +362,8 @@ export async function handleMailbox(
         return json(200, { ok: true })
       }
       case "GET messages": {
+        // A device that reads mail has its keys, so the answer that carried them can go.
+        if (me.cursor === 0) db.exec("DELETE FROM mb_joins WHERE id = ?", id)
         // `after` is also the receipt: the caller has everything up to it, saved.
         const after = Number(url.searchParams.get("after") ?? 0)
         if (!Number.isSafeInteger(after) || after < 0) throw new Refusal(400, "bad_request")

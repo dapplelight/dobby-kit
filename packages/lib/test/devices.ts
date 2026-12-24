@@ -152,6 +152,37 @@ for (const bad of [
   assert.equal(group.id(), null)
 }
 
+// ---- waiting to be let in: only a clear "no" gives up
+{
+  let reply = (): Response => Response.json({ ok: true })
+  const guest = await createDeviceGroup({
+    db: memory(),
+    onMessage: () => {},
+    snapshot: () => [],
+    fetch: async () => reply(),
+  })
+  const secret = Buffer.from(randomBytes(32)).toString("base64url")
+  const m = [["cloud", ["https://a.test"]]]
+  const link = Buffer.from(JSON.stringify({ v: 1, g: "g", i: "i", s: secret, m }))
+  await guest.join(link.toString("base64url"), { name: "phone" })
+  const me = guest.id()
+  const faults: [number, string][] = [
+    [404, "invite_gone"],
+    [401, "unreachable"],
+    [403, "unreachable"],
+    [500, "unreachable"],
+  ]
+  for (const [status, code] of faults) {
+    reply = () => Response.json({ error: status === 404 ? "not_found" : "other" }, { status })
+    await rejects(guest.checkJoin(), code)
+    assert.equal(guest.status().state, "joining", `${status} keeps waiting`)
+    assert.equal(guest.id(), me, `${status} keeps its keys`)
+  }
+  reply = () => Response.json({ status: "rejected" })
+  assert.equal(await guest.checkJoin(), "rejected")
+  assert.equal(guest.id(), null)
+}
+
 // ---- a device whose clock is an hour slow edits what it can see: its edit must still win
 {
   const T = [{ name: "t", fields: ["v"] }] as const

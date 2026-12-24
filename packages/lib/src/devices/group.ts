@@ -735,7 +735,10 @@ export async function createDeviceGroup(options: DeviceGroupOptions) {
       throw error
     },
 
-    /** Has a member answered? On "approved" this device is in; call `sync` next. */
+    /**
+     * Has a member answered? On "approved" this device is in; call `sync` next. Throws "unreachable"
+     * to try again later, and "invite_gone" when nobody answered in time (`cancelJoin`, then a new link).
+     */
     async checkJoin(): Promise<"pending" | "approved" | "rejected"> {
       const joining = get<Joining>("joining")
       if (!joining) {
@@ -744,8 +747,12 @@ export async function createDeviceGroup(options: DeviceGroupOptions) {
       }
       const me = self()
       const { status, data } = await call(joining.mailbox, joining.group, "GET", `joins/${me.id}`)
-      if (status === 200 && data.status === "pending") return "pending"
-      if (status !== 200 || data.status !== "approved") {
+      // Only a member's "no" ends the wait. Anything else may be a passing fault, and clearing this
+      // device's keys on it would throw away an approval that is waiting.
+      if (status === 404) throw new DeviceGroupError("invite_gone")
+      if (status !== 200) throw new DeviceGroupError("unreachable", data?.error)
+      if (data.status === "pending") return "pending"
+      if (data.status !== "approved") {
         db.transaction(() => {
           unset("joining")
           unset("self")

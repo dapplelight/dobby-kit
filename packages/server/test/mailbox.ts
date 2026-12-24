@@ -148,6 +148,20 @@ const x = await dev("x")
   assert.equal((await call(b, "GET", `joins/${b.id}`)).answer, "sealed key")
   assert.deepEqual((await call(b, "GET", "messages")).messages, [])
 
+  // Collected, so the sealed key does not stay on the server.
+  assert.equal((await call(b, "GET", `joins/${b.id}`)).http, 404)
+
+  // Approved, then not opened for weeks: the way in is still there.
+  const slow = await dev("slow")
+  const s = await invite("slow")
+  await call(a, "POST", "invites", s)
+  const slowAsk = { sign: slow.sign, token: "token", invite: s.id, sealed: "s" }
+  await call(slow, "POST", "joins", slowAsk)
+  await call(a, "POST", `joins/${slow.id}`, { approve: true, answer: "still here" })
+  clock += 20 * DAY
+  await call(a, "GET", "messages")
+  assert.equal((await call(slow, "GET", `joins/${slow.id}`)).answer, "still here")
+
   const j = await invite("2")
   await call(a, "POST", "invites", j)
   clock += DAY + 1
