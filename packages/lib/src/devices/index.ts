@@ -1,3 +1,12 @@
+export type { BackupInfo, PackedRows } from "./backup.js"
+export {
+  BackupError,
+  openBackup,
+  packRows,
+  readBackupInfo,
+  sealBackup,
+  unpackRows,
+} from "./backup.js"
 export { randomId } from "./crypto.js"
 export type { SqlValue, SyncDb } from "./db.js"
 export type {
