@@ -5,7 +5,7 @@ if (typeof document === "undefined") {
   GlobalRegistrator.register()
 }
 
-const { act, cleanup, fireEvent, render } = await import("@testing-library/react")
+const { act, cleanup, fireEvent, render, waitFor } = await import("@testing-library/react")
 const { default: userEvent } = await import("@testing-library/user-event")
 const { LabelsProvider } = await import("../src/lib/labels")
 const { Badge } = await import("../src/components/ui/badge")
@@ -474,7 +474,7 @@ describe("MediaGallery reduced motion and ScreenTile regression", () => {
 })
 
 describe("MediaGallery review regressions", () => {
-  test("retries failed image URLs on viewer open or explicit retry and clears failure on load", () => {
+  test("retries failed image URLs on viewer open or explicit retry and clears failure on load", async () => {
     setViewport({ width: 1280 })
     const { container, getByRole, queryByRole } = render(<MediaGallery items={[PHOTOS[0]]} />)
 
@@ -501,12 +501,13 @@ describe("MediaGallery review regressions", () => {
     // Loading clears the broken state for both viewer and grid
     fireEvent.load(retriedImg)
     fireEvent.click(getByRole("button", { name: "Close" }))
-    expect(queryByRole("dialog")).toBeNull()
+    // UI SDK keeps a closing dialog mounted until its exit finishes.
+    await waitFor(() => expect(queryByRole("dialog")).toBeNull())
     expect(container.querySelector("[data-slot=media-gallery-fallback]")).toBeNull()
     expect(container.querySelector("img")).not.toBeNull()
   })
 
-  test("keeps the lightbox mounted across loading transitions and does not reopen after closing", () => {
+  test("keeps the lightbox mounted across loading transitions and does not reopen after closing", async () => {
     setViewport({ width: 1280 })
     const { getByRole, queryByRole, rerender } = render(<MediaGallery items={PHOTOS} />)
 
@@ -519,7 +520,8 @@ describe("MediaGallery review regressions", () => {
 
     // Closing while loading clears activeId so finishing the refresh does not reopen the modal
     fireEvent.click(getByRole("button", { name: "Close" }))
-    expect(queryByRole("dialog")).toBeNull()
+    // UI SDK keeps a closing dialog mounted until its exit finishes.
+    await waitFor(() => expect(queryByRole("dialog")).toBeNull())
 
     rerender(<MediaGallery items={PHOTOS} loading={false} />)
     expect(queryByRole("dialog")).toBeNull()

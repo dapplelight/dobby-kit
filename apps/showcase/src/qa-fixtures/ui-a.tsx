@@ -868,9 +868,14 @@ function CheckboxFixture() {
 // -------------------------------------------------------------------- combobox
 
 const VENDOR_GROUPS = [
-  { value: "Recent", items: ["Northwind Ltd", "Contoso Traders", "Fabrikam Supplies"] },
   {
-    value: "All vendors",
+    type: "group" as const,
+    label: "Recent",
+    items: ["Northwind Ltd", "Contoso Traders", "Fabrikam Supplies"],
+  },
+  {
+    type: "group" as const,
+    label: "All vendors",
     items: ["Adventure Works Cycles", "Litware Systems", "Tailspin Toys", LONG_NAME],
   },
 ]
@@ -882,16 +887,16 @@ function VendorList() {
       <ComboboxEmpty>No vendors found.</ComboboxEmpty>
       <ComboboxList>
         {(group: (typeof VENDOR_GROUPS)[number]) => (
-          <ComboboxGroup key={group.value} items={group.items}>
-            <ComboboxLabel>{group.value}</ComboboxLabel>
-            <ComboboxCollection>
+          <ComboboxGroup key={group.label}>
+            <ComboboxLabel>{group.label}</ComboboxLabel>
+            <ComboboxCollection items={group.items}>
               {(item: string) => (
                 <ComboboxItem key={item} value={item}>
                   <span className="min-w-0 truncate">{item}</span>
                 </ComboboxItem>
               )}
             </ComboboxCollection>
-            {group.value === "Recent" && <ComboboxSeparator />}
+            {group.label === "Recent" && <ComboboxSeparator />}
           </ComboboxGroup>
         )}
       </ComboboxList>

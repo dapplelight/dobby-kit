@@ -1,7 +1,7 @@
 "use client"
 
-// The field runs UI SDK's input behaviour. The primitive, not its ready-made
-// `Input`, which would also take id, name and aria-* from any Field around it.
+// The field runs UI SDK's input behaviour. Inside a Field it takes id, name,
+// disabled and aria-* from the Field, as UI SDK's own `Input` does.
 import { input } from "@ui-sdk/core/input"
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive"
 import { Search } from "lucide-react"

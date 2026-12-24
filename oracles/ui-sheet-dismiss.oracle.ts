@@ -18,10 +18,12 @@
  *    with no resting snap point; it rests only after `settled`, and a tap at rest does nothing. A
  *    still tap DURING the open catches the sheet wherever the spring is and lets it go on to the
  *    snap point it was opening to; it never dismisses (upstream #2001, patched in).
- * 4. `only a gesture's rest near closed dismisses`: the scroll-snap driver reports `rest` with
- *    whether a finger or wheel drove the scroll. A dismissible sheet dismisses on a rest under 1px
- *    only when a gesture drove it; a script scroll (Playwright scroll-into-view, focus) never
- *    dismisses and keeps the snap point the sheet rested on (patches/@ui-sdk%2Fcore@0.1.0-beta.2.patch).
+ *
+ * Not here: whether a script scroll (Playwright scroll-into-view, focus) can dismiss a sheet. Up to
+ *   beta.2 the reducer decided that from a `gesture` flag on `rest`, and a local patch added it. From
+ *   beta.26 the scroll-snap driver decides (`scrolledByGesture` in popups/sheet-scroll-snap.js: a script
+ *   scroll springs back, and leaving the viewport dismisses only after a gesture). The reducer's
+ *   `rest` no longer knows, so `packages/test/test/e2e/popups.spec.ts` ("on a phone") covers it.
  *
  * Authority: `@ui-sdk/core` (dapplelight/ui-sdk) packages/core/src/foundation/motion/machine.ts and
  *   content-scroll.ts. The reducer is not in `@ui-sdk/core`'s public exports, so this deep-imports the
@@ -525,144 +527,6 @@ oracleProperty<OpenHistory, OpenHistory, { ok: true }>({
                 },
               }
             : o,
-        ),
-    },
-  ],
-})
-
-// ── Law 4: only a gesture's rest near closed dismisses ───────────────────────
-
-type RestHistory = {
-  extents: number[]
-  dismissible: boolean
-  restIndex: number
-  extent: number
-  gesture: boolean
-}
-
-oracleProperty<RestHistory, RestHistory, { ok: true }>({
-  id: "ui-sheet-dismiss/only a gesture's rest near closed dismisses",
-  owns: ["@ui-sdk/core/dist/foundation/motion/machine.js#next"],
-  law: {
-    statement:
-      "For the scroll-snap driver's `rest` event, a dismissible sheet dismisses iff a gesture drove the scroll and the rest extent is under 1px. A rest under 1px no gesture drove keeps the snap point it rested on; any other rest lands on the nearest snap point.",
-    authority: "@ui-sdk/core motion/machine.ts#onRest + popups/sheet-scroll-snap.ts#onRest",
-    limits:
-      "Reducer only. The driver's own guards (upstream #2051: spring back on a script scroll, visibility needs a gesture) are patched in but need a DOM to check.",
-  },
-  histories: {
-    arbitrary: fc.record({
-      extents: extentsArb,
-      dismissible: fc.boolean(),
-      restIndex: fc.integer({ min: 0, max: 2 }),
-      extent: fc.oneof(
-        fc.double({ min: 0, max: 2, noNaN: true }),
-        fc.double({ min: 0, max: 700, noNaN: true }),
-      ),
-      gesture: fc.boolean(),
-    }),
-    states: ["dismissed", "kept", "rested"],
-    measured: [],
-    runs: 200,
-    fixedSeeds: [20261209],
-    constructed: [
-      {
-        name: "finger swipe to closed",
-        enters: ["dismissed"],
-        build: () => ({
-          extents: [680],
-          dismissible: true,
-          restIndex: 0,
-          extent: 0,
-          gesture: true,
-        }),
-      },
-      {
-        name: "script scroll to the top of the viewport",
-        enters: ["kept"],
-        build: () => ({
-          extents: [680],
-          dismissible: true,
-          restIndex: 0,
-          extent: 0,
-          gesture: false,
-        }),
-      },
-      {
-        name: "rest on a snap point",
-        enters: ["rested"],
-        build: () => ({
-          extents: [300, 680],
-          dismissible: true,
-          restIndex: 1,
-          extent: 310,
-          gesture: true,
-        }),
-      },
-    ],
-  },
-  resolve: (h) => h,
-  model: () => ({ ok: true }),
-  reached: (h) => {
-    if (!h.dismissible || h.extent >= 1) return ["rested"]
-    return [h.gesture ? "dismissed" : "kept"]
-  },
-  driver: (h, observe) => {
-    const index = Math.min(h.restIndex, h.extents.length - 1)
-    const cfg = config(h.extents, h.dismissible)
-    const r = next(
-      initialState(h.extents[index], index),
-      { type: "rest", extent: h.extent, gesture: h.gesture },
-      cfg,
-    )
-    observe("rest", { effects: r.effects.map((e) => e.type), restingIndex: r.state.restingIndex })
-  },
-  check: (h, obs) => {
-    const law = "only a gesture's rest near closed dismisses"
-    const r = obs.find((o) => o.checkpoint === "rest")?.value as
-      | { effects: string[]; restingIndex: number }
-      | undefined
-    if (!r) return violation("rest", "missing observation", law)
-    const nearClosed = h.dismissible && h.extent < 1
-    const shouldDismiss = nearClosed && h.gesture
-    if (r.effects.includes("dismiss") !== shouldDismiss) {
-      return violation(
-        "rest",
-        `effects ${r.effects} at ${h.extent}px, gesture ${h.gesture}`,
-        law,
-        r,
-      )
-    }
-    if (shouldDismiss) return pass
-    if (nearClosed) {
-      const index = Math.min(h.restIndex, h.extents.length - 1)
-      if (r.effects.length > 0 || r.restingIndex !== index) {
-        return violation("rest", "a script scroll moved the sheet off its snap point", law, r)
-      }
-      return pass
-    }
-    if (r.restingIndex < 0) {
-      return violation("rest", "rested on no snap point", law, r)
-    }
-    return pass
-  },
-  calibrations: [
-    {
-      name: "a script scroll that dismisses is caught",
-      law: "only a gesture's rest near closed dismisses",
-      history: { constructed: "script scroll to the top of the viewport" },
-      corrupt: (t) =>
-        t.map((o) =>
-          o.checkpoint === "rest" ? { ...o, value: { effects: ["dismiss"], restingIndex: -1 } } : o,
-        ),
-    },
-    {
-      name: "a finger swipe to closed that keeps the sheet is caught",
-      law: "only a gesture's rest near closed dismisses",
-      history: { constructed: "finger swipe to closed" },
-      corrupt: (t) =>
-        t.map((o) =>
-          o.checkpoint === "rest" ? { ...o, value: { effects: [], restingIndex: 0 } } : o,
         ),
     },
   ],
