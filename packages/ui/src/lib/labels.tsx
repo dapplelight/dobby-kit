@@ -125,6 +125,8 @@ export const defaultLabels = {
   mediaPrevious: "Previous photo",
   mediaNext: "Next photo",
   mediaPosition: (current: number, total: number) => `${current} / ${total}`,
+  pickDate: "Pick a date",
+  chooseTime: "Choose time",
 }
 
 export type Labels = typeof defaultLabels
