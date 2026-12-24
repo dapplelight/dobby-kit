@@ -5,6 +5,14 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ui (minor), create-dobby-kit: apps build again without `@legendapp/list`
+
+Released in ui 1.5.0, create-dobby-kit 1.0.3.
+
+- `LogView` moved out of the main `@dobbykit/ui` entry, with its types `LogViewProps`, `LogViewPart`, `LogEntry`, `LogLevel` and `LogLine`. Import them from `@dobbykit/ui/components/log-view`, and add `@legendapp/list` to the app.
+- Since 1.1.0 it needed that optional package, so a Vite app that imported anything from `@dobbykit/ui` without it failed to build with `"LegendList" is not exported`. That included new `--platform web` apps.
+- New apps pass their own `lint` again: two generated files were not formatted.
+
 ### mcp, cli, tokens: agents get the right upgrade notes and a current copy
 
 Released in mcp 1.0.2, cli 1.0.2, tokens 1.0.1.
