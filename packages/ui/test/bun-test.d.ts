@@ -9,6 +9,10 @@ declare module "bun:test" {
     toBeNull(): void
     toBeGreaterThanOrEqual(expected: number): void
     toBeInstanceOf(expected: unknown): void
+    toBeTruthy(): void
+    toEqual(expected: unknown): void
+    toHaveLength(expected: number): void
+    toMatch(expected: RegExp | string): void
     toThrow(): void
     readonly not: Matchers<T>
   }
