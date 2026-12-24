@@ -8,12 +8,24 @@ export {
   kvApprovals,
 } from "./approvals.js"
 export {
+  type CompactJsonSchemaOptions,
+  compactJsonSchema,
+  type OmitNulls,
+  omitNulls,
+  type Tabular,
+  toTabular,
+  withCompactJsonSchema,
+} from "./compact.js"
+export {
   type ApprovalOptions,
   approvalGate,
   type ConfirmOptions,
   type ConfirmPayload,
   type ConfirmResult,
   confirm,
+  type ElicitUrlOptions,
+  type ElicitUrlResult,
+  elicitUrl,
   isConfirmPending,
   progress,
   requireApproval,
@@ -38,6 +50,7 @@ export {
   type AsToolOptions,
   appTools,
   asTool,
+  createInProcessFetch,
   type RequestableApp,
   type RoutableApp,
   type RouteTool,
@@ -46,9 +59,12 @@ export {
 } from "./routes.js"
 export * from "./server.js"
 export {
+  type KvTaskStoreOptions,
+  kvTaskStore,
   memoryTaskStore,
   TASKS_EXTENSION_ID,
   type TaskError,
+  type TaskKv,
   type TaskRecord,
   type TaskSettle,
   type TaskStatus,
