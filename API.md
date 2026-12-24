@@ -80,6 +80,7 @@ Dobby Kit client primitives. API client, the wire contract, and search.
 | `@dobbykit/lib/api` | qs, createApiClient, timeout, createRpcClient, retryAfterSeconds, toApiError, … | re-exports client, codes, contract, copy, errors, stream |
 | `@dobbykit/lib/api/query-client` | isRetryable, queryDefaults, onAuthErrorRedirect, QueryDefaultsOptions | TanStack Query defaults |
 | `@dobbykit/lib/crypto` | decryptFields, DecryptFieldsOptions, DecryptFieldsResult | Fail-closed field decryption for apps that encrypt user data on the client (app-a's private mode) |
+| `@dobbykit/lib/devices` | — |  |
 | `@dobbykit/lib/form` | errorMessages, firstError, applyServerErrors, clearServerErrors, submitWithServerErrors, FieldError, … | TanStack Form integration |
 | `@dobbykit/lib/format` | createCurrencyFormatter, createCompactCurrencyFormatter, formatPercent, createDateFormatter, createDateShortFormatter, createDateTimeFormatter, … | Currency, number and date formatting, plus date arithmetic (./date.ts) |
 | `@dobbykit/lib/offline` | createOutbox, OutboxOptions, Outbox | An outbox for work done offline: `add` saves an item, `flush` sends each one and drops it once sent, keeping failures for the next try |
@@ -188,6 +189,9 @@ Dobby Kit backend primitives. Auth first.
 | `@dobbykit/server/http/webhooks` | WebhookEndpointInput, WebhookEndpointPatch, WebhookDeliveryQuery, webhookRoutes, WebhookDeliveryStatus, WebhookStore, … | Admin routes for outbound webhooks (kit-db's `createWebhooks`) |
 | `@dobbykit/server/http/workflows` | workflowRoutes, WorkflowEngineLike, WorkflowRoutesOptions, WorkflowRoutes | HTTP routes for kit-db's durable workflows (`createWorkflows`): start a run, read its status and step history, send an event, approve or reject an app |
 | `@dobbykit/server/jobs` | parseCron, cronMatches, defineSchedule, runDueSchedules, cloudflareScheduled, startScheduler, … | re-exports cron, jobs, runtimes, tools |
+| `@dobbykit/server/mailbox` | MAILBOX_LIMITS, MAILBOX_ID, sweepMailbox, mailboxLastSeen, handleMailbox, MailboxDb, … | A mailbox for a group of devices that sync with each other: it holds sealed messages until every device has them, then deletes them |
+| `@dobbykit/server/mailbox/bun` | bunDb, bunMailbox, BunDatabase | The mailbox on a computer at home, for its own group only: devices reach it over the local network or a private one such as Tailscale |
+| `@dobbykit/server/mailbox/cloudflare` | mailboxObject, routeMailbox, MailboxState, MailboxNamespace | The mailbox as a Durable Object, one per group, on its own SQLite storage (which the Workers Free plan includes) |
 | `@dobbykit/server/mcp` | toolResult, toMcpTool, defineTool, createMcpServer, resolveMcpServer, ToolAnnotations, … | re-exports server |
 | `@dobbykit/server/mcp/client` | McpClientError, createMcpClient, McpClientOptions, McpToolInfo, McpCallResult, McpClient | Call a remote MCP server's tools over streamable HTTP with a bearer token: list tools, call one, get a typed result |
 | `@dobbykit/server/mcp/hono` | createMcpChanges, mcpHandler, mountMcp, mcpApp, McpChanges, McpHandlerOptions | Serve MCP over streamable HTTP from a Hono route |
@@ -199,6 +203,7 @@ Dobby Kit backend primitives. Auth first.
 | `@dobbykit/server/middleware/rate-limit-do` | RateLimitCounter, durableObjectStore, RateLimitCounterState, RateLimitNamespace | Exact rate limiting on Cloudflare Workers, backed by a Durable Object |
 | `@dobbykit/server/middleware/request-id` | requestId, RequestIdOptions |  |
 | `@dobbykit/server/middleware/secure-headers` | STRICT_CSP, DOCS_CSP, secureHeaders, SecureHeadersOptions | Security headers |
+| `@dobbykit/server/net/tailscale` | tailscaleInstall, tailscaleState, homeAddresses, TailscaleState, Run | Reach a computer at home from outside through the user's own Tailscale network: find Tailscale, say what is missing in words an app can show as the ne |
 | `@dobbykit/server/notify` | createEmailer, EmailConfig, EmailMessage, b64urlDecode, b64urlEncode, encryptAes128gcm, … | re-exports email, push, telegram |
 | `@dobbykit/server/notify/channels` | resendSender, postmarkSender, assertDlt, twilioSms, msg91Sms, smsSenderFor, … | Senders for `createNotifier`, one per provider |
 | `@dobbykit/server/notify/email` | createEmailer, EmailConfig, EmailMessage | Transactional email via Resend |
