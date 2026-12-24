@@ -43,6 +43,48 @@ ok("second run is a no-op", run().status === 0 && log() === before)
 writeFileSync(join(tmp, ".changes/c.md"), "no heading\n")
 ok("a fragment without a ### heading fails --check", run("--check").status === 1)
 ok("and fails the fold without writing", run().status === 1 && log() === before)
+rmSync(join(tmp, ".changes/c.md"))
+
+// A fragment that is already under Unreleased (a branch brought a folded one back).
+writeFileSync(join(tmp, ".changes/again.md"), "### b: second\r\n\r\n- two  \r\n")
+const again = run("--check")
+ok(
+  "--check fails a repeated fragment and names it",
+  again.status === 1 && again.stderr.includes(".changes/again.md"),
+)
+ok("fold of a repeated fragment exits 0", run().status === 0)
+ok("a repeated fragment adds nothing", log() === before)
+ok("and is deleted", !existsSync(join(tmp, ".changes/again.md")))
+
+writeFileSync(join(tmp, ".changes/d.md"), "### d: new\n\n- d\n")
+writeFileSync(join(tmp, ".changes/e.md"), "### d: new\n\n- d\n")
+const twin = run("--check")
+ok(
+  "--check names the second of two identical fragments",
+  twin.status === 1 &&
+    twin.stderr.includes(".changes/e.md") &&
+    !twin.stderr.includes(".changes/d.md"),
+)
+run()
+ok("identical fragments fold once", log().split("### d: new").length === 2)
+
+// Repeats already in the file: the newest (topmost) copy stays. Same heading with
+// other text, a "###" line in a code fence and released sections are not repeats.
+const fence = "### f: fence\n\n```md\n### a: first\n\n- one\n```\n\n"
+const one = "### a: first\n\n- one\n\n"
+const other = "### a: first\n\n- other text\n\n"
+const released = `## 1.0.0\n\n${one}${one}`.trimEnd()
+writeFileSync(
+  join(tmp, "CHANGELOG.md"),
+  `# Changelog\n\n## Unreleased\n\n${one}${fence}${one}${other}${released}\n`,
+)
+writeFileSync(join(tmp, ".changes/g.md"), "### g: new\n\n- g\n")
+run()
+ok(
+  "repeated blocks under Unreleased are dropped, newest kept, nothing else",
+  log() ===
+    `# Changelog\n\n## Unreleased\n\n### g: new\n\n- g\n\n${one}${fence}${other}${released}\n`,
+)
 rmSync(tmp, { recursive: true, force: true })
 
 const release = readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8")

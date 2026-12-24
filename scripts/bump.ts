@@ -12,7 +12,8 @@
  * committed that is not on npm yet is a hand bump and is left as it is. A
  * version the last post-merge release commit set is bumped again even when not
  * on npm yet (its release may still be running). Needs git history. Private
- * packages are never bumped.
+ * packages are never bumped, and neither is anything for a repeated fragment
+ * (every entry already under Unreleased).
  *
  *   bun run scripts/bump.ts          bump (post-merge, on main)
  *   bun run scripts/bump.ts --check  every fragment names known packages (CI)
@@ -59,6 +60,45 @@ export function headings(root: string): { file: string; heading: string }[] {
     .filter((f) => f.endsWith(".md") && f !== "README.md")
     .sort()
     .map((file) => ({ file, heading: readFileSync(join(dir, file), "utf8").split("\n")[0] ?? "" }))
+}
+
+export const UNRELEASED = "## Unreleased\n\n"
+
+/** Cut before each "##" or "###" heading outside a code fence; join("") gives the text back. */
+export function blocks(text: string): string[] {
+  const out = [""]
+  let fence = ""
+  for (const line of text.split(/(?<=\n)/)) {
+    const mark = line.match(/^\s*(`{3,}(?=[^`]*$)|~{3,})/)?.[1]
+    if (!fence && /^###? /.test(line)) out.push("")
+    if (!fence) fence = mark ?? ""
+    else if (mark?.startsWith(fence) && line.trim() === mark) fence = ""
+    out[out.length - 1] += line
+  }
+  return out.filter(Boolean)
+}
+
+/** Two entries are the same when only line endings or trailing space differ. */
+export const entryKey = (block: string) => block.replace(/[ \t\r]+$/gm, "").trim()
+
+/**
+ * Pending fragments, each with its `fresh` entries: those neither under
+ * Unreleased already nor in an earlier fragment. None fresh = a repeat.
+ */
+export function pending(root: string): { file: string; text: string; fresh: string[] }[] {
+  const log = join(root, "CHANGELOG.md")
+  const text = existsSync(log) ? readFileSync(log, "utf8").replace(/\r\n/g, "\n") : ""
+  const at = text.indexOf(UNRELEASED)
+  const old = at < 0 ? [] : blocks(text.slice(at + UNRELEASED.length))
+  const end = old.findIndex((b) => b.startsWith("## "))
+  const seen = new Set(old.slice(0, end < 0 ? old.length : end).map(entryKey))
+  return headings(root).map(({ file }) => {
+    const body = readFileSync(join(root, ".changes", file), "utf8").trim()
+    const fresh = blocks(body)
+      .map((b) => b.trim())
+      .filter((b) => !seen.has(entryKey(b)) && !!seen.add(entryKey(b)))
+    return { file, text: body, fresh }
+  })
 }
 
 /** The packages one heading names, with the level asked for each. */
@@ -127,12 +167,18 @@ if (import.meta.main) {
   const known = packages(ROOT)
   const wanted = new Map<string, Level>()
   const bad: string[] = []
+  const repeats = new Set(
+    pending(ROOT)
+      .filter((f) => !f.fresh.length)
+      .map((f) => f.file),
+  )
   for (const { file, heading } of headings(ROOT)) {
     const { pkgs, unknown } = named(heading, known)
     if (unknown.length || !pkgs.size)
       bad.push(
         `.changes/${file}: ${unknown.length ? `unknown ${unknown.join(", ")}` : "names no package"}`,
       )
+    if (repeats.has(file)) continue // already released: changes.ts only deletes it
     for (const [k, l] of pkgs) {
       const prev = wanted.get(k)
       if (!prev || RANK[l] > RANK[prev]) wanted.set(k, l)

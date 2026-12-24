@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+
 /**
  * Build `src/generated/` from the repo, so the published server is
  * self-contained and says only what the repo says:
@@ -19,6 +20,7 @@
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
+import { honoCliNotes } from "../../create-dobby-kit/src/hono-cli-notes.js"
 import type {
   ComponentInfo,
   CvaInfo,
@@ -1574,10 +1576,21 @@ const scaffold: DobbyKitIndex["scaffold"] = {
     devDependencies: { ...objectConst("DEV_DEPS"), ...objectConst("PWA_DEV_DEPS") },
   } satisfies ScaffoldTemplate,
   api: {
-    files: templateFiles("packages/create-dobby-kit/template-api", "cloudflare"),
+    // AGENTS.md: the Hono CLI notes create-dobby-kit appends (default target, bun, no subfolder).
+    files: [
+      ...templateFiles("packages/create-dobby-kit/template-api", "cloudflare"),
+      {
+        path: "AGENTS.md",
+        content: `# __APP_NAME__\n\n${honoCliNotes("src/hono-cli.ts", "bunx", "")}`,
+      },
+    ].sort((a, b) => a.path.localeCompare(b.path)),
     scripts: scripts("api"),
     dependencies: { ...objectConst("API_DEPS"), ...objectConst("MCP_DEPS") },
-    devDependencies: { ...objectConst("API_DEV_DEPS"), ...apiTarget("devDeps") },
+    devDependencies: {
+      ...objectConst("API_DEV_DEPS"),
+      ...objectConst("HONO_CLI_DEV_DEPS"),
+      ...apiTarget("devDeps"),
+    },
   } satisfies ScaffoldTemplate,
 }
 

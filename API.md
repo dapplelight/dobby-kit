@@ -64,7 +64,7 @@ Drizzle helpers: sortable ids, money, encrypted fields, per-user scoping, audit 
 | `@dobbykit/db/postgres` | createDb | Postgres driver on postgres-js (Supabase, Neon, RDS, a local server): `createDb(databaseUrl, config)`, or pass a `postgres()` client |
 | `@dobbykit/db/pricing` | pricingReadout, createPricing, PerCurrency, PricingExposure, PricingEvent, PricingVariantReadout, … | Pricing experiments: a placement (`createOfferings`) runs an experiment (`createExperiments`) whose variants serve different offerings, and this modul |
 | `@dobbykit/db/privacy` | createPrivacy, PrivacyTables, PrivacyOptions, Consent, DataRequestKind, DataRequestStatus, … | DPDP building blocks (India's Digital Personal Data Protection Act, 2023) on the tables from `privacyTables()`: consent records per purpose and notice |
-| `@dobbykit/db/sqlite` | createDb | SQLite driver on bun:sqlite (Bun runtime, e.g |
+| `@dobbykit/db/sqlite` | createDb, migrateSqlite, retrySqliteBusy | SQLite driver on bun:sqlite (Bun runtime, e.g |
 | `@dobbykit/db/status` | COMPONENT_STATUSES, INCIDENT_STATUSES, INCIDENT_IMPACTS, worst, createStatus, ComponentStatus, … | A status page and the maintenance switch, on the tables from `statusTables()` |
 | `@dobbykit/db/webhooks` | WEBHOOK_TOPIC, assertWebhookUrl, isPrivateAddress, defaultResolveHost, createWebhooks, WebhookEndpoint, … | Outbound webhooks: endpoints registered per user or org, each with its own signing secret; deliveries signed Standard-Webhooks style; retries with bac |
 | `@dobbykit/db/workflows` | defineWorkflow, createWorkflows, WorkflowTables, RunStatus, StepKind, StepStatus, … | Durable workflows on your own database: multi-step jobs that sleep, wait for events and for a person's approval, retry failed steps with backoff, and  |
@@ -190,7 +190,7 @@ Dobby Kit backend primitives. Auth first.
 | `@dobbykit/server/jobs` | parseCron, cronMatches, defineSchedule, runDueSchedules, cloudflareScheduled, startScheduler, … | re-exports cron, jobs, runtimes, tools |
 | `@dobbykit/server/mcp` | toolResult, toMcpTool, defineTool, createMcpServer, resolveMcpServer, ToolAnnotations, … | re-exports server |
 | `@dobbykit/server/mcp/client` | McpClientError, createMcpClient, McpClientOptions, McpToolInfo, McpCallResult, McpClient | Call a remote MCP server's tools over streamable HTTP with a bearer token: list tools, call one, get a typed result |
-| `@dobbykit/server/mcp/hono` | createMcpChanges, mcpHandler, mountMcp, McpChanges, McpHandlerOptions | Serve MCP over streamable HTTP from a Hono route |
+| `@dobbykit/server/mcp/hono` | createMcpChanges, mcpHandler, mountMcp, mcpApp, McpChanges, McpHandlerOptions | Serve MCP over streamable HTTP from a Hono route |
 | `@dobbykit/server/middleware` | allowedOrigins, corsMiddleware, CorsOptions, csrfMiddleware, CsrfOptions, maintenanceMode, … | re-exports cors, csrf, maintenance, rate-limit, request-id, secure-headers |
 | `@dobbykit/server/middleware/cors` | allowedOrigins, corsMiddleware, CorsOptions | CORS |
 | `@dobbykit/server/middleware/csrf` | csrfMiddleware, CsrfOptions | CSRF guard for cookie-authenticated APIs |
@@ -268,9 +268,9 @@ Dobby Kit design tokens. One theme file per design system; all themes satisfy CO
 
 Dobby Kit component kit — token-driven React primitives.
 
-`import { X } from "@dobbykit/ui/components/<name>"` — 70 components:
+`import { X } from "@dobbykit/ui/components/<name>"` — 75 components:
 
-`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `compare-slider` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `diff-view` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `kbd` · `label` · `log-view` · `logo-stack` · `markdown` · `media-gallery` · `metric-headline` · `pagination` · `pierre-diff` · `pill-group` · `pin-comment` · `popover` · `privacy-mask` · `progress` · `qr-code` · `radio-group` · `rich-text-editor` · `schema-form` · `screen-tile` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
+`action-row` · `alert` · `alert-dialog` · `answer-headline` · `avatar` · `badge` · `breadcrumb` · `button` · `calendar` · `card` · `chart` · `checkbox` · `combobox` · `command` · `compare-slider` · `data-grid` · `data-table` · `decision-callout` · `dialog` · `diff-view` · `drawer` · `dropdown-menu` · `emoji-picker` · `empty-state` · `error-state` · `field` · `field-compare` · `filter-chip-bar` · `fold` · `hold-button` · `input` · `input-group` · `input-otp` · `inspector-panel` · `kbd` · `label` · `log-view` · `logo-stack` · `markdown` · `media-gallery` · `metric-headline` · `money-input` · `pagination` · `pierre-diff` · `pill-group` · `pin-comment` · `popover` · `privacy-mask` · `progress` · `qr-code` · `radio-group` · `rich-text-editor` · `schema-form` · `screen-tile` · `search-input` · `select` · `shortcuts` · `sidebar` · `skeleton` · `skip-link` · `slider` · `spinner` · `stage-rail` · `stat-strip` · `stepper` · `switch` · `sync-status` · `table` · `tabs` · `textarea` · `theme-provider` · `theme-toggle` · `timeline` · `toast` · `tooltip`
 
 Barrel import also works: `import { Button, Card } from "@dobbykit/ui"`.
 

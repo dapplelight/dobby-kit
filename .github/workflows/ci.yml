@@ -135,6 +135,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build:all
       - run: bun run test:oracles
+      # Model-checks the device joining and removal protocols, and broken copies of each.
+      - run: bun run test:models
 
   # A red PR gets one comment with each failed job's log tail, because the
   # public APIs hide the error text (probe results in failure-comment.yml).

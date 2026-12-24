@@ -13,9 +13,9 @@ import { cn } from "../../lib/utils.js"
 /** A decimal string, a number, or a bigint (exact; use it for minor units). */
 type AmountValue = number | string | bigint
 
-type AmountTone = "credit" | "debit" | "transfer"
+type AmountTone = "credit" | "debit" | "transfer" | "refund" | "neutral"
 
-type AmountPart = "sign" | "currency" | "integer" | "fraction" | "compact"
+type AmountPart = "indicator" | "sign" | "currency" | "integer" | "fraction" | "compact"
 
 interface AmountProps extends Omit<React.ComponentProps<"data">, "children" | "value"> {
   value: AmountValue
@@ -34,8 +34,8 @@ interface AmountProps extends Omit<React.ComponentProps<"data">, "children" | "v
   decimals?: number
   /**
    * Colour from the theme's money slots: "credit" (green), "debit" (ink),
-   * "transfer" (muted). "auto" picks credit or debit from the sign. Default:
-   * none, the amount inherits the text colour.
+   * "transfer" (muted), "refund" (teal + ↩ indicator), "neutral" (secondary ink).
+   * "auto" picks credit or debit from the sign. Default: none, inherits text colour.
    */
   tone?: AmountTone | "auto"
   /**
@@ -43,6 +43,8 @@ interface AmountProps extends Omit<React.ComponentProps<"data">, "children" | "v
    * `tone="auto"`, so the sign is never shown by colour alone.
    */
   signDisplay?: Intl.NumberFormatOptions["signDisplay"]
+  /** Render the decimal fraction part at a smaller (`0.72em`) scale. Default false. */
+  smallerDecimals?: boolean
   /** Classes per part of the formatted amount, merged over the defaults. */
   classNames?: Partial<Record<AmountPart, string>>
   /** Replaces the `<data>` element, keeping the props and parts. */
@@ -53,6 +55,8 @@ const TONE_CLASS: Record<AmountTone, string> = {
   credit: "text-[color:var(--money-credit,var(--color-accent-green))]",
   debit: "text-[color:var(--money-debit,var(--color-text-primary))]",
   transfer: "text-[color:var(--money-transfer,var(--color-text-muted))]",
+  refund: "text-accent-blue",
+  neutral: "text-text-secondary",
 }
 
 const PART_OF: Partial<Record<Intl.NumberFormatPartTypes | "compact", AmountPart>> = {
@@ -160,6 +164,7 @@ function Amount({
   decimals,
   tone,
   signDisplay,
+  smallerDecimals = false,
   classNames = {},
   render,
   className,
@@ -176,15 +181,37 @@ function Amount({
   })
   const resolved: AmountTone | undefined =
     tone === "auto" ? (sign > 0 ? "credit" : sign < 0 ? "debit" : undefined) : tone
-  const children = parts.map((p, i) =>
+  const fractionClass = smallerDecimals
+    ? cn("text-[0.72em] opacity-80", classNames.fraction)
+    : classNames.fraction
+  const formattedChildren = parts.map((p, i) =>
     p.type === "literal" ? (
       p.value
     ) : (
-      <span key={i} data-part={p.type} className={classNames[p.type]}>
+      <span
+        key={i}
+        data-part={p.type}
+        className={p.type === "fraction" ? fractionClass : classNames[p.type]}
+      >
         {p.value}
       </span>
     ),
   )
+  const children =
+    resolved === "refund" ? (
+      <>
+        <span
+          data-part="indicator"
+          aria-hidden="true"
+          className={cn("mr-0.5", classNames.indicator)}
+        >
+          ↩
+        </span>
+        {formattedChildren}
+      </>
+    ) : (
+      formattedChildren
+    )
   const merged = {
     "data-slot": "amount",
     "data-tone": resolved,

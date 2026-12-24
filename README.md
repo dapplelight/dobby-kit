@@ -108,7 +108,7 @@ All 14 packages are published to npm under `@dobbykit/*` (`create-dobby-kit` uns
 | Package | What it does |
 | --- | --- |
 | [`@dobbykit/tokens`](packages/tokens) | Theme contract (`dobby` light/dark), OKLCH theme builder, CSS base styles, and generated native tokens |
-| [`@dobbykit/ui`](packages/ui) | Token-driven React + Tailwind v4 components, behaviors, page blocks, and screen modules on `ui-sdk` |
+| [`@dobbykit/ui`](packages/ui) | 70 token-driven React + Tailwind v4 components, behaviors, and 19 screen modules (including auth, account, billing, and admin) on `ui-sdk` |
 | [`@dobbykit/native`](packages/native) | React Native / Expo components sharing theme tokens and interaction behavior with web |
 | [`@dobbykit/lib`](packages/lib) | Typed API client, shared error envelope, formatters, forms, analytics, and crypto helpers |
 | [`@dobbykit/server`](packages/server) | Hono / Workers modules: auth, sessions, API keys, CSRF, rate limits, abuse checks, notify, OAuth, and Hono-to-MCP |
@@ -148,7 +148,7 @@ Stack decisions live in [CONVENTIONS.md](CONVENTIONS.md): strict TypeScript, Vit
 
 ## Status & Contributing
 
-Pre-1.0 (`0.x` releases, see [CHANGELOG.md](CHANGELOG.md)). Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [PUBLISHING.md](PUBLISHING.md).
+Dobby Kit 1.0 is the current release (see [CHANGELOG.md](CHANGELOG.md)). Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [PUBLISHING.md](PUBLISHING.md).
 
 ## License
 

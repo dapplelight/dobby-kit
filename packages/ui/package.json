@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/ui",
-  "version": "1.1.2",
+  "version": "1.3.0",
   "license": "MIT",
   "description": "Dobby Kit component kit — token-driven React primitives.",
   "keywords": [
@@ -202,6 +202,14 @@
       "types": "./dist/components/ui/field.d.ts",
       "import": "./dist/components/ui/field.js"
     },
+    "./components/field-compare": {
+      "types": "./dist/components/ui/field-compare.d.ts",
+      "import": "./dist/components/ui/field-compare.js"
+    },
+    "./components/filter-chip-bar": {
+      "types": "./dist/components/ui/filter-chip-bar.d.ts",
+      "import": "./dist/components/ui/filter-chip-bar.js"
+    },
     "./components/fold": {
       "types": "./dist/components/ui/fold.d.ts",
       "import": "./dist/components/ui/fold.js"
@@ -221,6 +229,10 @@
     "./components/input-otp": {
       "types": "./dist/components/ui/input-otp.d.ts",
       "import": "./dist/components/ui/input-otp.js"
+    },
+    "./components/inspector-panel": {
+      "types": "./dist/components/ui/inspector-panel.d.ts",
+      "import": "./dist/components/ui/inspector-panel.js"
     },
     "./components/kbd": {
       "types": "./dist/components/ui/kbd.d.ts",
@@ -245,6 +257,10 @@
     "./components/media-gallery": {
       "types": "./dist/components/ui/media-gallery.d.ts",
       "import": "./dist/components/ui/media-gallery.js"
+    },
+    "./components/money-input": {
+      "types": "./dist/components/ui/money-input.d.ts",
+      "import": "./dist/components/ui/money-input.js"
     },
     "./components/pagination": {
       "types": "./dist/components/ui/pagination.d.ts",
@@ -337,6 +353,10 @@
     "./components/switch": {
       "types": "./dist/components/ui/switch.d.ts",
       "import": "./dist/components/ui/switch.js"
+    },
+    "./components/sync-status": {
+      "types": "./dist/components/ui/sync-status.d.ts",
+      "import": "./dist/components/ui/sync-status.js"
     },
     "./components/table": {
       "types": "./dist/components/ui/table.d.ts",
@@ -477,7 +497,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
-    "test": "bun run test/ui.tsx && bun run test/labels.tsx && bun run test/dom.tsx && bun run test/data-table.tsx && bun run test/shortcuts.tsx && bun run test/schema-form.tsx && bun run test/markdown.tsx && bun run test/dom2.tsx && bun run test/domain.tsx && bun run test/basics.tsx && bun run test/behaviors.tsx && bun run test/motion.tsx && bun run test/screens-user.tsx && bun run test/screens-admin.tsx && bun run test/screens-billing.tsx && bun run test/screens-monetisation.tsx && bun run test/screens-growth.tsx && bun run test/screens-api.tsx && bun run test/screens-orgs.tsx && bun run test/screens-workflow.tsx && bun run test/screens-collab.tsx && bun run test/ui-domain.tsx && bun run test/metric-headline.tsx && bun run test/action-row.tsx && bun run test/logo-stack.tsx && bun run test/realtime.tsx && bun run test/data-edit.tsx && bun run test/screens-experiments.tsx && bun run test/screens-abuse.tsx && bun run test/screens-funnels.tsx && bun run test/screens-charts.tsx && bun run test/screens-cost.tsx &&bun run test/screens-growth.tsx && bun run test/fold.tsx && bun run test/log-view.tsx && bun run test/diff-view.tsx && bun run test/trace-waterfall.tsx && bun run test/screen-compare.tsx && bun run test/pace-chart.tsx && bun run test/radix-parity.tsx && bun run test/qa-compare.tsx && bun run test/render-parity.tsx && bun run test/controls-parity.tsx && bun run test/fields-parity.tsx &&bun run test/popups-parity.tsx && bun run test/moved-parity.tsx && bun run test/button-parity.tsx && bun run test/replay-switch.ts && bun test test/qr-code.test.tsx && bun test test/media-gallery.test.tsx",
+    "test": "bun run test/ui.tsx && bun run test/labels.tsx && bun run test/dom.tsx && bun run test/data-table.tsx && bun run test/shortcuts.tsx && bun run test/schema-form.tsx && bun run test/markdown.tsx && bun run test/dom2.tsx && bun run test/domain.tsx && bun run test/basics.tsx && bun run test/behaviors.tsx && bun run test/motion.tsx && bun run test/screens-user.tsx && bun run test/screens-admin.tsx && bun run test/screens-billing.tsx && bun run test/screens-monetisation.tsx && bun run test/screens-growth.tsx && bun run test/screens-api.tsx && bun run test/screens-orgs.tsx && bun run test/screens-workflow.tsx && bun run test/screens-collab.tsx && bun run test/ui-domain.tsx && bun run test/metric-headline.tsx && bun run test/action-row.tsx && bun run test/logo-stack.tsx && bun run test/realtime.tsx && bun run test/data-edit.tsx && bun run test/screens-experiments.tsx && bun run test/screens-abuse.tsx && bun run test/screens-funnels.tsx && bun run test/screens-charts.tsx && bun run test/screens-cost.tsx &&bun run test/screens-growth.tsx && bun run test/fold.tsx && bun run test/log-view.tsx && bun run test/diff-view.tsx && bun run test/trace-waterfall.tsx && bun run test/screen-compare.tsx && bun run test/pace-chart.tsx && bun run test/radix-parity.tsx && bun run test/qa-compare.tsx && bun run test/render-parity.tsx && bun run test/controls-parity.tsx && bun run test/fields-parity.tsx &&bun run test/popups-parity.tsx && bun run test/moved-parity.tsx && bun run test/button-parity.tsx && bun run test/replay-switch.ts && bun test test/qr-code.test.tsx && bun test test/media-gallery.test.tsx && bun test test/finance-primitives.test.tsx",
     "build": "tsc -p tsconfig.build.json",
     "prepublishOnly": "bun run build"
   },
@@ -493,7 +513,7 @@
     "recharts": ">=3.8.0 <4",
     "tailwind-merge": ">=3.0.0",
     "@dobbykit/tokens": "^1.0.0",
-    "@tanstack/react-hotkeys": ">=0.27.0 <0.28.0",
+    "@tanstack/react-hotkeys": ">=1.0.0 <2.0.0",
     "react-markdown": ">=10.0.0",
     "remark-gfm": ">=4.0.0",
     "remark-parse": ">=11.0.0",
@@ -574,7 +594,7 @@
     "@legendapp/list": "^3.9.3",
     "@pierre/diffs": "^1.7.2",
     "@tanstack/react-form": "^1.33.5",
-    "@tanstack/react-hotkeys": "0.27.0",
+    "@tanstack/react-hotkeys": "^1.1.0",
     "@tanstack/react-table": "^9.3.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

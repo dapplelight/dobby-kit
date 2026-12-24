@@ -7,14 +7,14 @@
     "dev": "bun run sync && next dev",
     "build": "bun run sync && next build",
     "start": "serve out",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "bun run sync && next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@autoform/react": "5.0.0",
     "@autoform/zod": "6.0.0",
     "@dobbykit/tokens": "workspace:*",
     "@dobbykit/ui": "workspace:*",
-    "@tanstack/react-hotkeys": "0.27.0",
+    "@tanstack/react-hotkeys": "^1.1.0",
     "@tanstack/react-table": "^9.3.1",
     "@tiptap/extension-link": "3.34.0",
     "@tiptap/extension-mention": "3.34.0",
