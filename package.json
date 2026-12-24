@@ -13,6 +13,7 @@
     "typecheck": "bun run --filter '*' typecheck",
     "check:changed": "bun run scripts/check-changed.ts",
     "test:oracles": "bun run --cwd packages/mcp gen && vitest run --config vitest.oracle.config.ts",
+    "test:models": "bun run models/run.ts",
     "test:oracles:live": "vitest run --config vitest.oracle.live.config.ts",
     "gen:api": "bun run scripts/gen-api.ts",
     "changes": "bun run scripts/changes.ts",
@@ -35,6 +36,7 @@
     "axe-core": "^4.14.1",
     "fast-check": "^4",
     "tailwindcss": "^4.3.5",
+    "tla": "0.0.24",
     "typescript": "^7.0.2",
     "vitest": "^4.1",
     "zod": "^4.6.7"
