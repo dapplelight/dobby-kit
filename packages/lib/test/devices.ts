@@ -13,8 +13,11 @@ import {
   checkUrl,
   createDeviceGroup,
   createReplica,
+  packRows,
+  type RowOp,
   type RowStore,
   type SyncDb,
+  unpackRows,
 } from "../src/devices/index.js"
 
 /** node:sqlite with bun:sqlite's shape, so the types of Bun stay out of this package. */
@@ -212,5 +215,23 @@ for (const bad of [
   for (const ops of await slow.replica.collect()) await fast.replica.merge(ops)
   assert.equal(fast.row.v, "second")
   assert.deepEqual(await fast.replica.collect(), [], "what arrived is not sent back")
+}
+// ---- rows packed for a backup come back as they were
+{
+  const h = (wall: number, node = "a") => ({ wall, n: 0, node })
+  const ops: RowOp[] = [
+    { t: "x", id: "1", f: { a: ["1", h(5)], b: [null, h(5)], c: [true, h(5, "b")] }, a: ["2"] },
+    {
+      t: "x",
+      id: "3",
+      g: { m: [{ value: "1", base: null, hlc: h(0), resolve: ["1", "2"] }] },
+      d: h(0),
+    },
+    { t: "x", id: "4" },
+  ]
+  const packed = packRows(ops)
+  assert.equal(packed.times.length, 3)
+  assert.deepEqual(unpackRows(JSON.parse(JSON.stringify(packed))), ops)
+  assert.throws(() => unpackRows({ times: [], rows: packed.rows }), /damaged/)
 }
 console.log("devices: ok")
