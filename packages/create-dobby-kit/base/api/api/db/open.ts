@@ -22,7 +22,10 @@ const MIGRATIONS = join(import.meta.dirname, "../../drizzle")
  * Open (or create) the database and bring it up to date. `query` runs raw SQL
  * with `?` placeholders, for kit-payments' store.
  */
-export function openDb(path: string, migrationsFolder = MIGRATIONS): {
+export function openDb(
+  path: string,
+  migrationsFolder = MIGRATIONS,
+): {
   db: Db
   query: (sql: string, params: unknown[]) => Record<string, unknown>[]
 } {
@@ -82,17 +85,20 @@ type Params = never[]
  * raw for rows as arrays) and transaction.
  */
 function betterSqlite(sqlite: DatabaseSync) {
-  const begin = (mode: string) => (fn: (...args: unknown[]) => unknown) => (...args: unknown[]) => {
-    sqlite.exec(`begin ${mode}`)
-    try {
-      const result = fn(...args)
-      sqlite.exec("commit")
-      return result
-    } catch (err) {
-      sqlite.exec("rollback")
-      throw err
+  const begin =
+    (mode: string) =>
+    (fn: (...args: unknown[]) => unknown) =>
+    (...args: unknown[]) => {
+      sqlite.exec(`begin ${mode}`)
+      try {
+        const result = fn(...args)
+        sqlite.exec("commit")
+        return result
+      } catch (err) {
+        sqlite.exec("rollback")
+        throw err
+      }
     }
-  }
   return {
     prepare(sql: string) {
       const stmt = sqlite.prepare(sql)
@@ -108,7 +114,10 @@ function betterSqlite(sqlite: DatabaseSync) {
         run: (...p: Params) => stmt.run(...p),
         all: (...p: Params) => stmt.all(...p),
         get: (...p: Params) => stmt.get(...p),
-        raw: () => ({ all: (...p: Params) => raw().all(...p), get: (...p: Params) => raw().get(...p) }),
+        raw: () => ({
+          all: (...p: Params) => raw().all(...p),
+          get: (...p: Params) => raw().get(...p),
+        }),
       }
     },
     transaction: (fn: (...args: unknown[]) => unknown) => ({

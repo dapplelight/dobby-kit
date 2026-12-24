@@ -19,3 +19,11 @@ declare module "bun:test" {
 
   export function expect<T>(actual: T): Matchers<T>
 }
+
+declare module "bun" {
+  export function resolveSync(specifier: string, from: string): string
+  export class Transpiler {
+    constructor(options: { loader: "tsx" })
+    scanImports(code: string): { path: string }[]
+  }
+}

@@ -24,21 +24,21 @@ export function Demo({ lines }: { lines: LogLine[] }) {
 <Tab value="npm">
 
 ```bash
-npm i @dobbykit/ui
+npm i @dobbykit/ui @legendapp/list
 ```
 
 </Tab>
 <Tab value="pnpm">
 
 ```bash
-pnpm add @dobbykit/ui
+pnpm add @dobbykit/ui @legendapp/list
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```bash
-bun add @dobbykit/ui
+bun add @dobbykit/ui @legendapp/list
 ```
 
 </Tab>
@@ -54,7 +54,7 @@ bunx @dobbykit/cli add log-view
 ## Usage
 
 ```tsx
-import { type LogEntry, LogView } from "@dobbykit/ui"
+import { type LogEntry, LogView } from "@dobbykit/ui/components/log-view"
 import { useState } from "react"
 
 const [lines, setLines] = useState<LogEntry[]>([])
@@ -79,7 +79,7 @@ Pass a new, longer array as lines arrive. While the reader is at the bottom, the
   <LogViewPlainDemo />
 
 ```tsx
-import { LogView } from "@dobbykit/ui"
+import { LogView } from "@dobbykit/ui/components/log-view"
 
 <LogView
   lines={["$ bun run build", "Bundled 42 modules in 180ms", "Wrote dist/index.js"]}
