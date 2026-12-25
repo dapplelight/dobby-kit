@@ -5,6 +5,16 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### native (minor), tokens (minor): your own font and theme on the phone
+
+Released in native 1.3.0, tokens 1.1.0.
+
+- native: new `FontProvider`. Every part inside it draws its words in your `fontFamily`; code stays monospace.
+- tokens: new `defineNativeTheme(name, { base, light, dark, radius, fontSize })` in `./native`. Register over `"dobby"` to restyle every part at once.
+- native: `Button`, `HoldButton`, `Tabs` and `TextField` grow with the phone's text size instead of cutting it off.
+- native: a `ListRow` without `onPress` is no longer announced as a button.
+- native: `MoneyAmount` shows ₹12,34,567 in every Indian language. Kannada showed ₹1,234,567, and Bengali and Marathi used their own digits.
+
 ### all packages: docs ship inside each package
 
 Released in native 1.2.1, create-dobby-kit 1.0.4, config 1.0.1, spec 1.0.1, payments 1.0.2, server 1.2.1, ai 1.0.2, tokens 1.0.2, cli 1.0.4, lib 1.3.1, test 1.0.2, ui 1.5.1, mcp 1.0.4, db 1.1.1.
