@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: maintenance mode ends when its end time passes
+
+Released in server 1.2.6.
+
+`maintenanceMode()` now treats a state that is on with an `until` in the past as off, so a stale stored state no longer keeps returning 503.
+
 ### server: phone OTP can limit countries and total codes sent
 
 Released in server 1.2.5.
