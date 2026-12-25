@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: insecureCookie for local Safari sign-in
+
+Released in server 1.2.3.
+
+- `SessionOptions` gains `insecureCookie` (and `appEnv`): omits `Secure` so Safari keeps the cookie on http://localhost. Throws when `appEnv` (else APP_ENV, else NODE_ENV) is production, staging or unset. Ignored with `sameSite: "none"`.
+
 ### create-dobby-kit: new web apps show Dobby Kit's labels as words, not keys
 
 Released in create-dobby-kit 1.0.5.

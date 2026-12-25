@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/cli",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "license": "MIT",
   "description": "dobby-kit add / upgrade: copy Dobby Kit UI components into an app as editable source, and merge upstream changes later.",
   "keywords": [
