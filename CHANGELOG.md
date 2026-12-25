@@ -5,6 +5,13 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: phone OTP can limit countries and total codes sent
+
+Released in server 1.2.5.
+
+- `requestPhoneOtp()` takes `allowedCallingCodes` (for example `["91", "1"]`) and answers `INVALID_PHONE` for any other country, before using any rate-limit slot.
+- New `globalLimit` caps codes sent across all phones and IPs, so rotating IPs and numbers cannot run up your SMS bill. Both options are off by default.
+
 ### server: the passcode sign-in guide limits wrong guesses
 
 Released in server 1.2.4.
