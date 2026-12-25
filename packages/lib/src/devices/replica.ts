@@ -24,6 +24,7 @@ import {
   type Value,
 } from "../sync/index.js"
 import type { SyncDb } from "./db.js"
+import { packRow, unpackRow } from "./rows.js"
 
 export type Fields = Record<string, Value>
 
@@ -122,14 +123,14 @@ export function createReplica(options: {
     )
   const load = (table: string, id: string): Row | null => {
     const [r] = db.exec("SELECT row FROM dk_rows WHERE tbl = ? AND id = ?", table, id)
-    return r ? JSON.parse(r.row) : null
+    return r ? unpackRow(id, r.row) : null
   }
   const save = (table: string, row: Row) =>
     db.exec(
       "INSERT INTO dk_rows VALUES (?, ?, ?) ON CONFLICT (tbl, id) DO UPDATE SET row = excluded.row",
       table,
       row.id,
-      JSON.stringify(row),
+      packRow(row),
     )
   const localId = (table: string, id: string): string =>
     db.exec("SELECT local FROM dk_alias WHERE tbl = ? AND id = ?", table, id)[0]?.local ?? id
@@ -350,7 +351,7 @@ export function createReplica(options: {
       for (const { tbl, id, row } of db.exec("SELECT tbl, id, row FROM dk_rows")) {
         const spec = specs.get(tbl)
         if (!spec) continue
-        const r = JSON.parse(row) as Row
+        const r = unpackRow(id, row)
         const op: RowOp = { t: tbl, id }
         for (const [field, value] of Object.entries(r.fields)) {
           if (spec.guarded?.includes(field)) continue
