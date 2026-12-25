@@ -61,6 +61,7 @@ export {
   type PinThreadComment,
 } from "./pin-comment"
 export { ScreenTile, type ScreenTileProps, type ScreenViewerControls } from "./screen-tile"
+export { FontProvider, type FontProviderProps } from "./text"
 export {
   type TraceBarState,
   type TraceRowState,

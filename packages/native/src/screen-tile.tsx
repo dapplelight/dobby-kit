@@ -24,12 +24,12 @@ import {
   PanResponder,
   Pressable,
   type StyleProp,
-  Text,
   useColorScheme,
   View,
   type ViewStyle,
 } from "react-native"
 import { toNativeProps } from "./native-props"
+import { Text } from "./text"
 
 export type { ScreenDevice, ScreenTheme }
 

@@ -31,13 +31,12 @@ import {
   Platform,
   Pressable,
   type StyleProp,
-  Text,
-  TextInput,
   useColorScheme,
   useWindowDimensions,
   View,
   type ViewStyle,
 } from "react-native"
+import { Text, TextInput } from "./text"
 
 export type { LogEntry, LogLevel, LogLine }
 

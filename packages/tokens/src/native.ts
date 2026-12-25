@@ -13,7 +13,16 @@
 
 import data from "./native-themes.js"
 
-export type ThemeName = keyof typeof data
+/**
+ * Add the names you pass to `defineNativeTheme`, so `theme="mine"` type-checks:
+ *
+ *   declare module "@dobbykit/tokens/native" {
+ *     interface CustomNativeThemes { mine: true }
+ *   }
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: apps add their theme names to it
+export interface CustomNativeThemes {}
+export type ThemeName = keyof typeof data | keyof CustomNativeThemes
 export type Mode = "light" | "dark"
 /** Contract colour names in camelCase (`--color-card-foreground` -> `cardForeground`). */
 export type NativeColors = Record<keyof (typeof data)["dobby"]["light"], string> &
@@ -45,6 +54,33 @@ export type NativeTokens = {
 export const NATIVE_THEMES = data as Record<ThemeName, NativeTokens>
 export const THEME_NAMES = Object.keys(data) as ThemeName[]
 
+export interface NativeThemeInput {
+  /** The theme that fills in whatever is left out. Default "dobby". */
+  base?: ThemeName
+  light?: Partial<NativeColors>
+  dark?: Partial<NativeColors>
+  radius?: Partial<NativeTokens["radius"]>
+  fontSize?: Partial<NativeTokens["fontSize"]>
+}
+
+/**
+ * Register your own theme. Call it once, before the first render:
+ *
+ *   defineNativeTheme("mine", { light: { primary: "#15171b" }, dark: { primary: "#f3f3f5" } })
+ *
+ * Register it as "dobby", the default of every part, to restyle them all with no `theme` prop.
+ */
+export function defineNativeTheme(name: ThemeName, input: NativeThemeInput) {
+  const base = NATIVE_THEMES[input.base ?? "dobby"]
+  NATIVE_THEMES[name] = {
+    ...base,
+    light: { ...base.light, ...input.light } as NativeColors,
+    dark: { ...base.dark, ...input.dark } as NativeColors,
+    radius: { ...base.radius, ...input.radius },
+    fontSize: { ...base.fontSize, ...input.fontSize },
+  }
+}
+
 /**
  * One theme in one mode: `colors` for that mode plus the mode-free scales.
  * `mode` takes what React Native's `useColorScheme()` returns as is: anything
@@ -53,7 +89,7 @@ export const THEME_NAMES = Object.keys(data) as ThemeName[]
 export function nativeTheme(name: ThemeName, scheme?: Mode | "unspecified" | null) {
   const mode: Mode = scheme === "dark" ? "dark" : "light"
   const t = NATIVE_THEMES[name]
-  if (!t) throw new Error(`Unknown theme "${name}". Use ${THEME_NAMES.join(", ")}.`)
+  if (!t) throw new Error(`Unknown theme "${name}". Use ${Object.keys(NATIVE_THEMES).join(", ")}.`)
   return {
     colors: t[mode],
     radius: t.radius,

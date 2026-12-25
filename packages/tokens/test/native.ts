@@ -7,7 +7,13 @@
 import { readFileSync } from "node:fs"
 import { render, themeNames } from "../scripts/gen-native"
 import { ansi, ansiCode, nearest256, RESET } from "../src/ansi"
-import { NATIVE_THEMES, nativeTheme, THEME_NAMES, type ThemeName } from "../src/native"
+import {
+  defineNativeTheme,
+  NATIVE_THEMES,
+  nativeTheme,
+  THEME_NAMES,
+  type ThemeName,
+} from "../src/native"
 
 let pass = 0,
   fail = 0
@@ -102,6 +108,24 @@ try {
   threw = true
 }
 ok("unknown theme throws", threw)
+
+const own = "own-test-theme" as ThemeName
+defineNativeTheme(own, { base: "dobby", light: { primary: "#15171b" }, fontSize: { base: 17 } })
+const mine = nativeTheme(own, "light")
+ok("own theme: my colour wins", mine.colors.primary === "#15171b")
+ok(
+  "own theme: the rest comes from the base",
+  mine.colors.border === nativeTheme("dobby").colors.border,
+)
+ok("own theme: my size wins", mine.fontSize.base === 17 && mine.fontSize.sm > 0)
+ok(
+  "own theme: its dark side is the base's",
+  nativeTheme(own, "dark").colors.primary === nativeTheme("dobby", "dark").colors.primary,
+)
+ok(
+  "own theme: the base is untouched",
+  nativeTheme("dobby").colors.primary !== "#15171b" && nativeTheme("dobby").fontSize.base !== 17,
+)
 
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

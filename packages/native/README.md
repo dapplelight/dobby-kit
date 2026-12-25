@@ -26,7 +26,36 @@ Peer dependencies:
 import { Button, DiffView, HoldButton, PinComment } from "@dobbykit/native"
 ```
 
+## Your font
+
+Every part draws in the phone's own font until you name one. Load it in the app first (with Expo, the `expo-font` config plugin).
+
+```tsx
+import { FontProvider } from "@dobbykit/native"
+
+<FontProvider fontFamily={language === "ta" ? "AnekTamil" : "HankenGrotesk"}>
+  <App />
+</FontProvider>
+```
+
+Code in `LogView`, `DiffView` and `TraceWaterfall` stays monospace.
+
+## Your theme
+
+```tsx
+import { defineNativeTheme } from "@dobbykit/tokens/native"
+
+defineNativeTheme("dobby", {
+  light: { primary: "#15171b", secondary: "#eeeef1" },
+  dark: { primary: "#f3f3f5", secondary: "#25282e" },
+})
+```
+
+Call it once, before the first render. Whatever you leave out comes from `base` (default `"dobby"`). Registering as `"dobby"`, the default of every part, restyles them all; any other name is used through the `theme` prop.
+
 ## Exports
+
+- **Font**: `FontProvider`.
 
 - **Core controls**: `Button`, `Badge`, `Switch`, `Tabs`, `TextField`, `ListRow`, `EmptyState`, `ProgressBar`, `MeterBar`, `BottomSheet`, `Toast`, `Toaster`, `toast`.
 - **Shared-behaviour components**: `HoldButton`, `DiffView`, `LogView`, `CompareSlider`, `PinComment`, `ScreenTile`, `TraceWaterfall`.
