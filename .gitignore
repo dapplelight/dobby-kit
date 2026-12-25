@@ -13,3 +13,5 @@ evals/results/*/runs/
 BACKLOG.md
 docs/audits/
 packages/mcp/src/generated/
+# written by scripts/pack-docs.ts when a package is packed
+packages/*/docs/

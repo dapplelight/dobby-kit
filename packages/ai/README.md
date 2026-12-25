@@ -38,6 +38,9 @@ const { value, meta } = await ai.extract({
 // meta: { provider, model, usage, costUsd, cacheHit, attempts, durationMs }
 ```
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/ai/docs/index.md`.
+
 ## Model choice matters more than anything in this package
 
 Benchmarked through this extractor on real inputs by the first production

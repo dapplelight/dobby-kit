@@ -10,6 +10,7 @@
 
 import { INDEX } from "@dobbykit/mcp/generated"
 import { type PagePlan, planPage } from "@dobbykit/mcp/plan"
+import { KIT_DOCS } from "./hono-cli-notes.js"
 
 export type DescribeTemplate = "web" | "api" | "full"
 export type DescribeTheme = "dobby"
@@ -190,9 +191,10 @@ export function renderAgents(appName: string, d: Described, { run }: Runner): st
     d.template === "api"
       ? "5. No hand-rolled validation or error shapes: use `@dobbykit/server`."
       : "5. No hand-rolled buttons, inputs or fetch wrappers: use the typed client in `src/lib/api.ts`.",
-    "6. To look up a component, theme or convention, add the Dobby Kit MCP server:",
+    `6. ${KIT_DOCS}`,
+    "7. To search across packages, add the Dobby Kit MCP server:",
     "   `claude mcp add dobby-kit -- bunx @dobbykit/mcp`",
-    `7. Run \`${run} lint\`, \`${run} typecheck\` and \`${run} test\` before you finish.`,
+    `8. Run \`${run} lint\`, \`${run} typecheck\` and \`${run} test\` before you finish.`,
     "",
     "If PLAN.md lists no pages, ask for a description of the first page before you build anything.",
   ].join("\n")}\n`

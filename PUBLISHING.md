@@ -13,9 +13,13 @@ so there is no build step in development.
 |---|---|---|
 | `exports` | `./src/index.ts` | `./dist/index.js` + `.d.ts` |
 | cross-package deps | `workspace:*` | real version range |
-| files shipped | — | `dist` only |
+| files shipped | — | `dist`, and `docs` as Markdown |
 
 `prepublishOnly` runs the build, so a stale `dist` cannot be published.
+
+`prepack` runs `scripts/pack-docs.ts`, which writes the docs site's pages for
+that package into its `docs/` folder (gitignored). A docs-only change reaches npm
+with the package's next version.
 
 ## Scope
 

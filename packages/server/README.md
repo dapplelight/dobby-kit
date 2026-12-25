@@ -3,6 +3,9 @@
 Backend primitives. Auth first, because the audit found it was the most
 duplicated concern with no shared implementation.
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/server/docs/index.md`.
+
 ## What the audit actually found
 
 `STARTER-KIT-AUDIT.md` §9 claimed "6 products, 6 auth implementations, zero

@@ -102,7 +102,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.search.json",
     "test": "bun run test/platform.ts && bun run test/smoke.ts && bun run test/storage.ts && bun run test/session.ts && bun run test/sync.ts && bun run test/offline.ts && bun run test/format.ts && bun run test/date.ts && bun run test/date-only.ts America/Los_Angeles && bun run test/date-only.ts Asia/Kolkata && bun run test/analytics.ts && bun run test/telemetry.ts && bun run test/form.ts && bun run test/copy.ts && bun run test/crypto.ts && bun run test/webhooks.ts && bun run test/stream.ts && bun run test/devices.ts && bun test test/search",
     "build": "tsc -p tsconfig.build.json",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "prepack": "bun run ../../scripts/pack-docs.ts lib"
   },
   "peerDependencies": {
     "@tanstack/react-query": ">=5.0.0",
@@ -129,6 +130,7 @@
     "access": "public"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ]
 }

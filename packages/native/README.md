@@ -4,6 +4,9 @@ React Native components built on Dobby Kit's shared behaviour definitions (`@dob
 
 Part of [Dobby Kit](https://github.com/dapplelight/dobby-kit).
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/native/docs/index.md`.
+
 ## Install
 
 ```bash

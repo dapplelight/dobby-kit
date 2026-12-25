@@ -79,7 +79,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "bun run test/extract.ts && bun run test/jev.ts && bun run test/sdk.ts && bun run test/otel.ts",
     "build": "tsc -p tsconfig.build.json",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "prepack": "bun run ../../scripts/pack-docs.ts ai"
   },
   "peerDependencies": {
     "@dobbykit/lib": "^1.0.0",
@@ -111,6 +112,7 @@
     "access": "public"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ]
 }

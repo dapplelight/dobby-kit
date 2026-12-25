@@ -57,7 +57,7 @@ try {
   )
 
   for (const p of ["lib", "tokens"]) {
-    const tgz = (await $`npm pack ${ROOT}/packages/${p}`.cwd(DIR).quiet()).text().trim()
+    const tgz = (await $`npm pack --silent ${ROOT}/packages/${p}`.cwd(DIR).quiet()).text().trim()
     pkg = pkg.replace(new RegExp(`("@dobbykit/${p}": )"[^"]+"`), `$1"file:./${tgz}"`)
   }
   writeFileSync(pkgPath, pkg)

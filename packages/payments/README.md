@@ -27,6 +27,9 @@ user bought, and are they subscribed", in your own backend.
 | `@dobbykit/payments/upi` | `upiIntent`: `upi://pay` links and QR payloads |
 | `@dobbykit/payments/gst` | GSTIN validation, `gstInvoice`, `renderGstInvoiceHtml`, invoice numbers, amounts in words |
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/payments/docs/index.md`.
+
 ## Capability matrix
 
 | | razorpay | stripe | cashfree | phonepe | payu | paddle | lemonsqueezy | paypal | hyperswitch | dodo | appstore | googleplay |

@@ -7,6 +7,9 @@ instead of carrying a hand-copied one that drifts.
 bun add -d @dobbykit/config @biomejs/biome typescript
 ```
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/config/docs/index.md`.
+
 ## Biome
 
 ```json

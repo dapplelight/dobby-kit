@@ -2,6 +2,9 @@
 
 Client primitives. The API layer, because six products hand-rolled one.
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/lib/docs/index.md`.
+
 ## What the audit found
 
 `lib/api.ts` or `services/api.ts` existed in six families. None shared an error

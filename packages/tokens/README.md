@@ -8,6 +8,9 @@ that defines the variables in the
 [theme contract](https://github.com/dapplelight/dobby-kit/blob/main/packages/tokens/CONTRACT.md).
 Docs: https://dobbykit.dapplelight.in/
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/tokens/docs/index.md`.
+
 ## Themes
 
 | File | Look |
