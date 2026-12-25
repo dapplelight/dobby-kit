@@ -92,6 +92,19 @@ export type PhoneOtpOptions = {
    */
   perUnknownIp?: { max: number; windowSeconds: number }
   /**
+   * Only send to these countries, as calling codes without the `+`
+   * (`["91", "1"]`). Calling codes never prefix each other, so a prefix match
+   * is exact. Unset allows every country; set it so rotating IPs cannot make
+   * you pay for SMS to far-away premium routes.
+   */
+  allowedCallingCodes?: string[]
+  /**
+   * Codes sent in total, across all phones and IPs: a spend ceiling when an
+   * attacker rotates IPs and numbers. Unset means no global cap. Requests the
+   * per-IP or per-phone limit refuses do not use a slot.
+   */
+  globalLimit?: { max: number; windowSeconds: number }
+  /**
    * Verifies per IP, so one address cannot spread guesses across many
    * numbers. Every verify uses a slot, successful ones too (the count is taken
    * before the code is checked, so a parallel burst cannot get past it).
@@ -107,7 +120,7 @@ export type PhoneOtpOptions = {
 
 export type OtpRequestResult =
   | { ok: true; phone: string; expiresInSeconds: number }
-  | { ok: false; code: "INVALID_PHONE" }
+  | { ok: false; code: "INVALID_PHONE" | "COUNTRY_NOT_ALLOWED" }
   | { ok: false; code: "RATE_LIMITED"; retryAfterSeconds: number }
 
 export type OtpVerifyResult =
@@ -145,6 +158,8 @@ export async function requestPhoneOtp(
 ): Promise<OtpRequestResult> {
   const phone = normalizePhone(input.phone)
   if (!phone) return { ok: false, code: "INVALID_PHONE" }
+  if (opts.allowedCallingCodes && !opts.allowedCallingCodes.some((c) => phone.startsWith(`+${c}`)))
+    return { ok: false, code: "COUNTRY_NOT_ALLOWED" }
   const perIp = opts.perIp ?? { max: 10, windowSeconds: 3600 }
   const perPhone = opts.perPhone ?? { max: 3, windowSeconds: 900 }
   // IP first, so a sprayer burns its own bucket before any phone's.
@@ -161,6 +176,15 @@ export async function requestPhoneOtp(
   )
   if (!phoneHit.ok)
     return { ok: false, code: "RATE_LIMITED", retryAfterSeconds: phoneHit.resetSeconds }
+  if (opts.globalLimit) {
+    const g = await opts.rateLimit.hit(
+      "otp-global",
+      "all",
+      opts.globalLimit.max,
+      opts.globalLimit.windowSeconds,
+    )
+    if (!g.ok) return { ok: false, code: "RATE_LIMITED", retryAfterSeconds: g.resetSeconds }
+  }
 
   const ttl = opts.ttlSeconds ?? 300
   const code = randomCode(opts.codeLength ?? 6)
