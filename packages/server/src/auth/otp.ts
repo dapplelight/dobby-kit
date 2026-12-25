@@ -92,7 +92,7 @@ export type PhoneOtpOptions = {
    */
   perUnknownIp?: { max: number; windowSeconds: number }
   /**
-   * Only send to these countries, as calling codes without the `+`
+   * Only send to these countries (others get INVALID_PHONE), as calling codes without the `+`
    * (`["91", "1"]`). Calling codes never prefix each other, so a prefix match
    * is exact. Unset allows every country; set it so rotating IPs cannot make
    * you pay for SMS to far-away premium routes.
@@ -120,7 +120,7 @@ export type PhoneOtpOptions = {
 
 export type OtpRequestResult =
   | { ok: true; phone: string; expiresInSeconds: number }
-  | { ok: false; code: "INVALID_PHONE" | "COUNTRY_NOT_ALLOWED" }
+  | { ok: false; code: "INVALID_PHONE" }
   | { ok: false; code: "RATE_LIMITED"; retryAfterSeconds: number }
 
 export type OtpVerifyResult =
@@ -159,7 +159,7 @@ export async function requestPhoneOtp(
   const phone = normalizePhone(input.phone)
   if (!phone) return { ok: false, code: "INVALID_PHONE" }
   if (opts.allowedCallingCodes && !opts.allowedCallingCodes.some((c) => phone.startsWith(`+${c}`)))
-    return { ok: false, code: "COUNTRY_NOT_ALLOWED" }
+    return { ok: false, code: "INVALID_PHONE" }
   const perIp = opts.perIp ?? { max: 10, windowSeconds: 3600 }
   const perPhone = opts.perPhone ?? { max: 3, windowSeconds: 900 }
   // IP first, so a sprayer burns its own bucket before any phone's.
