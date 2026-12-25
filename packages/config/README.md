@@ -116,9 +116,17 @@ Surveyed 2026-09-24, read-only. Adopting the preset means deciding each row.
 | CSS | Tailwind directives parsed | CSS lint + format **off**, `*.css` excluded | Tailwind directives parsed, `noImportantStyles` off |
 | Extras | — | `noArrayIndexKey`, `noNonNullAssertion`, `noAutofocus`, `useButtonType` warn; four a11y rules off; `useNodejsImportProtocol` off; `globals: ["process"]` | `noConsole` off, but `error` in `apps/api` |
 
-**app-b on semicolons:** extending the preset reformats every file.
-Either run `biome check --write` once in its own commit, or keep
-`"javascript": { "formatter": { "semicolons": "always" } }` in its biome.json.
+**Decision (semicolons):** the preset stays `asNeeded`; it is the house style
+and changing it would reformat every Dobby Kit app. app-b keeps
+`"javascript": { "formatter": { "semicolons": "always" } }` in its biome.json
+(your settings win over the preset's), so adopting the preset costs it no
+reformat commit. An app that wants the house style instead runs
+`biome check --write` once, in its own commit.
+
+**Decision (unused code):** the preset sets no rule for unused imports or
+variables; Biome's recommended defaults apply (organize imports removes unused
+imports on `--write`). app-b keeps its `error` level for both in its own
+biome.json; the preset does not raise it for every app.
 
 ### TypeScript
 
