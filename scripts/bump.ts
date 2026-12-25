@@ -188,18 +188,19 @@ if (import.meta.main) {
   const known = packages(ROOT)
   const wanted = new Map<string, Level>()
   const bad: string[] = []
-  const repeats = new Set(
-    pending(ROOT)
-      .filter((f) => !f.fresh.length)
-      .map((f) => f.file),
-  )
+  const fresh = new Map(pending(ROOT).map((f) => [f.file, f.fresh]))
   for (const { file, heading } of headings(ROOT)) {
-    const { pkgs, unknown } = named(heading, known)
-    if (unknown.length || !pkgs.size)
+    const { pkgs: first, unknown } = named(heading, known)
+    if (unknown.length || !first.size)
       bad.push(
         `.changes/${file}: ${unknown.length ? `unknown ${unknown.join(", ")}` : "names no package"}`,
       )
-    if (repeats.has(file)) continue // already released: changes.ts only deletes it
+    // Only entries not already under Unreleased count, each by its own heading;
+    // a fully repeated fragment is already released: changes.ts only deletes it.
+    const pkgs = new Map<string, Level>()
+    for (const b of fresh.get(file) ?? [])
+      if (b.startsWith("### "))
+        for (const [k, l] of named(b.split("\n")[0] ?? "", known).pkgs) pkgs.set(k, l)
     for (const [k, l] of pkgs) {
       const prev = wanted.get(k)
       if (!prev || RANK[l] > RANK[prev]) wanted.set(k, l)
