@@ -111,14 +111,20 @@ try {
   )
   frag("again.md", "### kit-db: ledger\n\n- x\n")
   frag("new.md", "### kit-server: another fix\n\n- s\n")
+  // old entry first, new entry second: only the new entry's package bumps
+  frag("mixed.md", "### kit-db: ledger\n\n- x\n\n### kit-ui: fresh\n\n- m\n")
   git("add", "-A")
   git("commit", "-q", "-m", "chore: release, fold changelog fragments, regenerate API.md [skip ci]")
   const dbBefore = version("db")
+  const uiBefore = version("ui")
   const rerun = spawnSync("bun", [join(ROOT, "scripts/bump.ts")], {
     env: {
       ...process.env,
       CHANGES_ROOT: tmp,
-      BUMP_PUBLISHED: JSON.stringify({ "@dobbykit/server": [version("server")] }),
+      BUMP_PUBLISHED: JSON.stringify({
+        "@dobbykit/server": [version("server")],
+        "@dobbykit/ui": [version("ui")],
+      }),
     },
     encoding: "utf8",
   })
@@ -126,11 +132,12 @@ try {
     "a repeated fragment bumps nothing, a new one still does",
     rerun.status === 0 && version("db") === dbBefore && version("server") === "0.6.3",
   )
+  ok("a mixed fragment bumps only its new entry's package", version("ui") !== uiBefore)
 
   // mcp and cli carry the other packages inside them.
   pkg("mcp", "@dobbykit/mcp", "1.0.1")
   pkg("cli", "@dobbykit/cli", "1.0.1")
-  for (const f of ["again", "new"]) rmSync(join(tmp, ".changes", `${f}.md`))
+  for (const f of ["again", "new", "mixed"]) rmSync(join(tmp, ".changes", `${f}.md`))
   git("add", "-A")
   git("commit", "-q", "-m", "chore: release, fold changelog fragments, regenerate API.md [skip ci]")
   frag("i.md", "### test: only a private package\n\n- p\n")
