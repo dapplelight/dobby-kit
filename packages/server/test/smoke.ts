@@ -64,6 +64,32 @@ ok(
 )
 ok("cookie roundtrip", readSessionCookie(`other=x; ${c.split(";")[0]}`, opts) === t)
 ok("clearCookie Max-Age=0", clearCookie(opts).includes("Max-Age=0"))
+const lax = { ...opts, sameSite: "lax" as const }
+ok("Secure by default", sessionCookie(t, lax).includes("Secure"))
+ok(
+  "insecureCookie omits Secure",
+  !sessionCookie(t, { ...lax, insecureCookie: true }).includes("Secure"),
+)
+ok(
+  "insecureCookie omits Secure on clear",
+  !clearCookie({ ...lax, insecureCookie: true }).includes("Secure"),
+)
+ok(
+  "insecureCookie keeps Secure for SameSite=None",
+  sessionCookie(t, { ...opts, insecureCookie: true }).includes("Secure"),
+)
+for (const appEnv of ["production", "staging"])
+  ok(
+    `insecureCookie throws in ${appEnv}`,
+    (() => {
+      try {
+        sessionCookie(t, { ...lax, insecureCookie: true, appEnv })
+        return false
+      } catch {
+        return true
+      }
+    })(),
+  )
 ok("domain honoured", sessionCookie(t, { ...opts, domain: ".ex.com" }).includes("Domain=.ex.com"))
 
 // timing safe
