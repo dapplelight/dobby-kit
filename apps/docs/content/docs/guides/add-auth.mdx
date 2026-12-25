@@ -29,12 +29,17 @@ export const sessionOptions = (env: AuthEnv): SessionOptions => ({
 ```ts title="src/server/routes/auth.ts"
 import { verifyPasscode } from "@dobbykit/server/auth/passcode"
 import { issueSession, sessionCookie } from "@dobbykit/server/auth/session"
+import { rateLimit } from "@dobbykit/server/middleware/rate-limit"
 import { Hono } from "hono"
 import { type AuthEnv, sessionOptions } from "../session"
 
 export const auth = new Hono<{ Bindings: AuthEnv }>()
 
-auth.post("/sign-in", async (c) => {
+// A passcode can be guessed forever without this: 5 tries per 15 minutes per client, then 429.
+// memoryStore (the default) counts per isolate; pass `store` (KV or Durable Object) to count globally.
+const signInLimit = rateLimit({ scope: "sign-in", max: 5, windowSeconds: 900, trust: "cloudflare", failOpen: false })
+
+auth.post("/sign-in", signInLimit, async (c) => {
   const { passcode } = await c.req.json()
   if (!(await verifyPasscode(passcode, c.env.PASSCODE_HASH))) return c.json({ error: "Wrong passcode" }, 401)
   const opts = sessionOptions(c.env)

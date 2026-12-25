@@ -66,6 +66,8 @@ if (!(await verifyPasscode(body.passcode, env.PASSCODE_HASH))) return c.json({ e
 c.header("Set-Cookie", sessionCookie(await issueSession(opts), opts))
 ```
 
+Put `rateLimit({ scope: "sign-in", max: 5, windowSeconds: 900, trust: "cloudflare", failOpen: false })` in front of the route, or the passcode can be guessed without limit.
+
 Generate the stored hash offline and put it in a secret — never the passcode:
 ```ts
 await hashPasscode("your-passcode")  // -> "a1b2…:c3d4…"
