@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite"
-import { describe, expect, test } from "bun:test"
+import { describe, expect, setSystemTime, spyOn, test } from "bun:test"
 import { createHmac } from "node:crypto"
 import { paymentTools } from "../src/agent"
 import { isPaymentsError, PaymentsError } from "../src/errors"
@@ -360,6 +360,81 @@ for (const [name, make] of [
       expect(await payments.processInbox()).toEqual({ processed: 2, failed: 0 })
       expect((await db.getPayment("razorpay", "pay_B"))?.status).toBe("captured")
       expect(await payments.processInbox()).toEqual({ processed: 0, failed: 0 })
+    })
+
+    test("at the same timestamp, re-applying the earlier event keeps the later one's status", async () => {
+      // Arrival gaps: a real one, and none (both stored in the same millisecond).
+      for (const gap of [5, 0]) {
+        const db = make()
+        const broken = new Set<string>()
+        const payments = createPayments({
+          gateways: [
+            razorpay({
+              keyId: "k",
+              keySecret: "s",
+              webhookSecret: SECRET,
+              fetch: fakeFetch({}).fetch,
+            }),
+          ],
+          db,
+          onEvent: (e) => {
+            if (broken.has(e.id)) throw new Error("not yet")
+          },
+        })
+        const status = async (id: string) => (await db.getPayment("razorpay", id))?.status
+        const pay = (id: string) => ({ id, amount: 1000, currency: "INR" })
+        setSystemTime(1_800_000_000_000)
+        const later = () => setSystemTime(Date.now() + gap)
+        try {
+          // replay(): by hand, on an event already applied.
+          await payments.receive("razorpay", rzpHook("payment.failed", pay("p1"), "z1", 100))
+          later()
+          await payments.receive("razorpay", rzpHook("payment.authorized", pay("p1"), "a1", 100))
+          expect(await status("p1")).toBe("authorized")
+          expect(await payments.replay("razorpay", "z1")).toBe(true)
+          expect(await status("p1")).toBe("authorized")
+
+          // processInbox(): the automatic retry of an event whose handler threw.
+          broken.add("z2")
+          await payments.receive("razorpay", rzpHook("payment.failed", pay("p2"), "z2", 100))
+          later()
+          await payments.receive("razorpay", rzpHook("payment.authorized", pay("p2"), "a2", 100))
+          broken.clear()
+          expect(await payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+          expect(await status("p2")).toBe("authorized")
+        } finally {
+          setSystemTime()
+        }
+      }
+    })
+
+    test("at the same timestamp, a later event whose first try never saved still wins on retry", async () => {
+      const db = make()
+      const payments = createPayments({
+        gateways: [
+          razorpay({
+            keyId: "k",
+            keySecret: "s",
+            webhookSecret: SECRET,
+            fetch: fakeFetch({}).fetch,
+          }),
+        ],
+        db,
+      })
+      const pay = { id: "p3", amount: 1000, currency: "INR" }
+      setSystemTime(1_800_000_000_000)
+      try {
+        await payments.receive("razorpay", rzpHook("payment.failed", pay, "z3", 100))
+        setSystemTime(1_800_000_000_005)
+        const save = spyOn(db, "savePayment").mockRejectedValueOnce(new Error("db down"))
+        await payments.receive("razorpay", rzpHook("payment.authorized", pay, "a3", 100))
+        save.mockRestore()
+        expect((await db.getPayment("razorpay", "p3"))?.status).toBe("failed")
+        expect(await payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+        expect((await db.getPayment("razorpay", "p3"))?.status).toBe("authorized")
+      } finally {
+        setSystemTime()
+      }
     })
 
     test("processInbox retries failed events, behind ones tried fewer times", async () => {
