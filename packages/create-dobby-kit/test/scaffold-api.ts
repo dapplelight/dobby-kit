@@ -106,13 +106,13 @@ const ok = (n: string, c: boolean, d = "") => {
 async function installLocal(dir: string, withAi = false) {
   // Point the dependency at the tarball before the first install: a bumped
   // version is not on npm until the release runs.
-  const tgz = (await $`npm pack ${ROOT}/packages/server`.cwd(dir).quiet()).text().trim()
+  const tgz = (await $`npm pack --silent ${ROOT}/packages/server`.cwd(dir).quiet()).text().trim()
   const pkgPath = join(dir, "package.json")
   const pkg = readFileSync(pkgPath, "utf8")
   writeFileSync(pkgPath, pkg.replace(/("@dobbykit\/server": )"[^"]+"/, `$1"file:./${tgz}"`))
   if (withAi) {
-    const ai = (await $`npm pack ${ROOT}/packages/ai`.cwd(dir).quiet()).text().trim()
-    const lib = (await $`npm pack ${ROOT}/packages/lib`.cwd(dir).quiet()).text().trim()
+    const ai = (await $`npm pack --silent ${ROOT}/packages/ai`.cwd(dir).quiet()).text().trim()
+    const lib = (await $`npm pack --silent ${ROOT}/packages/lib`.cwd(dir).quiet()).text().trim()
     const json = JSON.parse(readFileSync(pkgPath, "utf8"))
     json.dependencies["@dobbykit/ai"] = `file:./${ai}`
     json.dependencies["@dobbykit/lib"] = `file:./${lib}` // ai's peer

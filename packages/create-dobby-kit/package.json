@@ -35,7 +35,8 @@
     "template-desktop",
     "template-mobile",
     "base",
-    "parts"
+    "parts",
+    "docs"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
@@ -43,7 +44,8 @@
     "test:parts": "bun run test/scaffold-parts.ts",
     "test:mix": "bun run test/scaffold-mix.ts",
     "test:pm": "bun run test/scaffold-pm.ts",
-    "test:runtime": "bun run test/scaffold-runtime.ts"
+    "test:runtime": "bun run test/scaffold-runtime.ts",
+    "prepack": "bun run ../../scripts/pack-docs.ts create-dobby-kit"
   },
   "dependencies": {
     "@clack/prompts": "1.8.1",

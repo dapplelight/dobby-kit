@@ -6,6 +6,9 @@ The wire contract of [Dobby Kit](https://github.com/dapplelight/dobby-kit) as Zo
 bun add @dobbykit/spec
 ```
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/spec/docs/index.md`.
+
 Generated, versioned JSON files in `schemas/`:
 
 - `error-envelope.schema.json`

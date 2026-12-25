@@ -38,6 +38,8 @@ jobs:
       # Prose like "<reason>" or a bare {total} breaks the docs build.
       - run: bun run scripts/check-mdx.test.ts
       - run: bun run scripts/check-mdx.ts
+      # Every docs page must convert to the Markdown that ships in the packages.
+      - run: bun run scripts/pack-docs.test.ts
       # Every ts/tsx block in the docs must show its imports.
       - run: bun run scripts/check-snippets.test.ts
       - run: bun run scripts/check-snippets.ts

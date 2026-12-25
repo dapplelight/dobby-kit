@@ -38,14 +38,16 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "scripts": {
     "test": "bun run test/themes.ts && bun run test/contrast.ts && bun run test/builder.ts && bun run test/native.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "build": "rm -rf dist && mkdir -p dist && cp -R src/themes src/base.css dist/ && tsc -p tsconfig.build.json",
     "prepublishOnly": "bun run build",
-    "gen:native": "bun run scripts/gen-native.ts"
+    "gen:native": "bun run scripts/gen-native.ts",
+    "prepack": "bun run ../../scripts/pack-docs.ts tokens"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

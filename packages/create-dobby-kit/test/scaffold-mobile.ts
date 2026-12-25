@@ -42,7 +42,7 @@ async function installFromPacks(dir: string) {
     const name = `@dobbykit/${p}`
     const field = ["dependencies", "devDependencies"].find((k) => pkg[k]?.[name])
     if (!field) continue
-    const tgz = (await $`npm pack ${ROOT}/packages/${p}`.cwd(dir).quiet()).text().trim()
+    const tgz = (await $`npm pack --silent ${ROOT}/packages/${p}`.cwd(dir).quiet()).text().trim()
     pkg[field][name] = `file:./${tgz}`
   }
   writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`)

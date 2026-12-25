@@ -9,6 +9,9 @@ Run it with `bunx @dobbykit/cli` from your app's root; it needs
 [Bun](https://bun.sh). It copies the kit-ui it was built with, so use
 `bunx @dobbykit/cli@latest` when you want the newest components.
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/cli/docs/index.md`.
+
 ## Add a component
 
 ```bash

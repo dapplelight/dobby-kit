@@ -26,7 +26,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun run test/config.ts"
+    "test": "bun run test/config.ts",
+    "prepack": "bun run ../../scripts/pack-docs.ts config"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
@@ -38,6 +39,7 @@
   },
   "files": [
     "biome.json",
-    "tsconfig"
+    "tsconfig",
+    "docs"
   ]
 }

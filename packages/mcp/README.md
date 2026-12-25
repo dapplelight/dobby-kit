@@ -10,6 +10,9 @@ Everything it answers comes from an index built from this repo when the
 package is built, and that index ships inside the package. It makes no network
 calls and cannot fall behind the version it was built with.
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/mcp/docs/index.md`.
+
 ## Install
 
 Published on npm as `@dobbykit/mcp`. The server runs on Node 20+ or

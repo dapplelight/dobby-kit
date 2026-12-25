@@ -44,7 +44,8 @@
     "typecheck": "bun run gen && tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "bun run gen && bun run test/checks.ts && bun run test/plan.ts && bun run test/e2e.ts",
     "build": "bun run gen && rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/bin.js",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "prepack": "bun run ../../scripts/pack-docs.ts mcp"
   },
   "dependencies": {
     "@dobbykit/server": "^1.0.0"
@@ -64,6 +65,7 @@
     "access": "public"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ]
 }

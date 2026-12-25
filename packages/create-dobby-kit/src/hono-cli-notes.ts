@@ -1,3 +1,7 @@
+/** Where an agent finds docs that match the installed packages. In every AGENTS.md the scaffolder writes. */
+export const KIT_DOCS =
+  "Before you use a Dobby Kit package, read its docs for the installed version: `node_modules/@dobbykit/<package>/docs/index.md`."
+
 /** The AGENTS.md block `hono agent-init` writes, for an app whose API entry is `app`. kit-mcp's index reads it too. */
 export function honoCliNotes(app: string, x: string, dir: string): string {
   const from = dir ? ` From \`${dir}/\`:` : ""

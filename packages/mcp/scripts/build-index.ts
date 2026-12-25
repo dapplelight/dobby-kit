@@ -20,7 +20,7 @@
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
-import { honoCliNotes } from "../../create-dobby-kit/src/hono-cli-notes.js"
+import { honoCliNotes, KIT_DOCS } from "../../create-dobby-kit/src/hono-cli-notes.js"
 import type {
   ComponentInfo,
   CvaInfo,
@@ -1576,12 +1576,12 @@ const scaffold: DobbyKitIndex["scaffold"] = {
     devDependencies: { ...objectConst("DEV_DEPS"), ...objectConst("PWA_DEV_DEPS") },
   } satisfies ScaffoldTemplate,
   api: {
-    // AGENTS.md: the Hono CLI notes create-dobby-kit appends (default target, bun, no subfolder).
+    // AGENTS.md: the docs pointer and Hono CLI notes create-dobby-kit writes (default target, bun, no subfolder).
     files: [
       ...templateFiles("packages/create-dobby-kit/template-api", "cloudflare"),
       {
         path: "AGENTS.md",
-        content: `# __APP_NAME__\n\n${honoCliNotes("src/hono-cli.ts", "bunx", "")}`,
+        content: `# __APP_NAME__\n\n${KIT_DOCS}\n\n${honoCliNotes("src/hono-cli.ts", "bunx", "")}`,
       },
     ].sort((a, b) => a.path.localeCompare(b.path)),
     scripts: scripts("api"),

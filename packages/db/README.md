@@ -35,6 +35,9 @@ and updates are `InferSelectModel`/`InferInsertModel` of the table you pass.
 
 Published on npm as `@dobbykit/db`.
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/db/docs/index.md`.
+
 ## Quick start
 
 ### Cloudflare D1

@@ -110,7 +110,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "bun test",
     "build": "tsc -p tsconfig.build.json",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "prepack": "bun run ../../scripts/pack-docs.ts payments"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",
@@ -122,6 +123,7 @@
     "access": "public"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ]
 }

@@ -32,6 +32,8 @@ which Yarn does not install on its own. Deno 2 installs and runs the
 `bun run test:pm` scaffolds the full starter and the web platform with each
 manager installed on the machine, installs, typechecks and builds.
 
+Docs for this version ship inside the package, in `docs/index.md`.
+
 ## Which platform
 
 `--platform` defaults to `web`. `--template` is its old name and still works;

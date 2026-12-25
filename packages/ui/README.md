@@ -9,6 +9,9 @@ Swap the theme file and every component changes; no component is edited.
 Part of [Dobby Kit](https://github.com/dapplelight/dobby-kit). Docs:
 https://dobbykit.dapplelight.in/
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/ui/docs/index.md`.
+
 ## Install
 
 ```bash

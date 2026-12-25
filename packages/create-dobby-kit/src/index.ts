@@ -38,7 +38,7 @@ import {
   type StarterName,
 } from "./compose.js"
 import { appId, DESKTOP_PKG } from "./desktop.js"
-import { honoCliNotes } from "./hono-cli-notes.js"
+import { honoCliNotes, KIT_DOCS } from "./hono-cli-notes.js"
 import { MOBILE_PKG, MOBILE_PMS } from "./mobile.js"
 import {
   answer,
@@ -988,7 +988,9 @@ async function main() {
     .find((f) => existsSync(f))
   if (honoEntry) {
     const agents = join(dest, "AGENTS.md")
-    const before = existsSync(agents) ? `${await readFile(agents, "utf8")}\n` : `# ${appName}\n\n`
+    const before = existsSync(agents)
+      ? `${await readFile(agents, "utf8")}\n`
+      : `# ${appName}\n\n${KIT_DOCS}\n\n`
     const bun = (template === "api" ? target : runtime) === "bun"
     // Hono CLI bundles the entry with esbuild, which leaves bun:sqlite unresolved.
     const flags = bun ? ` --runtime bun${composed ? " -e bun:sqlite" : ""}` : ""

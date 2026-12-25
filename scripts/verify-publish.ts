@@ -99,6 +99,8 @@ const missing: string[] = []
 for (const p of PKGS) {
   const dir = `${TMP}/node_modules/@dobbykit/${p}`
   const { exports = {}, bin = {} } = await Bun.file(`${dir}/package.json`).json()
+  if (!(await Bun.file(`${dir}/docs/index.md`).exists()))
+    missing.push(`@dobbykit/${p} docs/index.md (its prepack script writes it)`)
   for (const [cmd, f] of Object.entries(bin as Record<string, string>)) {
     if (!(await Bun.file(`${dir}/${f}`).exists())) missing.push(`@dobbykit/${p} bin ${cmd} -> ${f}`)
   }

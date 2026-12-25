@@ -27,13 +27,15 @@
     "access": "public"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "scripts": {
     "build": "(test -f ../tokens/dist/theme.js || bun run --cwd ../tokens build) && (test -f ../spec/dist/conformance.js || bun run --cwd ../spec build) && rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/index.js && bun run src/build.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "bun run build && bun run test/cli.ts && bun run test/modules.ts && bun run test/conformance.ts && bun run test/check.ts && bun run test/tty.ts",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "prepack": "bun run ../../scripts/pack-docs.ts cli"
   },
   "dependencies": {
     "@clack/prompts": "1.8.1",
