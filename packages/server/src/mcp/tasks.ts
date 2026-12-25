@@ -56,7 +56,8 @@ export type TaskSettle =
 /**
  * Where tasks live between requests. Every request may land on a different
  * instance, so on Workers or behind a load balancer this must be shared
- * storage (KV, a Durable Object, a database); `memoryTaskStore` is one process.
+ * storage (`kvTaskStore`, a Durable Object, a database); `memoryTaskStore` is
+ * one process.
  */
 export type TaskStore = {
   /** Store a new task. `tools/call` answers only after this resolves, so a `tasks/get` for it finds it. */
@@ -95,6 +96,75 @@ export function memoryTaskStore(now: () => number = Date.now): TaskStore {
       tasks.set(taskId, next)
       return next
     },
+  }
+}
+
+/** The key-value calls `kvTaskStore` makes. A Workers KV binding fits as it is. */
+export type TaskKv = {
+  get(key: string): Promise<string | null>
+  /** `expirationTtl` is in seconds. */
+  put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>
+  delete?(key: string): Promise<void>
+}
+
+export type KvTaskStoreOptions = {
+  /** Put before every task id. Default "mcp:task:". */
+  prefix?: string
+  now?: () => number
+}
+
+const KV_MIN_TTL_SECONDS = 60 // Workers KV refuses less
+const KV_RETRY_MS = 1100 // Workers KV refuses a second write to one key within a second
+
+/**
+ * Tasks in a key-value store, shared between instances.
+ *
+ *   const tasks = { store: kvTaskStore(env.TASKS) }
+ *
+ * ponytail: `settle` reads, checks, then writes, because KV has no conditional
+ * write, so a cancel and a finish landing together can both win and the last
+ * write stays. Workers KV can also take up to 60 seconds to show a change in
+ * another location. Where either matters, implement `TaskStore` on a Durable
+ * Object or a database.
+ */
+export function kvTaskStore(kv: TaskKv, opts: KvTaskStoreOptions = {}): TaskStore {
+  const { prefix = "mcp:task:", now = Date.now } = opts
+  const leftMs = (t: TaskRecord) =>
+    t.ttlMs === null ? Number.POSITIVE_INFINITY : Date.parse(t.createdAt) + t.ttlMs - now()
+  const write = (t: TaskRecord) =>
+    kv.put(
+      prefix + t.taskId,
+      JSON.stringify(t),
+      t.ttlMs === null
+        ? undefined
+        : { expirationTtl: Math.max(KV_MIN_TTL_SECONDS, Math.ceil(leftMs(t) / 1000)) },
+    )
+  const get = async (taskId: string): Promise<TaskRecord | undefined> => {
+    const raw = await kv.get(prefix + taskId)
+    if (!raw) return undefined
+    const t = JSON.parse(raw) as TaskRecord
+    if (leftMs(t) > 0) return t
+    await kv.delete?.(prefix + taskId).catch(() => {}) // the store's own expiry gets it otherwise
+    return undefined
+  }
+  const settle = async (taskId: string, end: TaskSettle): Promise<TaskRecord | undefined> => {
+    const t = await get(taskId)
+    if (!t || (t.status !== "working" && t.status !== "input_required")) return undefined
+    const next: TaskRecord = { ...t, ...end, lastUpdatedAt: new Date(now()).toISOString() }
+    await write(next)
+    return next
+  }
+  return {
+    create: write,
+    get,
+    // A tool that ends within a second of `create` hits KV's write limit, and
+    // its task would read "working" until it expired. Once more, from the
+    // read: a cancel may have landed while waiting.
+    settle: (taskId, end) =>
+      settle(taskId, end).catch(async () => {
+        await new Promise((resolve) => setTimeout(resolve, KV_RETRY_MS))
+        return settle(taskId, end)
+      }),
   }
 }
 
