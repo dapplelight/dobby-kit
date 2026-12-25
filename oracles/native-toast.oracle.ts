@@ -10,6 +10,7 @@
  * Authority: `packages/native/src/toast-store.ts`.
  */
 
+import assert from "node:assert/strict"
 import { oracleProperty, pass, violation } from "@tanstack/oracles"
 import fc from "fast-check"
 import { getToasts, subscribeToasts, toast } from "../packages/native/src/toast-store.ts"
@@ -100,8 +101,10 @@ oracleProperty<ToastHistory, ToastHistory, { ok: true }>({
         } else if (a.kind === "dismiss-unknown") {
           toast.dismiss("nonexistent-toast-id")
         } else if (modelIds.length > 0) {
-          const target = modelIds[a.idx % modelIds.length]!
-          modelIds.splice(a.idx % modelIds.length, 1)
+          const index = a.idx % modelIds.length
+          const target = modelIds[index]
+          assert(target !== undefined, "dismiss index must identify a model toast")
+          modelIds.splice(index, 1)
           toast.dismiss(target)
           expectedNotifications++
         }
