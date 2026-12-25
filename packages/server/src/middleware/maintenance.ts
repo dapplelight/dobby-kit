@@ -68,7 +68,9 @@ export function maintenanceMode(opts: MaintenanceOptions): MiddlewareHandler {
     if (paths.some((p) => path === p || path.startsWith(p.endsWith("/") ? p : `${p}/`)))
       return next()
     const state = await read(c)
-    if (!state.on || (opts.allow && (await opts.allow(c)))) return next()
+    // An `until` in the past means maintenance has ended, even if still stored as on.
+    if (!state.on || (state.until && state.until.getTime() <= now())) return next()
+    if (opts.allow && (await opts.allow(c))) return next()
     const until = state.until ? Math.ceil((state.until.getTime() - now()) / 1000) : 0
     c.header("Retry-After", String(until > 0 ? until : (opts.retryAfterSeconds ?? 300)))
     c.header("Cache-Control", "no-store")
