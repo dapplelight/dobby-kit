@@ -225,6 +225,17 @@ for (const c of comps) {
       `## Usage\n\n${live(c) ? `\`\`\`tsx\nimport { ${c.exports.join(", ")} } from "${c.importPath}"\n\`\`\`` : fence}\n\n${api}\n`,
   )
 }
+// Keep generated pages out of git: a sync run (typecheck, build) must not leave
+// untracked files for the next `git add -A` to commit. The file ignores itself.
+writeFileSync(
+  join(compDir, ".gitignore"),
+  `${[
+    ".gitignore",
+    ...readdirSync(compDir).filter(
+      (f) => f.endsWith(".mdx") && readFileSync(join(compDir, f), "utf8").includes(MARK),
+    ),
+  ].join("\n")}\n`,
+)
 const page = (c: Comp) => c.name
 const group = (k: string) => comps.filter((c) => kind(c) === k).map(page)
 writeFileSync(
