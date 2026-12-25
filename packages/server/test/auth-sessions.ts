@@ -486,6 +486,35 @@ ok(
       (await requestPhoneOtp(base, { phone: "nope" })).ok === false,
     )
 
+    // SMS-pumping flood: 500 requests, a fresh IP and a fresh number each,
+    // spread over many countries. Only allowed countries within the global cap send.
+    const cc = ["91", "1", "44", "234", "62", "880", "92", "7", "86", "55"]
+    const flood = (extra: Partial<PhoneOtpOptions>) => {
+      const before = sent.length
+      const o: PhoneOtpOptions = { ...base, rateLimit: kvRateLimitStore(memoryKv()), ...extra }
+      return (async () => {
+        for (let i = 0; i < 500; i++)
+          await requestPhoneOtp(o, {
+            phone: `+${cc[i % cc.length]}${6000000000 + i}`,
+            ip: `203.0.${Math.floor(i / 250)}.${i % 250}`,
+          })
+        return sent.length - before
+      })()
+    }
+    const open = await flood({})
+    const countries = await flood({ allowedCallingCodes: ["91", "1"] })
+    const globalCapped = await flood({
+      allowedCallingCodes: ["91", "1"],
+      globalLimit: { max: 40, windowSeconds: 3600 },
+    })
+    ok("otp flood: no limits lets most of 500 through", open >= 400, open)
+    ok(
+      "otp flood: allow-list cuts it to the allowed countries",
+      countries < open && countries > 40,
+      countries,
+    )
+    ok("otp flood: global cap stops it at 40", globalCapped === 40, globalCapped)
+
     // per-IP cap on verifies: one IP cannot spray guesses across numbers
     const vopts: PhoneOtpOptions = {
       ...base,
