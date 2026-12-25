@@ -5,6 +5,13 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### all packages: docs ship inside each package
+
+Released in native 1.2.1, create-dobby-kit 1.0.4, config 1.0.1, spec 1.0.1, payments 1.0.2, server 1.2.1, ai 1.0.2, tokens 1.0.2, cli 1.0.4, lib 1.3.1, test 1.0.2, ui 1.5.1, mcp 1.0.4, db 1.1.1.
+
+- Every package now carries its docs as Markdown for the version you installed. Start at `node_modules/@dobbykit/<package>/docs/index.md`. `@dobbykit/ui` includes every component page, and each guide ships in the packages it uses.
+- The `AGENTS.md` that `create-dobby-kit` writes points coding agents there.
+
 ### ui (minor), create-dobby-kit: apps build again without `@legendapp/list`
 
 Released in ui 1.5.0, create-dobby-kit 1.0.3.
