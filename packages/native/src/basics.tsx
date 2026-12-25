@@ -5,8 +5,6 @@ import * as React from "react"
 import {
   AccessibilityInfo,
   type StyleProp,
-  Text,
-  TextInput,
   type TextInputProps,
   type TextStyle,
   useColorScheme,
@@ -14,6 +12,7 @@ import {
   type ViewStyle,
 } from "react-native"
 import { SheetFrame, type SheetFrameProps } from "./sheet"
+import { Text, TextInput, useFont } from "./text"
 import { getToasts, subscribeToasts, type ToastOptions, toast } from "./toast-store"
 
 export { type ToastOptions, toast } from "./toast-store"
@@ -91,7 +90,7 @@ export function Button({
       onPress={onPress ? () => onPress() : undefined}
       style={(s) => [
         {
-          height: HEIGHT[size],
+          minHeight: HEIGHT[size],
           paddingHorizontal: HEIGHT[size] / 2.5,
           borderRadius: t.radius.lg,
           borderWidth: 1,
@@ -188,7 +187,7 @@ export function Tabs({ items, theme, scheme, ...props }: TabsProps) {
             value={i.value}
             style={(s: { selected: boolean }) => ({
               flex: 1,
-              height: 34,
+              minHeight: 34,
               borderRadius: t.radius.md,
               alignItems: "center",
               justifyContent: "center",
@@ -244,6 +243,7 @@ function Bar({
 }: BarProps & { kind: "progress" | "meter" }) {
   const t = useTheme({ theme, scheme })
   const c = t.colors
+  const fontFamily = useFont()
   const Root = (kind === "progress" ? Progress : Meter) as typeof Progress
   const Label = (kind === "progress" ? ProgressLabel : MeterLabel) as typeof ProgressLabel
   const Value = (kind === "progress" ? ProgressValue : MeterValue) as typeof ProgressValue
@@ -254,10 +254,14 @@ function Bar({
   return (
     <Root value={value as number} min={min} max={max} style={{ gap: 6 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <Label style={{ color: c.foreground, fontSize: t.fontSize.sm, fontWeight: "500" }}>
+        <Label
+          style={{ fontFamily, color: c.foreground, fontSize: t.fontSize.sm, fontWeight: "500" }}
+        >
           {label}
         </Label>
-        {showValue ? <Value style={{ color: c.mutedForeground, fontSize: t.fontSize.sm }} /> : null}
+        {showValue ? (
+          <Value style={{ fontFamily, color: c.mutedForeground, fontSize: t.fontSize.sm }} />
+        ) : null}
       </View>
       <Track style={{ height: 8, borderRadius: 4, backgroundColor: c.muted, overflow: "hidden" }}>
         <Fill
@@ -305,10 +309,13 @@ export function TextField({
 }: TextFieldProps) {
   const t = useTheme({ theme, scheme })
   const c = t.colors
+  const fontFamily = useFont()
   const [focused, setFocused] = React.useState(false)
   return (
     <Field invalid={error ? true : undefined} disabled={disabled} style={{ gap: 6 }}>
-      <FieldLabel style={{ color: c.foreground, fontSize: t.fontSize.sm, fontWeight: "500" }}>
+      <FieldLabel
+        style={{ fontFamily, color: c.foreground, fontSize: t.fontSize.sm, fontWeight: "500" }}
+      >
         {label}
       </FieldLabel>
       <TextInput
@@ -319,8 +326,9 @@ export function TextField({
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         style={{
-          height: 44,
+          minHeight: 44,
           paddingHorizontal: 12,
+          paddingVertical: 8,
           borderRadius: t.radius.lg,
           borderWidth: 1,
           borderColor: error ? c.destructive : focused ? c.ring : c.input,
@@ -330,12 +338,14 @@ export function TextField({
         }}
       />
       {description ? (
-        <FieldDescription style={{ color: c.mutedForeground, fontSize: t.fontSize.xs }}>
+        <FieldDescription style={{ fontFamily, color: c.mutedForeground, fontSize: t.fontSize.xs }}>
           {description}
         </FieldDescription>
       ) : null}
       {error ? (
-        <FieldError style={{ color: c.destructive, fontSize: t.fontSize.xs }}>{error}</FieldError>
+        <FieldError style={{ fontFamily, color: c.destructive, fontSize: t.fontSize.xs }}>
+          {error}
+        </FieldError>
       ) : null}
     </Field>
   )
@@ -362,28 +372,36 @@ export function ListRow({
 }: ListRowProps) {
   const t = useTheme({ theme, scheme })
   const c = t.colors
+  const row = {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 56,
+    paddingVertical: 10,
+    gap: 12,
+  } as const
+  const body = (
+    <>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: c.foreground, fontSize: t.fontSize.base, fontWeight: "500" }}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={{ color: c.mutedForeground, fontSize: t.fontSize.sm }}>{subtitle}</Text>
+        ) : null}
+      </View>
+      {trailing}
+    </>
+  )
   return (
     <View>
-      <SdkButton
-        onPress={onPress ? () => onPress() : undefined}
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          minHeight: 56,
-          paddingVertical: 10,
-          gap: 12,
-        }}
-      >
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ color: c.foreground, fontSize: t.fontSize.base, fontWeight: "500" }}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text style={{ color: c.mutedForeground, fontSize: t.fontSize.sm }}>{subtitle}</Text>
-          ) : null}
-        </View>
-        {trailing}
-      </SdkButton>
+      {/* Only a row that does something is a button to a screen reader. */}
+      {onPress ? (
+        <SdkButton onPress={() => onPress()} style={row}>
+          {body}
+        </SdkButton>
+      ) : (
+        <View style={row}>{body}</View>
+      )}
       {divider ? <Separator style={{ height: 1, backgroundColor: c.border }} /> : null}
     </View>
   )

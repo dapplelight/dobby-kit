@@ -12,12 +12,12 @@ import {
   Easing,
   Pressable,
   type StyleProp,
-  Text,
   type TextStyle,
   useColorScheme,
   View,
   type ViewStyle,
 } from "react-native"
+import { Text } from "./text"
 
 type Tone = "danger" | "default"
 type Size = "sm" | "md" | "lg"
@@ -164,7 +164,7 @@ export function HoldButton({
       testID="hold-button"
       style={({ pressed }) => [
         {
-          height: s.height,
+          minHeight: s.height,
           paddingHorizontal: s.paddingHorizontal,
           borderRadius: t.radius[s.radius],
           borderWidth: 1,

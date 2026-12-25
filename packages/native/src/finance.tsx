@@ -6,12 +6,12 @@ import {
   Pressable,
   ScrollView,
   type StyleProp,
-  Text,
   type TextStyle,
   useColorScheme,
   View,
   type ViewStyle,
 } from "react-native"
+import { Text } from "./text"
 
 export interface NativeFinanceThemeProps {
   /** Default `"dobby"`. */
@@ -36,6 +36,7 @@ export type MoneyAmountSize = "hero" | "stat" | "lg" | "md" | "sm"
 export interface MoneyAmountProps extends NativeFinanceThemeProps {
   value: MoneyAmountValue
   currency?: string
+  /** Default "en-IN". Every Indian language groups by lakh and crore, in 0-9 digits. */
   locale?: string
   minorUnits?: boolean
   notation?: "standard" | "whole" | "compact"
@@ -68,7 +69,7 @@ function formatMoneyParts(
   value: MoneyAmountValue,
   {
     currency = "INR",
-    locale = "en-IN",
+    locale: asked = "en-IN",
     minorUnits = false,
     notation = "standard",
     decimals,
@@ -78,6 +79,9 @@ function formatMoneyParts(
     "currency" | "locale" | "minorUnits" | "notation" | "decimals" | "signDisplay"
   >,
 ) {
+  // Intl alone gives Kannada 1,234,567 and Bengali and Marathi their own digits. Money in every
+  // Indian language reads 12,34,567.
+  const locale = LAKH_CRORE.test(asked) ? "en-IN" : asked
   const digits =
     new Intl.NumberFormat(locale, { style: "currency", currency }).resolvedOptions()
       .maximumFractionDigits ?? 2

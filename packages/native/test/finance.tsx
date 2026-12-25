@@ -14,6 +14,29 @@ assert.match(refundHtml, /↩/)
 assert.match(refundHtml, /₹450/)
 assert.match(refundHtml, /\.50/)
 
+// Every Indian language: lakh grouping, 0-9 digits, the symbol in front. Others keep their own.
+for (const locale of [
+  "en-IN",
+  "hi",
+  "hi-Latn",
+  "bn",
+  "gu",
+  "kn",
+  "ml",
+  "mr",
+  "pa",
+  "ta",
+  "te",
+  "bn-IN",
+]) {
+  const out = html(h(MoneyAmount, { value: 1234567, locale, notation: "whole" }))
+  assert.match(out, />₹12,34,567</, `${locale}: ${out}`)
+}
+assert.match(
+  html(h(MoneyAmount, { value: 1234567, locale: "en-US", currency: "USD", notation: "whole" })),
+  />\$1,234,567</,
+)
+
 // SyncStatus — all 8 states render icon + text
 for (const state of [
   "local",

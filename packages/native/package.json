@@ -35,7 +35,7 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepublishOnly": "bun run build",
     "typecheck": "tsc --noEmit",
-    "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts && bun run test/screen-tile.ts && bun run test/compare-slider.ts && bun run test/pin-comment.ts && bun run test/pin-comment-render.tsx && bun run test/custom-parts.tsx && bun run test/basics-2.tsx && bun run test/popups.tsx && bun run test/finance.tsx",
+    "test": "bun run test/hold-button.tsx && bun run test/log-view.ts && bun run test/diff-view.ts && bun run test/trace-waterfall.ts && bun run test/screen-tile.ts && bun run test/compare-slider.ts && bun run test/pin-comment.ts && bun run test/pin-comment-render.tsx && bun run test/custom-parts.tsx && bun run test/basics-2.tsx && bun run test/popups.tsx && bun run test/finance.tsx && bun run test/font-and-rows.tsx",
     "prepack": "bun run ../../scripts/pack-docs.ts native"
   },
   "dependencies": {
