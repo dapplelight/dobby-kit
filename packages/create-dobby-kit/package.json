@@ -1,6 +1,6 @@
 {
   "name": "create-dobby-kit",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "license": "MIT",
   "description": "Scaffold a Vite + React + Tailwind app wired to Dobby Kit.",
   "keywords": [
