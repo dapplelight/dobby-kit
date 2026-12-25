@@ -1399,6 +1399,7 @@ oracleProperty<WebhookHistory, WebhookHistory, WebhookSnap>({
       "duplicate-delivery",
       "out-of-order-downgrade-blocked",
       "partial-then-full-refund",
+      "tied-status-replayed",
     ],
     measured: [],
     runs: 120,
@@ -1493,6 +1494,58 @@ oracleProperty<WebhookHistory, WebhookHistory, WebhookSnap>({
         }),
       },
       {
+        name: "replayed failure cannot undo an authorization at the same time",
+        enters: ["tied-status-replayed"],
+        build: () => ({
+          paymentAmount: 1000,
+          replayFirstValid: true,
+          steps: [
+            {
+              eventId: "ev1",
+              type: "payment.failed",
+              occurredAtOffsetSec: 10,
+              refundAmount: 200,
+              badSig: false,
+              unknownGateway: false,
+            },
+            {
+              eventId: "ev2",
+              type: "payment.authorized",
+              occurredAtOffsetSec: 10,
+              refundAmount: 200,
+              badSig: false,
+              unknownGateway: false,
+            },
+          ],
+        }),
+      },
+      {
+        name: "replayed authorization cannot undo a failure at the same time",
+        enters: ["tied-status-replayed"],
+        build: () => ({
+          paymentAmount: 1000,
+          replayFirstValid: true,
+          steps: [
+            {
+              eventId: "ev1",
+              type: "payment.authorized",
+              occurredAtOffsetSec: 10,
+              refundAmount: 200,
+              badSig: false,
+              unknownGateway: false,
+            },
+            {
+              eventId: "ev2",
+              type: "payment.failed",
+              occurredAtOffsetSec: 10,
+              refundAmount: 200,
+              badSig: false,
+              unknownGateway: false,
+            },
+          ],
+        }),
+      },
+      {
         name: "partial refund then full refund",
         enters: ["partial-then-full-refund"],
         build: () => ({
@@ -1557,6 +1610,28 @@ oracleProperty<WebhookHistory, WebhookHistory, WebhookSnap>({
     }
     if (refundCount >= 2 && modelWebhooks(h).finalStatus === "refunded") {
       out.push("partial-then-full-refund")
+    }
+    const applied = h.steps.filter(
+      (s, i) =>
+        !s.unknownGateway &&
+        !s.badSig &&
+        h.steps.findIndex((o) => !o.unknownGateway && !o.badSig && o.eventId === s.eventId) === i,
+    )
+    const [first, ...rest] = applied
+    const settles = (s: WebhookStep) =>
+      s.type === "payment.authorized" || s.type === "payment.failed"
+    if (
+      h.replayFirstValid &&
+      first &&
+      settles(first) &&
+      rest.some(
+        (s) =>
+          settles(s) &&
+          s.type !== first.type &&
+          s.occurredAtOffsetSec === first.occurredAtOffsetSec,
+      )
+    ) {
+      out.push("tied-status-replayed")
     }
     return out
   },

@@ -396,6 +396,8 @@ stores the event deduped on (gateway, event id), then applies it:
 
 - Events for a payment apply in `occurredAt` order, and an older or lower
   event never undoes a newer state (a late `authorized` cannot un-capture).
+  If two carry the same time, the one that arrived later wins, also when the
+  other is retried or replayed.
 - Captures, fees, refunds and payouts post to the ledger under keys derived
   from the object, so duplicates and replays never double-post.
 - Run `payments.processInbox()` from a cron or queue consumer. It retries
