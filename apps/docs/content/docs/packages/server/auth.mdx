@@ -250,12 +250,15 @@ Revokes go through `requireApproval`. No tool returns a secret, hash or code.
 ```ts
 import { verifyPasscode } from "@dobbykit/server/auth/passcode"
 import { issueSession, sessionCookie } from "@dobbykit/server/auth/session"
+import { rateLimit } from "@dobbykit/server/middleware/rate-limit"
 import { app } from "./app"
 import { env } from "./env"
 
 const opts = { cookieName: "rsvp_session", secret: env.SESSION_SECRET, sameSite: "none" as const }
+// 5 tries per 15 minutes per client, then 429
+const unlockLimit = rateLimit({ scope: "unlock", max: 5, windowSeconds: 900, trust: "cloudflare", failOpen: false })
 
-app.post("/api/unlock", async (c) => {
+app.post("/api/unlock", unlockLimit, async (c) => {
   const { passcode } = await c.req.json()
   if (!(await verifyPasscode(passcode, env.PASSCODE_HASH))) return c.json({ error: "Wrong passcode" }, 401)
   c.header("Set-Cookie", sessionCookie(await issueSession(opts), opts))
