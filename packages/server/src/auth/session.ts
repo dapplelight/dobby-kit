@@ -37,7 +37,7 @@ export type SessionOptions = {
    * browsers reject without Secure.
    */
   insecureCookie?: boolean
-  /** Deployment environment, checked by `insecureCookie`. Default "local". */
+  /** Deployment environment, checked by `insecureCookie`. Falls back to APP_ENV, then NODE_ENV; if none is set, `insecureCookie` throws. */
   appEnv?: string
 }
 
@@ -166,9 +166,13 @@ export async function verifySession(
 function cookieAttrs(opts: SessionOptions): string[] {
   const sameSite = opts.sameSite ?? "lax"
   if (opts.insecureCookie) {
-    const appEnv = opts.appEnv ?? "local"
-    if (appEnv === "production" || appEnv === "staging")
-      throw new Error(`SECURITY: insecureCookie omits Secure; not allowed in ${appEnv}.`)
+    // Fail closed: with no appEnv, APP_ENV and NODE_ENV, treat it as production.
+    const appEnv =
+      opts.appEnv ?? globalThis.process?.env?.APP_ENV ?? globalThis.process?.env?.NODE_ENV
+    if (!appEnv || appEnv === "production" || appEnv === "staging")
+      throw new Error(
+        `SECURITY: insecureCookie omits Secure; not allowed in ${appEnv ?? "an unknown environment (set appEnv)"}.`,
+      )
   }
   return [
     "HttpOnly",
