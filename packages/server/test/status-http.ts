@@ -212,6 +212,9 @@ console.log("maintenanceMode")
     "no until: default Retry-After 300 and default message",
     d.headers.get("retry-after") === "300" && (await d.json()).error.includes("maintenance"),
   )
+  maint = { on: true, message: null, until: new Date(clock - 1000) }
+  clock += 1500
+  ok("on with until in the past: requests pass", (await req("/api/thing")).status === 200)
 }
 
 console.log("maintenanceMode with an unreadable store")
