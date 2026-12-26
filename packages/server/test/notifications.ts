@@ -1411,6 +1411,42 @@ for (const atomic of [true, false]) {
   )
 }
 {
+  // markRead racing addInbox must not drop the new item
+  const { n, store } = setup()
+  const item = (id: string) => ({
+    id,
+    event: "e",
+    category: "c",
+    title: "t",
+    body: id,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  })
+  await store.addInbox("race", item("old"))
+  await Promise.all([store.addInbox("race", item("new")), n.inbox.markRead("race", ["old"])])
+  const after = await store.listInbox("race")
+  ok(
+    "inbox: markRead racing addInbox keeps both items",
+    after.length === 2 && !!after.find((i) => i.id === "old")?.readAt,
+    JSON.stringify(after.map((i) => i.id)),
+  )
+
+  // an inbox written by an earlier release (one array) is still read and updated
+  const kv = memoryKv()
+  await kv.set("dobbykit-notify:in:legacy", JSON.stringify([item("b"), item("a")]))
+  const s2 = kvNotifyStore(kv)
+  await s2.updateInbox?.("legacy", ["a"], "readAt", "2026-02-02T00:00:00.000Z")
+  await s2.addInbox("legacy", item("c"))
+  const moved = await s2.listInbox("legacy")
+  ok(
+    "inbox: earlier single-array inbox carries over",
+    moved.map((i) => i.id).join() === "c,b,a" &&
+      !!moved[2]?.readAt &&
+      !moved[1]?.readAt &&
+      (await kv.get("dobbykit-notify:in:legacy")) === null,
+    JSON.stringify(moved.map((i) => i.id)),
+  )
+}
+{
   // inbox ops
   const { n } = setup()
   for (let i = 0; i < 5; i++)

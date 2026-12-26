@@ -379,6 +379,18 @@ export type NotifyStore = {
   addInbox(userId: string, item: InboxItem): Promise<void>
   listInbox(userId: string): Promise<InboxItem[]>
   saveInbox(userId: string, items: InboxItem[]): Promise<void>
+  /**
+   * Optional. Sets `field` to `at` on the listed items (all when `ids` is null)
+   * that do not have it yet, touching only those items, so it cannot erase an
+   * item added at the same time. Without it the notifier rewrites the whole
+   * list with `saveInbox`.
+   */
+  updateInbox?(
+    userId: string,
+    ids: string[] | null,
+    field: "readAt" | "archivedAt",
+    at: string,
+  ): Promise<void>
   /** Delete everything kept for `userId` (prefs, inbox, deliveries, opt-ins). */
   deleteUser(userId: string): Promise<void>
 }
@@ -391,9 +403,10 @@ async function sha256Hex(s: string): Promise<string> {
 /**
  * The store over any `KeyValue`. Suppressions are keyed by a SHA-256 of the
  * address, so they survive `deleteUser` without keeping the address.
- * ponytail: per-user lists (inbox, delivery ids) are read-modify-write JSON
- * arrays capped at `maxItems`; two writes at the same instant can drop one
- * entry. Use a table-backed store if that matters.
+ * ponytail: the delivery id list and the inbox id index are read-modify-write
+ * JSON arrays capped at `maxItems`; two adds at the same instant can drop one
+ * entry. Inbox items have their own keys, so marking one read cannot erase an
+ * arrival. Use a table-backed store if that matters.
  */
 export function kvNotifyStore(
   kv: KeyValue,
@@ -447,6 +460,26 @@ export function kvNotifyStore(
   }
   const supKey = async (ch: Channel, address: string) =>
     `${p}:sup:${ch}:${await sha256Hex(address.toLowerCase())}`
+  // Inbox: an id index plus one key per item, so marking one item read writes
+  // only that item. Older releases kept one array at `:in:`; it moves over on first use.
+  const inboxIndex = (u: string) => `${p}:inx:${u}`
+  const inboxItemKey = (u: string, id: string) => `${p}:ini:${u}:${id}`
+  const migrateInbox = async (u: string) => {
+    const legacy = await json<InboxItem[]>(`${p}:in:${u}`)
+    if (!legacy) return
+    const index = (await json<string[]>(inboxIndex(u))) ?? []
+    const known = new Set(index)
+    const old = legacy.filter((i) => !known.has(i.id))
+    await Promise.all(old.map((i) => put(inboxItemKey(u, i.id), i)))
+    await put(inboxIndex(u), [...index, ...old.map((i) => i.id)].slice(0, max))
+    await kv.delete(`${p}:in:${u}`)
+  }
+  const listInboxItems = async (u: string): Promise<InboxItem[]> => {
+    await migrateInbox(u)
+    const list = (await json<string[]>(inboxIndex(u))) ?? []
+    const all = await Promise.all(list.map((id) => json<InboxItem>(inboxItemKey(u, id))))
+    return all.filter((i): i is InboxItem => i !== null)
+  }
   return {
     getPrefs: (u) => json<Prefs>(`${p}:prefs:${u}`),
     setPrefs: (u, prefs) => put(`${p}:prefs:${u}`, prefs),
@@ -524,14 +557,44 @@ export function kvNotifyStore(
       return !!(await kv.get(`${p}:win:${await sha256Hex(phone)}`))
     },
     async addInbox(u, item) {
-      const list = (await json<InboxItem[]>(`${p}:in:${u}`)) ?? []
-      await put(`${p}:in:${u}`, [item, ...list].slice(0, max))
+      await migrateInbox(u)
+      await put(inboxItemKey(u, item.id), item)
+      const list = (await json<string[]>(inboxIndex(u))) ?? []
+      const next = [item.id, ...list.filter((id) => id !== item.id)]
+      await put(inboxIndex(u), next.slice(0, max))
+      await Promise.all(next.slice(max).map((id) => kv.delete(inboxItemKey(u, id))))
     },
-    listInbox: async (u) => (await json<InboxItem[]>(`${p}:in:${u}`)) ?? [],
-    saveInbox: (u, items) => put(`${p}:in:${u}`, items),
+    listInbox: listInboxItems,
+    async updateInbox(u, ids, field, at) {
+      await migrateInbox(u)
+      const list = ids ?? (await json<string[]>(inboxIndex(u))) ?? []
+      // One key per item: this never rewrites the index, so a concurrent addInbox survives.
+      await Promise.all(
+        list.map(async (id) => {
+          const item = await json<InboxItem>(inboxItemKey(u, id))
+          if (item && !item[field]) await put(inboxItemKey(u, id), { ...item, [field]: at })
+        }),
+      )
+    },
+    async saveInbox(u, items) {
+      await migrateInbox(u)
+      const old = (await json<string[]>(inboxIndex(u))) ?? []
+      await Promise.all(items.map((i) => put(inboxItemKey(u, i.id), i)))
+      await put(
+        inboxIndex(u),
+        items.map((i) => i.id),
+      )
+      const keep = new Set(items.map((i) => i.id))
+      await Promise.all(
+        old.filter((id) => !keep.has(id)).map((id) => kv.delete(inboxItemKey(u, id))),
+      )
+    },
     async deleteUser(u) {
       const list = (await json<string[]>(ids(u))) ?? []
+      const inboxIds = (await json<string[]>(inboxIndex(u))) ?? []
       await Promise.all([
+        ...inboxIds.map((id) => kv.delete(inboxItemKey(u, id))),
+        kv.delete(inboxIndex(u)),
         ...list.flatMap((id) => [kv.delete(deliveryKey(id)), kv.delete(`${p}:pl:${id}`)]),
         kv.delete(ids(u)),
         kv.delete(`${p}:prefs:${u}`),
@@ -1073,6 +1136,16 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
   }
 
   // --- inbox ---
+  async function mark(userId: string, ids: string[] | null, field: "readAt" | "archivedAt") {
+    const at = iso()
+    if (store.updateInbox) return store.updateInbox(userId, ids, field, at)
+    await store.saveInbox(
+      userId,
+      (await store.listInbox(userId)).map((i) =>
+        (!ids || ids.includes(i.id)) && !i[field] ? { ...i, [field]: at } : i,
+      ),
+    )
+  }
   const inbox = {
     /** Newest first. `cursor` is the last id of the previous page. */
     async list(
@@ -1090,27 +1163,13 @@ export function createNotifier<T extends Templates>(o: NotifierOptions<T>) {
       return (await store.listInbox(userId)).filter((i) => !i.readAt && !i.archivedAt).length
     },
     async markRead(userId: string, ids: string[]): Promise<void> {
-      const at = iso()
-      await store.saveInbox(
-        userId,
-        (await store.listInbox(userId)).map((i) =>
-          ids.includes(i.id) && !i.readAt ? { ...i, readAt: at } : i,
-        ),
-      )
+      await mark(userId, ids, "readAt")
     },
     async markAllRead(userId: string): Promise<void> {
-      const at = iso()
-      await store.saveInbox(
-        userId,
-        (await store.listInbox(userId)).map((i) => (i.readAt ? i : { ...i, readAt: at })),
-      )
+      await mark(userId, null, "readAt")
     },
     async archive(userId: string, id: string): Promise<void> {
-      const at = iso()
-      await store.saveInbox(
-        userId,
-        (await store.listInbox(userId)).map((i) => (i.id === id ? { ...i, archivedAt: at } : i)),
-      )
+      await mark(userId, [id], "archivedAt")
     },
   }
 
