@@ -995,6 +995,19 @@ for (const atomic of [true, false]) {
   await n2.notify("u1", "order.shipped", { orderId: "A", url: "u" }, { channels: ["email"] })
   await flush()
   ok("quiet: with a job queue the send is delayed to quiet end", delays[0] === 510 * 60)
+  // no queue: the email is dropped, not delayed; nothing sends later
+  const { n: n3, sent: sent3 } = setup({ quietHours: q, now: () => at })
+  const r3 = await n3.notify(
+    "u1",
+    "order.shipped",
+    { orderId: "C", url: "u" },
+    { channels: ["email"] },
+  )
+  await flush()
+  ok(
+    "quiet: no queue drops the email, never sent",
+    r3[0]?.status === "skipped" && r3[0]?.reason === "QUIET_HOURS" && sent3.length === 0,
+  )
 }
 {
   // suppression + opt-in + rate limit

@@ -1659,7 +1659,8 @@ const notifier = createNotifier({
 **Sending.** Without a job queue, sends run in `defer` with a few in-process
 retries. Register `notifyJob(notifier, z)` with `createJobs` and every send
 becomes a job instead: the jobs backoff, dead-letter list and restarts apply,
-and quiet hours delay the send instead of skipping it. Each delivery id is a
+and quiet hours delay the send instead of skipping it (with no queue, a non-urgent
+send inside quiet hours is dropped with reason `QUIET_HOURS`, never retried later). Each delivery id is a
 hash of user, event, idempotency key and channel, so a repeated `notify` with
 the same key sends nothing more, and `deliver` leaves a delivery that is past
 `queued` alone, so a redelivered job does not send twice. With a job queue, a
