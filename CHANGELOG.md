@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: README says quiet hours drop a send when there is no job queue
+
+Released in server 1.2.7.
+
+The notify README now states that without a queue, a non-urgent send in quiet hours is skipped with `QUIET_HOURS`, not delayed.
+
 ### server: maintenance mode ends when its end time passes
 
 Released in server 1.2.6.
