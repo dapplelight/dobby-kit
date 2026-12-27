@@ -75,10 +75,15 @@ function mergeHeaders(...sources: (HeadersInit | undefined)[]): Headers {
 }
 
 /** The caller's x-request-id (call headers, else `headers()`), else a fresh one: one id per call, kept across a token refresh. */
+// tracing only, not security: crypto.randomUUID is missing on React Native and insecure http pages
+const newRequestId = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+
 const requestIdOf = (extra: HeadersInit, init: RequestInit) =>
   new Headers(init.headers).get("x-request-id") ??
   new Headers(extra).get("x-request-id") ??
-  crypto.randomUUID()
+  newRequestId()
 
 const isJson = (contentType: string | null) => !!contentType && /[/+]json\b/i.test(contentType)
 
@@ -414,7 +419,7 @@ export function createRpcClient<C>(
     const { [TIMEOUT]: callTimeout, ...init } = timed
     const ms = callTimeout ?? opts.timeoutMs ?? 0
     const headers = mergeHeaders((await opts.headers?.()) ?? {}, init.headers)
-    if (!headers.has("x-request-id")) headers.set("x-request-id", crypto.randomUUID())
+    if (!headers.has("x-request-id")) headers.set("x-request-id", newRequestId())
     const requestId = headers.get("x-request-id") ?? undefined
     const method = (init.method ?? "GET").toUpperCase()
     const idempotent = method === "GET" || method === "HEAD"

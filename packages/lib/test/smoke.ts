@@ -391,6 +391,16 @@ ok(
   sentIds[2] === "mine" && (caught as ApiError)?.requestId === "mine",
 )
 
+// no crypto.randomUUID (React Native, insecure http): still sends an id
+const realCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto")
+Object.defineProperty(globalThis, "crypto", { value: undefined, configurable: true })
+try {
+  await createApiClient().send("/x")
+} finally {
+  if (realCrypto) Object.defineProperty(globalThis, "crypto", realCrypto)
+}
+ok("x-request-id falls back when crypto is missing", !!sentIds[3])
+
 // --- retryAfter: tell the user when a 429 lifts ---
 globalThis.fetch = (async () =>
   new Response(
