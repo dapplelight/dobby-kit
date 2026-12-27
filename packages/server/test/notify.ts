@@ -325,6 +325,33 @@ ok(
 const bunRes = await failing.request("/")
 ok("errorHandler without executionCtx does not throw", bunRes.status === 500, String(bunRes.status))
 
+// A block-bodied onError drops the promise: nothing reaches waitUntil, so on
+// Workers the report is cut off once the response is sent. errorHandler cannot
+// hand off what it never receives; `onError` must return the promise.
+stubFetch()
+const droppedWaits: Promise<unknown>[] = []
+const dropping = new Hono()
+  .get("/", () => {
+    throw new Error("route broke")
+  })
+  .onError(
+    errorHandler({
+      isProduction: () => true,
+      onError: (err, meta) => {
+        sentry.captureException(err, meta)
+      },
+    }),
+  )
+await dropping.request("/", {}, {}, {
+  waitUntil: (p: Promise<unknown>) => droppedWaits.push(p),
+  passThroughOnException() {},
+  props: {},
+} as any)
+ok(
+  "onError that does not return the report: nothing handed to waitUntil",
+  droppedWaits.length === 0,
+)
+
 // --- email ---
 stubFetch()
 const mailer = createEmailer({ apiKey: "re_x", from: "A <a@b.com>" })

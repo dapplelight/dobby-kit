@@ -20,7 +20,8 @@ export type ErrorHandlerOptions = {
   /**
    * Report an unhandled error. Sentry, a logger, anything. A returned promise
    * is passed to `executionCtx.waitUntil` on Workers, so the report is not cut
-   * off when the response is sent.
+   * off when the response is sent. Return it: `(e) => { sentry.captureException(e) }`
+   * drops it, and on Workers the report is lost.
    */
   onError?: (
     err: Error,
