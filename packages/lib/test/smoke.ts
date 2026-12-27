@@ -1,4 +1,4 @@
-import { createApiClient, qs, retryAfterSeconds } from "../src/api/client"
+import { createApiClient, createRpcClient, qs, retryAfterSeconds } from "../src/api/client"
 import { isErrorEnvelope } from "../src/api/contract"
 import { ApiError, AuthError, TimeoutError } from "../src/api/errors"
 import { onAuthErrorRedirect, queryDefaults } from "../src/api/query-client"
@@ -690,6 +690,35 @@ ok(
     )
   } finally {
     ;(AbortSignal as unknown as { any: unknown }).any = origAny
+  }
+}
+
+// --- aborting while an rpc retry waits rejects right away ---
+{
+  const realFetch = globalThis.fetch
+  let n = 0
+  globalThis.fetch = (async () => {
+    n++
+    return new Response("busy", { status: 503 })
+  }) as typeof fetch
+  try {
+    const rpc = createRpcClient((_b, o) => ({ get: (init?: RequestInit) => o.fetch("/x", init) }), {
+      retries: 2,
+    })
+    const ctl = new AbortController()
+    const started = performance.now()
+    const p = rpc.get({ signal: ctl.signal }).then(
+      () => "resolved",
+      (e) => e,
+    )
+    setTimeout(() => ctl.abort(), 50)
+    const r = await p
+    ok(
+      "rpc: abort during the retry wait rejects at once",
+      r instanceof Error && r.name === "AbortError" && n === 1 && performance.now() - started < 300,
+    )
+  } finally {
+    globalThis.fetch = realFetch
   }
 }
 
