@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### lib: a long Retry-After is not retried early
+
+Released in lib 1.3.3.
+
+- A 429 whose `Retry-After` is over 30 seconds is now thrown at once with `ApiError.retryAfter` set, by `queryDefaults` and by `createRpcClient({ retries })`. Before, both waited 30 seconds and hit the server again while it was still refusing. No migration; show the wait from `retryAfter`.
+
 ### server: inbox updates no longer erase a new notification
 
 Released in server 1.2.8.
