@@ -1,4 +1,4 @@
-import { createApiClient, qs, retryAfterSeconds } from "../src/api/client"
+import { createApiClient, createRpcClient, qs, retryAfterSeconds } from "../src/api/client"
 import { isErrorEnvelope } from "../src/api/contract"
 import { ApiError, AuthError, TimeoutError } from "../src/api/errors"
 import { onAuthErrorRedirect, queryDefaults } from "../src/api/query-client"
@@ -272,6 +272,35 @@ ok(
   "Retry-After capped at 30s too",
   d.queries.retryDelay(0, new ApiError("x", 429, undefined, undefined, undefined, 600)) === 30_000,
 )
+ok(
+  "429 with Retry-After past 30s is not retried",
+  d.queries.retry(0, new ApiError("x", 429, undefined, undefined, undefined, 120)) === false,
+)
+ok(
+  "429 with Retry-After of exactly 30s is retried",
+  d.queries.retry(0, new ApiError("x", 429, undefined, undefined, undefined, 30)) === true,
+)
+{
+  // Rpc client with retries: a 429 asking for 120s must throw at once, not retry at 30s.
+  let calls = 0
+  const rpc = createRpcClient(
+    (_b, o: { fetch: typeof fetch }) => ({ get: () => o.fetch("http://x/a") }),
+    {
+      retries: 2,
+      fetch: (async () => {
+        calls++
+        return new Response(JSON.stringify({ success: false, error: "slow down" }), {
+          status: 429,
+          headers: { "content-type": "application/json", "retry-after": "120" },
+        })
+      }) as unknown as typeof fetch,
+    },
+  )
+  const t0 = Date.now()
+  const e = await rpc.get().catch((x: unknown) => x)
+  ok("rpc: Retry-After 120 is not retried", calls === 1 && Date.now() - t0 < 5000)
+  ok("rpc: the 429 carries retryAfter 120", e instanceof ApiError && e.retryAfter === 120)
+}
 ok(
   "shouldRetry overrides the filter",
   queryDefaults({ shouldRetry: () => true }).queries.retry(0, new ApiError("x", 404)) === true,

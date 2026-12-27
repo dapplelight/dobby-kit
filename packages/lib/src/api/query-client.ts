@@ -29,6 +29,9 @@ export type QueryDefaultsOptions = {
 export function isRetryable(error: unknown): boolean {
   if (isAuthError(error)) return false
   if (error instanceof ApiError) {
+    // A wait past the 30s retry cap is not retried: the retry would land early
+    // and be refused again. The caller gets the 429 and `retryAfter` at once.
+    if (error.status === 429 && (error.retryAfter ?? 0) > 30) return false
     return error.status >= 500 || error.status === 408 || error.status === 429
   }
   return true // a network failure, a timeout
