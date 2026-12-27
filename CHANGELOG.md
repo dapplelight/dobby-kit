@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: document that errorHandler's onError must return the report
+
+Released in server 1.2.9.
+
+`errorHandler` hands a returned promise to `waitUntil`, but an `onError` with a block body that drops it loses the report on Workers. The `onError` doc comment now says to return it, and a test locks the behaviour.
+
 ### lib: a long Retry-After is not retried early
 
 Released in lib 1.3.3.
