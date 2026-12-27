@@ -361,6 +361,46 @@ ok(
   (caught as ApiError)?.requestId === "req-hdr",
 )
 
+// --- plain client sends x-request-id, and a failed call's ApiError carries it ---
+const sentIds: (string | null)[] = []
+globalThis.fetch = (async (_u: unknown, init?: RequestInit) => {
+  sentIds.push(new Headers(init?.headers).get("x-request-id"))
+  return new Response("<html>bad gateway</html>", { status: 502 })
+}) as typeof fetch
+caught = undefined
+try {
+  await createApiClient().get("/x")
+} catch (e) {
+  caught = e
+}
+const sentRid = sentIds[0]
+ok(
+  "request() sends x-request-id; the thrown ApiError carries it",
+  !!sentRid && (caught as ApiError)?.requestId === sentRid,
+)
+await createApiClient().send("/x")
+ok("send() sends x-request-id", !!sentIds[1])
+caught = undefined
+try {
+  await createApiClient().get("/x", { headers: { "x-request-id": "mine" } })
+} catch (e) {
+  caught = e
+}
+ok(
+  "caller's x-request-id is kept",
+  sentIds[2] === "mine" && (caught as ApiError)?.requestId === "mine",
+)
+
+// no crypto.randomUUID (React Native, insecure http): still sends an id
+const realCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto")
+Object.defineProperty(globalThis, "crypto", { value: undefined, configurable: true })
+try {
+  await createApiClient().send("/x")
+} finally {
+  if (realCrypto) Object.defineProperty(globalThis, "crypto", realCrypto)
+}
+ok("x-request-id falls back when crypto is missing", !!sentIds[3])
+
 // --- retryAfter: tell the user when a 429 lifts ---
 globalThis.fetch = (async () =>
   new Response(
