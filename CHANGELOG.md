@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### lib: plain API client sets x-request-id
+
+Released in lib 1.3.4.
+
+- `request()` and `send()` now send an `x-request-id` when the caller did not, and a thrown `ApiError` carries it as `requestId` when the response has none.
+
 ### server: document that errorHandler's onError must return the report
 
 Released in server 1.2.9.
