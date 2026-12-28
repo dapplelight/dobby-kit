@@ -1186,8 +1186,10 @@ await sendReceipt.enqueue({ orderId }, { key: orderId }) // once per key
   await db.batch([(tx) => tx.insert(orders).values(order), enqueue(db, m.topic, m.payload)])
   await drainOutbox(db, jobs.outboxQueue)                   // dedupes on the outbox row id
   ```
-- **Schedules.** 5-field UTC cron (lists, ranges, steps; dom/dow either-matches
-  like Vixie cron). `jobs.runDueSchedules(now)` enqueues each due schedule
+- **Schedules.** 5-field cron (lists, ranges, steps; dom/dow either-matches
+  like Vixie cron), read in UTC or in an IANA `timeZone` on the schedule
+  (`timeZone: "Asia/Kolkata"`; a daylight-saving gap skips that run, an
+  overlap runs twice). `jobs.runDueSchedules(now)` enqueues each due schedule
   keyed by minute, so a double tick runs it once.
 - **Pause.** `jobs.pause(name)`: queued runs come back every `pausedDelaySeconds` until `resume`.
 - **`onJobRun`**: name, id, attempt, duration, ok, error code, actor

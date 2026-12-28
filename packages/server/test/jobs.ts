@@ -266,6 +266,41 @@ console.log("cron matcher")
     ok(`rejects "${bad}"`, await rejects(async () => parseCron(bad)))
 }
 
+console.log("schedule time zones")
+{
+  const at = (iso: string) => new Date(`${iso}${iso.length > 16 ? "" : ":00"}Z`)
+  const job = defineJob({ name: "tz", input: z.object({}), run() {} })
+  const ist = defineSchedule({ name: "ist", cron: "0 9 * * *", timeZone: "Asia/Kolkata", job })
+  ok("9am IST is 03:30Z", cronMatches(ist.parsed, at("2026-03-04T03:30"), "Asia/Kolkata"))
+  ok("9am IST is not 09:00Z", !cronMatches(ist.parsed, at("2026-03-04T09:00"), "Asia/Kolkata"))
+  // New York: 9am is 14:00Z before DST starts (2026-03-08), 13:00Z after.
+  const ny = parseCron("0 9 * * *")
+  const nyMatch = (iso: string) => cronMatches(ny, at(iso), "America/New_York")
+  ok("NY 9am before DST", nyMatch("2026-03-07T14:00") && !nyMatch("2026-03-07T13:00"))
+  ok("NY 9am after DST", nyMatch("2026-03-09T13:00") && !nyMatch("2026-03-09T14:00"))
+  // runDueSchedules uses the zone, and keeps firing at 9am local across the change
+  const q = recordingQueue()
+  const jobs = createJobs({
+    jobs: [job],
+    queue: q,
+    schedules: [
+      defineSchedule({ name: "ny", cron: "0 9 * * *", timeZone: "America/New_York", job }),
+    ],
+  })
+  ok("before DST fires 14:00Z", (await jobs.runDueSchedules(at("2026-03-07T14:00:10")))[0] === "ny")
+  ok(
+    "after DST not due at 15:00Z",
+    (await jobs.runDueSchedules(at("2026-03-09T15:00:10"))).length === 0,
+  )
+  ok("after DST fires 13:00Z", (await jobs.runDueSchedules(at("2026-03-09T13:00:10")))[0] === "ny")
+  ok(
+    "bad zone rejected",
+    await rejects(async () =>
+      defineSchedule({ name: "x", cron: "* * * * *", timeZone: "Nope/Zone", job }),
+    ),
+  )
+}
+
 console.log("schedules")
 {
   const job = defineJob({ name: "digest", input: z.object({ kind: z.string() }), run() {} })
