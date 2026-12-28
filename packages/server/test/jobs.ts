@@ -274,7 +274,7 @@ console.log("schedules")
     jobs: [job],
     queue: q,
     schedules: [
-      defineSchedule({ name: "hourly", cron: "0 * * * *", job, input: { kind: "h" } }),
+      defineSchedule({ name: "hourly", cron: "0 3 * * *", job, input: { kind: "h" } }),
       defineSchedule({ name: "nightly", cron: "30 2 * * *", job, input: () => ({ kind: "n" }) }),
     ],
   })
@@ -287,6 +287,17 @@ console.log("schedules")
   const again = await jobs.runDueSchedules(new Date("2026-03-04T02:30:50Z"))
   ok("same minute twice runs once", again.length === 0 && q.sent.length === 1)
   ok("top of hour", (await jobs.runDueSchedules(new Date("2026-03-04T03:00:00Z")))[0] === "hourly")
+  // a missed tick: the 02:30 minute never ran, the 02:31 tick catches up once
+  const q2 = recordingQueue()
+  const late = createJobs({
+    jobs: [job],
+    queue: q2,
+    schedules: [defineSchedule({ name: "nightly", cron: "30 2 * * *", job, input: { kind: "n" } })],
+  })
+  const caught = await late.runDueSchedules(new Date("2026-03-04T02:31:05Z"))
+  ok("missed daily run caught up next minute", caught[0] === "nightly" && q2.sent.length === 1)
+  ok("catch-up not repeated", (await late.runDueSchedules(new Date("2026-03-04T02:32:05Z"))).length === 0)
+  ok("too old: not caught up", (await late.runDueSchedules(new Date("2026-03-04T03:45:00Z"))).length === 0)
 }
 
 console.log("cloudflare consumer")
