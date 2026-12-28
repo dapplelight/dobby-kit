@@ -92,23 +92,36 @@ export function defineSchedule(def: {
   return { ...def, input: def.input ?? {}, parsed: parseCron(def.cron) }
 }
 
+/** How far back `runDueSchedules` looks for a run a missed tick left behind. */
+const CATCH_UP_MINUTES = 60
+
 /**
- * Enqueue every schedule due at `now`'s minute. Each enqueue is keyed by
- * schedule and minute, so two ticks (or two instances) in the same minute run
- * it once when the store has `incr` (approximately once without). Returns the
- * names enqueued.
+ * Enqueue every schedule due at `now`'s minute, or whose latest due minute in
+ * the last hour has not run (a missed tick). Each enqueue is keyed by schedule
+ * and due minute, so repeat ticks (or two instances) run it once when the
+ * store has `incr` (approximately once without). A schedule runs at most once
+ * per call, for its latest due minute. Returns the names enqueued.
  */
 export async function runDueSchedules(
   jobs: Pick<Jobs, "enqueueByName">,
   schedules: readonly Schedule[],
   now: Date = new Date(),
 ): Promise<string[]> {
-  const minute = new Date(Math.floor(now.getTime() / 60_000) * 60_000).toISOString()
+  const nowMinute = Math.floor(now.getTime() / 60_000) * 60_000
   const ran: string[] = []
   for (const s of schedules) {
-    if (!cronMatches(s.parsed, now)) continue
+    let due: number | undefined
+    for (let i = 0; i <= CATCH_UP_MINUTES; i++) {
+      const t = nowMinute - i * 60_000
+      if (cronMatches(s.parsed, new Date(t))) {
+        due = t
+        break
+      }
+    }
+    if (due === undefined) continue
     const input = typeof s.input === "function" ? (s.input as () => unknown)() : s.input
-    const r = await jobs.enqueueByName(s.job.name, input, { key: `schedule:${s.name}:${minute}` })
+    const key = `schedule:${s.name}:${new Date(due).toISOString()}`
+    const r = await jobs.enqueueByName(s.job.name, input, { key })
     if (r.enqueued) ran.push(s.name)
   }
   return ran
