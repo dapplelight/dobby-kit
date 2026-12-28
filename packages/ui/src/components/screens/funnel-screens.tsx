@@ -421,6 +421,7 @@ export function ExpressCheckout({
     )
     return () => {
       live = false
+      ready.current = null
       for (const m of mounted) m.destroy?.()
     }
   }, [publishableKey, clientSecret])
@@ -428,12 +429,16 @@ export function ExpressCheckout({
   async function confirm() {
     const r = ready.current
     if (!r) return
-    const out = await r.stripe.confirmPayment({
-      elements: r.elements,
-      clientSecret,
-      confirmParams: { return_url: returnUrl },
-    })
-    if (out.error) setError(out.error.message ?? labels.failed)
+    try {
+      const out = await r.stripe.confirmPayment({
+        elements: r.elements,
+        clientSecret,
+        confirmParams: { return_url: returnUrl },
+      })
+      if (out.error) setError(out.error.message ?? labels.failed)
+    } catch {
+      setError(labels.failed)
+    }
   }
 
   return (
@@ -446,13 +451,18 @@ export function ExpressCheckout({
         disabled={busy}
         onClick={async () => {
           const r = ready.current
-          if (!r) return
+          if (!r) return setError(labels.failed)
           setBusy(true)
           setError("")
-          const s = await r.elements.submit()
-          if (s.error) setError(s.error.message ?? labels.failed)
-          else await confirm()
-          setBusy(false)
+          try {
+            const s = await r.elements.submit()
+            if (s.error) setError(s.error.message ?? labels.failed)
+            else await confirm()
+          } catch {
+            setError(labels.failed)
+          } finally {
+            setBusy(false)
+          }
         }}
       >
         {labels.pay(formatMoney(amount, currency))}
