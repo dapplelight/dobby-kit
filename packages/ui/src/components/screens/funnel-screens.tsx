@@ -400,6 +400,7 @@ export function ExpressCheckout({
   } | null>(null)
   const [error, setError] = React.useState("")
   const [busy, setBusy] = React.useState(false)
+  const [isReady, setIsReady] = React.useState(false)
   // Re-mount only when the payment itself changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: loadStripe and returnUrl are read once per payment
   React.useEffect(() => {
@@ -416,11 +417,14 @@ export function ExpressCheckout({
         const pay = elements.create("payment")
         pay.mount(card.current)
         mounted.push(x, pay)
+        setIsReady(true)
       },
       () => live && setError(labels.failed),
     )
     return () => {
       live = false
+      ready.current = null
+      setIsReady(false)
       for (const m of mounted) m.destroy?.()
     }
   }, [publishableKey, clientSecret])
@@ -428,12 +432,16 @@ export function ExpressCheckout({
   async function confirm() {
     const r = ready.current
     if (!r) return
-    const out = await r.stripe.confirmPayment({
-      elements: r.elements,
-      clientSecret,
-      confirmParams: { return_url: returnUrl },
-    })
-    if (out.error) setError(out.error.message ?? labels.failed)
+    try {
+      const out = await r.stripe.confirmPayment({
+        elements: r.elements,
+        clientSecret,
+        confirmParams: { return_url: returnUrl },
+      })
+      if (out.error) setError(out.error.message ?? labels.failed)
+    } catch {
+      setError(labels.failed)
+    }
   }
 
   return (
@@ -443,16 +451,21 @@ export function ExpressCheckout({
       <div ref={card} data-slot="express-checkout-card" />
       <Button
         type="button"
-        disabled={busy}
+        disabled={busy || !isReady}
         onClick={async () => {
           const r = ready.current
           if (!r) return
           setBusy(true)
           setError("")
-          const s = await r.elements.submit()
-          if (s.error) setError(s.error.message ?? labels.failed)
-          else await confirm()
-          setBusy(false)
+          try {
+            const s = await r.elements.submit()
+            if (s.error) setError(s.error.message ?? labels.failed)
+            else await confirm()
+          } catch {
+            setError(labels.failed)
+          } finally {
+            setBusy(false)
+          }
         }}
       >
         {labels.pay(formatMoney(amount, currency))}

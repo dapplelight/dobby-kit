@@ -207,6 +207,57 @@ await t("ExpressCheckout: mounts wallets and card, confirms with the return url"
   ok("a decline is shown", screen.getByRole("alert").textContent === "Card declined")
 })
 
+await t("ExpressCheckout: Pay stays disabled while Stripe.js never loads", async () => {
+  render(
+    <ExpressCheckout
+      publishableKey="pk_test_x"
+      clientSecret="pi_2_secret"
+      returnUrl="https://pay.example.test/f/spring?session=fs_2"
+      amount={900}
+      currency="USD"
+      loadStripe={() => new Promise(() => {})}
+    />,
+  )
+  await tick()
+  const pay = screen.getByRole("button", { name: "Pay $9" }) as HTMLButtonElement
+  ok("Pay disabled until the card form is ready", pay.disabled)
+})
+
+await t(
+  "ExpressCheckout: a rejected confirmPayment shows a message and re-enables Pay",
+  async () => {
+    const el = { mount: () => {}, on: () => {} }
+    const stripe = {
+      elements: () => ({ create: () => el, submit: async () => ({}) }),
+      confirmPayment: async () => {
+        throw new Error("network down")
+      },
+    }
+    render(
+      <ExpressCheckout
+        publishableKey="pk_test_x"
+        clientSecret="pi_3_secret"
+        returnUrl="https://pay.example.test/f/spring?session=fs_3"
+        amount={900}
+        currency="USD"
+        loadStripe={async () => stripe}
+      />,
+    )
+    const pay = (await waitFor(() => {
+      const b = screen.getByRole("button", { name: "Pay $9" }) as HTMLButtonElement
+      if (b.disabled) throw new Error("not ready")
+      return b
+    })) as HTMLButtonElement
+    await userEvent.click(pay)
+    await waitFor(() => screen.getByRole("alert"))
+    ok(
+      "failure shown",
+      screen.getByRole("alert").textContent === "Something went wrong. Try again.",
+    )
+    ok("Pay re-enabled", !pay.disabled)
+  },
+)
+
 await t("loadScript: one tag per src; a failed load can be retried", async () => {
   const src = "https://js.example.test/a.js"
   // Hold appended tags instead of letting happy-dom (which never fetches scripts) settle them.
