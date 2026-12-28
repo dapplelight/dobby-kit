@@ -1,3 +1,3 @@
 ### ui: ExpressCheckout Pay no longer hangs or sticks on busy
 
-Pay is disabled until the card form has loaded. A rejected `submit()` or `confirmPayment()` now shows the failure label and re-enables the button.
+Clicking Pay before the card form has loaded now shows the failure label. A rejected `submit()` or `confirmPayment()` shows it too and re-enables the button.

@@ -207,7 +207,7 @@ await t("ExpressCheckout: mounts wallets and card, confirms with the return url"
   ok("a decline is shown", screen.getByRole("alert").textContent === "Card declined")
 })
 
-await t("ExpressCheckout: Pay stays disabled while Stripe.js never loads", async () => {
+await t("ExpressCheckout: Pay before Stripe.js loads shows a message", async () => {
   render(
     <ExpressCheckout
       publishableKey="pk_test_x"
@@ -220,7 +220,9 @@ await t("ExpressCheckout: Pay stays disabled while Stripe.js never loads", async
   )
   await tick()
   const pay = screen.getByRole("button", { name: "Pay $9" }) as HTMLButtonElement
-  ok("Pay disabled until the card form is ready", pay.disabled)
+  await userEvent.click(pay)
+  ok("message shown", screen.getByRole("alert").textContent === "Something went wrong. Try again.")
+  ok("Pay not stuck", !pay.disabled)
 })
 
 await t(
@@ -243,11 +245,11 @@ await t(
         loadStripe={async () => stripe}
       />,
     )
-    const pay = (await waitFor(() => {
-      const b = screen.getByRole("button", { name: "Pay $9" }) as HTMLButtonElement
-      if (b.disabled) throw new Error("not ready")
-      return b
-    })) as HTMLButtonElement
+    const pay = screen.getByRole("button", { name: "Pay $9" }) as HTMLButtonElement
+    await waitFor(() => {
+      if (!document.querySelector("[data-slot=express-checkout-card]")) throw new Error("x")
+    })
+    await tick()
     await userEvent.click(pay)
     await waitFor(() => screen.getByRole("alert"))
     ok(

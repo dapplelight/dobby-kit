@@ -400,7 +400,6 @@ export function ExpressCheckout({
   } | null>(null)
   const [error, setError] = React.useState("")
   const [busy, setBusy] = React.useState(false)
-  const [isReady, setIsReady] = React.useState(false)
   // Re-mount only when the payment itself changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: loadStripe and returnUrl are read once per payment
   React.useEffect(() => {
@@ -417,14 +416,12 @@ export function ExpressCheckout({
         const pay = elements.create("payment")
         pay.mount(card.current)
         mounted.push(x, pay)
-        setIsReady(true)
       },
       () => live && setError(labels.failed),
     )
     return () => {
       live = false
       ready.current = null
-      setIsReady(false)
       for (const m of mounted) m.destroy?.()
     }
   }, [publishableKey, clientSecret])
@@ -451,10 +448,10 @@ export function ExpressCheckout({
       <div ref={card} data-slot="express-checkout-card" />
       <Button
         type="button"
-        disabled={busy || !isReady}
+        disabled={busy}
         onClick={async () => {
           const r = ready.current
-          if (!r) return
+          if (!r) return setError(labels.failed)
           setBusy(true)
           setError("")
           try {
