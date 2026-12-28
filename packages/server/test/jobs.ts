@@ -296,8 +296,14 @@ console.log("schedules")
   })
   const caught = await late.runDueSchedules(new Date("2026-03-04T02:31:05Z"))
   ok("missed daily run caught up next minute", caught[0] === "nightly" && q2.sent.length === 1)
-  ok("catch-up not repeated", (await late.runDueSchedules(new Date("2026-03-04T02:32:05Z"))).length === 0)
-  ok("too old: not caught up", (await late.runDueSchedules(new Date("2026-03-04T03:45:00Z"))).length === 0)
+  ok(
+    "catch-up not repeated",
+    (await late.runDueSchedules(new Date("2026-03-04T02:32:05Z"))).length === 0,
+  )
+  ok(
+    "too old: not caught up",
+    (await late.runDueSchedules(new Date("2026-03-04T03:45:00Z"))).length === 0,
+  )
 }
 
 console.log("cloudflare consumer")
