@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ui: ExpressCheckout Pay no longer hangs or sticks on busy
+
+Released in ui 1.5.3.
+
+Clicking Pay before the card form has loaded now shows the failure label. A rejected `submit()` or `confirmPayment()` shows it too and re-enables the button.
+
 ### server: scheduled jobs catch up a missed tick
 
 Released in server 1.2.10.

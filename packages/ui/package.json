@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/ui",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "license": "MIT",
   "description": "Dobby Kit component kit — token-driven React primitives.",
   "keywords": [
