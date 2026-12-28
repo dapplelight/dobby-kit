@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: scheduled jobs catch up a missed tick
+
+Released in server 1.2.10.
+
+`runDueSchedules` now also runs a schedule whose latest due minute in the last hour has not run, so a daily or weekly job whose exact minute was skipped (restart, deploy, late trigger) still runs. The per-minute enqueue key stops doubles. Runs missed by more than an hour are still skipped. A schedule's `input` function may now be called on ticks that enqueue nothing.
+
 ### ui: FunnelRedemption shows a note when copy fails
 
 Released in ui 1.5.2.
