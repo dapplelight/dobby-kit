@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ui: FunnelRedemption shows a note when copy fails
+
+Released in ui 1.5.2.
+
+- `FunnelRedemption` now shows a "copy failed" note (new label `copyFailed`) when the clipboard write is rejected or unavailable, and the token is select-all text. Before, a rejected write threw unhandled and still showed "Copied".
+
 ### lib: plain API client sets x-request-id
 
 Released in lib 1.3.4.
