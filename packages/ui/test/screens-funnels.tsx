@@ -264,6 +264,31 @@ await t("FunnelRedemption: waiting, paid with link and code, redeemed, failed", 
   ok("failed", screen.getByRole("alert").textContent === "The payment did not go through.")
 })
 
+await t(
+  "FunnelRedemption: rejected clipboard write shows token and a copy-failed note",
+  async () => {
+    const nav = globalThis.navigator as unknown as { clipboard?: unknown }
+    Object.defineProperty(nav, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    })
+    render(
+      <FunnelRedemption
+        data={{
+          session: { id: "fs_2", status: "paid" },
+          redemption: { link: "example://redeem?token=zz.yy", token: "zz.yy" },
+        }}
+      />,
+    )
+    ok("no note before click", !screen.queryByText(/Copy failed/))
+    await userEvent.click(screen.getByRole("button", { name: "Copy code" }))
+    await waitFor(() => screen.getByText(/Copy failed/))
+    ok("copy-failed note", !!screen.getByText(/Copy failed/))
+    ok("token still shown", !!screen.getByText("zz.yy"))
+    ok("button not 'Copied'", !screen.queryByText("Copied"))
+  },
+)
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
 process.exit(0)
