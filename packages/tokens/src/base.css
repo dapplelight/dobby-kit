@@ -58,6 +58,75 @@ body {
   }
 }
 
+/* Forced colours (Windows High Contrast): the browser drops shadows and
+   background colours, so borders, focus and state need system colours.
+   forced-color-adjust stays auto. */
+@media (forced-colors: active) {
+  * {
+    border-color: CanvasText;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  [data-state="checked"]:not([data-slot="switch-thumb"]),
+  [data-checked]:not([data-slot="switch-thumb"]),
+  [aria-checked="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  /* Thumb: contrasts with the track in both states. */
+  [data-slot="switch-thumb"] {
+    background-color: CanvasText;
+  }
+
+  [data-slot="switch-thumb"][data-checked] {
+    background-color: HighlightText;
+  }
+
+  /* Underline, not a border: no layout shift on items that had none. */
+  [aria-selected="true"],
+  [data-selected],
+  [aria-current="page"] {
+    text-decoration: underline 2px Highlight;
+    text-underline-offset: 4px;
+  }
+
+  /* Dashed border is a non-colour cue and keeps the border width. */
+  [aria-invalid="true"] {
+    border-style: dashed;
+    border-color: Highlight;
+  }
+
+  :disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  [role="dialog"],
+  [role="menu"],
+  [role="listbox"],
+  [role="tooltip"],
+  [data-slot="popover-content"] {
+    border: 1px solid CanvasText;
+  }
+
+  [role="separator"],
+  hr {
+    background-color: CanvasText;
+  }
+
+  [data-slot="skeleton"] {
+    border: 1px solid GrayText;
+  }
+}
+
 @media print {
   aside,
   header,
