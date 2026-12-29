@@ -1,26 +1,64 @@
 # Dobby Kit upgrade wave
 
-This guide covers the published packages at `7bbe488` on 29 December 2026.
-The targets are **@dobbykit/server 1.2.11**, **@dobbykit/ui 1.5.4** and
-**@dobbykit/tokens 1.1.1**. The web UI installs `@ui-sdk/core` and
-`@ui-sdk/react` at `0.1.0-beta.26` itself. Apps using the wrappers can
-leave those two dependencies transitive. The React adapter expects React
-and React DOM 19 or later, plus `@types/react >=19.2.10` if installed.
-The [native package](../packages/native/package.json) pins its own
+These recipes target the published versions at Dobby Kit `2f52998`
+(29 December 2026). Pin `@dobbykit/mcp@1.0.25` in the coding client.
+Upgrade only the app dependencies named in each stage, using
+`@dobbykit/server@1.2.11`, `@dobbykit/ui@1.5.4` and `@dobbykit/tokens@1.1.1`.
+
+| App and default-branch snapshot | Resolved versions before the upgrade | Stages |
+| --- | --- | --- |
+| [storee/apps/snap](#storeeappssnap) `775755f` | server 1.1.0, UI 1.3.1, tokens 1.0.0 | Server, then builder and gallery. Keep the photo pipeline. |
+| [paisa](#paisa) `0dc7b11c` | server 1.2.0, lib 1.3.0, UI 1.1.2, tokens 1.0.0 | Six server consumers together, then web. Keep the replica format. |
+| [qsr-pos](#qsr-pos) `6bfc3c6` | UI 1.1.2, tokens 1.0.0, lib 1.3.2 | Web checkout and offline assets only. No kit server. |
+| [solidtext](#solidtext) `748ed75` | server 1.2.6, lib 1.3.2, UI 1.5.3, tokens 1.0.0 | Sync host and relay, then reader controls. |
+| [dobby-private](#dobby-private) `abddcbb6` | server 1.1.0, lib 0.4.12, tokens 0.4.5 | Root server only. Keep the docs theme and analytics pins. |
+| [cricket-manager](#cricket-manager) `4f061e1` | server 0.7.10, lib 0.4.13, db 0.3.4, mobile tokens 0.4.5, web SDK beta.24 | Cross the pre-1.0 boundary first. Test the direct web SDK separately. |
+
+UI 1.5.4 brings `@ui-sdk/core` and `@ui-sdk/react` **0.1.0-beta.26**.
+Snap, Paisa and QSR move from beta.2. SolidText already has beta.26.
+Leave these dependencies transitive in wrapper apps. The React adapter
+expects React and React DOM 19 or later and `@types/react >=19.2.10` when
+installed. [Native 1.3.0](../packages/native/package.json) has its own
 `@dobbykit/ui-sdk-core` and `@dobbykit/ui-sdk-react-native` adapters at
 `0.1.0-beta.19.dobby.b34349d2`. Keep the web and native pins separate.
 
-## Where the upgrade pays off
+## Connect the four MCP skills once
 
-These are resolved versions from the default branches, including each app's
-own lockfile where applicable. The estimates describe the code in use today.
+1. Add a separate stdio server named `dobby-kit` in the coding client. On
+   Node 20+ use this command, or update the existing entry and reconnect.
 
-| Repo and snapshot | Starting point | Return and rollout decision |
-| --- | --- | --- |
-| cricket-manager `4f061e1` | Server 0.7.10, lib 0.4.13, db 0.3.4, mobile tokens 0.4.5, direct web SDK beta.24 | **High maintenance value, small immediate feature gain.** Pilot the server and two web primitives separately. The event wire format still works. Defer the client storage migration. |
-| paisa `0dc7b11c` | Server 1.2.0, lib 1.3.0, UI 1.1.2, tokens 1.0.0, SDK beta.2 | **High potential for MCP, small immediate UI gain.** Update the server first. Measure smaller tool results before changing clients. Keep replica storage on its existing version. |
-| storee `775755f` | Snap server 1.1.0, UI 1.3.1, tokens 1.0.0, SDK beta.2 | **Best immediate web coverage.** Exercise the builder and gallery with the updated controls and forced colours. Keep the existing photo pipeline. |
-| qsr-pos `6bfc3c6` | Web UI 1.1.2, tokens 1.0.0, SDK beta.2, lib 1.3.2, no kit server | **Targeted web value.** Verify checkout and offline assets. No backend migration is justified by this release. |
+   ```sh
+   npx --yes --package=@dobbykit/mcp@1.0.25 dobby-kit-mcp
+   ```
+
+   For example, in Claude Code use
+   `claude mcp add dobby-kit -- npx --yes --package=@dobbykit/mcp@1.0.25 dobby-kit-mcp`.
+   Keep app MCP endpoints, credentials and tools separate. The skills
+   require no app dependency, copied files or database access.
+2. After initialization, call `skills/list`. Expect the four names below.
+   `skills/get` takes a URI and returns metadata. Only `resources/read`
+   loads a workflow. For example, pass
+   `{"uri":"skill://upgrade-server/SKILL.md"}` to `resources/read`. Clients
+   without the Skills extension can start with `resources/list`. Both stdio
+   and HTTP support these reads. Follow the selected steps in the client.
+3. Start each stage from a clean branch. Check the resolved lockfile against
+   the table, substituting the actual starting version if it changed. For
+   each kit package call `migration` before editing. For example, Snap uses
+   `{"package":"server","from":"1.1.0","to":"1.2.11"}`, then the same call
+   for `ui` from `1.3.1` to `1.5.4` and `tokens` from `1.0.0` to `1.1.1`.
+   Read entry bodies and resolve any coverage warning against the
+   [release notes](../CHANGELOG.md).
+4. Run `check_app` before and after each stage. Use `path` with an absolute
+   app directory over stdio or `files` with a redacted map of relative
+   paths to contents over HTTP. Review new findings and the manifest and
+   lockfile diff. Commit each passing stage separately.
+
+| Workflow | How to apply it |
+| --- | --- |
+| [upgrade-server](../packages/mcp/skills/upgrade-server/SKILL.md) | Match imports and peers with `list_exports` and `get_export`. Test the route with a valid caller and a rejected request. Check persisted state before cutover. |
+| [theme-colors](../packages/mcp/skills/theme-colors/SKILL.md) | Check import order with `list_themes`. Run `check_theme` on complete light and dark blocks, merging overrides into the base in memory. The checker cannot follow CSS imports. |
+| [verify-visuals](../packages/mcp/skills/verify-visuals/SKILL.md) | Use deterministic fixtures and the app's existing browser suite. If using `expectAcrossThemes` from `@dobbykit/test@1.0.2` via `@dobbykit/test/playwright`, reopen transient UI in `apply` on every pass. Review diffs before accepting baselines. |
+| [scaffold-app](../packages/mcp/skills/scaffold-app/SKILL.md) | Optional for a minimal reproduction. Request a `web` or `api` template with `scaffold_app`, inspect the returned command and use a new scratch directory. Leave the six existing apps in place. |
 
 ## Server compatibility
 
@@ -74,7 +112,7 @@ Apply this checklist only to features the app uses. Apps already on server
 
 ## Web UI and tokens
 
-Both UI baselines already use UI SDK. Keep component subpath imports and
+The wrapper apps already use UI SDK. Keep component subpath imports and
 existing Tailwind scans of the installed UI distribution. A separate app
 that imports Base UI directly still needs its own dependency.
 
@@ -89,88 +127,259 @@ that imports Base UI directly still needs its own dependency.
 
 ## Rollout by repo
 
-Use a separate lockfile change per stage. Run each command from the named
-directory. Check the resolved tree for unrelated updates before committing.
+Start at each repository root with its normal development dependencies
+installed. Run the commands in order and stop at the first failed check.
+Use local test fixtures and disposable storage. Run the skill steps in
+the coding client.
+
+### storee/apps/snap
+
+1. Use `upgrade-server` from **1.1.0**. Work in Snap's own Bun project.
+   Preserve db 1.0.1, payments 1.0.1 and spec 1.0.0. Save a copy of the
+   notification KV data before exercising the 1.2.8 inbox conversion.
+
+   ```sh
+   cd apps/snap
+   bun add --exact @dobbykit/server@1.2.11
+   bun run typecheck
+   bun test tests/guest-session.test.ts tests/guest-upload.test.ts \
+     tests/notifications.test.ts tests/orders.e2e.test.ts tests/photo-processing.e2e.test.ts
+   git diff -- package.json bun.lock
+   ```
+
+2. Check session round trips, CSRF rejection, cache headers, delivery and
+   retry without double charging. Keep `src/domain/bmff.ts` and the split
+   R2 upload path. The published `acceptUpload` strips JPEG metadata.
+   Keep testing orientation, GPS removal, malformed HEIC/HEIF/AVIF and
+   duplicate uploads. The pending #332 detection work does not sanitize
+   those containers.
+3. Still in `apps/snap`, use `theme-colors` to check both `web/app.css` and
+   `web/gallery/gallery.css`. Preserve their different UI source paths and
+   theme-before-base imports.
+
+   ```sh
+   bun add --exact @dobbykit/ui@1.5.4 @dobbykit/tokens@1.1.1
+   bun install --frozen-lockfile
+   bun run typecheck
+   bun run test
+   bun run build
+   ```
+
+4. With `verify-visuals`, capture builder date/time controls, the review
+   textarea and an open gallery dialog in both modes. Check keyboard focus
+   after dismissal and repeat with forced colours. Commit only Snap's
+   manifest and lockfile plus any reviewed app fixes.
+
+### paisa
+
+1. Use `upgrade-server` from **1.2.0**. Pin all six consumers together in
+   the hoisted Bun workspace. Preserve the four development dependencies.
+   Keep lib 1.3.0. Its 1.3.2 replica format needs a database snapshot
+   before a separate trial if rollback is required.
+
+   ```sh
+   (
+     set -e
+     for app in apps/api apps/mailbox; do
+       (cd "$app" && bun add --exact @dobbykit/server@1.2.11)
+     done
+     for app in apps/mobile packages/admin-mcp packages/device-sync packages/mcp; do
+       (cd "$app" && bun add --dev --exact @dobbykit/server@1.2.11)
+     done
+     bun install --frozen-lockfile
+     grep -F '"@dobbykit/server@' bun.lock
+     git diff --stat
+   )
+   ```
+
+2. Expect one resolved server at 1.2.11. Keep the API bridge's foreign
+   origin rejection, in-process origin mapping and caller header replacement.
+   `createInProcessFetch` forwards foreign requests and only fills absent
+   headers. Retain OAuth and mailbox guards. If trying schema compaction,
+   measure one tool's serialized size and replay the same valid and invalid
+   inputs before enabling it elsewhere.
+
+   ```sh
+   (
+     set -e
+     for app in apps/api apps/mailbox packages/admin-mcp packages/mcp packages/device-sync; do
+       bun run --cwd "$app" typecheck
+     done
+     (cd apps/api && bun test src/routes/__tests__/mcp.test.ts)
+     bun run --cwd packages/device-sync test
+     (cd apps/mobile && bun test --timeout 120000 src/lib/device-sync.e2e.test.ts)
+   )
+   ```
+
+   Check login, caller identity, foreign request denial and a two-device
+   send, acknowledgement and removal.
+3. Upgrade only the web app. Leave admin's Base UI and the phone's legacy
+   lib dependency alone.
+
+   ```sh
+   (cd apps/web && bun add --exact @dobbykit/ui@1.5.4 @dobbykit/tokens@1.1.1)
+   (cd apps/web && bun -e 'console.log(import.meta.resolve("@dobbykit/ui/components/privacy-mask"))')
+   bun run --cwd apps/web typecheck
+   bun run --cwd apps/web test
+   bun run --cwd apps/web build
+   ```
+
+4. Test masked and unmasked amounts in `use-currency-format.ts` and
+   `use-compact-currency-format.ts`. The current hooks use `usePrivacyMask`.
+   Before introducing a visible `MoneyInput`, use `theme-colors` to check
+   `apps/web/src/index.css` for theme, base and UI source coverage. Bun
+   can move the UI to `apps/web/node_modules`. Point Tailwind at the
+   resolved distribution relative to the stylesheet. Use
+   `verify-visuals` on one form with Indian grouping, partial input and
+   refunds. Assert exact minor units independently of screenshots.
+
+### qsr-pos
+
+1. Skip `upgrade-server`. Use `theme-colors` on `packages/theme/pos.css`.
+   Keep both hoisted and workspace-local `@source` globs in
+   `apps/web/style.css` and keep root lib 1.3.2.
+
+   ```sh
+   npm install -w apps/web --save-exact @dobbykit/ui@1.5.4 @dobbykit/tokens@1.1.1
+   npm ls @dobbykit/ui @dobbykit/tokens @ui-sdk/core @ui-sdk/react
+   git diff -- apps/web/package.json package-lock.json
+   ```
+
+2. Confirm SDK beta.26 at the resolved UI location. The trial moved the
+   UI package from `apps/web/node_modules` to the root `node_modules`.
+   Rebuild the offline asset list before running the Playwright suite
+   with its browsers installed.
+
+   ```sh
+   npm run check
+   node --test packages/theme/theme.test.ts
+   npm run build
+   npm run test:web
+   ```
+
+3. Use `verify-visuals` on PaymentSheet QR contrast, Manage switch state
+   and keyboard checkout. Test a cold offline reload. Preserve the POS
+   backend and sync protocol. `SyncStatus` only displays state.
+4. Leave `apps/mobile` outside this npm change. It separately requests
+   native `^1.3.0` and tokens `^1.1.0`. Test theme registration, large
+   text and actual native controls on a device before changing those ranges.
+
+### solidtext
+
+1. Use `upgrade-server` from **1.2.6** at the npm workspace root. Keep lib
+   1.3.2 and the existing replica data. The Bun host and Cloudflare relay
+   share the root server dependency. Use Node 24 for npm and Bun for the
+   isolated tests.
+
+   ```sh
+   npm install --save-exact @dobbykit/server@1.2.11
+   npm run fixtures
+   bun test --isolate --timeout 120000 tests/deviceSync.test.ts tests/syncHost.test.ts
+   ```
+
+   Verify pairing, encrypted PDF round trips, offline conflicts, live
+   events and rejection of removed members by the relay. Stop if an
+   untrusted origin can reach loopback control.
+2. Use `theme-colors` on the generated Folio theme. Keep
+   `apps/web/controls.css` scoped to the selected components. Its
+   deliberately limited Tailwind layers omit preflight. Review global
+   styles before opting into `base.css` and its forced-colour rules.
+
+   ```sh
+   npm install --save-exact @dobbykit/ui@1.5.4 @dobbykit/tokens@1.1.1
+   bun test --isolate tests/tokensAndBrand.test.ts
+   npm run build
+   git diff -- package.json package-lock.json packages/tokens
+   npm run e2e
+   ```
+
+3. The build regenerates fixtures, brand tokens and offline assets.
+   Investigate unexpected token diffs at the generator. With Chromium
+   installed, use `verify-visuals` for reader controls, select menus,
+   keyboard focus and light/dark document contrast. Check an offline reopen.
+
+### dobby-private
+
+1. Use `upgrade-server` from **1.1.0** at the root. Keep the app's own
+   stdio and HTTP MCP servers in place. Use Node 24 and npm as in CI.
+   Refresh the second root lockfile without replacing the npm install.
+
+   ```sh
+   npm install --save-exact @dobbykit/server@1.2.11
+   bun install --lockfile-only --ignore-scripts
+   git diff -- package.json package-lock.json bun.lock
+   npm ls @dobbykit/server @dobbykit/lib @dobbykit/tokens
+   ```
+
+2. Require server 1.2.11 in both locks. Keep root dev dependencies lib
+   0.4.12 and tokens 0.4.5 and leave `site/package-lock.json` untouched.
+   Run the focused tests against their disposable fixtures.
+
+   ```sh
+   npm run typecheck
+   node --no-warnings --test tests/mcp.test.ts tests/mcp-http.test.ts
+   npm run build
+   ```
+
+3. Verify tool discovery, confirmation and cancellation, bearer-only
+   access, rejected origins and capability restrictions. Keep the full
+   macOS CI suite as a release gate. Read the four kit skills from the
+   separate developer client connection.
+4. Defer the site migration. Both `site/src/styles/site.css` and
+   `site/theme/styles/theme.css` import `editorial.css` and the local docs
+   theme requires tokens `0.4.x`. Before moving those pins, port the theme
+   into app CSS, align the peer, and use `theme-colors` and `verify-visuals`
+   on the docs and landing pages. Preserve analytics consent across any
+   later lib change.
 
 ### cricket-manager
 
-1. In `apps/server` run `bun add --exact @dobbykit/server@1.2.11`, then
-   `bun run typecheck && bun run test`. Hono 4.13.18 satisfies the peer.
-   Keep db 0.3.4 and lib 0.4.13 for this step. The active server uses
-   `registerIngest`, `cleanId`, an app-owned D1 batch sink and in-memory rate
-   limits. No kit schema conversion is needed for `event_batches`.
-2. Send old-client batches to `/api/events` and replays to `/api/replay`.
-   Verify one D1 row per batch, intact play/session IDs, removal of supplied
-   user IDs, R2 replay writes and the existing 413 and 429 responses.
-3. In `packages/ui` run `bun add --exact @ui-sdk/react@0.1.0-beta.26`.
-   Check the matching core resolution, then run `bun run typecheck && bun run test`.
-   Exercise keyboard and pointer activation in `ControlTarget.web.tsx` for
-   both Button and Switch. The mobile tokens pin and legacy web scaffold are
-   separate projects. No wrapper migration is needed here.
+1. Use `upgrade-server` from **0.7.10**. Complete the
+   [pre-1.0 checklist](#crossing-0713-and-10) for the features in use
+   before deployment. Hono 4.13.18 satisfies the peer. Keep db 0.3.4 and
+   lib 0.4.13. The active server uses `registerIngest`, `cleanId`, an
+   app-owned D1 batch sink and in-memory rate limits. No kit schema
+   conversion is needed for `event_batches`.
+
+   ```sh
+   (cd apps/server && bun add --exact @dobbykit/server@1.2.11)
+   bun run --cwd apps/server typecheck
+   bun run --cwd apps/server test
+   git diff -- apps/server/package.json bun.lock
+   ```
+
+2. Replay old-client batches to `/api/events` and recordings to
+   `/api/replay`. Verify one D1 row per batch, intact play/session IDs,
+   removal of supplied user IDs, R2 replay writes and the existing 413 and
+   429 responses.
+3. Upgrade the two direct web primitives separately. Confirm both SDK
+   packages resolve to beta.26 in the root lock.
+
+   ```sh
+   (cd packages/ui && bun add --exact @ui-sdk/react@0.1.0-beta.26)
+   grep -E '"@ui-sdk/(core|react)@' bun.lock
+   bun run --cwd packages/ui typecheck
+   bun run --cwd packages/ui test
+   ```
+
+   Apply `verify-visuals` to the web build. Exercise keyboard and pointer
+   activation of Button and Switch in `ControlTarget.web.tsx`. Leave
+   mobile tokens 0.4.5 and the legacy web scaffold unchanged.
 4. **Protect opt-outs if lib changes later.** `packages/core/src/analytics.ts`
-   sets `storageKey: "cm-analytics"`, but inherits the opt-out key. Retain
+   sets `storageKey: "cm-analytics"` but inherits the opt-out key. Retain
    `optOutKey: "signet-analytics-optout"` or migrate it to
    `dobbykit-analytics-optout` before creating the first client. Verify an
    opted-out restart sends neither analytics nor a replay.
 
-### paisa
-
-1. Refresh only the server resolution to 1.2.11 across `apps/api`,
-   `apps/mailbox`, `apps/mobile`, `packages/admin-mcp`, `packages/device-sync`
-   and `packages/mcp`. Existing ranges admit it. Use exact versions during
-   the trial, run `bun install` at the root and check `bun.lock` for a single
-   server version. Keep lib at 1.3.0. Its separate 1.3.2 replica format
-   requires a pre-upgrade database snapshot for a downgrade.
-2. Keep the local `apps/api/src/routes/mcp-bridge.ts` policy. It rejects
-   foreign origins, remaps a special in-process origin and replaces caller
-   headers. The kit helper passes foreign origins to network fetch and only
-   fills missing headers. A direct swap changes authorization behaviour.
-   Try schema compaction on one tool, compare serialized size and validate
-   the same inputs. Keep the existing mailbox and OAuth guards.
-3. Run typechecks in the API, mailbox, both MCP packages and device-sync.
-   Run `bun test src/routes/__tests__/mcp.test.ts` in the API, the device-sync
-   tests and `bun test src/lib/device-sync.e2e.test.ts` in `apps/mobile`.
-   Check login, caller identity, denial of foreign requests and a two-device
-   send, acknowledgement and removal.
-4. Upgrade UI and tokens only in `apps/web`. Verify masking in both currency
-   hooks before trialling `MoneyInput` on a single form. Test Indian grouping,
-   partial input, refunds and exact minor units. Leave admin's Base UI in place.
-
-### storee
-
-1. In **`apps/snap`**, use its own `bun.lock`. Run
-   `bun add --exact @dobbykit/server@1.2.11` and verify session round trips,
-   CSRF, cache headers and notification delivery. Keep db and payments fixed.
-2. Run `bun add --exact @dobbykit/ui@1.5.4 @dobbykit/tokens@1.1.1`.
-   Check builder dates and times, the review textarea, gallery dialogs,
-   keyboard focus and forced colours. Run `bun run typecheck && bun run test`.
-3. **Keep `src/domain/bmff.ts` and the split R2 upload path.** The shipped
-   server already strips JPEG metadata in `acceptUpload`. It does not clean
-   HEIC, HEIF or AVIF. Even [#332](https://github.com/dapplelight/dobby-kit/pull/332)
-   only detects those containers. Its direct-upload cleanup covers JPEG,
-   PNG and WebP. Retest orientation, GPS removal, malformed containers and
-   duplicate uploads before removing any local processing.
-
-### qsr-pos
-
-1. From the root run
-   `npm install -w apps/web --save-exact @dobbykit/ui@1.5.4 @dobbykit/tokens@1.1.1`.
-   Review `package-lock.json`, including any change in hoisting. Keep the two
-   UI source globs in `apps/web/style.css` and the custom POS theme.
-2. Run `npm run check`, `node --test packages/theme/theme.test.ts`,
-   `npm run build` and `npm run test:web`. Inspect PaymentSheet QR contrast,
-   Manage switch state, keyboard checkout and a cold offline reload after
-   regenerating the asset list. `SyncStatus` is an optional view over the
-   existing lib sync state. It does not implement reconciliation.
-3. Mobile sits outside the root npm workspaces. Its manifest requests native
-   `^1.3.0` and tokens `^1.1.0`. Test phone theme registration, large text
-   and the real native controls separately. An ambient module declaration
-   can mask runtime issues. Keep the existing POS backend and sync protocol.
-
 ## Verification on isolated snapshots
 
-These checks used the published target versions on copies of the commits
-listed above. No downstream branch, running service or database was changed.
+All four skill files read over stdio from `@dobbykit/mcp@1.0.25` matched
+the kit sources byte for byte. The eight distinct server, UI and token
+ranges above returned migration entries without coverage warnings.
+
+The following checks used disposable copies of the listed commits. The
+first four rows record trials from the original sweep. No downstream
+branch, running service or production database was changed.
 
 | Repo | Trial results |
 | --- | --- |
@@ -180,19 +389,29 @@ listed above. No downstream branch, running service or database was changed.
 | qsr-pos | Typecheck, both theme tests, the Vite production build and offline asset generation passed. The bundler warned about ignored `"use client"` directives. |
 
 Browser interaction, physical devices, production data migrations and live
-delivery remain rollout checks. The tests above do not measure business ROI.
+delivery remain rollout checks.
 
 ## Release and rollback
 
 Keep the previous manifests, lockfiles and deployable build for each stage.
 Canary against a copy of representative data. Stop on changed consent, lost
 session continuity, unauthorized requests, duplicated jobs or a failed photo
-privacy check. For code-only changes restore the previous lockfile and build.
+privacy check. For code-only changes revert the stage's manifest and lockfile
+together, run `bun install --frozen-lockfile` or `npm ci` at the lockfile
+root and redeploy the previous build.
 For namespace changes stop writers first, reconcile writes made since cutover
 and restore the matching data snapshot or compatibility reader.
 
-The [release notes](../CHANGELOG.md) and [server](../packages/server/package.json),
-[UI](../packages/ui/package.json) and [tokens](../packages/tokens/package.json)
-manifests are the version references. Open PRs are excluded from the targets.
-In particular the RPC wait fix in #378, browser media in #346 and the brand
-generator in #389 are separate changes. The last is a repository script.
+## Release boundary
+
+Use the [server](../packages/server/package.json), [UI](../packages/ui/package.json),
+[tokens](../packages/tokens/package.json) and [MCP](../packages/mcp/package.json)
+manifests at `2f52998` to reproduce these targets. The [MCP guide](../packages/mcp/README.md#workflow-skills)
+describes the catalog shipped in 1.0.25.
+
+The sweep's pending changes include interrupted RPC retry waits (#378),
+photo type detection and metadata cleanup on direct confirmation (#332),
+and deterministic analytics funnel ordering. Wait for published versions
+before relying on them. The brand-to-native generator (#389) and app rename
+helper (#343) run from a kit checkout. Browser media (#346) is separate
+from this sweep's code. None of the recipes requires an unreleased package.
