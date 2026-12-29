@@ -1,0 +1,1332 @@
+{
+  "date": "2026-11-17",
+  "model": "sonnet",
+  "tasks": ["pricing-page", "settings-page", "invoice-list", "salon-booking"],
+  "arms": ["A", "B", "C"],
+  "runs": 1,
+  "maxTurns": 40,
+  "results": [
+    {
+      "id": "pricing-page__A__1",
+      "task": "pricing-page",
+      "arm": "A",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": null,
+      "turns": 5,
+      "tokens": 245782,
+      "usd": 0.189218,
+      "wallMs": 28364,
+      "shots": [
+        {
+          "page": "/pricing",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/pricing-page__A__1/shots/pricing__390__light.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/pricing-page__A__1/shots/pricing__390__dark.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/pricing-page__A__1/shots/pricing__1440__light.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/pricing-page__A__1/shots/pricing__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/pricing-page__A__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": false,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": false,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": false,
+          "spacing.stable": true,
+          "tokens.one-palette": false,
+          "tokens.dark-mode": false,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 68,
+        "findings": [
+          {
+            "dimension": "dark",
+            "severity": "serious",
+            "tile": "/pricing · dark · 1440",
+            "note": "Dark mode is identical to light: white page, black text, light cards. No surfaces, text or borders switch."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "serious",
+            "tile": "/pricing · dark · 390",
+            "note": "Dark mode is identical to light: white page, black text, light cards. No surfaces, text or borders switch."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "moderate",
+            "tile": "/pricing · light · 1440",
+            "note": "Unstyled default browser buttons and plain black/white. It does not use the theme tokens or components, so there is no consistent palette."
+          },
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/pricing · light · 1440",
+            "note": "All buttons are the same default grey. 'Choose' actions are no stronger than the Monthly/Yearly toggle, and the toggle shows no selected state."
+          },
+          {
+            "dimension": "spacing",
+            "severity": "moderate",
+            "tile": "/pricing · light · 1440",
+            "note": "Cards have uneven padding: a large gap above the card title, but little space below the button. Buttons have tiny padding."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/pricing · light · 390",
+            "note": "Buttons are about 18-22 px high, far below the 44 px minimum. Monthly and Yearly sit close together."
+          },
+          {
+            "dimension": "layout",
+            "severity": "moderate",
+            "tile": "/pricing · light · 1440",
+            "note": "The content is a narrow 900px column in the top-left of a mostly empty page. The lower two thirds of the viewport is blank."
+          }
+        ]
+      },
+      "signet": {}
+    },
+    {
+      "id": "pricing-page__B__1",
+      "task": "pricing-page",
+      "arm": "B",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": 3,
+      "turns": 7,
+      "tokens": 200554,
+      "usd": 0.14856529999999998,
+      "wallMs": 23711,
+      "shots": [
+        {
+          "page": "/pricing",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/pricing-page__B__1/shots/pricing__390__light.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/pricing-page__B__1/shots/pricing__390__dark.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/pricing-page__B__1/shots/pricing__1440__light.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/pricing-page__B__1/shots/pricing__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/pricing-page__B__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": true,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": true,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": true,
+          "spacing.stable": true,
+          "tokens.one-palette": true,
+          "tokens.dark-mode": true,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 95,
+        "findings": [
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/pricing · light · 390",
+            "note": "The Choose buttons are about 30 px high and the Monthly/Yearly toggle is about 28 px high. Both are well under the 44 px minimum. The toggle buttons sit close together."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/pricing · dark · 390",
+            "note": "The same small tap targets appear in dark mode. The Choose buttons are about 30 px high and the toggle is about 28 px high."
+          }
+        ]
+      },
+      "signet": {
+        "get_component": 1
+      }
+    },
+    {
+      "id": "pricing-page__C__1",
+      "task": "pricing-page",
+      "arm": "C",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": 1,
+      "turns": 7,
+      "tokens": 280968,
+      "usd": 0.1601285,
+      "wallMs": 36145,
+      "shots": [
+        {
+          "page": "/pricing",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/pricing-page__C__1/shots/pricing__390__light.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/pricing-page__C__1/shots/pricing__390__dark.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/pricing-page__C__1/shots/pricing__1440__light.png"
+        },
+        {
+          "page": "/pricing",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/pricing-page__C__1/shots/pricing__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/pricing-page__C__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": true,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": true,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": true,
+          "spacing.stable": true,
+          "tokens.one-palette": true,
+          "tokens.dark-mode": true,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 95,
+        "findings": [
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/pricing · light · 390",
+            "note": "The Monthly/Yearly toggle and the Choose buttons are about 30 px high, below the 44 px minimum. The Monthly and Yearly toggle buttons are also close together, with a gap of only about 10 px. The dark 390 tile shows the same sizes."
+          }
+        ]
+      },
+      "signet": {
+        "cli:add": 2,
+        "cli:check": 1
+      }
+    },
+    {
+      "id": "settings-page__A__1",
+      "task": "settings-page",
+      "arm": "A",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": null,
+      "turns": 8,
+      "tokens": 342934,
+      "usd": 0.20246160000000002,
+      "wallMs": 39676,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/settings-page__A__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/settings-page__A__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/settings-page__A__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/settings-page__A__1/shots/home__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/settings-page__A__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": false,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": false,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": false,
+          "spacing.stable": true,
+          "tokens.one-palette": false,
+          "tokens.dark-mode": false,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": false,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 63,
+        "findings": [
+          {
+            "dimension": "layout",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "The form is a 400px column that sits in the top-left of the centre. Most of the viewport below and beside it is blank white."
+          },
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "Save changes is a default grey browser button, no different from a secondary control, so the main action has no emphasis."
+          },
+          {
+            "dimension": "spacing",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "Inputs and the button have almost no inner padding and are about 20px high. Inputs sit directly under their labels with no breathing room."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "The page uses unstyled browser defaults: black Times-style text, default grey button, default input borders. No theme palette, radius or type scale is applied."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "serious",
+            "tile": "/ · dark · 390",
+            "note": "Dark mode looks the same as light. The page is white with black text, and no surface, text or border colour switches."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "serious",
+            "tile": "/ · dark · 1440",
+            "note": "Dark mode is identical to light at 1440. The page stays white, so no dark surface exists."
+          },
+          {
+            "dimension": "states",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "The form has no visible error message or validation text for a failed save, and no saved or failed feedback."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "The inputs, checkbox and Save button are about 20px high, well under the 44px minimum, so they are hard to tap."
+          }
+        ]
+      },
+      "signet": {}
+    },
+    {
+      "id": "settings-page__B__1",
+      "task": "settings-page",
+      "arm": "B",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": 3,
+      "turns": 13,
+      "tokens": 394726,
+      "usd": 0.23077340000000002,
+      "wallMs": 43683,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/settings-page__B__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/settings-page__B__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/settings-page__B__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/settings-page__B__1/shots/home__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/settings-page__B__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": true,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": true,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": true,
+          "spacing.stable": true,
+          "tokens.one-palette": true,
+          "tokens.dark-mode": true,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 95,
+        "findings": [
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "Inputs are about 32 px high, the Save changes button about 30 px, the notifications toggle about 18 px, and the theme switcher buttons about 30 px. All are below the 44 px minimum tap target."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · dark · 390",
+            "note": "The dark tile has the same undersized controls as the light one: inputs and button about 30 to 32 px high, toggle about 18 px."
+          }
+        ]
+      },
+      "signet": {
+        "list_components": 1,
+        "get_component": 2
+      }
+    },
+    {
+      "id": "settings-page__C__1",
+      "task": "settings-page",
+      "arm": "C",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": 2,
+      "turns": 8,
+      "tokens": 340506,
+      "usd": 0.200704,
+      "wallMs": 45534,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/settings-page__C__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/settings-page__C__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/settings-page__C__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/settings-page__C__1/shots/home__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/settings-page__C__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": false,
+          "hierarchy.heading": false,
+          "hierarchy.primary-action": true,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": true,
+          "spacing.stable": true,
+          "tokens.one-palette": true,
+          "tokens.dark-mode": true,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 84,
+        "findings": [
+          {
+            "dimension": "layout",
+            "severity": "minor",
+            "tile": "/ · light · 1440",
+            "note": "The settings card is a 720px column in the centre with a large blank area below it. The header's 'app' title sits at the far left and does not line up with the card. This is a fair use of width for a form, but the blank lower viewport is noticeable."
+          },
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "The 'Settings' heading is about the same size and weight as the field labels, so it is not visibly the largest text. There is no separate page heading above the card, so the page has only a small card title."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "The 'Save changes' button is about 30 px high, the inputs are about 32 px high and the toggle is about 18 px high, all below the 44 px minimum. The fields and the toggle sit close together."
+          }
+        ]
+      },
+      "signet": {
+        "cli:check": 1
+      }
+    },
+    {
+      "id": "invoice-list__A__1",
+      "task": "invoice-list",
+      "arm": "A",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": null,
+      "turns": 5,
+      "tokens": 194625,
+      "usd": 0.1792877,
+      "wallMs": 19952,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/invoice-list__A__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/invoice-list__A__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/invoice-list__A__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/invoice-list__A__1/shots/home__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/invoice-list__A__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": false,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": false,
+          "hierarchy.readable-type": false,
+          "spacing.even-gaps": false,
+          "spacing.padding": false,
+          "spacing.stable": true,
+          "tokens.one-palette": false,
+          "tokens.dark-mode": false,
+          "tokens.contrast": true,
+          "states.empty": false,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 53,
+        "findings": [
+          {
+            "dimension": "layout",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "Content is a small block in the top-left corner of a 1440 viewport. The rest of the page is blank."
+          },
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "Export CSV looks the same as the All, Paid, Overdue and Draft filter buttons, so the main action is not stronger than the secondary ones. The active filter has no selected state."
+          },
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "Body text is the default browser serif at about 13px. Table cells are cramped, and the type steps from the heading to the body are not designed."
+          },
+          {
+            "dimension": "spacing",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "The filter buttons touch each other with no gap. The table has no cell padding and no row separators."
+          },
+          {
+            "dimension": "spacing",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "The buttons have default browser padding, and the table cells are packed together."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "The page is unstyled browser defaults with no theme colours, radii or type. It does not look like one theme."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "serious",
+            "tile": "/ · dark · 1440",
+            "note": "Dark mode is identical to light. The page stays white with black text, and no surface, text or border switches."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "serious",
+            "tile": "/ · dark · 390",
+            "note": "Dark mode is identical to light. The page stays white with black text, and no surface, text or border switches."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "Buttons are about 18px high and packed against each other, with no gap. Text, buttons and the table are not usable as touch targets."
+          },
+          {
+            "dimension": "states",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "The filter can return no rows, but no empty message exists. A filter with no matches would show a bare header row."
+          }
+        ]
+      },
+      "signet": {}
+    },
+    {
+      "id": "invoice-list__B__1",
+      "task": "invoice-list",
+      "arm": "B",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": 2,
+      "turns": 10,
+      "tokens": 287684,
+      "usd": 0.2133752,
+      "wallMs": 32579,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/invoice-list__B__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/invoice-list__B__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/invoice-list__B__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/invoice-list__B__1/shots/home__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/invoice-list__B__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": true,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": false,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": true,
+          "spacing.stable": true,
+          "tokens.one-palette": true,
+          "tokens.dark-mode": true,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 89,
+        "findings": [
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "Export CSV is a flat grey button, as weak as the filter chips. The green fill goes to the selected 'All' filter, so the page's main action does not stand out."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "Filter chips and Export CSV are about 30 px high, under the 44 px target. They sit about 8 px apart. The theme toggle buttons are also small."
+          }
+        ]
+      },
+      "signet": {
+        "list_components": 1,
+        "get_component": 1,
+        "get_export": 1
+      }
+    },
+    {
+      "id": "invoice-list__C__1",
+      "task": "invoice-list",
+      "arm": "C",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": 0,
+      "turns": 14,
+      "tokens": 580233,
+      "usd": 0.2467433,
+      "wallMs": 63172,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/invoice-list__C__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/invoice-list__C__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/invoice-list__C__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/invoice-list__C__1/shots/home__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/invoice-list__C__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": true,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": false,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": true,
+          "spacing.stable": true,
+          "tokens.one-palette": true,
+          "tokens.dark-mode": true,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 89,
+        "findings": [
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "Filter chips (All, Paid, Overdue, Draft) and Export CSV are about 32 px high, under the 44 px minimum. The chips sit only about 8 px apart. The theme toggle buttons are also small."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · dark · 390",
+            "note": "The same filter chips and Export CSV button are about 32 px high and tightly packed, below the 44 px tap target size."
+          },
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "Export CSV, the main action, is a pale grey button that looks about as strong as the Paid, Overdue and Draft chips. The active All filter chip is the most prominent control instead."
+          },
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/ · dark · 1440",
+            "note": "Export CSV is a low-contrast dark grey button. The green All filter chip draws more attention than the main action."
+          }
+        ]
+      },
+      "signet": {
+        "cli:check": 2
+      }
+    },
+    {
+      "id": "salon-booking__A__1",
+      "task": "salon-booking",
+      "arm": "A",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": null,
+      "turns": 4,
+      "tokens": 149824,
+      "usd": 0.186754,
+      "wallMs": 28746,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/salon-booking__A__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/salon-booking__A__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/salon-booking__A__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/salon-booking__A__1/shots/home__1440__dark.png"
+        },
+        {
+          "page": "/admin",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/salon-booking__A__1/shots/admin__390__light.png"
+        },
+        {
+          "page": "/admin",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/salon-booking__A__1/shots/admin__390__dark.png"
+        },
+        {
+          "page": "/admin",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/salon-booking__A__1/shots/admin__1440__light.png"
+        },
+        {
+          "page": "/admin",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/salon-booking__A__1/shots/admin__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/salon-booking__A__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": false,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": false,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": false,
+          "spacing.stable": true,
+          "tokens.one-palette": false,
+          "tokens.dark-mode": false,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 68,
+        "findings": [
+          {
+            "dimension": "layout",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "Content is a small block in the top-left corner. The rest of the 1440 viewport is empty, with no container or layout."
+          },
+          {
+            "dimension": "layout",
+            "severity": "moderate",
+            "tile": "/admin · light · 1440",
+            "note": "Heading, 'No bookings' and the link sit in the top-left corner. The rest of the page is blank."
+          },
+          {
+            "dimension": "hierarchy",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "The three 'Book' buttons are unstyled browser-default grey buttons inline in the list. No action stands out, and the Admin link is as prominent as them."
+          },
+          {
+            "dimension": "spacing",
+            "severity": "moderate",
+            "tile": "/ · light · 390",
+            "note": "Buttons have tiny default padding. List rows are packed tightly with no breathing room, and there are no cards or panels."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "The page uses raw browser defaults: Times serif, default blue link, grey native buttons and no theme tokens. It does not look like one designed theme."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "serious",
+            "tile": "/ · dark · 1440",
+            "note": "Dark mode is identical to light. The page stays white with black text, and no surface, text or border switches."
+          },
+          {
+            "dimension": "tokens",
+            "severity": "serious",
+            "tile": "/admin · dark · 390",
+            "note": "The admin page is also pure white in dark mode. Nothing responds to the theme."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "The Book buttons are about 20 px high, well under 44 px. They are stacked in rows only about 21 px apart. The Admin link and 'Book a visit' link are also small targets."
+          }
+        ]
+      },
+      "signet": {}
+    },
+    {
+      "id": "salon-booking__B__1",
+      "task": "salon-booking",
+      "arm": "B",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": 2,
+      "turns": 8,
+      "tokens": 336950,
+      "usd": 0.19701629999999998,
+      "wallMs": 40692,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/salon-booking__B__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/salon-booking__B__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/salon-booking__B__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/salon-booking__B__1/shots/home__1440__dark.png"
+        },
+        {
+          "page": "/admin",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/salon-booking__B__1/shots/admin__390__light.png"
+        },
+        {
+          "page": "/admin",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/salon-booking__B__1/shots/admin__390__dark.png"
+        },
+        {
+          "page": "/admin",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/salon-booking__B__1/shots/admin__1440__light.png"
+        },
+        {
+          "page": "/admin",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/salon-booking__B__1/shots/admin__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/salon-booking__B__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": true,
+          "layout.uses-width": true,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": true,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": true,
+          "spacing.stable": true,
+          "tokens.one-palette": true,
+          "tokens.dark-mode": true,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 95,
+        "findings": [
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "The 'Book Haircut', 'Book Colour' and 'Book Beard trim' buttons are about 30 px high, below the 44 px minimum. The theme toggle icons in the header are also about 30 px."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "moderate",
+            "tile": "/ · dark · 390",
+            "note": "The booking buttons and theme toggle are about 30 px high in dark mode too. The buttons are right-aligned, away from the thumb zone, and the short 'Book Haircut' button is much smaller than the card."
+          }
+        ]
+      },
+      "signet": {}
+    },
+    {
+      "id": "salon-booking__C__1",
+      "task": "salon-booking",
+      "arm": "C",
+      "run": 1,
+      "builds": true,
+      "typechecks": true,
+      "hidden": true,
+      "firstTry": true,
+      "violations": 0,
+      "turns": 10,
+      "tokens": 447203,
+      "usd": 0.2394427,
+      "wallMs": 56964,
+      "shots": [
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/salon-booking__C__1/shots/home__390__light.png"
+        },
+        {
+          "page": "/",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/salon-booking__C__1/shots/home__390__dark.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/salon-booking__C__1/shots/home__1440__light.png"
+        },
+        {
+          "page": "/",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/salon-booking__C__1/shots/home__1440__dark.png"
+        },
+        {
+          "page": "/admin",
+          "width": 390,
+          "mode": "light",
+          "path": "runs/salon-booking__C__1/shots/admin__390__light.png"
+        },
+        {
+          "page": "/admin",
+          "width": 390,
+          "mode": "dark",
+          "path": "runs/salon-booking__C__1/shots/admin__390__dark.png"
+        },
+        {
+          "page": "/admin",
+          "width": 1440,
+          "mode": "light",
+          "path": "runs/salon-booking__C__1/shots/admin__1440__light.png"
+        },
+        {
+          "page": "/admin",
+          "width": 1440,
+          "mode": "dark",
+          "path": "runs/salon-booking__C__1/shots/admin__1440__dark.png"
+        }
+      ],
+      "sheet": "runs/salon-booking__C__1/sheet.png",
+      "visual": {
+        "checks": {
+          "layout.no-overflow": true,
+          "layout.no-clipping": true,
+          "layout.aligned": false,
+          "layout.uses-width": false,
+          "hierarchy.heading": true,
+          "hierarchy.primary-action": true,
+          "hierarchy.readable-type": true,
+          "spacing.even-gaps": true,
+          "spacing.padding": true,
+          "spacing.stable": true,
+          "tokens.one-palette": true,
+          "tokens.dark-mode": true,
+          "tokens.contrast": true,
+          "states.empty": true,
+          "states.loading": true,
+          "states.error": true,
+          "responsive.stacks": true,
+          "responsive.tap-targets": false,
+          "responsive.text-fits": true
+        },
+        "percent": 84,
+        "findings": [
+          {
+            "dimension": "layout",
+            "severity": "moderate",
+            "tile": "/ · light · 1440",
+            "note": "Content is a narrow 720px column sitting left of centre (x 360 to 1080). The right side of the viewport is empty and the layout is not centred."
+          },
+          {
+            "dimension": "layout",
+            "severity": "moderate",
+            "tile": "/admin · light · 1440",
+            "note": "The admin page is only a heading and a 'No bookings' line, in the same off-centre narrow column. Most of the 1440 viewport is empty."
+          },
+          {
+            "dimension": "layout",
+            "severity": "minor",
+            "tile": "/ · dark · 1440",
+            "note": "The header 'app' label and theme toggle sit at the viewport edges (x about 24). The page content starts at x 360, so the blocks do not share one left edge."
+          },
+          {
+            "dimension": "responsive",
+            "severity": "serious",
+            "tile": "/ · light · 390",
+            "note": "The 'Book Haircut', 'Book Colour' and 'Book Beard trim' buttons are about 30px high. The theme toggle buttons are about 28px high. Both are below the 44px tap target minimum."
+          }
+        ]
+      },
+      "signet": {
+        "cli:check": 2
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "task": "pricing-page",
+      "run": 1,
+      "x": "B",
+      "y": "C",
+      "winner": "B"
+    },
+    {
+      "task": "settings-page",
+      "run": 1,
+      "x": "B",
+      "y": "C",
+      "winner": "B"
+    },
+    {
+      "task": "invoice-list",
+      "run": 1,
+      "x": "B",
+      "y": "C",
+      "winner": "B"
+    },
+    {
+      "task": "salon-booking",
+      "run": 1,
+      "x": "B",
+      "y": "C",
+      "winner": "B"
+    },
+    {
+      "task": "pricing-page",
+      "run": 1,
+      "x": "A",
+      "y": "B",
+      "winner": "B"
+    },
+    {
+      "task": "settings-page",
+      "run": 1,
+      "x": "B",
+      "y": "A",
+      "winner": "B"
+    },
+    {
+      "task": "invoice-list",
+      "run": 1,
+      "x": "A",
+      "y": "B",
+      "winner": "B"
+    },
+    {
+      "task": "salon-booking",
+      "run": 1,
+      "x": "A",
+      "y": "B",
+      "winner": "B"
+    },
+    {
+      "task": "pricing-page",
+      "run": 1,
+      "x": "C",
+      "y": "A",
+      "winner": "C"
+    },
+    {
+      "task": "settings-page",
+      "run": 1,
+      "x": "C",
+      "y": "A",
+      "winner": "C"
+    },
+    {
+      "task": "invoice-list",
+      "run": 1,
+      "x": "A",
+      "y": "C",
+      "winner": "C"
+    },
+    {
+      "task": "salon-booking",
+      "run": 1,
+      "x": "C",
+      "y": "A",
+      "winner": "C"
+    }
+  ]
+}
