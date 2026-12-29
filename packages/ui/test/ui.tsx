@@ -30,7 +30,12 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "../src/components/ui/input-otp"
-import { syncThemeColorMeta, ThemeProvider, useTheme } from "../src/components/ui/theme-provider"
+import {
+  syncThemeColorMeta,
+  ThemeProvider,
+  themeInitScript,
+  useTheme,
+} from "../src/components/ui/theme-provider"
 import { ThemeToggle } from "../src/components/ui/theme-toggle"
 import { cn, TYPE_RAMP } from "../src/lib/utils"
 
@@ -169,6 +174,43 @@ ok(
       ok
     </ThemeProvider>,
   ) === "ok",
+)
+
+// themeInitScript runs before React: run it against a fake page and read the class it leaves.
+function initClass(script: string, saved: string | null, osDark: boolean) {
+  let dark = false
+  const doc = {
+    documentElement: {
+      classList: { toggle: (_: string, on: boolean) => (dark = on) },
+      style: {} as Record<string, string>,
+    },
+  }
+  new Function("localStorage", "matchMedia", "document", script)(
+    { getItem: () => saved },
+    () => ({ matches: osDark }),
+    doc,
+  )
+  return dark
+}
+ok(
+  "init script: defaultTheme light beats a dark OS when nothing is saved",
+  initClass(themeInitScript("k", "light"), null, true) === false,
+)
+ok(
+  "init script: defaultTheme dark applies on a light OS",
+  initClass(themeInitScript("k", "dark"), null, false) === true,
+)
+ok(
+  "init script: no default still follows the OS",
+  initClass(themeInitScript(), null, true) === true,
+)
+ok(
+  "init script: a saved choice beats defaultTheme",
+  initClass(themeInitScript("k", "light"), "dark", false) === true,
+)
+ok(
+  "init script: an unknown saved value falls back to defaultTheme",
+  initClass(themeInitScript("k", "light"), "bogus", true) === false,
 )
 
 // ThemeToggle: icon-only by default (aria-label names each); showLabels renders
