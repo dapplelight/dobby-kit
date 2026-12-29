@@ -293,7 +293,8 @@ export function createAnalyticsStore(db: DobbyKitDb<unknown>, options: Analytics
 
   /**
    * People who did each step in order, each within `withinMs` of their
-   * first step (default: the whole range).
+   * first step (default: the whole range). Events with the same timestamp
+   * follow their sortable event IDs, so a batch keeps its original order.
    */
   async function funnel(
     f: Range & { steps: string[]; withinMs?: number },
@@ -315,7 +316,7 @@ export function createAnalyticsStore(db: DobbyKitDb<unknown>, options: Analytics
       .where(
         and(inArray(C.name, [...new Set(steps)]), gte(C.ts, from), lt(C.ts, to), isNotNull(person)),
       )
-      .orderBy(C.ts)
+      .orderBy(C.ts, C.id)
     const reached = new Map<string, { stage: number; start: number }>()
     for (const r of rows) {
       const ts = num(r.ts)
