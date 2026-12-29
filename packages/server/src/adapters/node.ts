@@ -7,7 +7,7 @@
  * by extension, or keep it beside the key in your own records.
  */
 
-import { mkdir, open, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { dirname, resolve, sep } from "node:path"
 import { Readable } from "node:stream"
 import { assertBlobKey, type StreamingBlobStore } from "./index.js"
@@ -24,7 +24,15 @@ export function fsBlobStore(dir: string): StreamingBlobStore {
     async put(key, body) {
       const path = pathOf(key)
       await mkdir(dirname(path), { recursive: true })
-      await writeFile(path, typeof body === "string" ? body : new Uint8Array(body))
+      // Keep the rename on the same filesystem without lengthening the blob name.
+      const tmp = resolve(dirname(path), `.${crypto.randomUUID()}.tmp`)
+      try {
+        await writeFile(tmp, typeof body === "string" ? body : new Uint8Array(body))
+        await rename(tmp, path)
+      } catch (err) {
+        await rm(tmp, { force: true }).catch(() => {})
+        throw err
+      }
     },
     async get(key) {
       try {

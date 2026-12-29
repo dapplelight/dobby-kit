@@ -2,8 +2,10 @@
 
 ## Signet is now Dobby Kit
 
-Only names changed. No component or server module behaves differently. The
-sections after this one were written before the rename and use the old names.
+The package rename preserved runtime contracts at the time. Later releases,
+including server 0.7.13, changed headers and persisted keys. Read the
+[upgrade guide](docs/UPGRADE_WAVE.md) before moving a 0.x app to 1.x.
+The older sections below use the former names.
 
 | Old | New |
 |---|---|
@@ -22,11 +24,25 @@ sections after this one were written before the rename and use the old names.
 | `create-signet-app` | `create-dobby-kit` |
 | repository `dapplelight/signet` | `dapplelight/dobby-kit` |
 
-To upgrade an app:
+To upgrade an app, run these commands from the app's Git root with a local
+checkout of Dobby Kit (run `bun install` in the checkout first; the script
+uses its TypeScript parser):
 
-1. Replace `@dapplelight/signet-` with `@dobbykit/` in `package.json`,
-   imports, CSS `@import` and `@source` lines, `biome.json` and `tsconfig`
-   `extends`.
+```sh
+bun /path/to/dobby-kit/scripts/rename-dobby-kit.ts --app --check
+bun /path/to/dobby-kit/scripts/rename-dobby-kit.ts --app
+git diff
+```
+
+`--check` lists tracked files with rewritable references and exits with code
+1 if it finds any. The rewrite updates known package names in dependency
+keys, JS and TS module references (including `require.resolve`, `mock.module`
+and common Jest and Vitest mock helpers), quoted CSS `@import`s, and Biome and
+TypeScript `extends` settings. It keeps the dependency ranges for you to
+review, and running it again produces no further edits.
+
+1. Review the diff. Update any remaining package paths by hand, including CSS
+   `@source` lines.
 2. In `package.json`, set the range of every renamed package to the first
    version published under its new name (`npm view @dobbykit/server
    versions`), then reinstall. An old range such as `^0.6.0` may match nothing
@@ -38,15 +54,28 @@ To upgrade an app:
    `claude mcp add dobby-kit -- bunx @dobbykit/mcp`. Tool permissions are
    keyed by that name (`mcp__dobby-kit__...`).
 
-Unchanged, so nobody is signed out and no data is orphaned: storage keys,
-cookies, `x-signet-*` headers, `signet:` events, `signet.*` i18n keys and
-telemetry names, `signet_*` tables, exported identifiers such as
-`SignetDbError`, `signet://` MCP resources and prompt names, `signet.json` and
-`.signet/`, the `signet-db` actor id on version rows written by the system, the
-codemod ids `dobby-kit upgrade` records in `signet.json`
-(`signet-ai@0.4.0/...`, `signet-db@0.1.0/...`, `signet-server@0.4.1/...`; an
-app that already ran one does not run it again), the `signet-db-check`,
-`signet-doctor` and `signet-mcp` bins, and the `signet.dapplelight.in` domain.
+The script edits source references only. It leaves cookies, stored keys,
+table names and migration records in place. Check the target releases for
+changes to those contracts, exported identifiers, CLI commands and wire
+names. Test an existing session and a pre-upgrade database before rollout.
+
+### Hand migration of a sample app
+
+A small catalog app used two client imports, two theme imports, shared
+TypeScript and Biome presets, and a reusable workflow. Using local builds
+under the old and new names, the hand migration took **24 seconds and 13
+edits across six files**. The tool covers nine package-reference edits
+across five files. The remaining four edits were three dependency version
+ranges and one workflow target.
+
+After changing the dependency names, TS imports, and TS preset, `tsgo
+--noEmit` passed with six issues still present. Tailwind failed to resolve
+the old theme import, Biome failed to resolve its old preset, three
+`^0.6.0` ranges excluded the local `1.0.0` versions, and the workflow still
+named the old repository. After the hand edits, TypeScript, Tailwind and
+Biome passed and all three ranges matched. The workflow target was checked
+against the local checkout. Registry resolution and a hosted workflow run
+were outside the offline trial.
 
 Assessed 2026-09-22. **Do app-b first** — it is small, low-risk, and
 proves the packages work in a real product before touching the donor.

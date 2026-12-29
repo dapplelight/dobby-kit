@@ -1296,8 +1296,9 @@ issued; `confirmUpload` re-checks what actually arrived (a signed URL cannot
 enforce either) and deletes it if it fails. Stores that cannot presign
 (`fsBlobStore`, an R2 binding) throw `PRESIGN_UNSUPPORTED`: use
 `acceptUpload(ctx, request)`, which streams the body through the server, stops
-at `maxBytes`, and sniffs magic bytes (PNG, JPEG, GIF, WebP, PDF) so a renamed
-file is rejected.
+at `maxBytes`, and sniffs magic bytes (PNG, JPEG, GIF, WebP, HEIC, HEIF, AVIF,
+PDF) so a renamed file is rejected. HEIC, HEIF and AVIF gain magic-byte
+detection only, and `allowedTypes` still controls which types are accepted.
 
 ```ts
 const uploads = createUploads({
@@ -1311,11 +1312,22 @@ const { url: putUrl, key } = await uploads.presignUpload({ userId }, { name, typ
 await uploads.confirmUpload({ userId }, key)
 ```
 
-- **Metadata.** `acceptUpload` strips EXIF/XMP/IPTC (GPS included) from
-  JPEG, PNG and WebP by walking the container; pixels and colour profiles
-  stay, and so does orientation: when the source has an Orientation tag, the
-  EXIF block is rewritten to hold only that. After a direct upload, run
-  `stripMetadata(bytes)` from a job.
+- **Metadata.** Both `acceptUpload` and `confirmUpload` (including
+  `completeMultipart`) strip EXIF/XMP/IPTC/text metadata (GPS included) from
+  JPEG, PNG and WebP by default by walking the container; pixels and colour
+  profiles stay, and so does orientation: when the source has an Orientation
+  tag, the EXIF block is rewritten to hold only that. Pass
+  `stripMetadata: false` to opt out and keep original bytes. For direct
+  uploads, stripping takes effect at confirmation: raw size and type are
+  checked first. Quota and dedupe use the cleaned bytes. A failed rewrite
+  leaves the upload pending and skips accounting and `afterUpload`. Retry
+  with the same key and multipart upload ID. Use `kv` to resume across
+  processes. Without it the retry must use the same uploads instance. HEIC, HEIF and
+  AVIF gain detection only and pass through unchanged. An existing post-upload
+  cleanup job that only ran `stripMetadata(bytes)` on new JPEG, PNG or WebP
+  uploads can be retired once every upload path confirms through
+  `confirmUpload` or `acceptUpload` with default stripping enabled; keep a job
+  only to backfill pre-existing objects or process other formats.
 - **Quotas.** `quota: { bytes }` with a `kv` counts each user's bytes
   (confirm and accept add, `remove` releases), or pass `usage: (ctx) => …`
   to count from your own table. Checked before presign and accept: `QUOTA_EXCEEDED`.

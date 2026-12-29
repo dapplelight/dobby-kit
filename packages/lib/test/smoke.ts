@@ -762,5 +762,30 @@ ok(
   }
 }
 
+// Give the in-memory fetch and response parsing a turn to enter backoff.
+// An abort must settle before the next timer, even on a busy CI host.
+for (const failure of ["503", "network"] as const) {
+  let calls = 0
+  const ctl = new AbortController()
+  const rpc = createRpcClient((_b, o) => ({ get: () => o.fetch("/x", { signal: ctl.signal }) }), {
+    retries: 2,
+    fetch: (async () => {
+      calls++
+      if (failure === "network") throw new TypeError("offline")
+      return new Response("busy", { status: 503 })
+    }) as typeof fetch,
+  })
+  const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+  const result = rpc.get().catch((e: unknown) => e)
+  await nextTurn()
+  if (failure === "network") ctl.abort(new Error("left screen"))
+  else ctl.abort()
+  const error = await Promise.race([result, nextTurn()])
+  ok(
+    `rpc: abort during ${failure} retry wait rejects at once with caller's reason`,
+    error === ctl.signal.reason && calls === 1,
+  )
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

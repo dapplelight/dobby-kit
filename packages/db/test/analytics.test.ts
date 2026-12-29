@@ -209,6 +209,20 @@ for (const backend of backends) {
       await expect(store.funnel({ steps: ["view"] })).rejects.toThrow("2 to 10")
     })
 
+    test("funnel breaks timestamp ties in event ID order", async () => {
+      const { store, exec } = await make()
+      // Simulate a table scan in reverse ID order. Only p1 viewed before
+      // signing up, and p2's earlier signup must not count as a conversion.
+      await exec(`INSERT INTO analytics_events (id, name, ts, anonymous_id) VALUES
+        ('5', 'buy', ${NOW - 1}, 'p1'),
+        ('4', 'signup', ${NOW - 1}, 'p1'),
+        ('3', 'view', ${NOW - 1}, 'p1'),
+        ('2', 'view', ${NOW - 1}, 'p2'),
+        ('1', 'signup', ${NOW - 1}, 'p2')`)
+      const f = await store.funnel({ steps: ["view", "signup", "buy"], withinMs: 0 })
+      expect(f.map((s) => s.count)).toEqual([2, 1, 1])
+    })
+
     test("retention cohorts by week", async () => {
       const { store } = await make()
       const W = 7 * DAY
