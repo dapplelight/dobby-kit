@@ -313,11 +313,15 @@ the coding client.
 
 2. Require server 1.2.11 in both locks. Keep root dev dependencies lib
    0.4.12 and tokens 0.4.5 and leave `site/package-lock.json` untouched.
-   Run the focused tests against their disposable fixtures.
+   Use a temporary home for the focused tests. A local usage monitor can
+   change the status text between the plain response and the card response,
+   causing their equality check to fail.
 
    ```sh
    npm run typecheck
-   node --no-warnings --test tests/mcp.test.ts tests/mcp-http.test.ts
+   test_home=$(mktemp -d)
+   HOME="$test_home" CLAUDE_CONFIG_DIR="$test_home/.claude" CODEX_HOME="$test_home/.codex" \
+     node --no-warnings --test tests/mcp.test.ts tests/mcp-http.test.ts
    npm run build
    ```
 
@@ -387,6 +391,8 @@ branch, running service or production database was changed.
 | paisa | API, mailbox, MCP, admin MCP, device-sync and web typechecks passed. 25 API MCP bridge tests, four device-sync tests and 12 phone-to-PC tests passed. The last suite used local HTTP, native stubs and longer startup and test timeouts. |
 | storee | Snap server and web typechecks passed. 41 tests passed across builder, notifications, orders, guest uploads and photo processing. One purchase test exceeded 20 seconds under load. The rerun used a 150-second timeout for that test. |
 | qsr-pos | Typecheck, both theme tests, the Vite production build and offline asset generation passed. The bundler warned about ignored `"use client"` directives. |
+| solidtext | Nine device and sync-host tests and nine brand and token tests passed. The typecheck, Vite build and offline asset generation passed. Vite warned about `"use client"` directives and a module imported both statically and dynamically. |
+| dobby-private | Both root locks resolved server 1.2.11. Typecheck and CLI build passed. Of 46 MCP tests, 45 passed together. The card comparison passed separately with a temporary home after a live usage reading changed mid-test. |
 
 Browser interaction, physical devices, production data migrations and live
 delivery remain rollout checks.
