@@ -90,6 +90,22 @@ scoped per user. Skill requests can only select bundled files. The server
 never scans a project for skills, installs files into agent directories or
 executes the workflow steps.
 
+### Adopt in a new or existing app
+
+The `create-dobby-kit` option `--mcp` exposes the app's own API routes at
+`/mcp`. Keep that endpoint and any existing domain servers. Add the Dobby Kit
+server separately in your coding client, once per developer or project.
+For example, in Claude Code run the following after the release.
+
+```bash
+claude mcp add dobby-kit -- bunx @dobbykit/mcp@latest
+```
+
+If `dobby-kit` is already configured, update its package pin if needed and
+reconnect. Check for `scaffold-app` in `skills/list` or look for
+`skill://scaffold-app/SKILL.md` in `resources/list`. No app dependency,
+database access or copied skill files are required.
+
 ## Tools
 
 All read-only.
