@@ -50,6 +50,15 @@ ok("alpha hex converts", toNativeColor("#0b6e991a") === "rgba(11, 110, 153, 0.1)
 const out = render(BRAND, "brand")
 ok("prints a defineNativeTheme call", out.includes('defineNativeTheme("brand", {'))
 ok("prints the module type line", out.includes("interface CustomNativeThemes"))
+const name = 'my "brand"\\theme\n'
+const quoted = render(BRAND, name)
+const js = new Bun.Transpiler({ loader: "ts" }).transformSync(quoted)
+ok(
+  "quoted names parse and match the module augmentation",
+  quoted.includes(`defineNativeTheme(${JSON.stringify(name)}, {`) &&
+    quoted.includes(`interface CustomNativeThemes { ${JSON.stringify(name)}: true }`) &&
+    js.includes("defineNativeTheme("),
+)
 try {
   render("nope", "brand")
   ok("a bad colour throws", false)

@@ -12,9 +12,9 @@
  */
 
 import { readFileSync } from "node:fs"
-import { buildTheme } from "../src/theme"
+import { buildTheme, normalizeHex } from "../src/theme"
 
-const CSS = new URL("../src/themes/dobby.css", import.meta.url).pathname
+const CSS = new URL("../src/themes/dobby.css", import.meta.url)
 const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())
 
 /** `#rrggbb` stays; `#rrggbbaa` becomes `rgba(r, g, b, a)`, the form React Native reads. */
@@ -61,7 +61,7 @@ export function render(brand: string, name: string): string {
       .join("\n")
   return [
     `// Phone theme from ${r.brand}, with the contrast the web theme has.`,
-    `defineNativeTheme("${name}", {`,
+    `defineNativeTheme(${JSON.stringify(name)}, {`,
     `  light: {\n${body(r.light)}\n  },`,
     `  dark: {\n${body(r.dark)}\n  },`,
     "})",
@@ -86,9 +86,10 @@ if (import.meta.main) {
     process.exit(1)
   }
   try {
-    console.log(render(brand, name))
+    normalizeHex(brand)
   } catch {
     console.error("Brand colour must be a hex colour like #e11d48.")
     process.exit(1)
   }
+  console.log(render(brand, name))
 }
