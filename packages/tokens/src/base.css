@@ -58,6 +58,63 @@ body {
   }
 }
 
+/* Forced colours (Windows High Contrast): the browser drops shadows and
+   background colours, so borders, focus and state need system colours.
+   forced-color-adjust stays auto. */
+@media (forced-colors: active) {
+  * {
+    border-color: CanvasText;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  [data-state="checked"],
+  [data-checked],
+  [aria-checked="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  [aria-selected="true"],
+  [data-selected],
+  [aria-current="page"] {
+    border-color: Highlight;
+    border-bottom: 2px solid Highlight;
+  }
+
+  [aria-invalid="true"] {
+    border: 2px solid Highlight;
+  }
+
+  :disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  [role="dialog"],
+  [role="menu"],
+  [role="listbox"],
+  [role="tooltip"],
+  [data-slot="popover-content"] {
+    border: 1px solid CanvasText;
+  }
+
+  [role="separator"],
+  hr {
+    background-color: CanvasText;
+  }
+
+  [data-slot="skeleton"] {
+    border: 1px solid GrayText;
+  }
+}
+
 @media print {
   aside,
   header,
