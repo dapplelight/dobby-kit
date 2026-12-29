@@ -128,6 +128,6 @@ export function Demo() {
 | `syncThemeColor` | `boolean` | `true` | Keep `<meta name="theme-color">` in step with the theme. `false` leaves it alone. |
 | `themeColor` | `string \| ((resolved: "light" \| "dark") => string)` | `--background` | Value for the meta tag instead of `--background`. |
 
-`useTheme()` returns `theme`, `resolvedTheme` (`"system"` resolved against the OS), `setTheme(theme)` and `toggleTheme()`. Outside a provider it returns the OS theme with no-op setters. `themeInitScript(storageKey?)` returns the inline script string; `syncThemeColorMeta(doc?, color?)` is exported for apps that switch themes outside the provider.
+`useTheme()` returns `theme`, `resolvedTheme` (`"system"` resolved against the OS), `setTheme(theme)` and `toggleTheme()`. Outside a provider it returns the OS theme with no-op setters. `themeInitScript(storageKey?, defaultTheme?)` returns the inline script string; `syncThemeColorMeta(doc?, color?)` is exported for apps that switch themes outside the provider.
 
 These demos change the theme of this page.

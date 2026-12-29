@@ -163,6 +163,9 @@ export function useTheme(): ThemeContextValue {
  *
  *   <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
  */
-export function themeInitScript(storageKey = "dobbykit-theme"): string {
-  return `(function(){try{var t=localStorage.getItem(${JSON.stringify(storageKey)});var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light"}catch(e){}})()`
+export function themeInitScript(
+  storageKey = "dobbykit-theme",
+  defaultTheme: Theme = "system",
+): string {
+  return `(function(){try{var t=localStorage.getItem(${JSON.stringify(storageKey)});if(t!=="light"&&t!=="dark"&&t!=="system")t=${JSON.stringify(defaultTheme)};var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light"}catch(e){}})()`
 }
