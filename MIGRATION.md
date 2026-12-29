@@ -34,7 +34,8 @@ git diff
 
 `--check` lists tracked files with rewritable references and exits with code
 1 if it finds any. The rewrite updates known package names in dependency
-keys, JS and TS module references, quoted CSS `@import`s, and Biome and
+keys, JS and TS module references (including `require.resolve`, `mock.module`
+and common Jest and Vitest mock helpers), quoted CSS `@import`s, and Biome and
 TypeScript `extends` settings. It keeps the dependency ranges for you to
 review, and running it again produces no further edits.
 

@@ -28,6 +28,26 @@ test("app rename matches the hand migration for package references and is idempo
       'import { qs } from /* é 🎉 */ "@dapplelight/signet-lib/api"\nexport * from // why\n  "@dapplelight/signet-lib/format"\nconst lazy = import(/* chunk */ "@dapplelight/signet-lib")\n',
       'import { qs } from /* é 🎉 */ "@dobbykit/lib/api"\nexport * from // why\n  "@dobbykit/lib/format"\nconst lazy = import(/* chunk */ "@dobbykit/lib")\n',
     ],
+    "src/mocks.test.ts": [
+      `vi.mock("@dapplelight/signet-lib/api", () => "@dapplelight/signet-lib")
+jest.mock("@dapplelight/signet-ui")
+mock.module("@dapplelight/signet-server/http", factory)
+vi.importActual("@dapplelight/signet-lib")
+jest.requireActual("@dapplelight/signet-ui")
+require.resolve("@dapplelight/signet-config")
+unrelated.mock("@dapplelight/signet-lib")
+vi.fn("@dapplelight/signet-ui")
+`,
+      `vi.mock("@dobbykit/lib/api", () => "@dapplelight/signet-lib")
+jest.mock("@dobbykit/ui")
+mock.module("@dobbykit/server/http", factory)
+vi.importActual("@dobbykit/lib")
+jest.requireActual("@dobbykit/ui")
+require.resolve("@dobbykit/config")
+unrelated.mock("@dapplelight/signet-lib")
+vi.fn("@dapplelight/signet-ui")
+`,
+    ],
     "src/regex.ts": [
       'import "@dapplelight/signet-lib"\nexport const old = /from "@dapplelight\\/signet-lib"|require("@dapplelight/signet-lib")/\n',
       'import "@dobbykit/lib"\nexport const old = /from "@dapplelight\\/signet-lib"|require("@dapplelight/signet-lib")/\n',
@@ -66,6 +86,7 @@ test("app rename matches the hand migration for package references and is idempo
     const check = rename("--check")
     expect(check.exitCode).toBe(1)
     expect(check.stderr.toString()).toContain("src/catalog.css")
+    expect(check.stderr.toString()).toContain("src/mocks.test.ts")
     for (const [file, [before]] of Object.entries(edits)) expect(read(file)).toBe(before)
 
     const apply = rename()

@@ -39,6 +39,7 @@ import {
   isImportTypeNode,
   isLiteralTypeNode,
   isModuleDeclaration,
+  isPropertyAccessExpression,
   isStringLiteral,
 } from "typescript/unstable/ast/is"
 // The sync API does not run under Bun.
@@ -169,7 +170,30 @@ function rewriteAppFile(file: string, text: string): string {
   )
 }
 
-/** The string node that names a module, if `node` is an import of one. */
+// Only these helpers take a module specifier as their first argument.
+// Do not rewrite arbitrary strings in test bodies or unrelated .mock calls.
+const moduleHelpers = new Set([
+  "require.resolve",
+  "mock.module",
+  "vi.mock",
+  "vi.doMock",
+  "vi.unmock",
+  "vi.doUnmock",
+  "vi.importActual",
+  "vi.importMock",
+  "jest.mock",
+  "jest.doMock",
+  "jest.unmock",
+  "jest.dontMock",
+  "jest.deepUnmock",
+  "jest.requireActual",
+  "jest.requireMock",
+  "jest.setMock",
+  "jest.unstable_mockModule",
+  "jest.unstable_unmockModule",
+])
+
+/** The string node that names a module, if `node` references one. */
 function moduleSpecifier(node: Node): Node | undefined {
   if (isImportDeclaration(node) || isExportDeclaration(node)) return node.moduleSpecifier
   if (isExternalModuleReference(node)) return node.expression
@@ -178,6 +202,13 @@ function moduleSpecifier(node: Node): Node | undefined {
     return isLiteralTypeNode(node.argument) ? node.argument.literal : undefined
   if (!isCallExpression(node)) return undefined
   const callee = node.expression
+  if (
+    isPropertyAccessExpression(callee) &&
+    isIdentifier(callee.expression) &&
+    isIdentifier(callee.name) &&
+    moduleHelpers.has(`${callee.expression.text}.${callee.name.text}`)
+  )
+    return node.arguments[0]
   return callee.kind === SyntaxKind.ImportKeyword ||
     (isIdentifier(callee) && callee.text === "require")
     ? node.arguments[0]
