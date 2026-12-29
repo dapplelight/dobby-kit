@@ -42,7 +42,7 @@
     "docs"
   ],
   "scripts": {
-    "test": "bun run test/themes.ts && bun run test/contrast.ts && bun run test/builder.ts && bun run test/native.ts",
+    "test": "bun run test/themes.ts && bun run test/contrast.ts && bun run test/builder.ts && bun run test/native.ts && bun run test/native-from-brand.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "build": "rm -rf dist && mkdir -p dist && cp -R src/themes src/base.css dist/ && tsc -p tsconfig.build.json",
     "prepublishOnly": "bun run build",
