@@ -71,23 +71,35 @@ body {
     outline-offset: 2px;
   }
 
-  [data-state="checked"],
-  [data-checked],
+  [data-state="checked"]:not([data-slot="switch-thumb"]),
+  [data-checked]:not([data-slot="switch-thumb"]),
   [aria-checked="true"] {
     background-color: Highlight;
     color: HighlightText;
     border-color: Highlight;
   }
 
+  /* Thumb: contrasts with the track in both states. */
+  [data-slot="switch-thumb"] {
+    background-color: CanvasText;
+  }
+
+  [data-slot="switch-thumb"][data-checked] {
+    background-color: HighlightText;
+  }
+
+  /* Underline, not a border: no layout shift on items that had none. */
   [aria-selected="true"],
   [data-selected],
   [aria-current="page"] {
-    border-color: Highlight;
-    border-bottom: 2px solid Highlight;
+    text-decoration: underline 2px Highlight;
+    text-underline-offset: 4px;
   }
 
+  /* Dashed border is a non-colour cue and keeps the border width. */
   [aria-invalid="true"] {
-    border: 2px solid Highlight;
+    border-style: dashed;
+    border-color: Highlight;
   }
 
   :disabled,
