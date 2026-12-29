@@ -6,6 +6,7 @@
  *
  *   index.ts         docs, exports with signatures and JSDoc, components,
  *                    themes, contract tokens, recipes, create-dobby-kit templates
+ *   skills.ts        SDK manifests and lazy imports of the packaged SKILL.md files
  *   doctor-check.ts  packages/server/src/doctor/check.ts, verbatim
  *   contrast.ts      packages/tokens/test/contrast.ts, verbatim but for its theme.ts import
  *   theme.ts         packages/tokens/src/theme.ts (the theme builder), verbatim
@@ -18,8 +19,9 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
+import { skillEntry } from "@modelcontextprotocol/server/ext/skills"
 import { honoCliNotes, KIT_DOCS } from "../../create-dobby-kit/src/hono-cli-notes.js"
 import type {
   ComponentInfo,
@@ -1623,11 +1625,35 @@ const outputs: [string, string][] = [
   ["theme.ts", `${banner}${read("packages/tokens/src/theme.ts")}`],
 ]
 
+// Publish only these single-file skills. Keep their bodies out of INDEX and
+// let the SDK validate frontmatter and hash the exact text we will serve.
+const skillNames = ["scaffold-app", "theme-colors", "upgrade-server", "verify-visuals"]
+const skillDir = resolve(import.meta.dirname, "../skills")
+const bundles: string[] = []
+if (!lstatSync(skillDir).isDirectory()) throw new Error("Expected a skills directory")
+for (const name of skillNames) {
+  const dir = join(skillDir, name)
+  const path = join(dir, "SKILL.md")
+  if (!lstatSync(dir).isDirectory() || !lstatSync(path).isFile())
+    throw new Error(`Expected a regular skills/${name}/SKILL.md file`)
+  const text = readFileSync(path, "utf8")
+  const entry = await skillEntry(name, { "SKILL.md": text })
+  outputs.push([
+    `skill-${name}.ts`,
+    `${banner}export const text: string = ${JSON.stringify(text)}\n`,
+  ])
+  bundles.push(`  { entry: ${JSON.stringify(entry)}, load: () => import("./skill-${name}.js") },`)
+}
+outputs.push([
+  "skills.ts",
+  `${banner}import type { BundledSkill } from "../skills.js"\n\nexport const BUNDLED_SKILLS: BundledSkill[] = [\n${bundles.join("\n")}\n]\n`,
+])
+
 mkdirSync(OUT, { recursive: true })
 for (const [file, text] of outputs) {
   const path = join(OUT, file)
   if (!existsSync(path) || readFileSync(path, "utf8") !== text) writeFileSync(path, text)
 }
 console.log(
-  `index: ${docs.length} docs, ${exportsIndex.length} export paths, ${components.length} components, ${themes.length} themes, ${tokens.length} tokens, ${recipes.length} recipes`,
+  `index: ${docs.length} docs, ${exportsIndex.length} export paths, ${components.length} components, ${themes.length} themes, ${tokens.length} tokens, ${recipes.length} recipes, ${bundles.length} skills`,
 )

@@ -1,11 +1,14 @@
-// check_theme, check_app and scaffold_files against the repo's real files.
+// Check the generated index, workflows and tools against the repo's real files.
 import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, relative } from "node:path"
 import { checkApp, checkTheme } from "../src/checks"
 import { migration, scaffoldFiles, search } from "../src/content"
 import { INDEX } from "../src/generated/index"
+import { BUNDLED_SKILLS } from "../src/generated/skills"
+import { skillSource } from "../src/skills"
 
 let pass = 0,
   fail = 0
@@ -39,6 +42,56 @@ ok(
     .filter((e) => /\.tsx?$/.test(e.source ?? "") && !e.symbols.every((s) => s.signature))
     .map((e) => e.path),
 )
+
+// --- skills: observe module loads independently of the response shape --------
+{
+  const loaded: string[] = []
+  const source = skillSource(
+    BUNDLED_SKILLS.map(({ entry, load }) => ({
+      entry,
+      load: () => {
+        loaded.push(entry.uri)
+        return load()
+      },
+    })),
+  )
+  const { skills } = await source.list()
+  const resources = await source.listResources()
+  const first = skills[0]!
+  ok(
+    "skills: discovery and lookup return metadata without loading any body",
+    (await source.get(first.uri)) === first &&
+      resources.length === skills.length &&
+      skills.every((entry) => !("text" in entry) && !("content" in entry)) &&
+      resources.every((resource) => !("text" in resource) && !("content" in resource)) &&
+      loaded.length === 0,
+  )
+  for (const uri of ["__proto__", "file:///etc/passwd", "skill://scaffold-app/../SKILL.md"]) {
+    ok(
+      `skills: no loader for ${uri}`,
+      (await source.get(uri)) === undefined &&
+        (await source.read(uri)) === undefined &&
+        !loaded.length,
+    )
+  }
+  for (const { uri, frontmatter, resources } of skills) {
+    const body = await source.read(uri)
+    const original = readFileSync(`${ROOT}packages/mcp/skills/${frontmatter.name}/SKILL.md`, "utf8")
+    const digest = `sha256:${createHash("sha256").update(original).digest("hex")}`
+    ok(
+      `skills: ${uri} loads only its own source and matches its manifest`,
+      loaded.length === 1 &&
+        loaded[0] === uri &&
+        body?.text === original &&
+        Array.isArray(resources) &&
+        resources.length === 1 &&
+        resources[0]?.uri === uri &&
+        resources[0].digest === digest &&
+        resources[0].size === Buffer.byteLength(original),
+    )
+    loaded.length = 0
+  }
+}
 
 // --- check_theme ------------------------------------------------------------
 const dobby = theme("dobby")
