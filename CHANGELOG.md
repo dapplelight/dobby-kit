@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### tokens: forced-colours support
+
+Released in tokens 1.1.1.
+
+base.css now has a `forced-colors: active` block: system-colour borders, a 2px Highlight focus outline, and cues for checked, selected, invalid, disabled, overlays and skeletons. No effect outside forced colours.
+
 ### ui: themeInitScript takes the default theme
 
 Released in ui 1.5.4.
