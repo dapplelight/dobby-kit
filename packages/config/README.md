@@ -123,10 +123,10 @@ and changing it would reformat every Dobby Kit app. app-b keeps
 reformat commit. An app that wants the house style instead runs
 `biome check --write` once, in its own commit.
 
-**Decision (unused code):** the preset sets no rule for unused imports or
-variables; Biome's recommended defaults apply (organize imports removes unused
-imports on `--write`). app-b keeps its `error` level for both in its own
-biome.json; the preset does not raise it for every app.
+**Unused code.** The preset inherits Biome's recommended `noUnusedImports`
+and `noUnusedVariables` rules. The first removes unused imports on
+`biome check --write`. Organizing imports only sorts them. app-b keeps both
+lint rules at `error` in its own biome.json.
 
 ### TypeScript
 
