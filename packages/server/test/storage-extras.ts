@@ -14,6 +14,7 @@ import {
   cloudflareImagesResizer,
   createUploads,
   type ImagesBindingLike,
+  type MultipartBlobStore,
   sniffType,
   streamZip,
   stripMetadata,
@@ -857,13 +858,15 @@ console.log(
       },
     }
     const mpKv = memoryKv()
-    const mpUploads = createUploads({
-      store: mpStore,
-      kv: mpKv,
-      maxBytes: 10_000,
-      allowedTypes: ["image/jpeg"],
-      quota: { bytes: 10_000 },
-    })
+    const makeUploads = () =>
+      createUploads({
+        store: mpStore,
+        kv: mpKv,
+        maxBytes: 10_000,
+        allowedTypes: ["image/jpeg"],
+        quota: { bytes: 10_000 },
+      })
+    const mpUploads = makeUploads()
     const started = await mpUploads.startResumable(alice, {
       name: "mp.jpg",
       type: "image/jpeg",
@@ -878,7 +881,7 @@ console.log(
       failedFirst = true
     }
     failCleanupPut = false
-    const doneMp = await mpUploads.completeMultipart(alice, started.key, "upload-1", [
+    const doneMp = await makeUploads().completeMultipart(alice, started.key, "upload-1", [
       { partNumber: 1, etag: "e1" },
     ])
     const storedMp = new Uint8Array(mpFiles.get(started.key)!.body)
@@ -892,10 +895,65 @@ console.log(
     )
   }
 
+  // A custom key can be reused after an abandoned rewrite. Only a retry of
+  // the original multipart ID may skip assembly.
+  for (const kv of [undefined, memoryKv()]) {
+    const { store: base } = memStore()
+    const completed: string[] = []
+    let failWrite = true
+    const store: MultipartBlobStore = {
+      ...base,
+      async put(...args: Parameters<BlobStore["put"]>) {
+        if (failWrite) throw new Error("rewrite failed")
+        return base.put(...args)
+      },
+      multipart: {
+        async create() {
+          return "unused"
+        },
+        async partUrl() {
+          return "unused"
+        },
+        async abort() {},
+        async complete(key: string, id: string) {
+          completed.push(id)
+          await base.put(key, photo, { contentType: "image/jpeg" })
+        },
+      },
+    }
+    const uploads = createUploads({
+      store,
+      kv,
+      maxBytes: 10_000,
+      allowedTypes: ["image/jpeg"],
+    })
+    const key = "alice/current.jpg"
+    const complete = (id: string) => uploads.completeMultipart(alice, key, id, [])
+    const first = await code(() => complete("old"))
+    const retry = await code(() => complete("old"))
+    ok(
+      `retry skips consumed upload ID ${kv ? "with" : "without"} KV`,
+      retry.includes("rewrite failed") && completed.join() === "old",
+    )
+    failWrite = false
+    await complete("replacement")
+    ok(
+      `new multipart ID at the same key assembles new bytes ${kv ? "with" : "without"} KV`,
+      first.includes("rewrite failed") && completed.join() === "old,replacement",
+    )
+  }
+
   // Local persistence check using fsBlobStore
   const dir = mkdtempSync(join(tmpdir(), "dobbykit-storage-"))
   try {
     const fsStore = fsBlobStore(dir)
+    const longKey = `alice/${"a".repeat(240)}.jpg`
+    await fsStore.put(longKey, "before")
+    await fsStore.put(longKey, "after")
+    ok(
+      "fsBlobStore can atomically replace a name near the filesystem limit",
+      new TextDecoder().decode((await fsStore.get(longKey))?.body) === "after",
+    )
     const fsKv = memoryKv()
     const fsUploads = createUploads({
       store: fsStore,

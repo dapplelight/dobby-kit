@@ -183,7 +183,7 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 type Meta = { size: number; type: string; userId: string; sha256?: string }
-type Pending = { key: string; at: number; uploadId?: string; assembled?: boolean }
+type Pending = { key: string; at: number; uploadId?: string; assembledId?: string }
 
 const MIN_PART = 5 * 1024 * 1024
 const PENDING = "dobbykit-upload:pending"
@@ -221,31 +221,30 @@ export function createUploads(options: UploadsOptions) {
     else await writeJson(key, next)
     return next
   }
-  const assembledKeys = new Set<string>()
-  const isAssembled = async (key: string) => {
-    if (assembledKeys.has(key)) return true
-    if (!kv) return false
+  // A failed rewrite can be retried after S3 has consumed the upload ID.
+  // A replacement upload at the same key must still assemble its own parts.
+  const localAssembly = new Map<string, string>()
+  const isAssembled = async (key: string, uploadId: string) => {
+    if (localAssembly.get(key) === uploadId) return true
     const list = await readJson<Pending[]>(PENDING, [])
-    return list.some((p) => p.key === key && p.assembled === true)
+    return list.some((p) => p.key === key && p.assembledId === uploadId)
   }
-  const markAssembled = async (key: string) => {
-    assembledKeys.add(key)
+  const markAssembled = async (key: string, uploadId: string) => {
+    localAssembly.set(key, uploadId)
     if (!kv) return
     const list = await readJson<Pending[]>(PENDING, [])
-    const idx = list.findIndex((p) => p.key === key)
-    const existing = list[idx]
-    if (existing) {
-      const next = [...list]
-      next[idx] = { ...existing, assembled: true, uploadId: undefined }
-      await writeJson(PENDING, next)
-    } else {
-      await writeJson(PENDING, [...list, { key, at: Date.now(), assembled: true }])
-    }
+    const pending = list.find((p) => p.key === key && p.uploadId === uploadId)
+    await writeJson(PENDING, [
+      ...list.filter((p) => p.key !== key),
+      { key, at: pending?.at ?? Date.now(), assembledId: uploadId },
+    ])
+    // KV is authoritative once written, including cleanup in another process.
+    localAssembly.delete(key)
   }
   const addPending = (entry: Pending) =>
     kv ? readJson<Pending[]>(PENDING, []).then((l) => writeJson(PENDING, [...l, entry])) : undefined
   const dropPending = async (key: string) => {
-    assembledKeys.delete(key)
+    localAssembly.delete(key)
     if (!kv) return
     const list = await readJson<Pending[]>(PENDING, [])
     if (list.some((p) => p.key === key))
@@ -422,9 +421,9 @@ export function createUploads(options: UploadsOptions) {
           "This BlobStore has no multipart uploads.",
           501,
         )
-      if (!(await isAssembled(key))) {
+      if (!(await isAssembled(key, uploadId))) {
         await (store as MultipartBlobStore).multipart.complete(key, uploadId, parts)
-        await markAssembled(key)
+        await markAssembled(key, uploadId)
       }
       return uploads.confirmUpload(ctx, key)
     },
@@ -533,6 +532,7 @@ export function createUploads(options: UploadsOptions) {
       } else {
         await store.delete(key)
       }
+      localAssembly.delete(key)
       if (meta) {
         if (options.quota && !options.quota.usage) await bump(usageKey(meta.userId), -meta.size)
         await kv?.delete(metaKey(key))
@@ -556,6 +556,7 @@ export function createUploads(options: UploadsOptions) {
         if (p.uploadId && "multipart" in store)
           await (store as MultipartBlobStore).multipart.abort(p.key, p.uploadId).catch(() => {})
         await store.delete(p.key)
+        localAssembly.delete(p.key)
       }
       if (old.length)
         await writeJson(

@@ -24,7 +24,8 @@ export function fsBlobStore(dir: string): StreamingBlobStore {
     async put(key, body) {
       const path = pathOf(key)
       await mkdir(dirname(path), { recursive: true })
-      const tmp = `${path}.${crypto.randomUUID()}.tmp`
+      // Keep the rename on the same filesystem without lengthening the blob name.
+      const tmp = resolve(dirname(path), `.${crypto.randomUUID()}.tmp`)
       try {
         await writeFile(tmp, typeof body === "string" ? body : new Uint8Array(body))
         await rename(tmp, path)
