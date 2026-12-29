@@ -2,8 +2,10 @@
 
 ## Signet is now Dobby Kit
 
-Only names changed. No component or server module behaves differently. The
-sections after this one were written before the rename and use the old names.
+The package rename preserved runtime contracts at the time. Later releases,
+including server 0.7.13, changed headers and persisted keys. Read the
+[upgrade guide](docs/UPGRADE_WAVE.md) before moving a 0.x app to 1.x.
+The older sections below use the former names.
 
 | Old | New |
 |---|---|
@@ -52,15 +54,10 @@ review, and running it again produces no further edits.
    `claude mcp add dobby-kit -- bunx @dobbykit/mcp`. Tool permissions are
    keyed by that name (`mcp__dobby-kit__...`).
 
-Unchanged, so nobody is signed out and no data is orphaned: storage keys,
-cookies, `x-signet-*` headers, `signet:` events, `signet.*` i18n keys and
-telemetry names, `signet_*` tables, exported identifiers such as
-`SignetDbError`, `signet://` MCP resources and prompt names, `signet.json` and
-`.signet/`, the `signet-db` actor id on version rows written by the system, the
-codemod ids `dobby-kit upgrade` records in `signet.json`
-(`signet-ai@0.4.0/...`, `signet-db@0.1.0/...`, `signet-server@0.4.1/...`; an
-app that already ran one does not run it again), the `signet-db-check`,
-`signet-doctor` and `signet-mcp` bins, and the `signet.dapplelight.in` domain.
+The script edits source references only. It leaves cookies, stored keys,
+table names and migration records in place. Check the target releases for
+changes to those contracts, exported identifiers, CLI commands and wire
+names. Test an existing session and a pre-upgrade database before rollout.
 
 ### Hand migration of a sample app
 
