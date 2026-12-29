@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ui: themeInitScript takes the default theme
+
+Released in ui 1.5.4.
+
+- `themeInitScript(storageKey?, defaultTheme?)` now applies `defaultTheme` when nothing is saved, so an app with `defaultTheme="light"` no longer flashes dark on a dark-mode device. Pass the same value you give `ThemeProvider`. Unchanged when omitted.
+
 ### server: schedules accept a timeZone
 
 Released in server 1.2.11.
