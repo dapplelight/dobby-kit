@@ -1,5 +1,7 @@
 # @dobbykit/payments
 
+> Status: tested in the kit's own tests, not yet confirmed in a live app.
+
 One payment model over Razorpay, Stripe, Cashfree, PhonePe, PayU, Paddle,
 Lemon Squeezy, PayPal, Hyperswitch and Dodo Payments, and over the App Store
 and Google Play, plus the parts every app rebuilds around them: a webhook
