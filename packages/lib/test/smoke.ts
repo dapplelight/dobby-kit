@@ -762,33 +762,29 @@ ok(
   }
 }
 
-// --- aborting while an rpc retry waits rejects right away ---
-{
-  const realFetch = globalThis.fetch
-  let n = 0
-  globalThis.fetch = (async () => {
-    n++
-    return new Response("busy", { status: 503 })
-  }) as typeof fetch
-  try {
-    const rpc = createRpcClient((_b, o) => ({ get: (init?: RequestInit) => o.fetch("/x", init) }), {
-      retries: 2,
-    })
-    const ctl = new AbortController()
-    const started = performance.now()
-    const p = rpc.get({ signal: ctl.signal }).then(
-      () => "resolved",
-      (e) => e,
-    )
-    setTimeout(() => ctl.abort(), 50)
-    const r = await p
-    ok(
-      "rpc: abort during the retry wait rejects at once",
-      r instanceof Error && r.name === "AbortError" && n === 1 && performance.now() - started < 300,
-    )
-  } finally {
-    globalThis.fetch = realFetch
-  }
+// Give the in-memory fetch and response parsing a turn to enter backoff.
+// An abort must settle before the next timer, even on a busy CI host.
+for (const failure of ["503", "network"] as const) {
+  let calls = 0
+  const ctl = new AbortController()
+  const rpc = createRpcClient((_b, o) => ({ get: () => o.fetch("/x", { signal: ctl.signal }) }), {
+    retries: 2,
+    fetch: (async () => {
+      calls++
+      if (failure === "network") throw new TypeError("offline")
+      return new Response("busy", { status: 503 })
+    }) as typeof fetch,
+  })
+  const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+  const result = rpc.get().catch((e: unknown) => e)
+  await nextTurn()
+  if (failure === "network") ctl.abort(new Error("left screen"))
+  else ctl.abort()
+  const error = await Promise.race([result, nextTurn()])
+  ok(
+    `rpc: abort during ${failure} retry wait rejects at once with caller's reason`,
+    error === ctl.signal.reason && calls === 1,
+  )
 }
 
 console.log(`\n${pass} passed, ${fail} failed`)
