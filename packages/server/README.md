@@ -381,6 +381,11 @@ and create; `GET|PATCH|DELETE /:table/:id`; `POST /:table/bulk-delete` with
 `AdminError` becomes an `ApiException`, so the envelope carries its status,
 code, field `details` and the request id.
 
+Add `csrfMiddleware` in front: `app.use("/admin/*", csrfMiddleware({ originEnvKeys: ["ADMIN_URL"] }))`.
+The routes parse the body as JSON whatever its `Content-Type`, so without the
+guard a cross-site page can send a cookie-authenticated `text/plain` form POST
+and it is accepted (see [CSRF](#csrf-turn-it-on-with-samesite-none)).
+
 ### Workflow routes
 
 `@dobbykit/server/http/workflows` mounts db's
