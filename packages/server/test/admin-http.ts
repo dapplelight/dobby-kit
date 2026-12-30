@@ -132,5 +132,17 @@ ok(
   blocked.status,
 )
 
+const repeated = await call("/admin/notes?limit=1&limit=2")
+const repeatedBody = await json(repeated)
+ok(
+  "a repeated query key is a 400, not a silent pick",
+  repeated.status === 400 && repeatedBody.code === "VALIDATION_FAILED",
+  repeatedBody,
+)
+ok(
+  "handle not called for a repeated key",
+  seen.every((s) => s.req.query?.limit !== "1"),
+)
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
