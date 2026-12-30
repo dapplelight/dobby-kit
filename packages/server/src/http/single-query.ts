@@ -8,9 +8,9 @@ import { ApiException } from "./errors.js"
 export function singleQuery(c: Context): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [k, v] of Object.entries(c.req.queries())) {
-    if (v.length > 1)
+    if (v && v.length > 1)
       throw new ApiException(400, `Query "${k}" was given more than once`, "VALIDATION_FAILED")
-    out[k] = v[0] as string
+    out[k] = v?.[0] as string
   }
   return out
 }
