@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: admin routes document that they need csrfMiddleware
+
+Released in server 1.2.12.
+
+`adminRoutes` parses the body as JSON whatever the Content-Type, so a cross-site `text/plain` form POST is accepted unless `csrfMiddleware` is mounted in front. The doc comment and README now say so, and a test covers both cases.
+
 ### mcp: workflow skills over MCP
 
 Released in mcp 1.0.25.
