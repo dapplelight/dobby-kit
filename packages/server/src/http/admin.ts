@@ -26,6 +26,7 @@
 
 import { type Context, Hono } from "hono"
 import { type ApiErrorStatus, ApiException } from "./errors.js"
+import { singleQuery } from "./single-query.js"
 
 /** The request kit-db's admin `handle()` takes. */
 export type AdminHttpRequest = {
@@ -86,7 +87,7 @@ export function adminRoutes<D, C>(admin: AdminHandler<D, C>, options: AdminRoute
         ...(table !== undefined ? { table } : {}),
         ...(id !== undefined ? { id } : {}),
         ...(action !== undefined ? { action } : {}),
-        query: c.req.query(),
+        query: singleQuery(c),
         body,
       })
       return c.json(res.body as object, res.status)

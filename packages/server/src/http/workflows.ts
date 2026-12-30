@@ -29,6 +29,7 @@
 import { type Context, Hono } from "hono"
 import { ApiException } from "./errors.js"
 import { json } from "./json.js"
+import { singleQuery } from "./single-query.js"
 
 type RunLike = { id: string; createdBy: string | null }
 type StepLike = { approvers: string[] | null }
@@ -122,7 +123,7 @@ export function workflowRoutes<Run extends RunLike, Step extends StepLike, Decis
 
   return new Hono()
     .get("/runs", async (c) => {
-      const q = c.req.query()
+      const q = singleQuery(c)
       const limit = q.limit ? Number(q.limit) : undefined
       const filter = {
         ...(q.status ? { status: q.status as never } : {}),
