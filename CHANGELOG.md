@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: admin and workflow list routes reject a repeated query key
+
+Released in server 1.2.13.
+
+`GET /admin/:table?limit=1&limit=2` and `GET /runs?status=a&status=b` used to use one value and ignore the rest. They now return 400 `VALIDATION_FAILED`. Migration: send each key once; these routes take no lists.
+
 ### server: admin routes document that they need csrfMiddleware
 
 Released in server 1.2.12.
