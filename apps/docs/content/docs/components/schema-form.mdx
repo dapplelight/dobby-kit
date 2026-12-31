@@ -120,7 +120,7 @@ const Invite = z.object({
   schema={Invite}
   submit="Send invite"
   onSubmit={async (values) => {
-    await api.post("/invites", values) // rejects with a 422 envelope
+    await api.post("/invites", values) // rejects with a 400 envelope
   }}
   onSubmitError={(error, form) => applyServerErrors(form, error)}
 />
