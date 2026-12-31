@@ -117,7 +117,7 @@ Fields are `method`, `route` (the pattern, never the raw path), `status`, `durat
 | `enabled` | `boolean` | required | `false`: errors go to `console.error` instead. |
 | `release`, `environment` | `string` | none | |
 | `tags` | `Record<string, string>` | none | On every event. |
-| `clientName` | `string` | `"signet"` | |
+| `clientName` | `string` | `"dobbykit"` | |
 | `scrub` | `(text) => string` | `redactSecrets` | Applied to message and stack. `(t) => t` turns it off. |
 | `includeStack` | `boolean` | `true` | |
 | `beforeSend` | `(event) => event \| null` | none | Last look; `null` drops it. Allowlist context here. |

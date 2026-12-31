@@ -60,6 +60,10 @@ ok(
     calls[0]?.headers["Content-Type"] === "application/x-sentry-envelope" &&
       calls[0]?.headers["X-Sentry-Auth"]?.includes("sentry_key=key") === true,
   )
+  ok(
+    "envelope: default client name is dobbykit",
+    calls[0]?.headers["X-Sentry-Auth"]?.includes("sentry_client=dobbykit/1.0") === true,
+  )
 }
 ok("sentry sends exception", (calls[0]?.body as any)?.exception?.values?.[0]?.value === "boom")
 stubFetch()
