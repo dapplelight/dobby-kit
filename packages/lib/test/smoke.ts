@@ -86,7 +86,7 @@ ok("401 throws AuthError", caught instanceof AuthError)
 ok("401 fires onAuthError hook", authHookFired)
 
 // --- error envelope parsed into ApiError ---
-stub(422, {
+stub(400, {
   success: false,
   error: "Validation failed",
   code: "VALIDATION_FAILED",
@@ -531,7 +531,7 @@ ok(
       ((caught as ApiError)?.body as { error?: number })?.error === 42,
   )
 
-  stub(422, { success: false, error: "Bad", code: "VALIDATION_FAILED" })
+  stub(400, { success: false, error: "Bad", code: "VALIDATION_FAILED" })
   caught = undefined
   try {
     await createApiClient().get("/x")

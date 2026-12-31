@@ -100,7 +100,7 @@ export type ServerErrorOptions = {
 }
 
 /**
- * Apply `{ fieldErrors, formErrors }` from a 422 onto the form.
+ * Apply `{ fieldErrors, formErrors }` from a 400 onto the form.
  *
  * Returns form-level messages that belong to no field, so the caller can show
  * them near the submit button. Safe to call with any error: a non-validation

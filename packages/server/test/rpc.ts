@@ -9,12 +9,13 @@ import { z } from "zod"
 import { createRpcClient, timeout } from "../../lib/src/api/client"
 import { ApiError, AuthError, TimeoutError } from "../../lib/src/api/errors"
 import { readNdjson } from "../../lib/src/api/stream"
+import { applyServerErrors } from "../../lib/src/form"
 import { memoryKv } from "../src/adapters"
 import { type SessionRoutes, sessionRoutes } from "../src/auth/hono"
 import { kvSessionStore, startSession } from "../src/auth/sessions"
 import { ApiException, errorHandler } from "../src/http/errors"
 import { entitlementRoutes, flagRoutes } from "../src/http/routes"
-import { zValidator } from "../src/http/validate"
+import { parseBody, zValidator } from "../src/http/validate"
 import { requestId } from "../src/middleware/request-id"
 
 let pass = 0,
@@ -350,6 +351,55 @@ void typeTests
   const rows: number[] = []
   for await (const r of readNdjson<{ n: number }>(res)) rows.push(r.n)
   ok("stream: an rpc response reads as NDJSON", rows.join() === "1,2", rows)
+}
+
+// parseBody's real failure, through the client's ApiError, onto a form
+{
+  const Signup = z.object({
+    address: z.object({ city: z.string().min(1) }),
+    guests: z.array(z.object({ name: z.string().min(1) })),
+  })
+  const bodyApp = new Hono()
+    .post("/signup", async (c) => c.json(await parseBody(c, Signup)))
+    .onError(errorHandler({ isProduction: () => false }))
+  const client = createRpcClient(hc<typeof bodyApp>, {
+    baseUrl: "http://localhost",
+    fetch: ((i: RequestInfo | URL, init?: RequestInit) =>
+      bodyApp.request(i as string, init)) as typeof fetch,
+  })
+  const e = await rejects(
+    client.signup.$post({
+      json: {
+        address: { city: "" },
+        guests: [{ name: "A" }, { name: "A" }, { name: "" }],
+      },
+    }),
+  )
+  ok(
+    "form: parseBody failure reaches the client as a 400 ApiError",
+    e instanceof ApiError && e.status === 400,
+    e,
+  )
+  const metas: Record<string, { errorMap: Record<string, unknown>; isTouched: boolean }> = {}
+  applyServerErrors(
+    {
+      setFieldMeta: (f, up) => {
+        metas[f as string] = up(metas[f as string]) as (typeof metas)[string]
+      },
+    },
+    e,
+  )
+  ok(
+    "form: nested path lands on address.city",
+    metas["address.city"]?.errorMap.onServer !== undefined,
+    metas,
+  )
+  ok(
+    "form: array path lands on guests[2].name",
+    metas["guests[2].name"]?.errorMap.onServer !== undefined,
+    metas,
+  )
+  ok("form: valid siblings get nothing", metas["guests[1].name"] === undefined, metas)
 }
 
 console.log(`\nrpc: ${pass} passed, ${fail} failed`)
