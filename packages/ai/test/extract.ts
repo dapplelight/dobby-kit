@@ -654,6 +654,44 @@ try {
 }
 ok("store failure fails closed", (caught as AiError)?.code === BUDGET_STORE_FAILED)
 ok("store failure does not pay a second provider", paid === 1, `paid=${paid}`)
+{
+  const seen: [string, Record<string, unknown>][] = []
+  const onEvent = (e: string, d: Record<string, unknown>) => seen.push([e, d])
+  const down = {
+    spent: () => {
+      throw new Error("store down")
+    },
+    record: () => {},
+  }
+  await createExtractor({
+    providers: [fakeProvider(good)],
+    ledger: createBudgetLedger(1, 3600, { store: down }),
+    onEvent,
+  })
+    .extract({ ...base, fallback: { value: good } })
+    .catch(() => {})
+  ok(
+    "store outage emits ai.budget_refused",
+    seen.some(([e, d]) => e === "ai.budget_refused" && d.limit === "store"),
+    JSON.stringify(seen),
+  )
+  const seen2: typeof seen = []
+  const full = createBudgetLedger(0.5, 3600, { store: memoryBudgetStore() })
+  await full.record(1, Date.now())
+  await createExtractor({
+    providers: [fakeProvider(good)],
+    ledger: full,
+    onEvent: (e, d) => seen2.push([e, d]),
+  })
+    .extract({ ...base, fallback: { value: good } })
+    .catch(() => {})
+  const ev = seen2.find(([e]) => e === "ai.budget_refused")?.[1]
+  ok(
+    "refusal emits ai.budget_refused with limit and retry seconds",
+    ev?.limit === "global" && typeof ev.retryAfterSeconds === "number" && ev.retryAfterSeconds > 0,
+    JSON.stringify(seen2),
+  )
+}
 
 // --- cache ---
 const cache = memoryCache()

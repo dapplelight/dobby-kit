@@ -81,10 +81,11 @@ export type ExtractArgs<S extends z.ZodType> = {
  * A store failure must not look like a provider failure: that would fail over
  * and pay another provider, or return the fallback without recording the spend.
  */
-async function budgetStore<T>(op: () => Promise<T>): Promise<T> {
+async function budgetStore<T>(op: () => Promise<T>, onFail?: () => void): Promise<T> {
   try {
     return await op()
   } catch (err) {
+    onFail?.()
     throw new AiError("AI budget store unavailable", BUDGET_STORE_FAILED, 503, err)
   }
 }
@@ -302,8 +303,12 @@ export function createExtractor(config: ExtractConfig) {
     const budgetKey = args.budget?.key
     if (config.ledger) {
       const ledger = config.ledger
+      const store = <T>(op: () => Promise<T>) =>
+        budgetStore(op, () =>
+          config.onEvent?.("ai.budget_refused", { limit: "store", retryAfterSeconds: 0 }),
+        )
       const estimate = args.budget?.maxCostUsd ?? 0
-      const room = await budgetStore(async (): Promise<Reservation> => {
+      const room = await store(async (): Promise<Reservation> => {
         if (ledger.reserve) return ledger.reserve(estimate, now(), budgetKey)
         // Older @dobbykit/db ledgers returned a plain boolean from canSpend; handle both shapes.
         const verdict = (await ledger.canSpend(estimate, now(), budgetKey)) as
@@ -332,7 +337,11 @@ export function createExtractor(config: ExtractConfig) {
       if (room.ok) held.settle = room.settle
       else {
         const isKey = room.limit === "key"
-        const spent = await budgetStore(() => ledger.spentUsd(now(), isKey ? budgetKey : undefined))
+        config.onEvent?.("ai.budget_refused", {
+          limit: room.limit,
+          retryAfterSeconds: room.retryAfterSeconds,
+        })
+        const spent = await store(() => ledger.spentUsd(now(), isKey ? budgetKey : undefined))
         throw new AiError(
           `AI budget window exhausted: the ${isKey ? "per-key" : "global"} limit fired (${spent.toFixed(4)} USD spent)`,
           BUDGET_EXCEEDED,
