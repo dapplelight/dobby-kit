@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ai: warn when the budget ledger has no store in production
+
+Released in ai 1.0.4.
+
+- `createBudgetLedger` now logs one `console.warn` per process when it is created without a `store` and `NODE_ENV` is `production`: the default in-memory store resets the spending limit on every restart. Pass `kvBudgetStore` or `durableObjectBudgetStore` to silence it.
+
 ### ai: budget_refused event
 
 Released in ai 1.0.3.
