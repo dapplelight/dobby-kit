@@ -694,6 +694,16 @@ ok("store failure does not pay a second provider", paid === 1, `paid=${paid}`)
 }
 
 // --- cache ---
+{
+  const lru = memoryCache(500)
+  const entry = { value: "hot" } as never
+  lru.set("hot", entry, 3600)
+  for (let i = 0; i < 600; i++) {
+    lru.set(`k${i}`, entry, 3600)
+    await lru.get("hot")
+  }
+  ok("a steadily re-read entry survives 600 inserts", (await lru.get("hot")) !== undefined)
+}
 const cache = memoryCache()
 let generated = 0
 const counted = {
