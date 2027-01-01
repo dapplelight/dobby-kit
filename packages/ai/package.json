@@ -77,7 +77,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
-    "test": "bun run test/extract.ts && bun run test/jev.ts && bun run test/sdk.ts && bun run test/otel.ts",
+    "test": "bun run test/extract.ts && bun run test/jev.ts && bun run test/sdk.ts && bun run test/otel.ts && bun run test/budget.ts",
     "build": "tsc -p tsconfig.build.json",
     "prepublishOnly": "bun run build",
     "prepack": "bun run ../../scripts/pack-docs.ts ai"
