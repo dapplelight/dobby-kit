@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ai: budget_refused event
+
+Released in ai 1.0.3.
+
+- `createExtractor` `onEvent` now gets `ai.budget_refused` with `limit` (`global`, `key` or `store`) and `retryAfterSeconds` when the budget refuses a call or the budget store is down (`store` reports 0).
+
 ### server, lib: default Sentry client name is dobbykit
 
 Released in server 1.2.14, lib 1.3.5.
