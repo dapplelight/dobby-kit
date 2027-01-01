@@ -31,6 +31,10 @@ Nothing touches a platform global at import time, so it loads in a service worke
 | `fileStorage(path)` | From `@dobbykit/lib/storage/file`. JSON file for Node and Bun; its own path so browsers never import `node:fs` |
 | `StorageAdapter`, `ChromeStorageAreaLike`, `TauriStoreLike` | Types |
 
+### Choosing the IndexedDB name
+
+Pass your own `db` (for example your app's name) so two apps on one origin never share a database. The default stays `"signet"`: browsers key the data by database name, so renaming the default would make every existing app open an empty database and lose what users saved. New apps should set `db` once, before they store anything; changing it later needs a copy of the old data.
+
 ### StorageAdapter
 | Method | |
 | --- | --- |

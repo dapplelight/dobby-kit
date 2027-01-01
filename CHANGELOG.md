@@ -5,6 +5,43 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### ai: warn when the budget ledger has no store in production
+
+Released in ai 1.0.4.
+
+- `createBudgetLedger` now logs one `console.warn` per process when it is created without a `store` and `NODE_ENV` is `production`: the default in-memory store resets the spending limit on every restart. Pass `kvBudgetStore` or `durableObjectBudgetStore` to silence it.
+
+### ai: budget_refused event
+
+Released in ai 1.0.3.
+
+- `createExtractor` `onEvent` now gets `ai.budget_refused` with `limit` (`global`, `key` or `store`) and `retryAfterSeconds` when the budget refuses a call or the budget store is down (`store` reports 0).
+
+### server, lib: default Sentry client name is dobbykit
+
+Released in server 1.2.14, lib 1.3.5.
+
+- `createSentry` now reports `sentry_client=dobbykit/1.0` by default instead of `signet/1.0`. Migration: none needed; set `clientName` to keep the old value.
+- `indexedDbStorage` keeps its default database name `"signet"` on purpose, because renaming it would hide data already saved in users' browsers. Set `db` to your app's name in a new app; the storage docs explain how to choose it.
+
+### server: admin and workflow list routes reject a repeated query key
+
+Released in server 1.2.13.
+
+`GET /admin/:table?limit=1&limit=2` and `GET /runs?status=a&status=b` used to use one value and ignore the rest. They now return 400 `VALIDATION_FAILED`. Migration: send each key once; these routes take no lists.
+
+### server: admin routes document that they need csrfMiddleware
+
+Released in server 1.2.12.
+
+`adminRoutes` parses the body as JSON whatever the Content-Type, so a cross-site `text/plain` form POST is accepted unless `csrfMiddleware` is mounted in front. The doc comment and README now say so, and a test covers both cases.
+
+### mcp: workflow skills over MCP
+
+Released in mcp 1.0.25.
+
+- Serve four built-in skills for scaffolding, theme colors, Playwright visual checks and server upgrades. Clients discover them through the MCP Skills extension and read individual Markdown files on demand.
+
 ### tokens: forced-colours support
 
 Released in tokens 1.1.1.

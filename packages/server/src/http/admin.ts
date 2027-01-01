@@ -17,10 +17,16 @@
  * A missing context is 401. kit-db's `AdminError` (403, 404, 400 with
  * field details…) is rethrown as `ApiException`, so `errorHandler` writes the
  * standard envelope with the request id.
+ *
+ * Warning: these are cookie-authenticated writes and the body is parsed as
+ * JSON whatever its Content-Type, so a cross-site `text/plain` form POST
+ * is accepted. Mount `csrfMiddleware` in front:
+ * `app.use("/admin/*", csrfMiddleware({ originEnvKeys: ["ADMIN_URL"] }))`.
  */
 
 import { type Context, Hono } from "hono"
 import { type ApiErrorStatus, ApiException } from "./errors.js"
+import { singleQuery } from "./single-query.js"
 
 /** The request kit-db's admin `handle()` takes. */
 export type AdminHttpRequest = {
@@ -81,7 +87,7 @@ export function adminRoutes<D, C>(admin: AdminHandler<D, C>, options: AdminRoute
         ...(table !== undefined ? { table } : {}),
         ...(id !== undefined ? { id } : {}),
         ...(action !== undefined ? { action } : {}),
-        query: c.req.query(),
+        query: singleQuery(c),
         body,
       })
       return c.json(res.body as object, res.status)

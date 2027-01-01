@@ -51,7 +51,7 @@ ok(
 
 // --- applyServerErrors ---
 const f2 = makeForm()
-const apiErr = new ApiError("Validation failed", 422, "VALIDATION_FAILED", {
+const apiErr = new ApiError("Validation failed", 400, "VALIDATION_FAILED", {
   formErrors: ["Account already exists"],
   fieldErrors: { email: ["Already taken"], age: ["Must be an adult"] },
 })
@@ -102,7 +102,7 @@ let threw = false
 try {
   applyServerErrors(
     f6 as never,
-    new ApiError("v", 422, "VALIDATION_FAILED", {
+    new ApiError("v", 400, "VALIDATION_FAILED", {
       formErrors: [],
       fieldErrors: { email: ["Taken"], neverRendered: ["Unknown field"] },
     }),
@@ -145,7 +145,7 @@ f7.mount()
 new FieldApi({ form: f7, name: "email" }).mount()
 applyServerErrors(
   f7 as never,
-  new ApiError("v", 422, "VALIDATION_FAILED", {
+  new ApiError("v", 400, "VALIDATION_FAILED", {
     formErrors: [],
     fieldErrors: { email: ["Already taken"] },
   }),

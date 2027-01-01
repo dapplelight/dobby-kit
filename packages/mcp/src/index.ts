@@ -16,6 +16,7 @@ import {
 } from "@dobbykit/server/mcp"
 import { createMcpHandler, type McpServer } from "@modelcontextprotocol/server"
 import { INDEX } from "./generated/index.js"
+import { skills } from "./skills.js"
 import {
   dobbyKitPrompts,
   dobbyKitResources,
@@ -99,6 +100,7 @@ export function dobbyKitMcpOptions<D, T>(
     name: "dobby-kit",
     version: VERSION,
     instructions: INSTRUCTIONS,
+    skills,
     resources: [...dobbyKitResources(), ...(options.resources ?? [])],
     prompts: [...dobbyKitPrompts(), ...(options.prompts ?? [])],
     mapError,
