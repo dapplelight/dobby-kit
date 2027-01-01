@@ -97,7 +97,7 @@
     },
     "packages/ai": {
       "name": "@dobbykit/ai",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "devDependencies": {
         "@ai-sdk/react": "^4.0.180",
         "@dobbykit/lib": "^1.0.0",
@@ -121,7 +121,7 @@
     },
     "packages/cli": {
       "name": "@dobbykit/cli",
-      "version": "1.0.28",
+      "version": "1.0.29",
       "bin": {
         "dobby-kit": "./dist/index.js",
       },
@@ -209,7 +209,7 @@
     },
     "packages/mcp": {
       "name": "@dobbykit/mcp",
-      "version": "1.0.28",
+      "version": "1.0.29",
       "bin": {
         "kit-mcp": "./dist/bin.js",
         "dobby-kit-mcp": "./dist/bin.js",
