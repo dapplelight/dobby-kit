@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### db: deterministic funnel counts
+
+Released in db 1.1.2.
+
+- Analytics funnels now use event ID order when timestamps tie, so a signup written before a view in the same batch no longer counts as a conversion for that view.
+
 ### server: jobs report a dead-lettered run through onEvent
 
 Released in server 1.2.17.
