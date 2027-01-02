@@ -25,9 +25,81 @@ const SIGNATURES: [string, (b: Uint8Array) => boolean][] = [
   ["application/pdf", (b) => ascii(b, 0, 5) === "%PDF-"],
 ]
 
-/** The type the first bytes say, for PNG, JPEG, GIF, WebP and PDF; else undefined. */
+const AVIF_BRANDS = new Set(["avif", "avis"])
+const HEIC_STILL_BRANDS = new Set(["heic", "heix", "heim", "heis"])
+const HEIC_SEQUENCE_BRANDS = new Set(["hevc", "hevx", "hevm", "hevs"])
+const HEIF_STILL_BRANDS = new Set(["mif1", "mif2"])
+const HEIF_SEQUENCE_BRANDS = new Set(["msf1"])
+
+/**
+ * Return all matching canonical ISO BMFF image MIME types from an `ftyp` box,
+ * ordered by preference (codec-specific before generic; major brand's class
+ * preferred when both still and sequence brands are present).
+ * Rejects truncated boxes and unaligned compatible-brand regions.
+ */
+export function sniffIsoBmffTypes(b: Uint8Array): string[] {
+  if (b.length < 16 || ascii(b, 4, 8) !== "ftyp") return []
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  const rawSize = view.getUint32(0)
+  let boxEnd: number
+  let majorAt: number
+  if (rawSize === 1) {
+    if (b.length < 24) return []
+    const hi = view.getUint32(8)
+    const lo = view.getUint32(12)
+    if (hi !== 0 || lo < 24 || lo > b.length) return []
+    boxEnd = lo
+    majorAt = 16
+  } else {
+    if (rawSize < 16 || rawSize > b.length) return []
+    boxEnd = rawSize
+    majorAt = 8
+  }
+  const compatStart = majorAt + 8
+  if ((boxEnd - compatStart) % 4 !== 0) return []
+
+  const major = ascii(b, majorAt, majorAt + 4)
+  let hasAvif = AVIF_BRANDS.has(major)
+  let hasHeicStill = HEIC_STILL_BRANDS.has(major)
+  let hasHeicSeq = HEIC_SEQUENCE_BRANDS.has(major)
+  let hasHeifStill = HEIF_STILL_BRANDS.has(major)
+  let hasHeifSeq = HEIF_SEQUENCE_BRANDS.has(major)
+  const majorIsSeq = HEIC_SEQUENCE_BRANDS.has(major) || HEIF_SEQUENCE_BRANDS.has(major)
+
+  for (let i = compatStart; i + 4 <= boxEnd; i += 4) {
+    const brand = ascii(b, i, i + 4)
+    if (AVIF_BRANDS.has(brand)) hasAvif = true
+    if (HEIC_STILL_BRANDS.has(brand)) hasHeicStill = true
+    if (HEIC_SEQUENCE_BRANDS.has(brand)) hasHeicSeq = true
+    if (HEIF_STILL_BRANDS.has(brand)) hasHeifStill = true
+    if (HEIF_SEQUENCE_BRANDS.has(brand)) hasHeifSeq = true
+  }
+
+  if (hasAvif) return ["image/avif"]
+  if (hasHeicStill || hasHeicSeq) {
+    if (majorIsSeq) {
+      return [
+        ...(hasHeicSeq ? ["image/heic-sequence"] : []),
+        ...(hasHeicStill ? ["image/heic"] : []),
+      ]
+    }
+    return [...(hasHeicStill ? ["image/heic"] : []), ...(hasHeicSeq ? ["image/heic-sequence"] : [])]
+  }
+  if (hasHeifStill || hasHeifSeq) {
+    if (majorIsSeq) {
+      return [
+        ...(hasHeifSeq ? ["image/heif-sequence"] : []),
+        ...(hasHeifStill ? ["image/heif"] : []),
+      ]
+    }
+    return [...(hasHeifStill ? ["image/heif"] : []), ...(hasHeifSeq ? ["image/heif-sequence"] : [])]
+  }
+  return []
+}
+
+/** The type the first bytes say, for PNG, JPEG, GIF, WebP, HEIC, HEIF, AVIF and PDF; else undefined. */
 export function sniffType(bytes: Uint8Array): string | undefined {
-  return SIGNATURES.find(([, test]) => test(bytes))?.[0]
+  return SIGNATURES.find(([, test]) => test(bytes))?.[0] ?? sniffIsoBmffTypes(bytes)[0]
 }
 
 const u8 = (b: Uint8Array) => new Uint8Array(b.buffer, b.byteOffset, b.byteLength)
@@ -179,20 +251,35 @@ function stripWebp(b: Uint8Array): Uint8Array<ArrayBuffer> | null {
 }
 
 /**
- * Bytes without EXIF/XMP/IPTC metadata for JPEG, PNG and WebP (by content,
- * not by name); anything else unchanged. Use it in a job after a direct
- * upload: `store.put(key, stripMetadata(new Uint8Array(obj.body)))`.
+ * Like `stripMetadata`, but reports `{ ok: false }` when a supported format
+ * (JPEG, PNG, WebP) fails to parse so callers can refuse to persist uncleaned
+ * bytes. Unsupported formats return `{ ok: true, bytes }`.
  */
-export function stripMetadata(bytes: Uint8Array): Uint8Array {
+export function stripMetadataChecked(bytes: Uint8Array): { ok: boolean; bytes: Uint8Array } {
   const b = u8(bytes)
   const type = sniffType(b)
-  const out =
-    type === "image/jpeg"
-      ? stripJpeg(b)
-      : type === "image/png"
-        ? stripPng(b)
-        : type === "image/webp"
-          ? stripWebp(b)
-          : null
-  return out ?? bytes
+  if (type === "image/jpeg") {
+    const out = stripJpeg(b)
+    return out ? { ok: true, bytes: out } : { ok: false, bytes }
+  }
+  if (type === "image/png") {
+    const out = stripPng(b)
+    return out ? { ok: true, bytes: out } : { ok: false, bytes }
+  }
+  if (type === "image/webp") {
+    const out = stripWebp(b)
+    return out ? { ok: true, bytes: out } : { ok: false, bytes }
+  }
+  return { ok: true, bytes }
+}
+
+/**
+ * Bytes without EXIF/XMP/IPTC metadata for JPEG, PNG and WebP (by content,
+ * not by name); anything else (including HEIC, HEIF and AVIF) unchanged.
+ * `createUploads` runs this by default on both `acceptUpload` and
+ * `confirmUpload`; call it directly to clean pre-existing stored objects.
+ */
+export function stripMetadata(bytes: Uint8Array): Uint8Array {
+  const res = stripMetadataChecked(bytes)
+  return res.ok ? res.bytes : bytes
 }
