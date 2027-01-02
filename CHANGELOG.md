@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: phone sign-in codes hold their guess limit on Workers KV
+
+Released in server 1.2.15.
+
+On a store with no atomic increment, a parallel burst of wrong guesses could all read the same count and get past the attempt limit. Guesses for one phone now run one at a time within a process, and a one-time warning names the gap. Across separate isolates the count is still approximate: use Upstash or a Durable Object store for exact limits.
+
 ### ai: warn when the budget ledger has no store in production
 
 Released in ai 1.0.4.
