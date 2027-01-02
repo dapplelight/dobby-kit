@@ -89,7 +89,13 @@ console.log("jobs: retry with backoff, then dead-letter, then retryDead")
   })
   const q = recordingQueue()
   const events: JobRunEvent[] = []
-  const jobs = createJobs({ jobs: [flaky], queue: q, onJobRun: (e) => void events.push(e) })
+  const seen: Array<[string, Record<string, unknown>]> = []
+  const jobs = createJobs({
+    jobs: [flaky],
+    queue: q,
+    onJobRun: (e) => void events.push(e),
+    onEvent: (e, d) => void seen.push([e, d]),
+  })
   await flaky.enqueue({ n: 1 })
   const r1 = await jobs.handle(q.sent[0]!.message)
   ok("first failure retries", r1.status === "retrying" && r1.code === "UPSTREAM")
@@ -98,6 +104,16 @@ console.log("jobs: retry with backoff, then dead-letter, then retryDead")
   ok("second retry 8s", q.sent[2]?.delaySeconds === 8 && q.sent[2]?.message.attempt === 3)
   const r3 = await jobs.handle(q.sent[2]!.message)
   ok("last attempt dead", r3.status === "dead" && runs === 3)
+  ok(
+    "jobs.dead_lettered fires once, on the last attempt only",
+    seen.length === 1 &&
+      seen[0]![0] === "jobs.dead_lettered" &&
+      seen[0]![1].name === "flaky" &&
+      seen[0]![1].attempt === 3 &&
+      seen[0]![1].code === "UPSTREAM" &&
+      !JSON.stringify(seen[0]![1]).includes("upstream down"),
+    seen,
+  )
   ok("no more sends", q.sent.length === 3)
   const dead = await jobs.listDead()
   ok(
