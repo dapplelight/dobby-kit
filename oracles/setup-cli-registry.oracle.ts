@@ -22,6 +22,7 @@
  * Authority: `packages/cli/src/core.ts` docstrings and `packages/cli/README.md`.
  */
 
+import assert from "node:assert/strict"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -135,7 +136,9 @@ oracleProperty<GraphHistory, GraphHistory, { ok: true }>({
     for (let i = 0; i <= 6; i++)
       items[`n${i}`] = { files: [], deps: [], peers: {}, hash: String(i) }
     for (const [a, b] of h.edges) {
-      if (!items[`n${a}`]!.deps.includes(`n${b}`)) items[`n${a}`]!.deps.push(`n${b}`)
+      const item = items[`n${a}`]
+      assert(item, `the fixture needs registry item n${a}`)
+      if (!item.deps.includes(`n${b}`)) item.deps.push(`n${b}`)
     }
     const reg: Registry = { version: "1.0.0", items, files: {} }
     const out = resolveItems(
@@ -146,8 +149,12 @@ oracleProperty<GraphHistory, GraphHistory, { ok: true }>({
     if (new Set(out).size !== out.length) issue = `duplicates in ${JSON.stringify(out)}`
     const pos = new Map(out.map((n, i) => [n, i]))
     for (const n of out) {
-      for (const dep of items[n]!.deps) {
-        if (!pos.has(dep) || pos.get(dep)! >= pos.get(n)!) {
+      const item = items[n]
+      const itemPosition = pos.get(n)
+      assert(item && itemPosition !== undefined, `unexpected resolved item ${n}`)
+      for (const dep of item.deps) {
+        const depPosition = pos.get(dep)
+        if (depPosition === undefined || depPosition >= itemPosition) {
           issue = `dep ${dep} did not precede ${n}`
         }
       }
@@ -275,12 +282,11 @@ oracleProperty<AddHistory, AddHistory, { ok: true }>({
         issues.push("initial add() failed unexpectedly")
       } else {
         const cfg = loadConfig(dir)
-        const targetFile = first.written[0]!
-        const appPath = join(
-          dir,
-          REAL_REG.files[targetFile]?.root === "app" ? "src" : cfg.dir,
-          targetFile,
-        )
+        const targetFile = first.written[0]
+        assert(targetFile !== undefined, "the first add must write a file")
+        const originalEntry = REAL_REG.files[targetFile]
+        assert(originalEntry, `registry entry missing for ${targetFile}`)
+        const appPath = join(dir, originalEntry.root === "app" ? "src" : cfg.dir, targetFile)
         const originalApp = readFileSync(appPath, "utf8")
         if (h.localEdit) writeFileSync(appPath, `${originalApp}\n// local user edit\n`)
         const reg2: Registry = h.upstreamEdit
@@ -289,8 +295,8 @@ oracleProperty<AddHistory, AddHistory, { ok: true }>({
               files: {
                 ...REAL_REG.files,
                 [targetFile]: {
-                  ...REAL_REG.files[targetFile]!,
-                  content: `${REAL_REG.files[targetFile]!.content}\n// upstream update\n`,
+                  ...originalEntry,
+                  content: `${originalEntry.content}\n// upstream update\n`,
                   hash: "upstream-new-hash",
                 },
               },

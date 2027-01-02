@@ -15,6 +15,7 @@
  * Authority: `packages/cli/src/modules.ts`.
  */
 
+import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -52,7 +53,11 @@ oracleProperty<WireHistory, WireHistory, { ok: true }>({
       {
         name: "single wired module",
         enters: ["single"],
-        build: () => ({ modules: [WIRED_MODULES[0]!] }),
+        build: () => {
+          const first = WIRED_MODULES[0]
+          assert(first !== undefined, "the fixture needs a wired module")
+          return { modules: [first] }
+        },
       },
       {
         name: "all wired modules in order",
@@ -83,13 +88,18 @@ oracleProperty<WireHistory, WireHistory, { ok: true }>({
       )
       writeFileSync(join(dir, ".env.example"), `PORT=3000\n`)
 
-      for (const m of h.modules) wire(dir, MODULES[m]!.wire!)
+      const wiring = h.modules.map((name) => {
+        const entry = MODULES[name]?.wire
+        assert(entry, `the fixture needs wiring for ${name}`)
+        return entry
+      })
+      for (const entry of wiring) wire(dir, entry)
       const snap1 = {
         app: readFileSync(join(dir, "src/app.ts"), "utf8"),
         env: readFileSync(join(dir, "src/env.ts"), "utf8"),
         ex: readFileSync(join(dir, ".env.example"), "utf8"),
       }
-      for (const m of h.modules) wire(dir, MODULES[m]!.wire!)
+      for (const entry of wiring) wire(dir, entry)
       const snap2 = {
         app: readFileSync(join(dir, "src/app.ts"), "utf8"),
         env: readFileSync(join(dir, "src/env.ts"), "utf8"),
