@@ -121,6 +121,30 @@ type AnalyticsObs = {
 
 const AN_NOW_MS = Date.UTC(2026, 8, 15, 0, 0, 0)
 
+function sameTimestampFunnelRegression(): AnalyticsHistory {
+  const view: AnalyticsEventSpec = {
+    personIdx: 0,
+    consented: false,
+    isIdentified: false,
+    name: "view",
+    plan: "free",
+    dayOffset: 0,
+    hourOffset: 0,
+    sessionIdx: 0,
+  }
+  const tied = { ...view, personIdx: 1, dayOffset: -5, hourOffset: 9 }
+  const earlier = { ...view, dayOffset: -5 }
+  // Keep the full seven-row history. Other rows affect how SQL sorts ties.
+  return {
+    events: [view, { ...tied, name: "signup" }, tied, earlier, earlier, view, view],
+    linkAnon0: false,
+    linkAnon0Consented: false,
+    utcOffsetMinutes: -300,
+    withinHours: 2,
+    retentionDays: 3,
+  }
+}
+
 function modelAnalytics(h: AnalyticsHistory): AnalyticsObs {
   type Row = {
     name: string
@@ -179,7 +203,7 @@ function modelAnalytics(h: AnalyticsHistory): AnalyticsObs {
   const uniquePersons = new Set(inRange.map(personOf).filter(Boolean)).size
   const uniqueSessions = new Set(inRange.map((r) => r.sessionId).filter(Boolean)).size
 
-  // Funnel: ["view", "signup", "buy"] within withinHours
+  // Stable sort preserves batch order on ties, matching the store’s monotonic event IDs.
   const withinMs = h.withinHours * HOUR
   const sorted = [...inRange]
     .filter((r) => r.name === "view" || r.name === "signup" || r.name === "buy")
@@ -279,6 +303,12 @@ oracleProperty({
     measured: [],
     runs: 45,
     fixedSeeds: [20261223],
+    fixed: [
+      {
+        name: "signup before a same-timestamp view does not advance the funnel (seed 1591938162)",
+        history: sameTimestampFunnelRegression(),
+      },
+    ],
     constructed: [
       {
         name: "consented identify, funnel within window, retention, trend with prev, prune",
