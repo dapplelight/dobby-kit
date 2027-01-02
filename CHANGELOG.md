@@ -5,6 +5,12 @@ a package at the version it had when the repository was opened to the public.
 
 ## Unreleased
 
+### server: confirmUpload no longer loads a huge file into memory
+
+Released in server 1.2.16.
+
+- `confirmUpload` (and `completeMultipart`) now read the stored file through `getStream` when the store has one and stop once it passes `maxBytes`, then delete it and answer `TOO_LARGE`. Stores without `getStream` still read the whole body.
+
 ### server: phone sign-in codes hold their guess limit on Workers KV
 
 Released in server 1.2.15.
