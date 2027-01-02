@@ -1170,5 +1170,69 @@ console.log("streamZip")
   }
 }
 
+console.log("confirmUpload size guard")
+{
+  let pulled = 0
+  let cancelled = false
+  const deleted: string[] = []
+  const chunk = new Uint8Array(600)
+  const store: BlobStore = {
+    async put() {},
+    async get() {
+      throw new Error("full body read")
+    },
+    async getStream() {
+      let n = 0
+      return {
+        contentType: "image/png",
+        body: new ReadableStream<Uint8Array>({
+          pull(c) {
+            if (n++ >= 1000) return c.close()
+            pulled += chunk.byteLength
+            c.enqueue(chunk)
+          },
+          cancel() {
+            cancelled = true
+          },
+        }),
+      }
+    },
+    async delete(key) {
+      deleted.push(key)
+    },
+  }
+  const uploads = createUploads({ store, maxBytes: 1000, allowedTypes: ["image/png"] })
+  ok(
+    "oversized direct upload refused",
+    (await code(() => uploads.confirmUpload({ userId: "u" }, "u/huge.png"))) === "TOO_LARGE",
+  )
+  ok("deleted", deleted.join() === "u/huge.png")
+  ok("body not read in full", cancelled && pulled < 10_000, pulled)
+}
+
+{
+  const deleted: string[] = []
+  const store: BlobStore = {
+    async put() {},
+    async get() {
+      return null
+    },
+    async getStream() {
+      throw new Error("storage down")
+    },
+    async delete(key) {
+      deleted.push(key)
+    },
+  }
+  const uploads = createUploads({ store, maxBytes: 1000, allowedTypes: ["image/png"] })
+  let threw = false
+  try {
+    await uploads.confirmUpload({ userId: "u" }, "u/flaky.png")
+  } catch {
+    threw = true
+  }
+  ok("read error propagates and keeps the file", threw && deleted.length === 0)
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

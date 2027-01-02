@@ -302,6 +302,37 @@ export function createUploads(options: UploadsOptions) {
     return upload
   }
 
+  /** Read a stored object, stopping past `maxBytes` so a huge file is never fully loaded. */
+  const readCapped = async (key: string) => {
+    if (!store.getStream) {
+      // ponytail: stores without getStream load the whole body; add a size lookup if one matters.
+      const obj = await store.get(key)
+      return obj && { body: new Uint8Array(obj.body), contentType: obj.contentType }
+    }
+    const res = await store.getStream(key)
+    if (!res) return null
+    const chunks: Uint8Array[] = []
+    let size = 0
+    const reader = res.body.getReader()
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > maxBytes) {
+        await reader.cancel()
+        throw new UploadError("TOO_LARGE", `The file is over the ${maxBytes}-byte limit.`, 413)
+      }
+      chunks.push(value)
+    }
+    const body = new Uint8Array(size)
+    let at = 0
+    for (const c of chunks) {
+      body.set(c, at)
+      at += c.byteLength
+    }
+    return { body, contentType: res.contentType }
+  }
+
   const uploads = {
     /** Check name, size, type and quota, then return a signed PUT URL for the browser. */
     async presignUpload(ctx: UploadContext, file: UploadFile) {
@@ -394,9 +425,19 @@ export function createUploads(options: UploadsOptions) {
      */
     async confirmUpload(ctx: UploadContext, key: string): Promise<Upload> {
       checkKey(ctx, key)
-      const obj = await store.get(key)
+      let obj: { body: Uint8Array; contentType?: string } | null
+      try {
+        obj = await readCapped(key)
+      } catch (e) {
+        // Only an oversized file is removed; a storage read error keeps it so the client can retry.
+        if (e instanceof UploadError && e.code === "TOO_LARGE") {
+          await store.delete(key)
+          await dropPending(key)
+        }
+        throw e
+      }
       if (!obj) throw new UploadError("NOT_FOUND", "No file was uploaded at that key.", 404)
-      const bytes = new Uint8Array(obj.body)
+      const bytes = obj.body
       const type = baseType(obj.contentType ?? sniffType(bytes) ?? "application/octet-stream")
       try {
         checkFile({ type, size: bytes.byteLength })
