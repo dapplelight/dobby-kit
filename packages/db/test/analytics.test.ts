@@ -209,6 +209,20 @@ for (const backend of backends) {
       await expect(store.funnel({ steps: ["view"] })).rejects.toThrow("2 to 10")
     })
 
+    test("funnel breaks timestamp ties in batch order", async () => {
+      const { store } = await make()
+      const ts = NOW - 1000
+      await store.write([
+        ev("signup", ts, { anonymousId: "reversed" }),
+        ev("view", ts, { anonymousId: "reversed" }),
+        ev("view", ts, { anonymousId: "ordered" }),
+        ev("signup", ts, { anonymousId: "ordered" }),
+        ev("buy", ts, { anonymousId: "ordered" }),
+      ])
+      const funnel = await store.funnel({ steps: ["view", "signup", "buy"] })
+      expect(funnel.map((step) => step.count)).toEqual([2, 1, 1])
+    })
+
     test("retention cohorts by week", async () => {
       const { store } = await make()
       const W = 7 * DAY
