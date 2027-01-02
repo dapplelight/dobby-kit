@@ -783,5 +783,17 @@ ok(
   await approving.close()
 }
 
+{
+  // sign out everywhere racing a sign-in: no session may outlive it
+  let survivors = 0
+  for (let i = 0; i < 100; i++) {
+    const rs = kvSessionStore(memoryKv())
+    const ro = { cookieName: "sid", secret: NEW, store: rs }
+    const [started] = await Promise.all([startSession(ro, { sub: "race" }), rs.revokeAll("race")])
+    if (await validateSession(started.token, ro)) survivors++
+  }
+  ok("revokeAll racing a sign-in: no session survives (100 runs)", survivors === 0, survivors)
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

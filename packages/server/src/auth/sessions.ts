@@ -62,8 +62,8 @@ function randomId(): string {
  * The per-user index is read-modify-write: two sign-ins of the same user in the
  * same instant can drop one id from the index (Workers KV is also eventually
  * consistent), and an id missing from the index is not listed or caught by
- * `revokeAll`. Fine for a devices page; for a hard guarantee implement
- * `SessionStore` over SQL. Revoking by id is always exact.
+ * `revokeAll`. `revokeAll` also stores a per-user "signed out at" time that
+ * rejects every older session, so it cannot miss one. Revoking by id is exact.
  */
 export function kvSessionStore(kv: KeyValue, opts: { prefix?: string } = {}): SessionStore {
   const prefix = opts.prefix ?? "dobbykit-sess"
@@ -71,6 +71,9 @@ export function kvSessionStore(kv: KeyValue, opts: { prefix?: string } = {}): Se
   // lastSeen lives in its own key so a touch racing a revoke cannot rewrite the record back.
   const seen = (id: string) => `${prefix}:seen:${id}`
   const idx = (sub: string) => `${prefix}:u:${sub}`
+  // Per-user "signed out at" marker: a session created at or before it is dead,
+  // whatever the index says, so a sign-in racing revokeAll cannot survive it.
+  const out = (sub: string) => `${prefix}:out:${sub}`
   const ttl = (expiresAt: number) => Math.max(1, Math.ceil((expiresAt - Date.now()) / 1000))
 
   const readIndex = async (sub: string): Promise<string[]> => {
@@ -99,6 +102,15 @@ export function kvSessionStore(kv: KeyValue, opts: { prefix?: string } = {}): Se
       return null
     }
     if (!(r.expiresAt > Date.now())) return null
+    try {
+      const o = JSON.parse((await kv.get(out(r.sub))) ?? "null") as {
+        at: number
+        except: string | null
+      } | null
+      if (o && r.createdAt <= o.at && r.id !== o.except) return null
+    } catch {
+      // a corrupt marker is ignored: the index sweep still ran
+    }
     try {
       const s = JSON.parse(rawSeen ?? "null") as { lastSeenAt: number; ip: string | null } | null
       if (s && typeof s.lastSeenAt === "number" && s.lastSeenAt >= r.lastSeenAt)
@@ -142,8 +154,14 @@ export function kvSessionStore(kv: KeyValue, opts: { prefix?: string } = {}): Se
       await Promise.all([kv.delete(rec(id)), kv.delete(seen(id))])
     },
     async revokeAll(sub, o = {}) {
-      // Delete every indexed id (live or not), count only the live ones.
+      // Read the live set before the marker hides it, so the count stays right.
       const { ids, records } = await live(sub)
+      // Marker: anything created up to now is dead even if the index misses it.
+      // ponytail: marker lives as long as a session can (default TTL), not per-session.
+      await kv.set(out(sub), JSON.stringify({ at: Date.now(), except: o.except ?? null }), {
+        ttlSeconds: DEFAULT_TTL,
+      })
+      // Delete every indexed id (live or not), count only the live ones.
       const doomed = ids.filter((id) => id !== o.except)
       await Promise.all(doomed.flatMap((id) => [kv.delete(rec(id)), kv.delete(seen(id))]))
       const kept = records.find((r) => r.id === o.except)
