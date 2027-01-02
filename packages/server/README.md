@@ -1148,6 +1148,8 @@ without that dependency. On Netlify, use Upstash or Supabase for storage, and
 
 ## Jobs
 
+> Status: tested in the kit's own tests, not yet confirmed in a live app.
+
 `@dobbykit/server/jobs`: background work over any `Queue` (Cloudflare
 Queues, QStash, `memoryQueue`). Typed input checked at enqueue, retries with
 backoff, a timeout that aborts `ctx.signal`, a dead-letter list, pause/resume,
@@ -1294,6 +1296,8 @@ For more than one container, use QStash as above, or `startWorker(jobs, { receiv
 over a queue you own.
 
 ## Storage
+
+> Status: tested in the kit's own tests, not yet confirmed in a live app.
 
 `@dobbykit/server/storage`: uploads over any `BlobStore`, checked
 before they land. Size and type are validated before a signed PUT URL is
