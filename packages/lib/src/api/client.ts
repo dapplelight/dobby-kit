@@ -374,7 +374,20 @@ export type RpcClientOptions = ApiClientOptions & {
   timeoutMs?: number
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+/** Waits `ms`; rejects with the signal's reason as soon as it aborts. */
+const sleep = (ms: number, signal?: AbortSignal | null) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason)
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(signal?.reason)
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort)
+      resolve()
+    }, ms)
+    signal?.addEventListener("abort", onAbort, { once: true })
+  })
 
 const TIMEOUT = Symbol.for("dobbykit.timeoutMs")
 type TimedInit = RequestInit & { [TIMEOUT]?: number }
@@ -462,7 +475,7 @@ export function createRpcClient<C>(
               ? new NetworkError(cause)
               : cause
         if (!idempotent || attempt >= retries || init.signal?.aborted) throw err
-        await sleep(500 * 2 ** attempt)
+        await sleep(500 * 2 ** attempt, init.signal)
         continue
       } finally {
         clearTimeout(timer)
@@ -480,6 +493,7 @@ export function createRpcClient<C>(
       if (!idempotent || attempt >= retries || !isRetryable(err)) throw err
       await sleep(
         err.retryAfter !== undefined ? Math.min(err.retryAfter * 1000, 30_000) : 500 * 2 ** attempt,
+        init.signal,
       )
     }
   }

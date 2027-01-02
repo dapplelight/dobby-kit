@@ -762,5 +762,34 @@ ok(
   }
 }
 
+// --- aborting while an rpc retry waits rejects right away ---
+{
+  const realFetch = globalThis.fetch
+  let n = 0
+  globalThis.fetch = (async () => {
+    n++
+    return new Response("busy", { status: 503 })
+  }) as typeof fetch
+  try {
+    const rpc = createRpcClient((_b, o) => ({ get: (init?: RequestInit) => o.fetch("/x", init) }), {
+      retries: 2,
+    })
+    const ctl = new AbortController()
+    const started = performance.now()
+    const p = rpc.get({ signal: ctl.signal }).then(
+      () => "resolved",
+      (e) => e,
+    )
+    setTimeout(() => ctl.abort(), 50)
+    const r = await p
+    ok(
+      "rpc: abort during the retry wait rejects at once",
+      r instanceof Error && r.name === "AbortError" && n === 1 && performance.now() - started < 300,
+    )
+  } finally {
+    globalThis.fetch = realFetch
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
