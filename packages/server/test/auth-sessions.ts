@@ -578,6 +578,28 @@ ok(
     )
     const refused = burst.filter((r) => !r.ok && r.code === "TOO_MANY_ATTEMPTS").length
     ok("otp verify per-IP: a parallel burst is held to the limit", refused === 7, burst)
+    // a store with no atomic incr (Workers KV): 50 parallel wrong guesses
+    const mem = memoryKv()
+    const { incr: _incr, ...noIncrKv } = mem
+    const kvOpts: PhoneOtpOptions = {
+      ...base,
+      kv: noIncrKv,
+      rateLimit: kvRateLimitStore(memoryKv()),
+    }
+    await requestPhoneOtp(kvOpts, { phone: "9876500777", ip: "4.4.4.4" })
+    const real = lastCode()
+    const bad = real === "123456" ? "654321" : "123456"
+    const par = await Promise.all(
+      Array.from({ length: 50 }, () => verifyPhoneOtp(kvOpts, { phone: "9876500777", code: bad })),
+    )
+    const invalid = par.filter((r) => !r.ok && r.code === "INVALID_CODE").length
+    ok(
+      "otp no-incr store: 50 parallel wrong guesses get at most 5 INVALID_CODE",
+      invalid <= 5,
+      invalid,
+    )
+    const warnings = logs.filter((l) => l.includes("no atomic incr")).length
+    ok("otp no-incr store: warns once", warnings === 1, warnings)
     const noIp = await verifyPhoneOtp(vopts, { phone: phones[1]!, code: codes[phones[1]!]! })
     ok("otp verify per-IP: no ip means no shared bucket", noIp.ok, noIp)
   } finally {
