@@ -429,8 +429,11 @@ export function createUploads(options: UploadsOptions) {
       try {
         obj = await readCapped(key)
       } catch (e) {
-        await store.delete(key)
-        await dropPending(key)
+        // Only an oversized file is removed; a storage read error keeps it so the client can retry.
+        if (e instanceof UploadError && e.code === "TOO_LARGE") {
+          await store.delete(key)
+          await dropPending(key)
+        }
         throw e
       }
       if (!obj) throw new UploadError("NOT_FOUND", "No file was uploaded at that key.", 404)

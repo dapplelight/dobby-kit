@@ -1210,5 +1210,29 @@ console.log("confirmUpload size guard")
   ok("body not read in full", cancelled && pulled < 10_000, pulled)
 }
 
+{
+  const deleted: string[] = []
+  const store: BlobStore = {
+    async put() {},
+    async get() {
+      return null
+    },
+    async getStream() {
+      throw new Error("storage down")
+    },
+    async delete(key) {
+      deleted.push(key)
+    },
+  }
+  const uploads = createUploads({ store, maxBytes: 1000, allowedTypes: ["image/png"] })
+  let threw = false
+  try {
+    await uploads.confirmUpload({ userId: "u" }, "u/flaky.png")
+  } catch {
+    threw = true
+  }
+  ok("read error propagates and keeps the file", threw && deleted.length === 0)
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
