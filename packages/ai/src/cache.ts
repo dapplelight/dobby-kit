@@ -80,9 +80,13 @@ export function memoryCache(maxEntries = 500): Cache {
         map.delete(key)
         return undefined
       }
+      // re-insert so the key moves to the back: eviction drops the least recently used
+      map.delete(key)
+      map.set(key, hit)
       return hit.entry
     },
     set(key, entry, ttlSeconds) {
+      map.delete(key)
       if (map.size >= maxEntries) {
         const oldest = map.keys().next().value
         if (oldest) map.delete(oldest)
