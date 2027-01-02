@@ -271,6 +271,12 @@ export type CreateJobsOptions = {
   onJobRun?: (event: JobRunEvent) => unknown
   /** Errors from `onJobRun`. Default console.error. */
   onError?: (err: unknown) => void
+  /**
+   * Observability hook, e.g. to Sentry. `jobs.dead_lettered` fires once when a
+   * run has used every retry (or failed for good) and was dead-lettered, with
+   * `{ name, id, attempt, code }`. Never the input or the error message.
+   */
+  onEvent?: (event: string, data: Record<string, unknown>) => void
 }
 
 export type Jobs = {
@@ -509,6 +515,16 @@ export function createJobs(options: CreateJobsOptions): Jobs {
       error: { code: codeOf(err), message: messageOf(err) },
       failedAt: new Date().toISOString(),
     })
+    try {
+      options.onEvent?.("jobs.dead_lettered", {
+        name: message.job,
+        id: message.id,
+        attempt: message.attempt,
+        code: codeOf(err),
+      })
+    } catch (e) {
+      onError(e)
+    }
     return { status: "dead", code: codeOf(err) }
   }
 
