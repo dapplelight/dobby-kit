@@ -36,7 +36,8 @@ Commands:
   add <name...>        Copy items and their dependencies into the app as source.
                        Backend modules (auth, db, payments, notify, admin) go to
                        src/server/ and are wired into src/app.ts, src/env.ts and
-                       .env.example; their npm packages are installed
+                       .env.example (payments also gets a Workers cron);
+                       their npm packages are installed
   upgrade [name...]    Merge upstream changes into added items (default: all),
                        then run the codemods your installed Dobby Kit versions need
   diff <name>          Show what changed upstream since the item was copied

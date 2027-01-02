@@ -21,14 +21,13 @@ import {
   Pressable,
   ScrollView,
   type StyleProp,
-  Text,
-  TextInput,
   useColorScheme,
   View,
   type ViewStyle,
 } from "react-native"
 import { toNativeProps } from "./native-props"
 import { SheetFrame } from "./sheet"
+import { Text, TextInput } from "./text"
 
 export type { PinPoint }
 

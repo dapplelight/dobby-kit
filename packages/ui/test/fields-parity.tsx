@@ -277,11 +277,8 @@ for (const [name, Control, tag] of controls) {
     same(`${name} ref cleared`, ref.current, null)
   })
 
-  await t(`${name}: inside a Field without FieldControl it stays unwired`, () => {
-    const alone = render(<Control />)
-    const want = attrs(el())
-    alone.unmount()
-    render(
+  await t(`${name}: inside a Field without FieldControl it takes the Field's wiring`, () => {
+    const { container } = render(
       <Field name="fieldname" disabled invalid>
         <FieldLabel>L</FieldLabel>
         <Control />
@@ -289,7 +286,11 @@ for (const [name, Control, tag] of controls) {
         <FieldError>E</FieldError>
       </Field>,
     )
-    same(`${name} untouched by the Field`, attrs(el()), want)
+    same(`${name} label`, one(container, "label").getAttribute("for"), el().id)
+    same(`${name} name`, el().name, "fieldname")
+    same(`${name} disabled`, el().disabled, true)
+    same(`${name} invalid`, el().getAttribute("aria-invalid"), "true")
+    same(`${name} one control`, container.querySelectorAll(`#${CSS.escape(el().id)}`).length, 1)
   })
 
   await t(`${name}: as a FieldControl's render it is wired once`, () => {

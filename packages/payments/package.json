@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/payments",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "license": "MIT",
   "description": "One payment model over Razorpay, Stripe, Cashfree, PhonePe, PayU, Paddle, Lemon Squeezy, PayPal, Hyperswitch, Dodo Payments, the App Store and Google Play, with a webhook inbox, a double-entry ledger and reconciliation.",
   "keywords": [
@@ -110,7 +110,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "bun test",
     "build": "tsc -p tsconfig.build.json",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "prepack": "bun run ../../scripts/pack-docs.ts payments"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",
@@ -122,6 +123,7 @@
     "access": "public"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ]
 }

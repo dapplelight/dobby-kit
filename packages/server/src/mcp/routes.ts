@@ -6,6 +6,7 @@
  *                            the validators, `asTool(...)` / `asTool(false)`
  *                            per route to name, describe, add or leave out
  *   routesAsTools(app, [...]) the routes listed, each spelled out
+ *   createInProcessFetch(app, c)  a `fetch` for a handler that calls the app itself
  *
  * A call runs the route in-process through `app.request`, with the MCP
  * request's own `authorization` and `cookie` headers, so the route's auth,
@@ -13,7 +14,7 @@
  * tool never gets more access than its caller has.
  */
 
-import type { MiddlewareHandler } from "hono"
+import type { Context, MiddlewareHandler } from "hono"
 import type { z } from "zod"
 import { STATUS_CODES } from "../http/status-codes.js"
 import { toolErrorResult } from "./errors.js"
@@ -84,6 +85,60 @@ export type RequestableApp = {
 // MCP request itself, so route tools share the caller's bucket, not one for all.
 const FORWARDED = ["authorization", "cookie", "cf-connecting-ip", "x-forwarded-for"]
 
+/** Add the caller's own headers; one already set stays. */
+function forwardCaller(headers: Headers, c: Context | undefined): Headers {
+  for (const name of FORWARDED) {
+    const value = c?.req.header(name)
+    if (value && !headers.has(name)) headers.set(name, value)
+  }
+  return headers
+}
+
+function executionCtxOf(c: Context | undefined): unknown {
+  try {
+    return c?.executionCtx // Hono's getter throws outside Workers
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * A `fetch` that runs calls to this app through `app.request` instead of the
+ * network, as the caller of `c`: their auth, cookies and address go along
+ * unless the call sets those headers itself. For an API client used inside a
+ * tool handler:
+ *
+ *   const api = createClient({ baseUrl: "/api", fetch: createInProcessFetch(app, ctx.c) })
+ *
+ * A path, or a URL on `c`'s origin (`http://localhost` without `c`, as Hono's
+ * own `app.request`), stays in-process; "notes" is "/notes". Any other URL goes
+ * to the global `fetch` with nothing added, so credentials never leave the app.
+ * Redirects are returned, not followed.
+ */
+export function createInProcessFetch(app: RequestableApp, c?: Context): typeof fetch {
+  const origin = c ? new URL(c.req.url).origin : "http://localhost"
+  return async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input, origin)
+    if (url.origin !== origin) return fetch(input, init)
+    url.hash = "" // never sent over the network either
+    // Request does fetch's own work here: the method, the body's content type, the signal.
+    const req = new Request(input instanceof Request ? input : url, init)
+    req.signal.throwIfAborted()
+    return app.request(
+      url.href,
+      {
+        method: req.method,
+        headers: forwardCaller(new Headers(req.headers), c),
+        signal: req.signal,
+        // Buffered: a stream body needs `duplex`, which runtimes disagree on.
+        ...(req.body ? { body: await req.arrayBuffer() } : {}),
+      },
+      c?.env,
+      executionCtxOf(c),
+    )
+  }
+}
+
 const METHOD_HINTS: Record<RouteTool["method"], ToolAnnotations> = {
   GET: { readOnlyHint: true },
   POST: {},
@@ -125,11 +180,7 @@ export function routesAsTools(app: RequestableApp, routes: readonly RouteTool[])
             message: `Invalid value for "${badParam}"`,
           }),
         )
-      const headers = new Headers({ accept: "application/json" })
-      for (const name of FORWARDED) {
-        const value = ctx.c?.req.header(name)
-        if (value) headers.set(name, value)
-      }
+      const headers = forwardCaller(new Headers({ accept: "application/json" }), ctx.c)
       if (approval) {
         const gate = await requireApproval(ctx, {
           summary: `${rest.title ?? rest.name}: ${method} ${url}`,
@@ -154,15 +205,11 @@ export function routesAsTools(app: RequestableApp, routes: readonly RouteTool[])
         headers.set("content-type", "application/json")
         body = JSON.stringify(json)
       }
-      let executionCtx: unknown
-      try {
-        executionCtx = ctx.c?.executionCtx // Hono's getter throws outside Workers
-      } catch {}
       const res = await app.request(
         target,
         { method, headers, signal: ctx.signal, ...(body !== undefined ? { body } : {}) },
         ctx.c?.env,
-        executionCtx,
+        executionCtxOf(ctx.c),
       )
       const text = await res.text()
       let data: unknown = text

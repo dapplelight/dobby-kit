@@ -74,6 +74,17 @@ function mergeHeaders(...sources: (HeadersInit | undefined)[]): Headers {
   return out
 }
 
+/** The caller's x-request-id (call headers, else `headers()`), else a fresh one: one id per call, kept across a token refresh. */
+// tracing only, not security: crypto.randomUUID is missing on React Native and insecure http pages
+const newRequestId = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+
+const requestIdOf = (extra: HeadersInit, init: RequestInit) =>
+  new Headers(init.headers).get("x-request-id") ??
+  new Headers(extra).get("x-request-id") ??
+  newRequestId()
+
 const isJson = (contentType: string | null) => !!contentType && /[/+]json\b/i.test(contentType)
 
 /** AuthError from a 401, keeping the envelope's message and code when there is one. */
@@ -251,11 +262,12 @@ export function createApiClient(opts: ApiClientOptions = {}) {
    */
   async function send(path: string, init: RequestInit = {}): Promise<Response> {
     const extra = (await opts.headers?.()) ?? {}
+    const rid = requestIdOf(extra, init)
     const res = await withToken(opts, (auth) =>
       fetchTimed(`${baseUrl}${path}`, {
         credentials: opts.credentials ?? "include",
         ...init,
-        headers: mergeHeaders(auth, extra, init.headers),
+        headers: mergeHeaders({ "x-request-id": rid }, auth, extra, init.headers),
       }),
     )
     if (res.status === 401) {
@@ -268,6 +280,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
 
   async function request<T>(path: string, init: RequestInit = {}, isForm = false): Promise<T> {
     const extra = (await opts.headers?.()) ?? {}
+    const rid = requestIdOf(extra, init)
     const res = await withToken(opts, (auth) =>
       fetchTimed(`${baseUrl}${path}`, {
         credentials: opts.credentials ?? "include",
@@ -278,6 +291,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
         // make a cross-origin GET or body-less DELETE trigger a preflight.
         headers: mergeHeaders(
           isForm || init.body == null ? {} : { "Content-Type": "application/json" },
+          { "x-request-id": rid },
           auth,
           extra,
           init.headers,
@@ -291,7 +305,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
       throw err
     }
 
-    if (!res.ok) throw await toApiError(res)
+    if (!res.ok) throw await toApiError(res, rid)
 
     // 204 or an empty body: callers type these as void. A non-empty body that
     // is not JSON (a proxy's HTML page served with 200) is an error, not
@@ -405,7 +419,7 @@ export function createRpcClient<C>(
     const { [TIMEOUT]: callTimeout, ...init } = timed
     const ms = callTimeout ?? opts.timeoutMs ?? 0
     const headers = mergeHeaders((await opts.headers?.()) ?? {}, init.headers)
-    if (!headers.has("x-request-id")) headers.set("x-request-id", crypto.randomUUID())
+    if (!headers.has("x-request-id")) headers.set("x-request-id", newRequestId())
     const requestId = headers.get("x-request-id") ?? undefined
     const method = (init.method ?? "GET").toUpperCase()
     const idempotent = method === "GET" || method === "HEAD"
@@ -510,7 +524,7 @@ export function retryAfterSeconds(headers: Headers, now = Date.now()): number | 
  * leaves `body` undefined; read it with `client.send()`, which returns the
  * Response untouched.
  */
-export async function toApiError(res: Response): Promise<ApiError> {
+export async function toApiError(res: Response, sentId?: string): Promise<ApiError> {
   const text = await res.text().catch(() => "")
   let body: unknown
   try {
@@ -518,7 +532,7 @@ export async function toApiError(res: Response): Promise<ApiError> {
   } catch {
     // Not JSON — an HTML error page or a plain string. Never the message.
   }
-  const headerId = res.headers.get("x-request-id") ?? undefined
+  const headerId = res.headers.get("x-request-id") ?? sentId
   const retry = retryAfterSeconds(res.headers)
   if (isErrorEnvelope(body)) {
     return new ApiError(

@@ -53,7 +53,7 @@ bun add @dobbykit/ui
 <Tab value="copy source">
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add logo-stack
+bunx @dobbykit/cli add logo-stack
 ```
 
 </Tab>
@@ -141,7 +141,7 @@ Five levels, use the lowest that does the job.
 2. **Props and text.** `marks` (`{ src, alt, lightTile? }`), `max`, `size` (`sm`, `default`, `lg`) and `moreLabel` for the "+N" mark's accessible name. The only built-in copy is the default "N more".
 3. **className and data-\* hooks.** `className` and any `data-*` or `aria-*` prop go on the root. `classNames={{ mark, more }}` styles every mark or the "+N". Style from CSS with `[data-slot=logo-stack]`, `[data-logo-mark]`, `[data-light-tile=true]` and `[data-slot=logo-stack-more]`.
 4. **Parts.** Build your own row from `LogoStackRoot`, `LogoStackMark` and `LogoStackMore`, for example to link each mark or to show a different cap.
-5. **Copy-in.** `bun path/to/dobby-kit/packages/cli/src/index.ts add logo-stack` copies the file into your app to edit. The CLI is not on npm yet ([run from source](/docs/packages/cli#run-from-source-today)).
+5. **Copy-in.** `bunx @dobbykit/cli add logo-stack` copies the file into your app to edit.
 
 ```tsx
 import {

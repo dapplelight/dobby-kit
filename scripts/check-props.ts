@@ -55,6 +55,7 @@ async function published(dir: string): Promise<string> {
   const meta = (await res.json()) as {
     version: string
     peerDependencies?: Record<string, string>
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>
   }
   const deps: Record<string, string> = { [name]: meta.version }
   // Peers at the versions this repo has, so a newer release of one cannot look
@@ -62,6 +63,13 @@ async function published(dir: string): Promise<string> {
   for (const [peer, range] of Object.entries(meta.peerDependencies ?? {})) {
     const local = join(UI, "node_modules", peer, "package.json")
     deps[peer] = !peer.startsWith("@dobbykit/") && existsSync(local) ? json(local).version : range
+  }
+  // Optional peers listed only in peerDependenciesMeta still need to be present
+  // when importing every subpath of the published baseline.
+  for (const peer of Object.keys(meta.peerDependenciesMeta ?? {})) {
+    if (peer in deps || peer.startsWith("@dobbykit/")) continue
+    const local = join(UI, "node_modules", peer, "package.json")
+    if (existsSync(local)) deps[peer] = json(local).version
   }
   writeFileSync(join(dir, "package.json"), JSON.stringify({ private: true, dependencies: deps }))
   const install = run("bun", ["install", "--ignore-scripts"], dir)

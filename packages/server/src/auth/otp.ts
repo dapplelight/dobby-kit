@@ -92,6 +92,19 @@ export type PhoneOtpOptions = {
    */
   perUnknownIp?: { max: number; windowSeconds: number }
   /**
+   * Only send to these countries (others get INVALID_PHONE), as calling codes without the `+`
+   * (`["91", "1"]`). Calling codes never prefix each other, so a prefix match
+   * is exact. Unset allows every country; set it so rotating IPs cannot make
+   * you pay for SMS to far-away premium routes.
+   */
+  allowedCallingCodes?: string[]
+  /**
+   * Codes sent in total, across all phones and IPs: a spend ceiling when an
+   * attacker rotates IPs and numbers. Unset means no global cap. Requests the
+   * per-IP or per-phone limit refuses do not use a slot.
+   */
+  globalLimit?: { max: number; windowSeconds: number }
+  /**
    * Verifies per IP, so one address cannot spread guesses across many
    * numbers. Every verify uses a slot, successful ones too (the count is taken
    * before the code is checked, so a parallel burst cannot get past it).
@@ -127,6 +140,25 @@ function randomCode(length: number): string {
   return out
 }
 
+const warnedKv = new WeakSet<object>()
+function warnNoIncr(kv: object) {
+  if (warnedKv.has(kv)) return
+  warnedKv.add(kv)
+  console.warn(
+    "[dobbykit-otp] this KeyValue has no atomic incr (Workers KV): wrong-guess counts are exact only within one process; use Upstash or a Durable Object store for OTP state",
+  )
+}
+
+// ponytail: in-process only; other isolates still race. Exact needs a store with incr.
+const tails = new Map<string, Promise<unknown>>()
+function serial<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const run = (tails.get(key) ?? Promise.resolve()).then(fn, fn)
+  const tail = run.catch(() => {})
+  tails.set(key, tail)
+  void tail.then(() => tails.get(key) === tail && tails.delete(key))
+  return run
+}
+
 const keys = (o: PhoneOtpOptions, phone: string) => {
   const p = o.prefix ?? "dobbykit-otp"
   return { code: `${p}:c:${phone}`, attempts: `${p}:n:${phone}` }
@@ -145,6 +177,8 @@ export async function requestPhoneOtp(
 ): Promise<OtpRequestResult> {
   const phone = normalizePhone(input.phone)
   if (!phone) return { ok: false, code: "INVALID_PHONE" }
+  if (opts.allowedCallingCodes && !opts.allowedCallingCodes.some((c) => phone.startsWith(`+${c}`)))
+    return { ok: false, code: "INVALID_PHONE" }
   const perIp = opts.perIp ?? { max: 10, windowSeconds: 3600 }
   const perPhone = opts.perPhone ?? { max: 3, windowSeconds: 900 }
   // IP first, so a sprayer burns its own bucket before any phone's.
@@ -161,6 +195,15 @@ export async function requestPhoneOtp(
   )
   if (!phoneHit.ok)
     return { ok: false, code: "RATE_LIMITED", retryAfterSeconds: phoneHit.resetSeconds }
+  if (opts.globalLimit) {
+    const g = await opts.rateLimit.hit(
+      "otp-global",
+      "all",
+      opts.globalLimit.max,
+      opts.globalLimit.windowSeconds,
+    )
+    if (!g.ok) return { ok: false, code: "RATE_LIMITED", retryAfterSeconds: g.resetSeconds }
+  }
 
   const ttl = opts.ttlSeconds ?? 300
   const code = randomCode(opts.codeLength ?? 6)
@@ -228,8 +271,14 @@ async function checkCode(
   let attempts: number
   if (opts.kv.incr) attempts = await opts.kv.incr(k.attempts, ttl)
   else {
-    attempts = Number((await opts.kv.get(k.attempts)) ?? 0) + 1
-    await opts.kv.set(k.attempts, String(attempts), { ttlSeconds: ttl })
+    warnNoIncr(opts.kv)
+    // Read-modify-write, run one at a time per key so a parallel burst in this
+    // process cannot all read the same count.
+    attempts = await serial(k.attempts, async () => {
+      const n = Number((await opts.kv.get(k.attempts)) ?? 0) + 1
+      await opts.kv.set(k.attempts, String(n), { ttlSeconds: ttl })
+      return n
+    })
   }
   if (attempts > max) {
     await opts.kv.delete(k.code)

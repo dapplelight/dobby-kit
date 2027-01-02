@@ -7,11 +7,16 @@
  * `paymentsFor(c).checkout({ amount, currency, idempotencyKey, reference, userId })`.
  * Records live in D1 (binding "DB"); create the tables from
  * `paymentsSchema("sqlite")`.
+ *
+ * A webhook whose apply fails still answers 200, so only `paymentsCron` retries
+ * it: it is the Worker's `scheduled` handler, with a cron trigger in
+ * wrangler.jsonc.
  */
 
 import { createPayments, sqlStore } from "@dobbykit/payments"
 import { razorpay } from "@dobbykit/payments/razorpay"
 import { stripe } from "@dobbykit/payments/stripe"
+import { initRuntimeEnv } from "@dobbykit/server/env"
 import { type Context, Hono } from "hono"
 import { env } from "../env.ts"
 
@@ -20,7 +25,7 @@ type D1 = {
 }
 
 /** Per request: configs never read env at import. */
-export const paymentsFor = (c: Context) =>
+export const paymentsFor = (c: Pick<Context, "env">) =>
   createPayments({
     gateways: [
       razorpay({
@@ -45,6 +50,12 @@ export const paymentsFor = (c: Context) =>
       { dialect: "sqlite" },
     ),
   })
+
+/** The cron job: apply pending webhook events and retry failed ones. */
+export async function paymentsCron(_event: unknown, bindings: Record<string, unknown>) {
+  initRuntimeEnv(bindings)
+  await paymentsFor({ env: bindings }).processInbox()
+}
 
 /** Outside /api, so the CSRF guard and rate limit there do not refuse gateways. */
 export const paymentsRoutes = () =>

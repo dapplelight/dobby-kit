@@ -163,7 +163,7 @@ Routes each charge, fails over only on an outage, runs charges and refunds under
 
 `handleWebhook` verifies the signature on the raw body, stores the event deduped on (gateway, event id), then applies it.
 
-- Events apply in `occurredAt` order. An older or lower event never undoes a newer state.
+- Events apply in `occurredAt` order. An older or lower event never undoes a newer state. If two carry the same time, the one that arrived later wins, also when the other is retried or replayed.
 - Captures, fees, refunds and payouts post to the ledger under keys derived from the object, so replays never double-post.
 - Schedule `processInbox`. It retries events whose apply failed; a gateway redelivery is only a duplicate.
 - Mount it on the raw request. Do not parse the body first.

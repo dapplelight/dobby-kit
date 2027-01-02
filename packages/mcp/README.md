@@ -3,12 +3,15 @@
 An MCP server that gives an AI agent (Claude Code, Cursor, Claude Desktop, any
 MCP client) everything in Dobby Kit: the docs, every export with its signature,
 the components, the themes and their contract, scaffolding, convention checks,
-recipes and migration notes. With it, an agent can build, check and fix a
+recipes, migration notes and workflow skills. With it, an agent can build, check and fix a
 Dobby Kit app without reading the repo.
 
 Everything it answers comes from an index built from this repo when the
 package is built, and that index ships inside the package. It makes no network
 calls and cannot fall behind the version it was built with.
+
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/mcp/docs/index.md`.
 
 ## Install
 
@@ -60,6 +63,49 @@ on the `PATH` Desktop sees):
 Its peers, `@modelcontextprotocol/server` and `zod`, are installed alongside it
 by npm and bun.
 
+## Workflow skills
+
+The stdio and HTTP servers ship four skills with each version of
+`@dobbykit/mcp`. A client that supports the
+[MCP Skills extension](https://skills.extensions.modelcontextprotocol.io/specification/beta/skills)
+can discover them alongside the tools. No separate installation is needed.
+
+| Skill | When to use it |
+|---|---|
+| `scaffold-app` | Choose a web, API or composed starter and verify its first route |
+| `theme-colors` | Set up theme imports, derive brand colors and check contrast in both modes |
+| `verify-visuals` | Test a page with Playwright across themes and review screenshot differences |
+| `upgrade-server` | Check a server upgrade against the lockfile, release notes and persisted state |
+
+The server advertises `io.modelcontextprotocol/skills` and `resources`.
+`skills/list` returns frontmatter and a file manifest with a SHA-256 digest
+and byte size per skill. `skills/get` takes a URI and returns one such entry.
+Only `resources/read` loads the selected Markdown. For example, pass
+`{"uri":"skill://theme-colors/SKILL.md"}` to read the theme workflow.
+Clients without the extension can find the same files in `resources/list`.
+Reading a resource returns text. The client decides whether to apply it.
+
+All callers see the same public catalog, including when database tools are
+scoped per user. Skill requests can only select bundled files. The server
+never scans a project for skills, installs files into agent directories or
+executes the workflow steps.
+
+### Adopt in a new or existing app
+
+The `create-dobby-kit` option `--mcp` exposes the app's own API routes at
+`/mcp`. Keep that endpoint and any existing domain servers. Add the Dobby Kit
+server separately in your coding client, once per developer or project.
+For example, in Claude Code run the following after the release.
+
+```bash
+claude mcp add dobby-kit -- bunx @dobbykit/mcp@latest
+```
+
+If `dobby-kit` is already configured, update its package pin if needed and
+reconnect. Check for `scaffold-app` in `skills/list` or look for
+`skill://scaffold-app/SKILL.md` in `resources/list`. No app dependency,
+database access or copied skill files are required.
+
 ## Tools
 
 All read-only.
@@ -80,7 +126,7 @@ All read-only.
 | `scaffold_files({ name, template, theme })` | Every file `create-dobby-kit` would write, with contents, for an agent without a shell |
 | `check_app({ files } or { path })` | Findings with fixes: env read at module scope in a server module, rate limiting and its `trust`, `dobby-kit-doctor`'s Durable Object checks, CSRF, the error handler, the env schema against wrangler vars, Tailwind `@source` for the components, domain vocabulary in base packages |
 | `recipe(task)` | Install line, the doc sections that do the job (with their code), and how to verify. Tasks: add-auth, add-rate-limit, add-csrf, add-error-envelope, add-env, add-api-client, add-web-push, add-ai-extraction, add-analytics, add-portability-adapters, add-db, add-mcp-tools, mcp-by-default, add-oauth, add-logging, add-theme |
-| `migration(from, to?, package?)` | CHANGELOG entries in the range with the breaking bullets pulled out, the README's "Migrating from" notes, and current versions |
+| `migration(from, to?, package?)` | CHANGELOG entries in the range with the breaking bullets pulled out, the README's "Migrating from" notes, current versions, and a `warning` when `to` is newer than this server |
 
 `check_app({ path })` reads a directory from disk, so it is offered only by the
 stdio bin, which runs on your machine as you. A hosted HTTP server offers
@@ -162,6 +208,12 @@ The server is built with Dobby Kit's own toolkit (`defineTool`,
   (read from source, following barrels), components with their cva variants
   and the contract variables they use, themes, contract tokens, recipes cut from
   doc sections, and `create-dobby-kit`'s templates and package.json.
+- `skills.ts` and `skill-*.ts` hold the native SDK manifests and one lazy
+  module per workflow. To add one, put a `SKILL.md` with matching `name`
+  and a `description` under `skills/<name>/` and add the directory name to
+  `skillNames` in the generator. The SDK's `skillEntry` validates and hashes
+  the file at build time. The server uses `SkillsExtension` from
+  `@modelcontextprotocol/server/ext/skills` through the kit-server `skills` option.
 - `doctor-check.ts`, `contrast.ts`, `theme.ts`: copies of
   `packages/server/src/doctor/check.ts`, `packages/tokens/test/contrast.ts` and
   `packages/tokens/src/theme.ts`, verbatim but for `contrast.ts`'s import path,
@@ -179,12 +231,13 @@ bun run build && bun run test
 ```
 
 The end-to-end test spawns the built bin under Node and talks to it over stdio
-with kit-server's MCP client (every tool, resources, prompts), calls the
+with kit-server's MCP client (every tool, resources, prompts and skills), calls the
 HTTP handler, then serves kit-db's agent tools for two users and checks
 neither sees the other's rows and that writes stay off by default. The unit tests check `check_theme` and `check_app` against the
 shipped themes and the scaffolder's own output, mutated to break each rule,
 and check that `scaffold_files` matches running `create-dobby-kit` byte for
-byte.
+byte. Skill tests check lazy loading, manifest integrity, rejection of unknown
+and unsafe URIs and an unchanged project and home directory.
 
 ## License
 

@@ -12,7 +12,11 @@
  * committed that is not on npm yet is a hand bump and is left as it is. A
  * version the last post-merge release commit set is bumped again even when not
  * on npm yet (its release may still be running). Needs git history. Private
- * packages are never bumped.
+ * packages are never bumped, and neither is anything for a repeated fragment
+ * (every entry already under Unreleased).
+ *
+ * mcp and cli are built from the other packages (docs index, component source),
+ * so any bump also patches them; otherwise npm serves agents an old copy.
  *
  *   bun run scripts/bump.ts          bump (post-merge, on main)
  *   bun run scripts/bump.ts --check  every fragment names known packages (CI)
@@ -32,6 +36,8 @@ export type Level = "patch" | "minor" | "major"
 export type Pkg = { dir: string; name: string; version: string; private: boolean }
 
 const RANK: Record<Level, number> = { patch: 0, minor: 1, major: 2 }
+/** Packages whose build embeds the others: released with every release. */
+const EMBEDS_OTHERS = ["mcp", "cli"]
 // Old names still appear in CHANGELOG headings, open branches and unmigrated apps.
 export const short = (name: string) =>
   name
@@ -61,6 +67,50 @@ export function headings(root: string): { file: string; heading: string }[] {
     .map((file) => ({ file, heading: readFileSync(join(dir, file), "utf8").split("\n")[0] ?? "" }))
 }
 
+export const UNRELEASED = "## Unreleased\n\n"
+
+/** Cut before each "##" or "###" heading outside a code fence; join("") gives the text back. */
+export function blocks(text: string): string[] {
+  const out = [""]
+  let fence = ""
+  for (const line of text.split(/(?<=\n)/)) {
+    const mark = line.match(/^\s*(`{3,}(?=[^`]*$)|~{3,})/)?.[1]
+    if (!fence && /^###? /.test(line)) out.push("")
+    if (!fence) fence = mark ?? ""
+    else if (mark?.startsWith(fence) && line.trim() === mark) fence = ""
+    out[out.length - 1] += line
+  }
+  return out.filter(Boolean)
+}
+
+/** Two entries are the same when only line endings, trailing space or the release stamp differ. */
+export const entryKey = (block: string) =>
+  block
+    .replace(/[ \t\r]+$/gm, "")
+    .trim()
+    .replace(/^(### .*\n+)Released in .+\.(?:\n+|$)/, "$1")
+    .trim()
+
+/**
+ * Pending fragments, each with its `fresh` entries: those neither under
+ * Unreleased already nor in an earlier fragment. None fresh = a repeat.
+ */
+export function pending(root: string): { file: string; text: string; fresh: string[] }[] {
+  const log = join(root, "CHANGELOG.md")
+  const text = existsSync(log) ? readFileSync(log, "utf8").replace(/\r\n/g, "\n") : ""
+  const at = text.indexOf(UNRELEASED)
+  const old = at < 0 ? [] : blocks(text.slice(at + UNRELEASED.length))
+  const end = old.findIndex((b) => b.startsWith("## "))
+  const seen = new Set(old.slice(0, end < 0 ? old.length : end).map(entryKey))
+  return headings(root).map(({ file }) => {
+    const body = readFileSync(join(root, ".changes", file), "utf8").trim()
+    const fresh = blocks(body)
+      .map((b) => b.trim())
+      .filter((b) => !seen.has(entryKey(b)) && !!seen.add(entryKey(b)))
+    return { file, text: body, fresh }
+  })
+}
+
 /** The packages one heading names, with the level asked for each. */
 export function named(heading: string, known: Map<string, Pkg>) {
   const head = heading.replace(/^###\s*/, "")
@@ -81,6 +131,17 @@ export function named(heading: string, known: Map<string, Pkg>) {
     else unknown.push(name)
   }
   return { pkgs, unknown }
+}
+
+/**
+ * "Released in ui 1.4.0, lib 1.2.0." for the public packages a heading names,
+ * at their current versions; "" for none. dobby-kit-mcp's `migration` reads it.
+ */
+export function stamp(heading: string, known: Map<string, Pkg>): string {
+  const names = [...named(heading, known).pkgs.keys()].filter((k) => !known.get(k)?.private)
+  return names.length
+    ? `Released in ${names.map((k) => `${k} ${known.get(k)?.version}`).join(", ")}.`
+    : ""
 }
 
 export function next(version: string, level: Level): string {
@@ -127,12 +188,19 @@ if (import.meta.main) {
   const known = packages(ROOT)
   const wanted = new Map<string, Level>()
   const bad: string[] = []
+  const fresh = new Map(pending(ROOT).map((f) => [f.file, f.fresh]))
   for (const { file, heading } of headings(ROOT)) {
-    const { pkgs, unknown } = named(heading, known)
-    if (unknown.length || !pkgs.size)
+    const { pkgs: first, unknown } = named(heading, known)
+    if (unknown.length || !first.size)
       bad.push(
         `.changes/${file}: ${unknown.length ? `unknown ${unknown.join(", ")}` : "names no package"}`,
       )
+    // Only entries not already under Unreleased count, each by its own heading;
+    // a fully repeated fragment is already released: changes.ts only deletes it.
+    const pkgs = new Map<string, Level>()
+    for (const b of fresh.get(file) ?? [])
+      if (b.startsWith("### "))
+        for (const [k, l] of named(b.split("\n")[0] ?? "", known).pkgs) pkgs.set(k, l)
     for (const [k, l] of pkgs) {
       const prev = wanted.get(k)
       if (!prev || RANK[l] > RANK[prev]) wanted.set(k, l)
@@ -148,6 +216,8 @@ if (import.meta.main) {
     console.log(`  PASS fragments name ${wanted.size} package(s)`)
     process.exit(0)
   }
+  if ([...wanted.keys()].some((k) => !known.get(k)?.private))
+    for (const k of EMBEDS_OTHERS) if (known.has(k) && !wanted.has(k)) wanted.set(k, "patch")
   for (const [k, level] of wanted) {
     const p = known.get(k) as Pkg
     if (p.private) continue

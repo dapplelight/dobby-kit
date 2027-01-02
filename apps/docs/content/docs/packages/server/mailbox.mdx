@@ -1,0 +1,101 @@
+---
+title: "Mailbox"
+description: "Holds sealed messages between a person's devices until each one has them. It cannot read them."
+---
+
+## Usage
+
+On Cloudflare, one Durable Object per group:
+
+```ts title="src/index.ts"
+import { type MailboxNamespace, mailboxObject, routeMailbox } from "@dobbykit/server/mailbox/cloudflare"
+
+export const Mailbox = mailboxObject()
+
+export default {
+  fetch: (request: Request, env: { MAILBOX: MailboxNamespace }) => routeMailbox(env.MAILBOX, request),
+}
+```
+
+```toml title="wrangler.toml"
+[[durable_objects.bindings]]
+name = "MAILBOX"
+class_name = "Mailbox"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Mailbox"]
+```
+
+On a computer at home, for one group:
+
+```ts title="mailbox.ts"
+import { serve } from "bun"
+import { Database } from "bun:sqlite"
+import { bunMailbox } from "@dobbykit/server/mailbox/bun"
+
+const group = "k3J9x_Qm2Vb7TzRw" // the group's id
+const box = bunMailbox({ file: new Database("mailbox.sqlite"), group })
+
+serve({ port: 3002, hostname: "0.0.0.0", fetch: box.fetch })
+setInterval(box.sweep, 86_400_000)
+```
+
+The client is [Devices](/docs/packages/lib/devices). A group can use both kinds at once: every message goes to each, and repeats are dropped.
+
+A mailbox learns which devices exist, when they call and how much they send. Every call but a request to join is signed by a device's key, and a removed device is refused for good.
+
+## API
+
+### `mailbox/cloudflare`
+
+| Export | What it does |
+| --- | --- |
+| `mailboxObject({ limits?, idleMs?, now? })` | The Durable Object class. A daily alarm clears old messages, and deletes the mailbox after `idleMs` (180 days) without a call. |
+| `routeMailbox(namespace, request, limit?)` | Sends a request to its group's object and answers CORS. `limit(ip)` returns `false` to refuse starting a group. |
+| `MailboxNamespace`, `MailboxState` | Types. |
+
+Anyone who can reach the Worker can start a group. Pass a rate limit keyed by IP as `limit`.
+
+### `mailbox/bun`
+
+| Export | What it does |
+| --- | --- |
+| `bunMailbox({ file, group, limits?, onMessages?, now? })` | A mailbox for one group. |
+| `bunDb(file)` | Wraps `bun:sqlite` as a `MailboxDb`. |
+| `BunDatabase` | Type. |
+
+| `bunMailbox` returns | What it does |
+| --- | --- |
+| `fetch(request)` | For the network. It cannot start a group. |
+| `local(request)` | For this process. It can start the group. |
+| `sweep()` | Clears old messages. |
+| `close()` | Closes the database. |
+
+To reach a home mailbox from outside, see [Net](/docs/packages/server/net).
+
+### `mailbox`
+
+For another runtime, bring a SQLite `MailboxDb` and call the handler yourself.
+
+| Export | What it does |
+| --- | --- |
+| `handleMailbox(db, request, options)` | Answers one request for one group. |
+| `sweepMailbox(db, now, keepMs?)` | Deletes what every device has, what is too old, and dead invites. |
+| `mailboxLastSeen(db)` | When a device last called, or `null` without a group. |
+| `MAILBOX_LIMITS` | The default limits. |
+| `MAILBOX_ID` | The pattern a group or device id must match. |
+| `MailboxDb`, `MailboxLimits`, `MailboxOptions` | Types. |
+
+### Limits
+
+| `limits` field | Default | |
+| --- | --- | --- |
+| `devices` | `10` | Per group. |
+| `pendingJoins` | `5` | |
+| `openInvites` | `5` | |
+| `messageSize` | `256_000` | Characters in one sealed message. |
+| `messagesPerCall` | `50` | |
+| `waiting` | `50_000_000` | Characters waiting for one group. |
+| `keepMs` | 30 days | How long an uncollected message is kept. |
+| `inviteMs` | 7 days | The longest an invite can last. |

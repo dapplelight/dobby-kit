@@ -27,6 +27,9 @@ user bought, and are they subscribed", in your own backend.
 | `@dobbykit/payments/upi` | `upiIntent`: `upi://pay` links and QR payloads |
 | `@dobbykit/payments/gst` | GSTIN validation, `gstInvoice`, `renderGstInvoiceHtml`, invoice numbers, amounts in words |
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/payments/docs/index.md`.
+
 ## Capability matrix
 
 | | razorpay | stripe | cashfree | phonepe | payu | paddle | lemonsqueezy | paypal | hyperswitch | dodo | appstore | googleplay |
@@ -393,6 +396,8 @@ stores the event deduped on (gateway, event id), then applies it:
 
 - Events for a payment apply in `occurredAt` order, and an older or lower
   event never undoes a newer state (a late `authorized` cannot un-capture).
+  If two carry the same time, the one that arrived later wins, also when the
+  other is retried or replayed.
 - Captures, fees, refunds and payouts post to the ledger under keys derived
   from the object, so duplicates and replays never double-post.
 - Run `payments.processInbox()` from a cron or queue consumer. It retries

@@ -207,6 +207,59 @@ await t("ExpressCheckout: mounts wallets and card, confirms with the return url"
   ok("a decline is shown", screen.getByRole("alert").textContent === "Card declined")
 })
 
+await t("ExpressCheckout: Pay before Stripe.js loads shows a message", async () => {
+  render(
+    <ExpressCheckout
+      publishableKey="pk_test_x"
+      clientSecret="pi_2_secret"
+      returnUrl="https://pay.example.test/f/spring?session=fs_2"
+      amount={900}
+      currency="USD"
+      loadStripe={() => new Promise(() => {})}
+    />,
+  )
+  await tick()
+  const pay = screen.getByRole("button", { name: "Pay $9" }) as HTMLButtonElement
+  await userEvent.click(pay)
+  ok("message shown", screen.getByRole("alert").textContent === "Something went wrong. Try again.")
+  ok("Pay not stuck", !pay.disabled)
+})
+
+await t(
+  "ExpressCheckout: a rejected confirmPayment shows a message and re-enables Pay",
+  async () => {
+    const el = { mount: () => {}, on: () => {} }
+    const stripe = {
+      elements: () => ({ create: () => el, submit: async () => ({}) }),
+      confirmPayment: async () => {
+        throw new Error("network down")
+      },
+    }
+    render(
+      <ExpressCheckout
+        publishableKey="pk_test_x"
+        clientSecret="pi_3_secret"
+        returnUrl="https://pay.example.test/f/spring?session=fs_3"
+        amount={900}
+        currency="USD"
+        loadStripe={async () => stripe}
+      />,
+    )
+    const pay = screen.getByRole("button", { name: "Pay $9" }) as HTMLButtonElement
+    await waitFor(() => {
+      if (!document.querySelector("[data-slot=express-checkout-card]")) throw new Error("x")
+    })
+    await tick()
+    await userEvent.click(pay)
+    await waitFor(() => screen.getByRole("alert"))
+    ok(
+      "failure shown",
+      screen.getByRole("alert").textContent === "Something went wrong. Try again.",
+    )
+    ok("Pay re-enabled", !pay.disabled)
+  },
+)
+
 await t("loadScript: one tag per src; a failed load can be retried", async () => {
   const src = "https://js.example.test/a.js"
   // Hold appended tags instead of letting happy-dom (which never fetches scripts) settle them.
@@ -263,6 +316,31 @@ await t("FunnelRedemption: waiting, paid with link and code, redeemed, failed", 
   rerender(<FunnelRedemption data={{ session: { id: "fs_1", status: "failed" } }} />)
   ok("failed", screen.getByRole("alert").textContent === "The payment did not go through.")
 })
+
+await t(
+  "FunnelRedemption: rejected clipboard write shows token and a copy-failed note",
+  async () => {
+    const nav = globalThis.navigator as unknown as { clipboard?: unknown }
+    Object.defineProperty(nav, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    })
+    render(
+      <FunnelRedemption
+        data={{
+          session: { id: "fs_2", status: "paid" },
+          redemption: { link: "example://redeem?token=zz.yy", token: "zz.yy" },
+        }}
+      />,
+    )
+    ok("no note before click", !screen.queryByText(/Copy failed/))
+    await userEvent.click(screen.getByRole("button", { name: "Copy code" }))
+    await waitFor(() => screen.getByText(/Copy failed/))
+    ok("copy-failed note", !!screen.getByText(/Copy failed/))
+    ok("token still shown", !!screen.getByText("zz.yy"))
+    ok("button not 'Copied'", !screen.queryByText("Copied"))
+  },
+)
 
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

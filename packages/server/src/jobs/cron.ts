@@ -1,11 +1,15 @@
 /**
- * Cron schedules for jobs: a 5-field UTC matcher, `defineSchedule`, and `runDueSchedules` for a Cloudflare cron trigger or a Node/Bun interval.
+ * Cron schedules for jobs: a 5-field matcher (UTC, or an IANA `timeZone`), `defineSchedule`, and `runDueSchedules` for a Cloudflare cron trigger or a Node/Bun interval.
  *
  * Fields: minute hour day-of-month month day-of-week, each `*`, a number, a
  * range `a-b`, a step `*\/n`, `a-b/n` or `a/n`, or a comma list of those.
  * Day-of-week is 0-7 (0 and 7 are Sunday). As in Vixie cron, when both
  * day-of-month and day-of-week are restricted, a day matching either runs.
  * No month or day names, no `@daily` shorthands.
+ *
+ * Fields read UTC unless a `timeZone` (IANA name) is given. In a zone with
+ * daylight saving, a wall-clock time that is skipped (spring forward) does not
+ * run that day; one that repeats (fall back) runs both times, once per instant.
  */
 
 import type { Jobs } from "./jobs.js"
@@ -62,14 +66,51 @@ export function parseCron(expr: string): Cron {
   return { minute, hour, dom, month, dow }
 }
 
-/** Does `date`'s UTC minute match? */
-export function cronMatches(cron: Cron | string, date: Date): boolean {
+const zoneFormats = new Map<string, Intl.DateTimeFormat>()
+
+/** minute, hour, day, month, weekday of `date` on the wall clock of `timeZone`. Throws on an unknown zone. */
+function zoneParts(date: Date, timeZone: string) {
+  let f = zoneFormats.get(timeZone)
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      minute: "numeric",
+      hour: "numeric",
+      day: "numeric",
+      month: "numeric",
+      weekday: "short",
+    })
+    zoneFormats.set(timeZone, f)
+  }
+  const p: Record<string, string> = {}
+  for (const { type, value } of f.formatToParts(date)) p[type] = value
+  return {
+    minute: Number(p.minute),
+    hour: Number(p.hour),
+    day: Number(p.day),
+    month: Number(p.month),
+    dow: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday as string),
+  }
+}
+
+/** Does `date`'s minute match, read in UTC or in `timeZone` (an IANA name)? */
+export function cronMatches(cron: Cron | string, date: Date, timeZone?: string): boolean {
   const c = typeof cron === "string" ? parseCron(cron) : cron
-  if (!c.minute.set.has(date.getUTCMinutes())) return false
-  if (!c.hour.set.has(date.getUTCHours())) return false
-  if (!c.month.set.has(date.getUTCMonth() + 1)) return false
-  const domOk = c.dom.set.has(date.getUTCDate())
-  const dowOk = c.dow.set.has(date.getUTCDay())
+  const t = timeZone
+    ? zoneParts(date, timeZone)
+    : {
+        minute: date.getUTCMinutes(),
+        hour: date.getUTCHours(),
+        day: date.getUTCDate(),
+        month: date.getUTCMonth() + 1,
+        dow: date.getUTCDay(),
+      }
+  if (!c.minute.set.has(t.minute)) return false
+  if (!c.hour.set.has(t.hour)) return false
+  if (!c.month.set.has(t.month)) return false
+  const domOk = c.dom.set.has(t.day)
+  const dowOk = c.dow.set.has(t.dow)
   if (c.dom.star || c.dow.star) return domOk && dowOk
   return domOk || dowOk
 }
@@ -77,6 +118,8 @@ export function cronMatches(cron: Cron | string, date: Date): boolean {
 export type Schedule = {
   name: string
   cron: string
+  /** IANA zone the cron fields are read in; UTC when absent. */
+  timeZone?: string
   parsed: Cron
   job: { name: string }
   input: unknown | (() => unknown)
@@ -86,29 +129,45 @@ export type Schedule = {
 export function defineSchedule(def: {
   name: string
   cron: string
+  /** IANA zone (`"Asia/Kolkata"`) the cron fields are read in. Default UTC. */
+  timeZone?: string
   job: { name: string }
   input?: unknown | (() => unknown)
 }): Schedule {
+  if (def.timeZone) zoneParts(new Date(0), def.timeZone) // fail at definition on a bad zone
   return { ...def, input: def.input ?? {}, parsed: parseCron(def.cron) }
 }
 
+/** How far back `runDueSchedules` looks for a run a missed tick left behind. */
+const CATCH_UP_MINUTES = 60
+
 /**
- * Enqueue every schedule due at `now`'s minute. Each enqueue is keyed by
- * schedule and minute, so two ticks (or two instances) in the same minute run
- * it once when the store has `incr` (approximately once without). Returns the
- * names enqueued.
+ * Enqueue every schedule due at `now`'s minute, or whose latest due minute in
+ * the last hour has not run (a missed tick). Each enqueue is keyed by schedule
+ * and due minute, so repeat ticks (or two instances) run it once when the
+ * store has `incr` (approximately once without). A schedule runs at most once
+ * per call, for its latest due minute. Returns the names enqueued.
  */
 export async function runDueSchedules(
   jobs: Pick<Jobs, "enqueueByName">,
   schedules: readonly Schedule[],
   now: Date = new Date(),
 ): Promise<string[]> {
-  const minute = new Date(Math.floor(now.getTime() / 60_000) * 60_000).toISOString()
+  const nowMinute = Math.floor(now.getTime() / 60_000) * 60_000
   const ran: string[] = []
   for (const s of schedules) {
-    if (!cronMatches(s.parsed, now)) continue
+    let due: number | undefined
+    for (let i = 0; i <= CATCH_UP_MINUTES; i++) {
+      const t = nowMinute - i * 60_000
+      if (cronMatches(s.parsed, new Date(t), s.timeZone)) {
+        due = t
+        break
+      }
+    }
+    if (due === undefined) continue
     const input = typeof s.input === "function" ? (s.input as () => unknown)() : s.input
-    const r = await jobs.enqueueByName(s.job.name, input, { key: `schedule:${s.name}:${minute}` })
+    const key = `schedule:${s.name}:${new Date(due).toISOString()}`
+    const r = await jobs.enqueueByName(s.job.name, input, { key })
     if (r.enqueued) ran.push(s.name)
   }
   return ran

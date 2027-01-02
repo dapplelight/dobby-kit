@@ -25,13 +25,13 @@ ok("real settings with real types pass", good.length === 0)
 const bad = run(
   "slider",
   table(
-    "| `thumbAlignment` | `string` |",
+    "| `thumbWobble` | `string` |",
     "| `onValueChange` | `(value: number[]) => void` |",
     "| `min` | a number |",
   ),
 )
 ok("every miss is reported once", bad.length === 3)
-ok("a setting that is gone", bad[0] === "5: Slider has no setting `thumbAlignment`.")
+ok("a setting that is gone", bad[0] === "5: Slider has no setting `thumbWobble`.")
 ok("a wrong type", bad[1]?.startsWith("6: Slider `onValueChange` does not accept") === true)
 ok("a type that is not code", bad[2]?.startsWith("7: Write the type of Slider `min`") === true)
 

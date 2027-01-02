@@ -9,7 +9,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator"
 
 GlobalRegistrator.register()
 
-const { act, cleanup, render, screen, waitFor } = await import("@testing-library/react")
+const { act, cleanup, render, screen, waitFor, within } = await import("@testing-library/react")
 const { default: userEvent } = await import("@testing-library/user-event")
 const { useState } = await import("react")
 const { Toaster, toast } = await import("../src/components/ui/toast")
@@ -118,24 +118,33 @@ await t("Toast", async () => {
   )
   await userEvent.click(screen.getByRole("button", { name: "Undo" }))
   ok("Toast: action runs onClick", undone)
-  await waitFor(() => ok("Toast: action dismisses it", !screen.queryByText("Event created")))
+  // Scope toast text queries to the toast region: UI SDK mirrors each toast into
+  // a persistent body-level [data-ui-sdk-announcer] live region after 100ms.
+  await waitFor(() => {
+    if (within(region).queryByText("Event created")) throw new Error("toast still visible")
+  })
+  ok("Toast: action dismisses it", !within(region).queryByText("Event created"))
 
   await act(async () => {
     toast.error("Couldn't save")
   })
-  const err = screen.getByText("Couldn't save").closest("[data-slot=toast]") as HTMLElement
+  const err = within(region).getByText("Couldn't save").closest("[data-slot=toast]") as HTMLElement
   ok("Toast: error type is exposed as data-type", err.dataset.type === "error")
   // F6 moves focus into the region; Escape dismisses the focused toast.
   const before = document.createElement("button")
   document.body.append(before)
   before.focus()
-  await userEvent.keyboard("{F6}")
-  ok("Toast: F6 focuses the newest toast", document.activeElement === err)
-  await userEvent.keyboard("{Escape}")
-  await waitFor(() =>
-    ok("Toast: Escape dismisses the focused toast", !screen.queryByText("Couldn't save")),
-  )
-  before.remove()
+  try {
+    await userEvent.keyboard("{F6}")
+    ok("Toast: F6 focuses the newest toast", document.activeElement === err)
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => {
+      if (within(region).queryByText("Couldn't save")) throw new Error("toast still visible")
+    })
+    ok("Toast: Escape dismisses the focused toast", !within(region).queryByText("Couldn't save"))
+  } finally {
+    before.remove()
+  }
 
   const id = await act(async () => toast.loading("Uploading"))
   await act(async () => {
@@ -143,7 +152,7 @@ await t("Toast", async () => {
   })
   ok(
     "Toast: reusing an id updates in place",
-    !screen.queryByText("Uploading") && !!screen.queryByText("Uploaded"),
+    !within(region).queryByText("Uploading") && !!within(region).queryByText("Uploaded"),
   )
   await act(async () => toast.dismiss())
 })
@@ -158,8 +167,11 @@ await t("Toast: position and close button", async () => {
     "Toaster: position maps to side/align",
     region.dataset.side === "top" && region.dataset.align === "center",
   )
-  await userEvent.click(screen.getByRole("button", { name: "Close" }))
-  await waitFor(() => ok("Toaster: close button dismisses", !screen.queryByText("Heads up")))
+  await userEvent.click(within(region).getByRole("button", { name: "Close" }))
+  await waitFor(() => {
+    if (within(region).queryByText("Heads up")) throw new Error("toast still visible")
+  })
+  ok("Toaster: close button dismisses", !within(region).queryByText("Heads up"))
 })
 
 // --- AlertDialog ---

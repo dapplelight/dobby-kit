@@ -255,7 +255,7 @@ export function createSentry(config: SentryConfig) {
         method: "POST",
         headers: {
           "Content-Type": "application/x-sentry-envelope",
-          "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${parsed.key}, sentry_client=${config.clientName ?? "signet"}/1.0`,
+          "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${parsed.key}, sentry_client=${config.clientName ?? "dobbykit"}/1.0`,
         },
         body,
       })

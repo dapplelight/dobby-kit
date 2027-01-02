@@ -7,7 +7,10 @@
 Swap the theme file and every component changes; no component is edited.
 
 Part of [Dobby Kit](https://github.com/dapplelight/dobby-kit). Docs:
-https://signet.dapplelight.in/
+https://dobbykit.dapplelight.in/
+
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/ui/docs/index.md`.
 
 ## Install
 
@@ -48,7 +51,7 @@ Required:
 | Package | Range |
 |---|---|
 | `react`, `react-dom` | `>=19.0.0` |
-| `@dobbykit/tokens` | `^0.3.0 \|\| ^0.4.0` |
+| `@dobbykit/tokens` | `^1.0.0` |
 | `@tanstack/react-table` | `>=9.0.0` |
 | `class-variance-authority` | `>=0.0.0` |
 | `clsx` | `>=2.0.0` |
@@ -62,7 +65,7 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
 | Package | Range | Needed by |
 |---|---|---|
 | `recharts` | `>=3.8.0 <4` | `chart`, `screens/cost-dashboard`, `screens/subscription-charts` |
-| `@tanstack/react-hotkeys` | `>=0.27.0 <0.28.0` | `shortcuts` |
+| `@tanstack/react-hotkeys` | `>=1.0.0 <2.0.0` | `shortcuts` |
 | `react-markdown`, `remark-gfm`, `remark-parse`, `unified`, `github-slugger` | `>=10.0.0`, `>=4.0.0`, `>=11.0.0`, `>=11.0.0`, `>=2.0.0` | `markdown`, `fold` |
 | `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-mention`, `@tiptap/extension-link` | `>=3.34.0 <4` | `rich-text-editor` |
 | `@autoform/react`, `@autoform/zod`, `@tanstack/react-form`, `zod` | `^5.0.0`, `^6.0.0`, `^1.0.0`, `^4.6.7` | `schema-form` |
@@ -82,7 +85,9 @@ Optional (`peerDependenciesMeta`), needed only for the component named:
   one-tap "hide values" display setting, not a security boundary).
 - Run traces and review rows: `action-row`, `stage-rail`, `decision-callout`,
   `fold`, `log-view` and `logo-stack`, see
-  [Run traces and review rows](#run-traces-and-review-rows).
+  [Run traces and review rows](#run-traces-and-review-rows). `log-view` needs
+  `@legendapp/list` (optional peer), so it is not in the barrel: import it from
+  `@dobbykit/ui/components/log-view`.
 - Extras: a virtualised `data-table`, `combobox`, `stat-strip`,
   `markdown` (safe by default), `emoji-picker`. `markdown`
   and `emoji-picker` are not in the barrel: import them from
@@ -276,9 +281,8 @@ Three pieces for editing data in a product, all on theme tokens, with
 `DEFAULT_*_LABELS` + `labels` for every string, `className` plus
 `classNames` per part, `data-slot` and state attributes on every part, and
 copy-in with
-`bun path/to/dobby-kit/packages/cli/src/index.ts add data-grid` (or
-`rich-text-editor`, `csv-import`; the CLI is not on npm yet, so
-`path/to/dobby-kit` is your clone of the repo).
+`bunx @dobbykit/cli add data-grid` (or
+`rich-text-editor`, `csv-import`).
 
 - `domain/csv-import`: `CsvImport` takes a file or pasted text, parses it
   (RFC 4180: quoted fields, `""`, line breaks inside quotes, CRLF, a BOM; the
@@ -507,6 +511,34 @@ Error-correction levels (`level`, default `"medium"`) and UTF-8 byte limits (ISO
 | `"high"` | `"H"` | ~30% | 1,273 |
 
 Payloads exceeding the limit for the selected level render a destructive `Alert` (and `encodeQr` throws `QrCapacityError`). Non-ASCII UTF-8 payloads emit a 12-bit UTF-8 ECI header (ECI 26), reducing the Version 40 limit by 1 byte per level. All default copy (`qrCodeLabel`, `qrDownloadSvg`, `qrEmptyTitle`, `qrEmptyDescription`, `qrErrorTitle`, `qrErrorDetail`) lives in `LabelsProvider` and can be overridden per instance via props.
+
+### Media gallery (`@dobbykit/ui/components/media-gallery`)
+
+`MediaGallery` renders a responsive photo grid (2 columns on phones, 3–4 on tablets, 4–5 on desktop) with a full-screen lightbox (`Dialog`), ScreenTile zoom and pan (50%–400%), optional multi-selection (`Checkbox` + floating capsule selection bar), loading `Skeleton`, `EmptyState`, `ErrorState`, and broken-image fallbacks. Tile triggers are siblings of selection checkboxes, caller badges (`item.badges` / `renderBadges`), and item actions (`item.actions` / `renderItemActions`), so interacting with checkboxes or actions never opens the viewer.
+
+Key props:
+
+| Prop | Default | Purpose |
+|---|---|---|
+| `items` | — | Photos with stable `id`, `src`, `title`, and optional `thumbnailSrc`, `alt`, `caption`, `aspectRatio`, `badges`, `actions` |
+| `selectable` | `false` | Enables tile checkboxes and the floating bottom capsule selection bar |
+| `selectedIds` / `defaultSelectedIds` / `onSelectedIdsChange` | `[]` | Controlled or uncontrolled selected photo IDs |
+| `activeId` / `defaultActiveId` / `onActiveIdChange` | `null` | Controlled or uncontrolled open lightbox photo ID |
+| `loading` / `skeletonCount` | `false` / `8` | Renders a matching `aria-busy` skeleton grid |
+| `error` / `onRetry` | `false` | Renders `ErrorState` with optional retry |
+| `renderSelectionActions` / `renderLightboxActions` | — | Caller action slots inside the floating selection bar and lightbox bar |
+
+Keyboard controls:
+
+| Context | Key | Action |
+|---|---|---|
+| Grid tile | `Enter` / `Space` | Open photo in lightbox |
+| Tile checkbox | `Space` | Toggle selection without opening lightbox |
+| Lightbox | `ArrowLeft` / `ArrowRight` | Previous / next photo (stops at first/last, resets zoom and pan) |
+| Lightbox | `+` / `=` / `-` / `0` | Zoom in, zoom out, reset to 100% |
+| Lightbox | `Escape` | Close viewer and restore focus to the opening photo (or nearest remaining photo / gallery container if removed) |
+
+All default copy (`mediaEmptyTitle`, `mediaEmptyDescription`, `mediaImageUnavailable`, `mediaSelectedCount`, `mediaSelectAll`, `mediaSelectItem`, `mediaOpenItem`, `mediaPrevious`, `mediaNext`, `mediaPosition`) lives in `LabelsProvider`.
 
 ## Customising
 

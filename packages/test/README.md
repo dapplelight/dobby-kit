@@ -22,6 +22,9 @@ Every peer is optional; install the one a subpath needs
 fakes and `signInAs`, `ai`, `@playwright/test`, `react` and
 `@dobbykit/ui`).
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/test/docs/index.md`.
+
 ## Fake providers
 
 Each fake implements the interface the real Dobby Kit module takes, so the code

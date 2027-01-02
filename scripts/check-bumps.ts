@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { headings, named, packages } from "./bump.ts"
+import { named, packages, pending } from "./bump.ts"
 
 /**
  * Fails when a package's export paths differ from what npm has for the same
@@ -29,7 +29,9 @@ const PKGS = [
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
 const KNOWN = packages(ROOT)
 const PENDING = new Set(
-  headings(ROOT).flatMap(({ heading }) => [...named(heading, KNOWN).pkgs.keys()]),
+  pending(ROOT).flatMap((f) =>
+    f.fresh.flatMap((b) => [...named(b.split("\n")[0] ?? "", KNOWN).pkgs.keys()]),
+  ),
 )
 
 const keys = (e: unknown) => (e && typeof e === "object" ? Object.keys(e).sort() : [])

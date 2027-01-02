@@ -35,6 +35,9 @@ and updates are `InferSelectModel`/`InferInsertModel` of the table you pass.
 
 Published on npm as `@dobbykit/db`.
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/db/docs/index.md`.
+
 ## Quick start
 
 ### Cloudflare D1
@@ -66,6 +69,17 @@ const db = createDb("/data/app.db", { schema })
 Runs on Bun (`bun:sqlite`). For better-sqlite3 on Node:
 `fromDrizzle(drizzle(client), { dialect: "sqlite", atomicity: "sync-transaction" })`.
 See `examples/sqlite.ts`.
+
+For an app that owns SQLite's `user_version`, pass the complete, append-only list
+of SQL scripts to `migrateSqlite(client, scripts)` from `@dobbykit/db/sqlite`.
+Each script and its version update commit together. Leave transaction control
+to the runner. A newer database version raises `BAD_CONFIG`.
+
+For synchronous background jobs, wrap a replay-safe write or a whole transaction
+in `retrySqliteBusy(write, { attempts: 4, delayMs: n => n * 100 })`.
+Only SQLite busy errors retry. The default is six attempts with exponential
+backoff starting at one second, capped at thirty seconds. Waiting blocks the
+thread, so keep this off request paths.
 
 ### Postgres (Supabase, Neon, RDS)
 

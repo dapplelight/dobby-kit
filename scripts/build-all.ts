@@ -85,7 +85,8 @@ const PACKAGES: PkgSpec[] = [
   },
 ]
 
-const SKIP_DIRS = new Set(["dist", "node_modules", ".git", "generated", ".turbo", ".cache"])
+// "docs" is what scripts/pack-docs.ts writes into a package, not an input.
+const SKIP_DIRS = new Set(["dist", "docs", "node_modules", ".git", "generated", ".turbo", ".cache"])
 
 function walkFiles(dir: string, out: string[]): void {
   if (!existsSync(dir)) return

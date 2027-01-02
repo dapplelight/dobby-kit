@@ -42,7 +42,7 @@ try {
 
   // The templates ship _github because npm may drop dot-directories: prove the
   // published tarball actually carries both workflows.
-  const packed = await $`npm pack --dry-run --json`
+  const packed = await $`npm pack --silent --dry-run --json`
     .cwd(`${ROOT}/packages/create-dobby-kit`)
     .quiet()
     .json()

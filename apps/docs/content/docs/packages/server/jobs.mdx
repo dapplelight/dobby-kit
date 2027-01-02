@@ -101,7 +101,7 @@ Delivery is at least once. Make `run` safe to repeat, or key it. For long, multi
 | `status(id)` | State, attempt, progress and last error. |
 | `cancel(id)` | The run does not start, or stops at its next step. |
 | `listApprovals()`, `approve(id, step, decision?)` | Steps waiting on `waitForApproval`. |
-| `runDueSchedules(now?)` | Enqueue schedules due this UTC minute. |
+| `runDueSchedules(now?)` | Enqueue schedules due this minute (read in each schedule's `timeZone`, default UTC). |
 | `outboxMessage(job, input)`, `outboxEvent(event, payload)`, `outboxQueue` | Enqueue in the same write as your data, then drain. |
 
 ### Durable steps
@@ -120,7 +120,7 @@ Delivery is at least once. Make `run` safe to repeat, or key it. For long, multi
 | Export | What it does |
 | --- | --- |
 | `defineSchedule({ name, cron, job, input? })` | A cron schedule. `input` may be a function called each tick. |
-| `parseCron(expr)` | Parse 5-field UTC cron (lists, ranges, steps). |
+| `parseCron(expr)` | Parse 5-field cron (lists, ranges, steps). |
 | `cronMatches(cron, date)` | Whether a date matches. `dom` and `dow` either-match like Vixie cron. |
 | `runDueSchedules(jobs, schedules, now?)` | Enqueue each due schedule, keyed by minute so a double tick runs once. |
 | `cloudflareScheduled(jobs)` | `scheduled` handler. Add one `* * * * *` trigger. |

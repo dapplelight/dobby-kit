@@ -59,7 +59,7 @@ bun add @dobbykit/ui
 <Tab value="copy source">
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add diff-view
+bunx @dobbykit/cli add diff-view
 ```
 
 </Tab>
@@ -112,7 +112,7 @@ export function Example() {
 2. **Props.** `layout`, `annotations`, `defaultCollapsed`, `onFileToggle`. The words it says itself (`diffSummary`, `diffLineCounts`, `diffStatus`, `diffAdded`, `diffRemoved`, `diffNoNewline`, `copyPath`, `copied`) come from `LabelsProvider`.
 3. **`className`.** Merged onto the root.
 4. **`classNames`.** One key per part: `summary`, `file`, `header`, `trigger`, `path`, `copy`, `body`, `row`, `gutter`, `code`, `hunk`, `annotation`. Every part also has a `data-slot` (`diff-view-file`, `diff-view-row`, ...); rows carry `data-kind` and notes `data-tone`.
-5. **Own the source.** `bun path/to/dobby-kit/packages/cli/src/index.ts add diff-view` copies the file into your project.
+5. **Own the source.** `bunx @dobbykit/cli add diff-view` copies the file into your project.
 
 ## API Reference
 

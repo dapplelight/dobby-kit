@@ -446,5 +446,37 @@ const throwing: RateLimitStore = {
   ok("onNoIp is ignored with keyFor", (await keyed.request("/")).status === 200)
 }
 
+// --- the add-auth guide's sign-in limit: 5 tries per 15 minutes per client ---
+{
+  const signIn = new Hono().post(
+    "/sign-in",
+    rateLimit({
+      scope: "sign-in",
+      max: 5,
+      windowSeconds: 900,
+      trust: "cloudflare",
+      failOpen: false,
+    }),
+    (c) => c.json({ error: "Wrong passcode" }, 401),
+  )
+  const from = (ip: string) => ({ method: "POST", headers: { "cf-connecting-ip": ip } })
+  const first = []
+  for (let i = 0; i < 5; i++)
+    first.push((await signIn.request("/sign-in", from("203.0.113.9"))).status)
+  ok(
+    "sign-in: five wrong guesses get 401",
+    first.every((s) => s === 401),
+    String(first),
+  )
+  ok(
+    "sign-in: the sixth wrong guess gets 429",
+    (await signIn.request("/sign-in", from("203.0.113.9"))).status === 429,
+  )
+  ok(
+    "sign-in: another client is not limited",
+    (await signIn.request("/sign-in", from("203.0.113.10"))).status === 401,
+  )
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

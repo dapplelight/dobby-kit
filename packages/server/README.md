@@ -3,6 +3,9 @@
 Backend primitives. Auth first, because the audit found it was the most
 duplicated concern with no shared implementation.
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/server/docs/index.md`.
+
 ## What the audit actually found
 
 `STARTER-KIT-AUDIT.md` §9 claimed "6 products, 6 auth implementations, zero
@@ -62,6 +65,8 @@ const opts = { cookieName: "rsvp_session", secret: env.SESSION_SECRET, sameSite:
 if (!(await verifyPasscode(body.passcode, env.PASSCODE_HASH))) return c.json({ error: "Wrong passcode" }, 401)
 c.header("Set-Cookie", sessionCookie(await issueSession(opts), opts))
 ```
+
+Put `rateLimit({ scope: "sign-in", max: 5, windowSeconds: 900, trust: "cloudflare", failOpen: false })` in front of the route, or the passcode can be guessed without limit.
 
 Generate the stored hash offline and put it in a secret — never the passcode:
 ```ts
@@ -375,6 +380,11 @@ and create; `GET|PATCH|DELETE /:table/:id`; `POST /:table/bulk-delete` with
 `{ ids }`; `POST /:table/:id/:action`. A missing context is 401; kit-db's
 `AdminError` becomes an `ApiException`, so the envelope carries its status,
 code, field `details` and the request id.
+
+Add `csrfMiddleware` in front: `app.use("/admin/*", csrfMiddleware({ originEnvKeys: ["ADMIN_URL"] }))`.
+The routes parse the body as JSON whatever its `Content-Type`, so without the
+guard a cross-site page can send a cookie-authenticated `text/plain` form POST
+and it is accepted (see [CSRF](#csrf-turn-it-on-with-samesite-none)).
 
 ### Workflow routes
 
@@ -1181,8 +1191,10 @@ await sendReceipt.enqueue({ orderId }, { key: orderId }) // once per key
   await db.batch([(tx) => tx.insert(orders).values(order), enqueue(db, m.topic, m.payload)])
   await drainOutbox(db, jobs.outboxQueue)                   // dedupes on the outbox row id
   ```
-- **Schedules.** 5-field UTC cron (lists, ranges, steps; dom/dow either-matches
-  like Vixie cron). `jobs.runDueSchedules(now)` enqueues each due schedule
+- **Schedules.** 5-field cron (lists, ranges, steps; dom/dow either-matches
+  like Vixie cron), read in UTC or in an IANA `timeZone` on the schedule
+  (`timeZone: "Asia/Kolkata"`; a daylight-saving gap skips that run, an
+  overlap runs twice). `jobs.runDueSchedules(now)` enqueues each due schedule
   keyed by minute, so a double tick runs it once.
 - **Pause.** `jobs.pause(name)`: queued runs come back every `pausedDelaySeconds` until `resume`.
 - **`onJobRun`**: name, id, attempt, duration, ok, error code, actor
@@ -1603,7 +1615,8 @@ const notifier = createNotifier({
 **Sending.** Without a job queue, sends run in `defer` with a few in-process
 retries. Register `notifyJob(notifier, z)` with `createJobs` and every send
 becomes a job instead: the jobs backoff, dead-letter list and restarts apply,
-and quiet hours delay the send instead of skipping it. Each delivery id is a
+and quiet hours delay the send instead of skipping it (with no queue, a non-urgent
+send inside quiet hours is dropped with reason `QUIET_HOURS`, never retried later). Each delivery id is a
 hash of user, event, idempotency key and channel, so a repeated `notify` with
 the same key sends nothing more, and `deliver` leaves a delivery that is past
 `queued` alone, so a redelivered job does not send twice. With a job queue, a

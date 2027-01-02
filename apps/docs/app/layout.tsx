@@ -30,7 +30,11 @@ export const metadata: Metadata = {
   },
 }
 
-const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-sans-ui" })
+const sans = Hanken_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans-ui",
+})
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
 
 export default function Layout({ children }: LayoutProps<"/">) {

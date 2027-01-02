@@ -178,7 +178,7 @@ async function conformanceStep(
           rule: `conformance/${r.id}`,
           level: "error" as const,
           message: r.reason,
-          fix: `Make the API satisfy the case: https://signet.dapplelight.in/docs/packages/spec/conformance (${r.id}).`,
+          fix: `Make the API satisfy the case: https://dobbykit.dapplelight.in/docs/packages/spec/conformance (${r.id}).`,
         })),
     )
     if (!step.findings.length) step.reason = `(${plural(report.passed, "case")})`

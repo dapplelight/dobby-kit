@@ -19,11 +19,15 @@
  * Run before every release.
  */
 
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { $ } from "bun"
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "")
-const TMP = "/tmp/dobby-kit-verify-publish"
+// Our own directory, so two runs never share one. Removed however the run ends.
+const TMP = mkdtempSync(join(tmpdir(), "dobby-kit-verify-publish-"))
+process.on("exit", () => rmSync(TMP, { recursive: true, force: true }))
 // The @dobbykit/* packages. create-dobby-kit (unscoped, a CLI) has
 // its own scaffold tests and is not installed here.
 const PKGS = [
@@ -42,8 +46,6 @@ const PKGS = [
   "cli",
 ]
 
-rmSync(TMP, { recursive: true, force: true })
-mkdirSync(TMP, { recursive: true })
 writeFileSync(
   `${TMP}/package.json`,
   JSON.stringify({ name: "verify", version: "1.0.0", type: "module" }),
@@ -97,6 +99,8 @@ const missing: string[] = []
 for (const p of PKGS) {
   const dir = `${TMP}/node_modules/@dobbykit/${p}`
   const { exports = {}, bin = {} } = await Bun.file(`${dir}/package.json`).json()
+  if (!(await Bun.file(`${dir}/docs/index.md`).exists()))
+    missing.push(`@dobbykit/${p} docs/index.md (its prepack script writes it)`)
   for (const [cmd, f] of Object.entries(bin as Record<string, string>)) {
     if (!(await Bun.file(`${dir}/${f}`).exists())) missing.push(`@dobbykit/${p} bin ${cmd} -> ${f}`)
   }
@@ -143,5 +147,4 @@ writeFileSync(`${TMP}/probe.mjs`, probe)
 await $`npm install zod`.cwd(TMP).quiet()
 await $`node probe.mjs`.cwd(TMP)
 
-rmSync(TMP, { recursive: true, force: true })
 console.log("\nPUBLISH VERIFICATION PASSED")

@@ -101,7 +101,7 @@ All read-only.
 | `scaffold_files({ name, template, theme })` | Every file the scaffolder would write, with contents, for an agent without a shell. |
 | `check_app({ files })` or `check_app({ path })` | Convention findings with fixes. `path` reads local disk and is offered by the stdio bin only. |
 | `recipe(task)` | Install line, the doc sections that do the job, and how to verify. |
-| `migration(from, to?, package?)` | Changelog entries in the range, breaking bullets pulled out, current versions. |
+| `migration(from, to?, package?)` | Changelog entries in the range, breaking bullets pulled out, current versions, and a `warning` when `to` is newer than this server. |
 
 `recipe` tasks: `add-auth`, `add-rate-limit`, `add-csrf`, `add-error-envelope`, `add-env`, `add-api-client`, `add-web-push`, `add-ai-extraction`, `add-analytics`, `add-portability-adapters`, `add-db`, `add-mcp-tools`, `mcp-by-default`, `add-oauth`, `add-logging`, `add-theme`.
 

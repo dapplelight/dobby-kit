@@ -1,0 +1,44 @@
+---
+title: "Net"
+description: "Reach a computer at home from outside through the user's own Tailscale network."
+---
+
+## Usage
+
+```ts
+import { execFile } from "node:child_process"
+import { networkInterfaces } from "node:os"
+import { promisify } from "node:util"
+import { homeAddresses, type Run, tailscaleState } from "@dobbykit/server/net/tailscale"
+
+const exec = promisify(execFile)
+const run: Run = async (command, args) => (await exec(command, args)).stdout
+
+const tailscale = await tailscaleState(run, process.platform)
+const urls = homeAddresses(networkInterfaces()).map((ip) => `http://${ip}:3002`)
+if (tailscale.state === "connected") urls.push(`http://${tailscale.ip}:3002`)
+```
+
+Use `urls` as a [mailbox](/docs/packages/server/mailbox)'s addresses. They are tried in order, so the home network comes first.
+
+Installing Tailscale and signing in stay with the user. This only reads its state.
+
+## API
+
+### `net/tailscale`
+
+| Export | What it does |
+| --- | --- |
+| `tailscaleState(run, platform)` | Finds Tailscale and says what is missing. |
+| `homeAddresses(interfaces)` | This computer's private IPv4 addresses. Pass `os.networkInterfaces()`. |
+| `tailscaleInstall(platform)` | The download page for `darwin`, `win32` or anything else (Linux). |
+| `TailscaleState`, `Run` | Types. |
+
+| `state` | Also has | Next step to show |
+| --- | --- | --- |
+| `"not_installed"` | `install` | Link to the download page. |
+| `"not_running"` | | Ask them to open Tailscale. |
+| `"signed_out"` | `signIn` (a link or `null`) | Ask them to sign in. |
+| `"connected"` | `ip`, `name` (or `null`) | None. |
+
+`run` starts a program and returns its output. It must reject when the program cannot start or fails.

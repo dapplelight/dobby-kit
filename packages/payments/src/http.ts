@@ -192,8 +192,11 @@ export function toMinor(value: string | number, currency: string): number {
   const [, sign, int = "", frac = ""] = m
   if (frac.length > d && /[^0]/.test(frac.slice(d)))
     throw new PaymentsError("BAD_INPUT", `"${value}" has more than ${d} decimals for ${currency}.`)
-  const n = Number(`${int || "0"}${frac.slice(0, d).padEnd(d, "0")}`)
-  return sign && n !== 0 ? -n : n
+  const raw = Number(`${int || "0"}${frac.slice(0, d).padEnd(d, "0")}`)
+  const n = sign && raw !== 0 ? -raw : raw
+  if (!Number.isSafeInteger(n))
+    throw new PaymentsError("BAD_INPUT", `Amount out of safe integer range: "${value}".`)
+  return n
 }
 
 /** Seconds or ms since epoch, or an ISO string, as a Date. */

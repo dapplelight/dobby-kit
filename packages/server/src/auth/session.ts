@@ -30,6 +30,15 @@ export type SessionOptions = {
   sameSite?: "strict" | "lax" | "none"
   /** Scope to all subdomains, e.g. ".example.com". */
   domain?: string
+  /**
+   * Omit `Secure` so Safari keeps the cookie on http://localhost. Local
+   * development only: cookie helpers throw when `appEnv` is "production" or
+   * "staging", like `devSmsSender`. Ignored with `sameSite: "none"`, which
+   * browsers reject without Secure.
+   */
+  insecureCookie?: boolean
+  /** Deployment environment, checked by `insecureCookie`. Falls back to APP_ENV, then NODE_ENV; if none is set, `insecureCookie` throws. */
+  appEnv?: string
 }
 
 export type SessionPayload = {
@@ -156,10 +165,19 @@ export async function verifySession(
 
 function cookieAttrs(opts: SessionOptions): string[] {
   const sameSite = opts.sameSite ?? "lax"
+  if (opts.insecureCookie) {
+    // Fail closed: with no appEnv, APP_ENV and NODE_ENV, treat it as production.
+    const appEnv =
+      opts.appEnv ?? globalThis.process?.env?.APP_ENV ?? globalThis.process?.env?.NODE_ENV
+    if (!appEnv || appEnv === "production" || appEnv === "staging")
+      throw new Error(
+        `SECURITY: insecureCookie omits Secure; not allowed in ${appEnv ?? "an unknown environment (set appEnv)"}.`,
+      )
+  }
   return [
     "HttpOnly",
     // SameSite=None is meaningless without Secure and browsers drop the cookie.
-    "Secure",
+    ...(opts.insecureCookie && sameSite !== "none" ? [] : ["Secure"]),
     `SameSite=${sameSite === "none" ? "None" : sameSite === "strict" ? "Strict" : "Lax"}`,
     "Path=/",
     ...(opts.domain ? [`Domain=${opts.domain}`] : []),

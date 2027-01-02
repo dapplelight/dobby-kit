@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite"
-import { describe, expect, test } from "bun:test"
+import { describe, expect, setSystemTime, spyOn, test } from "bun:test"
 import { createHmac } from "node:crypto"
 import { paymentTools } from "../src/agent"
 import { isPaymentsError, PaymentsError } from "../src/errors"
@@ -91,6 +91,52 @@ describe("money", () => {
     expect(toMinor("10.150", "INR")).toBe(1015)
     expect(fail(() => toMinor("10.155", "INR"))).resolves.toBe("BAD_INPUT")
     expect(fail(() => toMajor(10.5, "INR"))).resolves.toBe("BAD_INPUT")
+  })
+
+  test("rejects amounts outside the safe integer range with BAD_INPUT", async () => {
+    expect(toMinor("90071992547409.91", "USD")).toBe(Number.MAX_SAFE_INTEGER)
+    expect(toMinor("-90071992547409.91", "USD")).toBe(Number.MIN_SAFE_INTEGER)
+    expect(toMinor("9007199254740991", "JPY")).toBe(Number.MAX_SAFE_INTEGER)
+    expect(toMinor("9007199254740.991", "BHD")).toBe(Number.MAX_SAFE_INTEGER)
+
+    await expect(fail(() => toMinor("90071992547409.93", "USD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("90071992547409.92", "USD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("-90071992547409.92", "USD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor(90071992547410, "USD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("9007199254740992", "JPY"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("9007199254740.992", "BHD"))).resolves.toBe("BAD_INPUT")
+    await expect(fail(() => toMinor("999999999999999999999999999999", "USD"))).resolves.toBe(
+      "BAD_INPUT",
+    )
+  })
+
+  test("round-trips safe integer minor units through toMajor and toMinor", () => {
+    const currencies = ["JPY", "USD", "INR", "BHD"]
+    const samples = [
+      0,
+      1,
+      -1,
+      5,
+      -5,
+      29,
+      100,
+      1015,
+      -1015,
+      123456789,
+      -123456789,
+      Number.MAX_SAFE_INTEGER - 1,
+      Number.MAX_SAFE_INTEGER,
+      Number.MIN_SAFE_INTEGER + 1,
+      Number.MIN_SAFE_INTEGER,
+    ]
+    for (const currency of currencies) {
+      for (const amount of samples) {
+        const major = toMajor(amount, currency)
+        const back = toMinor(major, currency)
+        expect(Number.isSafeInteger(back)).toBe(true)
+        expect(back).toBe(amount)
+      }
+    }
   })
 })
 
@@ -314,6 +360,81 @@ for (const [name, make] of [
       expect(await payments.processInbox()).toEqual({ processed: 2, failed: 0 })
       expect((await db.getPayment("razorpay", "pay_B"))?.status).toBe("captured")
       expect(await payments.processInbox()).toEqual({ processed: 0, failed: 0 })
+    })
+
+    test("at the same timestamp, re-applying the earlier event keeps the later one's status", async () => {
+      // Arrival gaps: a real one, and none (both stored in the same millisecond).
+      for (const gap of [5, 0]) {
+        const db = make()
+        const broken = new Set<string>()
+        const payments = createPayments({
+          gateways: [
+            razorpay({
+              keyId: "k",
+              keySecret: "s",
+              webhookSecret: SECRET,
+              fetch: fakeFetch({}).fetch,
+            }),
+          ],
+          db,
+          onEvent: (e) => {
+            if (broken.has(e.id)) throw new Error("not yet")
+          },
+        })
+        const status = async (id: string) => (await db.getPayment("razorpay", id))?.status
+        const pay = (id: string) => ({ id, amount: 1000, currency: "INR" })
+        setSystemTime(1_800_000_000_000)
+        const later = () => setSystemTime(Date.now() + gap)
+        try {
+          // replay(): by hand, on an event already applied.
+          await payments.receive("razorpay", rzpHook("payment.failed", pay("p1"), "z1", 100))
+          later()
+          await payments.receive("razorpay", rzpHook("payment.authorized", pay("p1"), "a1", 100))
+          expect(await status("p1")).toBe("authorized")
+          expect(await payments.replay("razorpay", "z1")).toBe(true)
+          expect(await status("p1")).toBe("authorized")
+
+          // processInbox(): the automatic retry of an event whose handler threw.
+          broken.add("z2")
+          await payments.receive("razorpay", rzpHook("payment.failed", pay("p2"), "z2", 100))
+          later()
+          await payments.receive("razorpay", rzpHook("payment.authorized", pay("p2"), "a2", 100))
+          broken.clear()
+          expect(await payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+          expect(await status("p2")).toBe("authorized")
+        } finally {
+          setSystemTime()
+        }
+      }
+    })
+
+    test("at the same timestamp, a later event whose first try never saved still wins on retry", async () => {
+      const db = make()
+      const payments = createPayments({
+        gateways: [
+          razorpay({
+            keyId: "k",
+            keySecret: "s",
+            webhookSecret: SECRET,
+            fetch: fakeFetch({}).fetch,
+          }),
+        ],
+        db,
+      })
+      const pay = { id: "p3", amount: 1000, currency: "INR" }
+      setSystemTime(1_800_000_000_000)
+      try {
+        await payments.receive("razorpay", rzpHook("payment.failed", pay, "z3", 100))
+        setSystemTime(1_800_000_000_005)
+        const save = spyOn(db, "savePayment").mockRejectedValueOnce(new Error("db down"))
+        await payments.receive("razorpay", rzpHook("payment.authorized", pay, "a3", 100))
+        save.mockRestore()
+        expect((await db.getPayment("razorpay", "p3"))?.status).toBe("failed")
+        expect(await payments.processInbox()).toEqual({ processed: 1, failed: 0 })
+        expect((await db.getPayment("razorpay", "p3"))?.status).toBe("authorized")
+      } finally {
+        setSystemTime()
+      }
     })
 
     test("processInbox retries failed events, behind ones tried fewer times", async () => {

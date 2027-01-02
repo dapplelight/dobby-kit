@@ -404,9 +404,25 @@ export function createServices({ db, kv }: Deps) { // @!auth
     // Each subscription event moves the subject's plan; subscription checkout
     // attaches userId in notes/metadata so webhooks resolve the subject.
     onEvent: async (event) => {
-      await entitlements.applyBillingEvent(event)
+      const result = await entitlements.applyBillingEvent(event)
+      if (!result.applied && result.reason === "unknown_plan") {
+        throw new Error(`Retryable billing event ${event.gateway}/${event.id}: ${result.reason}`)
+      }
       const userId = billingSubjectOf(event)
-      if (userId) await kv.delete(`billing:checkout:${userId}:${event.gateway}`)
+      const stripeObject = (event.raw as { data?: { object?: { object?: string; id?: string } } })
+        ?.data?.object
+      const checkoutId =
+        event.gateway === "stripe" && stripeObject?.object === "checkout.session"
+          ? stripeObject.id
+          : event.subscriptionId
+      if (userId && checkoutId) {
+        // Match the current row when deleting, in case a checkout replaced it during inbox replay.
+        query(
+          `DELETE FROM kv WHERE key = ?
+           AND CASE WHEN json_valid(value) THEN json_extract(value, '$.gatewayId') END = ?`,
+          [`billing:checkout:${userId}:${event.gateway}`, checkoutId],
+        )
+      }
     },
   })
   // payments:end

@@ -5,6 +5,7 @@
 import { Hono } from "hono"
 import { type AdminHttpRequest, adminRoutes } from "../src/http/admin"
 import { errorHandler } from "../src/http/errors"
+import { csrfMiddleware } from "../src/middleware/csrf"
 
 let pass = 0,
   fail = 0
@@ -107,6 +108,40 @@ const boomBody = await json(boom)
 ok(
   "other errors stay internal and masked",
   boom.status === 500 && boomBody.error === "Internal server error",
+)
+
+// A cross-site text/plain form POST: accepted bare, refused behind csrfMiddleware.
+const guarded = new Hono()
+guarded.onError(errorHandler({ isProduction: () => true }))
+guarded.use("/admin/*", csrfMiddleware())
+guarded.route(
+  "/admin",
+  adminRoutes(admin, { db: () => "the-db", ctx: () => ({ actor: { id: "u1" } }) }),
+)
+const forgery = () => ({
+  method: "POST",
+  headers: { "content-type": "text/plain", origin: "https://evil.example" },
+  body: JSON.stringify({ title: "x" }),
+})
+const bare = await call("/admin/notes", forgery())
+ok("text/plain cross-site POST without the guard is accepted", bare.status === 201, bare.status)
+const blocked = await guarded.request("/admin/notes", forgery())
+ok(
+  "text/plain cross-site POST with the guard is refused",
+  blocked.status === 403 && (await json(blocked)).code === "FORBIDDEN",
+  blocked.status,
+)
+
+const repeated = await call("/admin/notes?limit=1&limit=2")
+const repeatedBody = await json(repeated)
+ok(
+  "a repeated query key is a 400, not a silent pick",
+  repeated.status === 400 && repeatedBody.code === "VALIDATION_FAILED",
+  repeatedBody,
+)
+ok(
+  "handle not called for a repeated key",
+  seen.every((s) => s.req.query?.limit !== "1"),
 )
 
 console.log(`\n${pass} passed, ${fail} failed`)

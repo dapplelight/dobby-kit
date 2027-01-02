@@ -219,7 +219,7 @@ export function HeroSection() {
             </motion.div>
 
             {/* Crisp 2-line display headline with kinetic spring entrance */}
-            <h1 className="mt-6 text-[clamp(2.35rem,3.95vw,3.6rem)] leading-[1.06] font-semibold tracking-[-0.035em] text-fd-foreground">
+            <h1 className="mt-6 text-[clamp(2.5rem,4.3vw,3.9rem)] leading-[1.02] font-bold tracking-[-0.045em] text-fd-foreground">
               <span className="block sm:whitespace-nowrap">
                 {LINE_A.map((word, i) => (
                   <motion.span

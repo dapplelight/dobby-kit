@@ -1,11 +1,14 @@
-// check_theme, check_app and scaffold_files against the repo's real files.
+// Check the generated index, workflows and tools against the repo's real files.
 import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, relative } from "node:path"
 import { checkApp, checkTheme } from "../src/checks"
 import { migration, scaffoldFiles, search } from "../src/content"
 import { INDEX } from "../src/generated/index"
+import { BUNDLED_SKILLS } from "../src/generated/skills"
+import { skillSource } from "../src/skills"
 
 let pass = 0,
   fail = 0
@@ -39,6 +42,56 @@ ok(
     .filter((e) => /\.tsx?$/.test(e.source ?? "") && !e.symbols.every((s) => s.signature))
     .map((e) => e.path),
 )
+
+// --- skills: observe module loads independently of the response shape --------
+{
+  const loaded: string[] = []
+  const source = skillSource(
+    BUNDLED_SKILLS.map(({ entry, load }) => ({
+      entry,
+      load: () => {
+        loaded.push(entry.uri)
+        return load()
+      },
+    })),
+  )
+  const { skills } = await source.list()
+  const resources = await source.listResources()
+  const first = skills[0]!
+  ok(
+    "skills: discovery and lookup return metadata without loading any body",
+    (await source.get(first.uri)) === first &&
+      resources.length === skills.length &&
+      skills.every((entry) => !("text" in entry) && !("content" in entry)) &&
+      resources.every((resource) => !("text" in resource) && !("content" in resource)) &&
+      loaded.length === 0,
+  )
+  for (const uri of ["__proto__", "file:///etc/passwd", "skill://scaffold-app/../SKILL.md"]) {
+    ok(
+      `skills: no loader for ${uri}`,
+      (await source.get(uri)) === undefined &&
+        (await source.read(uri)) === undefined &&
+        !loaded.length,
+    )
+  }
+  for (const { uri, frontmatter, resources } of skills) {
+    const body = await source.read(uri)
+    const original = readFileSync(`${ROOT}packages/mcp/skills/${frontmatter.name}/SKILL.md`, "utf8")
+    const digest = `sha256:${createHash("sha256").update(original).digest("hex")}`
+    ok(
+      `skills: ${uri} loads only its own source and matches its manifest`,
+      loaded.length === 1 &&
+        loaded[0] === uri &&
+        body?.text === original &&
+        Array.isArray(resources) &&
+        resources.length === 1 &&
+        resources[0]?.uri === uri &&
+        resources[0].digest === digest &&
+        resources[0].size === Buffer.byteLength(original),
+    )
+    loaded.length = 0
+  }
+}
 
 // --- check_theme ------------------------------------------------------------
 const dobby = theme("dobby")
@@ -333,6 +386,34 @@ ok(
 ok(
   "migration: an out-of-range window is empty",
   migration("0.4.0", "0.4.0", "server").entries.length === 0,
+)
+const ui = migration("1.0.0", "1.3.1", "ui")
+const uiVersions = [...new Set(ui.entries.map((e) => e.version))].sort()
+ok(
+  "migration: headings that say `ui`, not `kit-ui`, are found with the version that shipped them",
+  uiVersions.join() === "1.1.1,1.1.2,1.2.0,1.3.0,1.3.1" &&
+    !ui.entries.some((e) => e.body.startsWith("Released in")),
+  uiVersions,
+)
+ok(
+  "migration: an entry for several packages has each one's own version",
+  migration("1.0.0", "1.1.0", "lib").entries.some((e) => e.heading.includes("P0 finance")),
+)
+ok(
+  "migration: a heading that says BREAKING is flagged",
+  migration("0.13.0", "0.14.0", "ui").entries.every((e) => e.breaking.length > 0),
+)
+ok(
+  "migration: a complete answer has no warning",
+  !("warning" in ui) && !("warning" in migration("1.0.0", "unreleased", "ui")),
+)
+ok(
+  "migration: a target newer than this build says so instead of looking empty",
+  migration("1.0.0", "99.0.0", "ui").warning?.includes("@dobbykit/mcp@latest") === true,
+)
+ok(
+  "migration: an unknown package is named, not silently empty",
+  migration("1.0.0", "1.1.0", "button").warning?.startsWith('No package "button"') === true,
 )
 
 console.log(`\n${pass} passed, ${fail} failed`)

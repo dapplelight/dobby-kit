@@ -91,7 +91,7 @@ bun add @dobbykit/ui
 <Tab value="copy source">
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add decision-callout
+bunx @dobbykit/cli add decision-callout
 ```
 
 </Tab>
@@ -121,7 +121,7 @@ It sits in the text column of a [Timeline](/docs/components/timeline) item, unde
 2. **Props.** Children only: a title line and a reason line. Add an icon from lucide inside the title if you want one.
 3. **`className`.** Every part takes one, merged over the defaults.
 4. **Parts.** `DecisionCallout`, `DecisionCalloutTitle` and `DecisionCalloutReason` each carry a `data-slot` (`decision-callout`, `decision-callout-title`, `decision-callout-reason`) to target from CSS.
-5. **Own the source.** `bun path/to/dobby-kit/packages/cli/src/index.ts add decision-callout` copies the file into your project. The CLI is not on npm yet ([run from source](/docs/packages/cli#run-from-source-today)).
+5. **Own the source.** `bunx @dobbykit/cli add decision-callout` copies the file into your project.
 
 ## API Reference
 

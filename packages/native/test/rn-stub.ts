@@ -7,11 +7,22 @@ const req = createRequire(import.meta.url)
 export const { createElement } = req("../../ui/node_modules/react")
 const { renderToStaticMarkup } = req("../../ui/node_modules/react-dom/server")
 
+type Style = Record<string, unknown> | Style[] | null | undefined | false
+const flat = (s: Style): Record<string, unknown> =>
+  Array.isArray(s) ? Object.assign({}, ...s.map(flat)) : s || {}
+
 const part = (tag: string) => (p: Record<string, unknown>) => {
   const kids = typeof p.children === "function" ? (p.children as () => unknown)() : p.children
+  const style = typeof p.style === "function" ? {} : flat(p.style as Style)
   return createElement(
     tag,
-    { "aria-label": p["aria-label"] ?? p.accessibilityLabel, "data-hint": p.accessibilityHint },
+    {
+      "data-font": style.fontFamily,
+      "data-height": style.height,
+      "data-min-height": style.minHeight,
+      "aria-label": p["aria-label"] ?? p.accessibilityLabel,
+      "data-hint": p.accessibilityHint,
+    },
     kids as never,
   )
 }

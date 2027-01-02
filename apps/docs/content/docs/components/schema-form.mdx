@@ -56,7 +56,7 @@ bun add @dobbykit/ui
 <Tab value="copy source">
 
 ```bash
-bun path/to/dobby-kit/packages/cli/src/index.ts add schema-form
+bunx @dobbykit/cli add schema-form
 ```
 
 </Tab>
@@ -120,7 +120,7 @@ const Invite = z.object({
   schema={Invite}
   submit="Send invite"
   onSubmit={async (values) => {
-    await api.post("/invites", values) // rejects with a 422 envelope
+    await api.post("/invites", values) // rejects with a 400 envelope
   }}
   onSubmitError={(error, form) => applyServerErrors(form, error)}
 />

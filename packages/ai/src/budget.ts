@@ -131,6 +131,17 @@ export type BudgetLedgerOptions = {
 
 const GLOBAL = "global"
 
+let warned = false
+/** One warning per process: a ledger with no `store` forgets its spend on every restart. */
+function warnMemoryStore() {
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+  if (warned || proc?.env?.NODE_ENV !== "production") return
+  warned = true
+  console.warn(
+    "createBudgetLedger: no `store` in production. Spend is kept in memory, so the limit resets on every restart and is per isolate. Pass kvBudgetStore(...) or durableObjectBudgetStore(...).",
+  )
+}
+
 /**
  * What `canSpend` answers. A refusal says which limit fired (`global` or the
  * `key`'s own cap) and the seconds until the oldest spend leaves the window,
@@ -168,6 +179,7 @@ export function createBudgetLedger(
   windowSeconds = 3600,
   options: BudgetLedgerOptions = {},
 ) {
+  if (!options.store) warnMemoryStore()
   const store = options.store ?? memoryBudgetStore()
   const perKey = (key: string) => `key:${key}`
 

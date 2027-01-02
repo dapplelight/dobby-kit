@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://signet.dapplelight.in/spec/v1/error-envelope.schema.json",
+  "$id": "https://dobbykit.dapplelight.in/spec/v1/error-envelope.schema.json",
   "specVersion": "v1",
   "title": "Dobby Kit error envelope",
   "type": "object",

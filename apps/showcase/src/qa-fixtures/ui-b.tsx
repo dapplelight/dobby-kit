@@ -615,7 +615,7 @@ export const uiB = {
         <Input type="password" defaultValue="correct horse battery" aria-label="Password" />
       </Block>
       <Block title="Number">
-        <Input type="number" defaultValue={12480} aria-label="Amount" />
+        <Input type="number" defaultValue="12480" aria-label="Amount" />
       </Block>
       <Block title="Date">
         <Input type="date" defaultValue="2026-01-15" aria-label="Due date" />

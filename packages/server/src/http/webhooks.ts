@@ -24,6 +24,7 @@
 import { type Context, Hono } from "hono"
 import { z } from "zod"
 import { ApiException } from "./errors.js"
+import { json } from "./json.js"
 import { apiDoc } from "./openapi.js"
 import { zValidator } from "./validate.js"
 
@@ -99,7 +100,7 @@ export function webhookRoutes<E, D>(opts: {
   const tags = ["Webhooks"]
   return new Hono()
     .get("/endpoints", apiDoc({ summary: "List webhook endpoints", tags }), async (c) =>
-      c.json(await webhooks.list(await opts.owner(c))),
+      json(c, await webhooks.list(await opts.owner(c))),
     )
     .post(
       "/endpoints",
@@ -120,7 +121,7 @@ export function webhookRoutes<E, D>(opts: {
             ...(body.description !== undefined ? { description: body.description } : {}),
           }),
         )
-        return c.json(res, 201)
+        return json(c, res, 201)
       },
     )
     .patch(
@@ -134,7 +135,7 @@ export function webhookRoutes<E, D>(opts: {
         )
         const e = await mapped(webhooks.update(await opts.owner(c), c.req.valid("param").id, patch))
         if (!e) throw missing("webhook endpoint")
-        return c.json(e)
+        return json(c, e)
       },
     )
     .delete(
@@ -144,7 +145,7 @@ export function webhookRoutes<E, D>(opts: {
       async (c) => {
         if (!(await webhooks.remove(await opts.owner(c), c.req.valid("param").id)))
           throw missing("webhook endpoint")
-        return c.json({ deleted: true })
+        return json(c, { deleted: true })
       },
     )
     .post(
@@ -154,7 +155,7 @@ export function webhookRoutes<E, D>(opts: {
       async (c) => {
         const r = await webhooks.rotateSecret(await opts.owner(c), c.req.valid("param").id)
         if (!r) throw missing("webhook endpoint")
-        return c.json(r)
+        return json(c, r)
       },
     )
     .get(
@@ -165,7 +166,7 @@ export function webhookRoutes<E, D>(opts: {
         const q = Object.fromEntries(
           Object.entries(c.req.valid("query")).filter(([, v]) => v !== undefined),
         )
-        return c.json(await webhooks.deliveries(await opts.owner(c), q))
+        return json(c, await webhooks.deliveries(await opts.owner(c), q))
       },
     )
     .post(
@@ -175,7 +176,7 @@ export function webhookRoutes<E, D>(opts: {
       async (c) => {
         const d = await mapped(webhooks.redeliver(await opts.owner(c), c.req.valid("param").id))
         if (!d) throw missing("webhook delivery")
-        return c.json(d, 201)
+        return json(c, d, 201)
       },
     )
 }

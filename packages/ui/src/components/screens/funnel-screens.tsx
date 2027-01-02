@@ -10,6 +10,7 @@
 // Recipe: selection + controllable-state + live-region
 import { Check, Copy, Smartphone } from "lucide-react"
 import * as React from "react"
+import { useCopy } from "../../hooks/use-copy.js"
 import { cn } from "../../lib/utils.js"
 import { Button, buttonVariants } from "../ui/button.js"
 import { Input } from "../ui/input.js"
@@ -80,6 +81,7 @@ export const DEFAULT_FUNNEL_LABELS = {
   codeHint: "Or paste this code in the app",
   copy: "Copy code",
   copied: "Copied",
+  copyFailed: "Copy failed. Select the code above and copy it.",
   redeemed: "This purchase is already unlocked in the app.",
   paymentFailed: "The payment did not go through.",
 }
@@ -419,6 +421,7 @@ export function ExpressCheckout({
     )
     return () => {
       live = false
+      ready.current = null
       for (const m of mounted) m.destroy?.()
     }
   }, [publishableKey, clientSecret])
@@ -426,12 +429,16 @@ export function ExpressCheckout({
   async function confirm() {
     const r = ready.current
     if (!r) return
-    const out = await r.stripe.confirmPayment({
-      elements: r.elements,
-      clientSecret,
-      confirmParams: { return_url: returnUrl },
-    })
-    if (out.error) setError(out.error.message ?? labels.failed)
+    try {
+      const out = await r.stripe.confirmPayment({
+        elements: r.elements,
+        clientSecret,
+        confirmParams: { return_url: returnUrl },
+      })
+      if (out.error) setError(out.error.message ?? labels.failed)
+    } catch {
+      setError(labels.failed)
+    }
   }
 
   return (
@@ -444,13 +451,18 @@ export function ExpressCheckout({
         disabled={busy}
         onClick={async () => {
           const r = ready.current
-          if (!r) return
+          if (!r) return setError(labels.failed)
           setBusy(true)
           setError("")
-          const s = await r.elements.submit()
-          if (s.error) setError(s.error.message ?? labels.failed)
-          else await confirm()
-          setBusy(false)
+          try {
+            const s = await r.elements.submit()
+            if (s.error) setError(s.error.message ?? labels.failed)
+            else await confirm()
+          } catch {
+            setError(labels.failed)
+          } finally {
+            setBusy(false)
+          }
         }}
       >
         {labels.pay(formatMoney(amount, currency))}
@@ -491,7 +503,8 @@ export function FunnelRedemption({
   ...props
 }: FunnelRedemptionProps) {
   const labels = useLabels(labelsProp)
-  const [copied, setCopied] = React.useState(false)
+  const { copy, copied } = useCopy()
+  const [copyFailed, setCopyFailed] = React.useState(false)
   const status = data?.session.status ?? "open"
   const r = data?.redemption
   return (
@@ -515,7 +528,7 @@ export function FunnelRedemption({
           <p className="text-sm text-text-muted">{labels.codeHint}</p>
           <code
             data-slot="funnel-redemption-code"
-            className="break-all rounded-md bg-bg-muted p-2 text-xs text-text-primary"
+            className="select-all break-all rounded-md bg-bg-muted p-2 text-xs text-text-primary"
           >
             {r.token}
           </code>
@@ -523,13 +536,21 @@ export function FunnelRedemption({
             type="button"
             variant="outline"
             onClick={async () => {
-              await navigator.clipboard?.writeText(r.token)
-              setCopied(true)
+              setCopyFailed(!(await copy(r.token)))
             }}
           >
             {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
             {copied ? labels.copied : labels.copy}
           </Button>
+          {copyFailed && (
+            <p
+              role="alert"
+              data-slot="funnel-redemption-copy-failed"
+              className="text-sm text-destructive"
+            >
+              {labels.copyFailed}
+            </p>
+          )}
         </>
       ) : status === "paid" ? (
         // Paid, but this fetch was not the checkout's browser (no cookie): the link was emailed.

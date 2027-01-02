@@ -1,12 +1,13 @@
 /**
- * Two things app-a's MCP proposal asked for, built on the SDK's own
+ * Things app-a's MCP proposal asked for, built on the SDK's own
  * multi-round-trip input and progress notifications rather than a new
  * mechanism:
  *
- *   confirm(...)  ask before a destructive action, once per call
- *   progress(...) report progress on a long-running tool
+ *   confirm(...)    ask before a destructive action, once per call
+ *   elicitUrl(...)  send the person to a page: a sign-in, a payment, a key to paste
+ *   progress(...)   report progress on a long-running tool
  *
- * Both are plain functions a handler calls with its `ToolContext` — no new
+ * All are plain functions a handler calls with its `ToolContext` — no new
  * registration shape, so they work with `defineTool` as it stands.
  */
 
@@ -156,11 +157,60 @@ export async function confirm(
   return "confirmed"
 }
 
-/** What `confirm` returns while waiting for the client's answer. Narrows the union back to the pending branch. */
+/** What `confirm` and `elicitUrl` return while waiting for the client's answer. Narrows the union back to the pending branch. */
 export function isConfirmPending(
-  value: ConfirmResult | ReturnType<typeof inputRequired>,
+  value: ConfirmResult | ElicitUrlResult | ReturnType<typeof inputRequired>,
 ): value is ReturnType<typeof inputRequired> {
   return isInputRequiredResult(value)
+}
+
+/**
+ * `elicitUrl()`'s outcome:
+ *   "accepted"    the person agreed to open the page — NOT that they finished there
+ *   "declined"    the person said no or cancelled
+ *   "unsupported" the client cannot open URLs for the person; put the link in the result instead
+ */
+export type ElicitUrlResult = "accepted" | "declined" | "unsupported"
+
+export type ElicitUrlOptions = {
+  /** Why the person should open the page. */
+  message: string
+  /** The page. The client and its logs see it, so no secrets and no signed-in links. */
+  url: string
+  /** As `confirm`'s `key`: tells two asks in one tool apart. */
+  key?: string
+}
+
+/**
+ * Ask the person to open a page, for what must not pass through the agent: a
+ * sign-in, a payment, an API key. Return the pending result as-is, like
+ * `confirm`'s:
+ *
+ * ```ts
+ * if (!(await isConnected(user))) {
+ *   const answer = await elicitUrl(ctx, { message: "Connect your bank", url })
+ *   if (isConfirmPending(answer)) return answer
+ *   if (answer === "unsupported") return `Open ${url} to connect your bank, then try again.`
+ *   if (answer === "declined") return "Cancelled."
+ *   return "Finish connecting in the browser, then try again."
+ * }
+ * ```
+ *
+ * The answer comes from the client and says nothing about the page itself:
+ * check your own record of what happened there, as above.
+ */
+export async function elicitUrl(
+  ctx: ToolContext,
+  { message, url, key }: ElicitUrlOptions,
+): Promise<ElicitUrlResult | ReturnType<typeof inputRequired>> {
+  const id = key ?? `dobbykit_elicit_url:${ctx.tool}`
+  const view = inputResponse(ctx.mcp.mcpReq.inputResponses, id)
+  if (view.kind !== "missing")
+    return view.kind === "elicit" && view.action === "accept" ? "accepted" : "declined"
+  // `url` is its own capability: a bare `elicitation: {}` means forms only, and
+  // the SDK fails the whole call if a URL is sent to such a client.
+  if (!ctx.confirmSupport.getClientCapabilities()?.elicitation?.url) return "unsupported"
+  return inputRequired({ inputRequests: { [id]: inputRequired.elicitUrl({ message, url }) } })
 }
 
 export type ApprovalOptions = {

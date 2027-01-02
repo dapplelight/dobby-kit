@@ -4,10 +4,16 @@
 // HTTP through dobbyKitMcpFetch, and with kit-db's agent tools for two users.
 // Needs `bun run build:all`.
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process"
-import { existsSync } from "node:fs"
+import { once } from "node:events"
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { pathToFileURL } from "node:url"
+import { isDeepStrictEqual } from "node:util"
 import { resolveMcpServer } from "@dobbykit/server/mcp"
 import { createMcpClient, McpClientError } from "@dobbykit/server/mcp/client"
 import { createMcpHandler } from "@modelcontextprotocol/server"
+import type { Skill } from "@modelcontextprotocol/server/ext/skills"
 import { agentTools } from "../../db/src/agent"
 import { scoped } from "../../db/src/scoped"
 import { backends } from "../../db/test/harness"
@@ -32,9 +38,19 @@ if (!existsSync(bin)) {
   process.exit(1)
 }
 
+const home = mkdtempSync(join(tmpdir(), "kit-mcp-home-"))
+const privateFile = join(home, "private.md")
+writeFileSync(privateFile, "Private fixture outside the catalog")
 const child: ChildProcessWithoutNullStreams = spawn("node", [bin], {
-  cwd: new URL("..", import.meta.url).pathname,
+  cwd: home,
+  env: {
+    ...process.env,
+    HOME: home,
+    CODEX_HOME: join(home, ".codex"),
+    CLAUDE_CONFIG_DIR: join(home, ".claude"),
+  },
 })
+const closed = once(child, "close")
 let stderr = ""
 child.stderr.on("data", (d) => {
   stderr += d
@@ -362,7 +378,9 @@ try {
     pkg.name === "my-app" && "@dobbykit/ui" in pkg.dependencies,
   )
 
-  const ca = await call("check_app", { path: "../create-dobby-kit/template-api" })
+  const ca = await call("check_app", {
+    path: new URL("../../create-dobby-kit/template-api", import.meta.url).pathname,
+  })
   ok(
     "check_app: reads a directory from disk (stdio), template-api is clean",
     ca.json?.ok === true && ca.json.passed.includes("rate-limit-do"),
@@ -395,10 +413,10 @@ try {
     push.json?.id,
   )
   const own = await call("recipe", { task: "copy a component into my app and own the code" })
-  const cli = "bun path/to/dobby-kit/packages/cli/src/index.ts"
+  const cli = "bunx @dobbykit/cli"
   const bare = /dobby-kit (add|upgrade|list|diff|check|theme|conformance)\b/
   ok(
-    "recipe: add-component-source is cut from the cli README and runs add / upgrade from source",
+    "recipe: add-component-source is cut from the cli README and runs add / upgrade through bunx",
     own.json?.id === "add-component-source" &&
       own.json.steps.some((st: any) => st.markdown.includes(`${cli} add dialog`)) &&
       own.json.steps.some((st: any) => st.markdown.includes(`${cli} upgrade`)) &&
@@ -656,6 +674,48 @@ try {
 
   const resources = await raw("resources/list")
   const uris: string[] = resources.result?.resources?.map((r: any) => r.uri) ?? []
+  const catalog = await raw("skills/list")
+  const entries: Skill[] = catalog.result?.skills ?? []
+  const skillNames = ["scaffold-app", "theme-colors", "upgrade-server", "verify-visuals"]
+  ok(
+    "skills/list: each built-in skill is also discoverable as a resource",
+    entries.length === skillNames.length &&
+      skillNames.every((name) => {
+        const uri = `skill://${name}/SKILL.md`
+        return (
+          uris.includes(uri) && entries.some((e) => e.uri === uri && e.frontmatter.name === name)
+        )
+      }),
+    catalog,
+  )
+  for (const name of skillNames) {
+    const uri = `skill://${name}/SKILL.md`
+    const entry = entries.find((e) => e.uri === uri)
+    const get = await raw("skills/get", { uri })
+    const body = await raw("resources/read", { uri })
+    const text = readFileSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url), "utf8")
+    ok(
+      `skills/get and resources/read: ${uri} returns its manifest then exactly one file`,
+      isDeepStrictEqual(get.result?.skill, entry) &&
+        isDeepStrictEqual(body.result?.contents, [{ uri, mimeType: "text/markdown", text }]),
+      { get, body },
+    )
+  }
+  for (const uri of [
+    "skill://unknown/SKILL.md",
+    "skill://scaffold-app/../../private.md",
+    "skill://scaffold-app/%2e%2e%2fprivate.md",
+    "skill://scaffold-app/SKILL.md?file=private.md",
+    pathToFileURL(privateFile).href,
+  ]) {
+    const get = await raw("skills/get", { uri })
+    const read = await raw("resources/read", { uri })
+    ok(
+      `skills: reject unknown or out-of-catalog URI ${uri}`,
+      !!get.error && !!read.error && !JSON.stringify([get, read]).includes("Private fixture"),
+      { get, read },
+    )
+  }
   ok(
     "resources/list: every doc as dobbykit://docs/<name>",
     [
@@ -710,11 +770,20 @@ try {
   ok("e2e ran", false, `${err}\n${stderr}`)
 } finally {
   child.stdin.end()
+  await closed
+  ok(
+    "stdio: no skill installation or writes to the project or agent homes",
+    readdirSync(home).join() === "private.md" &&
+      readFileSync(privateFile, "utf8") === "Private fixture outside the catalog",
+  )
+  rmSync(home, { recursive: true, force: true })
 }
 
 // --- HTTP: the same server through dobbyKitMcpFetch (stateless, 2025-era client) ---
 {
-  const http = createMcpClient({ url: "http://localhost/mcp", fetch: dobbyKitMcpFetch() })
+  const handler = dobbyKitMcpFetch()
+  const url = "http://localhost/mcp"
+  const http = createMcpClient({ url, fetch: handler })
   const r = await callOn(http, "check_app", { path: "/" })
   ok(
     "http: dobbyKitMcpFetch answers tools/call",
@@ -725,6 +794,46 @@ try {
     "http: check_app has no file-system access when hosted",
     r.text.includes("BAD_REQUEST") && r.text.includes("Pass files."),
     r.text,
+  )
+
+  const modern = async (method: string, uri?: string): Promise<Rpc> => {
+    const version = "2026-07-28"
+    const _meta = {
+      "io.modelcontextprotocol/protocolVersion": version,
+      "io.modelcontextprotocol/clientInfo": { name: "e2e", version: "0" },
+      "io.modelcontextprotocol/clientCapabilities": {},
+    }
+    const response = await handler(
+      new Request(url, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          "mcp-protocol-version": version,
+          "mcp-method": method,
+          ...(uri ? { "mcp-name": uri } : {}),
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: rawId++, method, params: { uri, _meta } }),
+      }),
+    )
+    return response.json()
+  }
+  const caps = (await modern("server/discover")).result?.capabilities
+  ok(
+    "http: declares Skills and Resources",
+    !!caps?.extensions?.["io.modelcontextprotocol/skills"] && !!caps.resources,
+    caps,
+  )
+  const uri = "skill://theme-colors/SKILL.md"
+  const listed: Skill[] = (await modern("skills/list")).result?.skills
+  const entry = (await modern("skills/get", uri)).result?.skill
+  const body = (await modern("resources/read", uri)).result?.contents?.[0]
+  ok(
+    "http: the same bundled skills are readable with filesystem access off",
+    entry?.uri === uri &&
+      listed?.some((s) => isDeepStrictEqual(s, entry)) &&
+      body?.text ===
+        readFileSync(new URL("../skills/theme-colors/SKILL.md", import.meta.url), "utf8"),
   )
 }
 

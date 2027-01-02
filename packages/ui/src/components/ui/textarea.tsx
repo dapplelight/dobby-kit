@@ -1,9 +1,7 @@
 "use client"
 
-// A native <textarea> on UI SDK's textarea behaviour. It runs the primitive
-// rather than UI SDK's ready-made `Textarea`, which also takes id, name,
-// disabled and aria-* from any Field around it. Dobby Kit's is wired to a Field
-// only through `FieldControl`.
+// A native <textarea> on UI SDK's textarea behaviour. Inside a Field it takes
+// id, name, disabled and aria-* from the Field, as UI SDK's own `Textarea` does.
 import { textarea } from "@ui-sdk/core/input"
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive"
 import type * as React from "react"

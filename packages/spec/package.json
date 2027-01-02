@@ -1,6 +1,6 @@
 {
   "name": "@dobbykit/spec",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "description": "Dobby Kit's wire contract as Zod: the error envelope and every error code with its HTTP status, plus versioned JSON Schema files.",
   "keywords": [
@@ -56,7 +56,8 @@
     "test": "bun test test/*.test.ts",
     "gen": "bun run scripts/gen.ts",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "prepack": "bun run ../../scripts/pack-docs.ts spec"
   },
   "peerDependencies": {
     "zod": "^4.6.7"
@@ -74,6 +75,7 @@
     "dist",
     "schemas",
     "openapi",
-    "conformance"
+    "conformance",
+    "docs"
   ]
 }

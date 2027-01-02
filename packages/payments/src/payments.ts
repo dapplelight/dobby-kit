@@ -399,12 +399,35 @@ export function createPayments(config: PaymentsConfig) {
     return rec
   }
 
-  async function moveTo(rec: PaymentRecord | undefined, status: PaymentStatus, e: Event) {
+  /**
+   * Did an event for the same payment and moment, but with the other outcome, arrive after `e`?
+   * Gateways stamp events to the second, so a failed attempt and its retry can tie.
+   */
+  async function outranked(e: StoredEvent): Promise<boolean> {
+    if (!db || !e.paymentId) return false
+    const at = e.occurredAt.getTime()
+    const arrived = e.receivedAt.getTime()
+    return (await db.eventsFor(e.gateway, e.paymentId)).some(
+      (o) =>
+        (o.type === "payment.authorized" || o.type === "payment.failed") &&
+        o.type !== e.type &&
+        o.occurredAt.getTime() === at &&
+        // Both stored in the same millisecond: the one being applied again is the older.
+        (o.receivedAt.getTime() > arrived ||
+          (o.receivedAt.getTime() === arrived && e.attempts > 0)),
+    )
+  }
+
+  async function moveTo(rec: PaymentRecord | undefined, status: PaymentStatus, e: StoredEvent) {
     if (!db || !rec) return
     // Never let an older or lower event undo a newer state: captured stays captured.
     if (RANK[status] < RANK[rec.status]) return
-    if (rec.lastEventAt && e.occurredAt < rec.lastEventAt && RANK[status] === RANK[rec.status])
-      return
+    if (rec.lastEventAt && RANK[status] === RANK[rec.status]) {
+      if (e.occurredAt < rec.lastEventAt) return
+      // At the same time the later arrival wins, so a replay or retry of the earlier one does not.
+      const tied = e.occurredAt.getTime() === rec.lastEventAt.getTime()
+      if (tied && status !== rec.status && (await outranked(e))) return
+    }
     // The checks above read a copy; the store re-checks on the row so two webhooks
     // handled at once cannot write a lower status over a higher one.
     const all = Object.keys(RANK) as PaymentStatus[]
@@ -426,7 +449,7 @@ export function createPayments(config: PaymentsConfig) {
     )
   }
 
-  async function apply(e: Event): Promise<void> {
+  async function apply(e: StoredEvent): Promise<void> {
     if (db && e.paymentId) {
       const rec = await record(e)
       const cur = e.currency ?? rec?.currency

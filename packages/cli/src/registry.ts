@@ -47,6 +47,8 @@ export type Wire = {
   env?: string[]
   /** Lines for .env.example; `#` lines are comments over the keys. */
   example?: string[]
+  /** A cron job: the `scheduled` handler in src/index.ts and its trigger in wrangler.jsonc. */
+  scheduled?: { import: string; handler: string; cron: string }
 }
 export type Registry = {
   /** kit-ui's version when the registry was built. */

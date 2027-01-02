@@ -26,7 +26,7 @@ export const SCHEMAS_DIR = join(ROOT, "schemas")
 export const OPENAPI_DIR = join(ROOT, "openapi")
 export const CONFORMANCE_DIR = join(ROOT, "conformance")
 export const PUBLIC_DIR = join(ROOT, "../../apps/docs/public/spec", SPEC_VERSION)
-const BASE = `https://signet.dapplelight.in/spec/${SPEC_VERSION}`
+const BASE = `https://dobbykit.dapplelight.in/spec/${SPEC_VERSION}`
 
 /** A `<name>.schema.json` file from a Zod schema. */
 function schemaFile(name: string, title: string, schema: z.ZodType): [string, object] {

@@ -1,4 +1,4 @@
-import { createApiClient, qs, retryAfterSeconds } from "../src/api/client"
+import { createApiClient, createRpcClient, qs, retryAfterSeconds } from "../src/api/client"
 import { isErrorEnvelope } from "../src/api/contract"
 import { ApiError, AuthError, TimeoutError } from "../src/api/errors"
 import { onAuthErrorRedirect, queryDefaults } from "../src/api/query-client"
@@ -86,7 +86,7 @@ ok("401 throws AuthError", caught instanceof AuthError)
 ok("401 fires onAuthError hook", authHookFired)
 
 // --- error envelope parsed into ApiError ---
-stub(422, {
+stub(400, {
   success: false,
   error: "Validation failed",
   code: "VALIDATION_FAILED",
@@ -273,6 +273,35 @@ ok(
   d.queries.retryDelay(0, new ApiError("x", 429, undefined, undefined, undefined, 600)) === 30_000,
 )
 ok(
+  "429 with Retry-After past 30s is not retried",
+  d.queries.retry(0, new ApiError("x", 429, undefined, undefined, undefined, 120)) === false,
+)
+ok(
+  "429 with Retry-After of exactly 30s is retried",
+  d.queries.retry(0, new ApiError("x", 429, undefined, undefined, undefined, 30)) === true,
+)
+{
+  // Rpc client with retries: a 429 asking for 120s must throw at once, not retry at 30s.
+  let calls = 0
+  const rpc = createRpcClient(
+    (_b, o: { fetch: typeof fetch }) => ({ get: () => o.fetch("http://x/a") }),
+    {
+      retries: 2,
+      fetch: (async () => {
+        calls++
+        return new Response(JSON.stringify({ success: false, error: "slow down" }), {
+          status: 429,
+          headers: { "content-type": "application/json", "retry-after": "120" },
+        })
+      }) as unknown as typeof fetch,
+    },
+  )
+  const t0 = Date.now()
+  const e = await rpc.get().catch((x: unknown) => x)
+  ok("rpc: Retry-After 120 is not retried", calls === 1 && Date.now() - t0 < 5000)
+  ok("rpc: the 429 carries retryAfter 120", e instanceof ApiError && e.retryAfter === 120)
+}
+ok(
   "shouldRetry overrides the filter",
   queryDefaults({ shouldRetry: () => true }).queries.retry(0, new ApiError("x", 404)) === true,
 )
@@ -331,6 +360,46 @@ ok(
   "non-envelope error falls back to X-Request-Id header",
   (caught as ApiError)?.requestId === "req-hdr",
 )
+
+// --- plain client sends x-request-id, and a failed call's ApiError carries it ---
+const sentIds: (string | null)[] = []
+globalThis.fetch = (async (_u: unknown, init?: RequestInit) => {
+  sentIds.push(new Headers(init?.headers).get("x-request-id"))
+  return new Response("<html>bad gateway</html>", { status: 502 })
+}) as typeof fetch
+caught = undefined
+try {
+  await createApiClient().get("/x")
+} catch (e) {
+  caught = e
+}
+const sentRid = sentIds[0]
+ok(
+  "request() sends x-request-id; the thrown ApiError carries it",
+  !!sentRid && (caught as ApiError)?.requestId === sentRid,
+)
+await createApiClient().send("/x")
+ok("send() sends x-request-id", !!sentIds[1])
+caught = undefined
+try {
+  await createApiClient().get("/x", { headers: { "x-request-id": "mine" } })
+} catch (e) {
+  caught = e
+}
+ok(
+  "caller's x-request-id is kept",
+  sentIds[2] === "mine" && (caught as ApiError)?.requestId === "mine",
+)
+
+// no crypto.randomUUID (React Native, insecure http): still sends an id
+const realCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto")
+Object.defineProperty(globalThis, "crypto", { value: undefined, configurable: true })
+try {
+  await createApiClient().send("/x")
+} finally {
+  if (realCrypto) Object.defineProperty(globalThis, "crypto", realCrypto)
+}
+ok("x-request-id falls back when crypto is missing", !!sentIds[3])
 
 // --- retryAfter: tell the user when a 429 lifts ---
 globalThis.fetch = (async () =>
@@ -462,7 +531,7 @@ ok(
       ((caught as ApiError)?.body as { error?: number })?.error === 42,
   )
 
-  stub(422, { success: false, error: "Bad", code: "VALIDATION_FAILED" })
+  stub(400, { success: false, error: "Bad", code: "VALIDATION_FAILED" })
   caught = undefined
   try {
     await createApiClient().get("/x")

@@ -6,6 +6,9 @@ The wire contract of [Dobby Kit](https://github.com/dapplelight/dobby-kit) as Zo
 bun add @dobbykit/spec
 ```
 
+Docs for the installed version ship inside the package: start at
+`node_modules/@dobbykit/spec/docs/index.md`.
+
 Generated, versioned JSON files in `schemas/`:
 
 - `error-envelope.schema.json`
@@ -24,8 +27,8 @@ Conformance cases in `conformance/`:
 
 - `cases.json`
 
-How to run them from any language: signet.dapplelight.in/docs/packages/spec/conformance
+How to run them from any language: dobbykit.dapplelight.in/docs/packages/spec/conformance
 
-Building a Python or Go backend against Dobby Kit: signet.dapplelight.in/docs/packages/spec/conformance#python-or-go-backend
+Building a Python or Go backend against Dobby Kit: dobbykit.dapplelight.in/docs/packages/spec/conformance#python-or-go-backend
 
-Docs: signet.dapplelight.in/docs/packages/spec
+Docs: dobbykit.dapplelight.in/docs/packages/spec
