@@ -140,6 +140,25 @@ function randomCode(length: number): string {
   return out
 }
 
+const warnedKv = new WeakSet<object>()
+function warnNoIncr(kv: object) {
+  if (warnedKv.has(kv)) return
+  warnedKv.add(kv)
+  console.warn(
+    "[dobbykit-otp] this KeyValue has no atomic incr (Workers KV): wrong-guess counts are exact only within one process; use Upstash or a Durable Object store for OTP state",
+  )
+}
+
+// ponytail: in-process only; other isolates still race. Exact needs a store with incr.
+const tails = new Map<string, Promise<unknown>>()
+function serial<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const run = (tails.get(key) ?? Promise.resolve()).then(fn, fn)
+  const tail = run.catch(() => {})
+  tails.set(key, tail)
+  void tail.then(() => tails.get(key) === tail && tails.delete(key))
+  return run
+}
+
 const keys = (o: PhoneOtpOptions, phone: string) => {
   const p = o.prefix ?? "dobbykit-otp"
   return { code: `${p}:c:${phone}`, attempts: `${p}:n:${phone}` }
@@ -252,8 +271,14 @@ async function checkCode(
   let attempts: number
   if (opts.kv.incr) attempts = await opts.kv.incr(k.attempts, ttl)
   else {
-    attempts = Number((await opts.kv.get(k.attempts)) ?? 0) + 1
-    await opts.kv.set(k.attempts, String(attempts), { ttlSeconds: ttl })
+    warnNoIncr(opts.kv)
+    // Read-modify-write, run one at a time per key so a parallel burst in this
+    // process cannot all read the same count.
+    attempts = await serial(k.attempts, async () => {
+      const n = Number((await opts.kv.get(k.attempts)) ?? 0) + 1
+      await opts.kv.set(k.attempts, String(n), { ttlSeconds: ttl })
+      return n
+    })
   }
   if (attempts > max) {
     await opts.kv.delete(k.code)
